@@ -42,7 +42,7 @@
 		</label>
 		<ol v-if="config['player.settings.subtitleLanguages'].length" @dragend="clearDrag">
 			<li
-				v-for="(code, index) in config['player.settings.subtitleLanguages']"
+				v-for="(code, index) in (config['player.settings.subtitleLanguages'] as string[])"
 				:key="code"
 				:class="{
 					dragging: draggingCode === code,

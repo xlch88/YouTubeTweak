@@ -68,7 +68,7 @@ export default defineConfig({
 
 	autoIcons: {
 		baseIconPath: "assets/img/logo.svg",
-		grayscaleOnDevelopment: false,
+		developmentIndicator: false,
 		sizes: extensionIconSizes,
 	},
 
