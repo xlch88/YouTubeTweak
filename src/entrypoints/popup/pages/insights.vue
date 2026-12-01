@@ -924,7 +924,13 @@ const metadata = computed(() => {
 	const uploadDate = microformat.value.uploadDate;
 	const maxFps = videoFormats.value.reduce((best, format) => Math.max(best, format.fps || 0), 0);
 	const videoCodecs = [...new Set(videoFormats.value.map((format) => codecName(format.mimeType)))];
-    const ownerUsername = microformat.value.ownerProfileUrl?.split("/").filter(Boolean).pop();
+	const rawUsername = microformat.value.ownerProfileUrl?.split("/").filter(Boolean).pop();
+	let decodedUsername = rawUsername;
+	if (rawUsername) {
+		try {
+			decodedUsername = decodeURIComponent(rawUsername);
+		} catch {}
+	}
 
 	return {
 		date: publishDate && uploadDate && publishDate !== uploadDate ? `${publishDate} (${uploadDate})` : publishDate || uploadDate || "—",
@@ -934,11 +940,7 @@ const metadata = computed(() => {
 		sec: formatMetric(videoDetails.value.lengthSeconds || microformat.value.lengthSeconds),
 		subscriberCount: formatMetric(subscriberCount.value),
 		channelId: videoDetails.value.channelId || microformat.value.externalChannelId || "—",
-		username:
-			(ownerUsername && decodeURIComponent(ownerUsername)) ||
-			microformat.value.ownerChannelName ||
-			videoDetails.value.author ||
-			"—",
+		username: decodedUsername || microformat.value.ownerChannelName || videoDetails.value.author || "—",
 		countries: availableCountryCodes.value ? `${supportedRegionCount.value} / ${allRegionCodes.value.length}` : "—",
 		captions: captionTracks.value.length ? `${captionTracks.value.length} / ${translationLanguages.value.length}` : "—",
 		codecs: videoCodecs.length ? videoCodecs.join(" / ") : "—",
