@@ -268,11 +268,10 @@ export default {
 
 					data.events.push(...extraEvents);
 
-					if ((urlObj.searchParams.get("xoaf") || "5") === "7") {
-						if (data?.wpWinPositions?.[1]?.rcRows === 2) {
-							data.wpWinPositions[1].rcRows = 3;
-						}
+					if (data?.wpWinPositions?.[1]?.rcRows === 2) {
+						data.wpWinPositions[1].rcRows = 3;
 					}
+					
 
 					logger.debug("Timedtext translation completed:", {
 						srcLang,
