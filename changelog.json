@@ -7,6 +7,288 @@
 	},
 	"releases": [
 		{
+			"version": "2.1.0",
+			"date": "2026-11-23",
+			"changes": {
+				"zh-CN": {
+					"added": [
+						{
+							"scope": "键盘快捷键",
+							"text": "新增自定义键盘快捷键功能，支持自由录制单键与组合键，覆盖播放速度、播放控制、音量与增强、画面变换与截图、字幕画质及页面工具等常用操作；支持参数自定义、一键载入推荐预设、按键冲突与原生快捷键重叠提醒、输入区域自动避让以及触发时的画面底部状态提示。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "记忆存储",
+							"text": "修复记忆数据中出现重复频道记录或异常片段时导致读取和写入失败的问题，现会自动合并重复记录、跳过异常片段并在后续写入时整理修复；保存、读取或导入导出记忆失败时会在提示中附带具体错误原因。"
+						}
+					]
+				},
+				"en": {
+					"added": [
+						{
+							"scope": "Keyboard shortcuts",
+							"text": "Added customizable keyboard shortcuts with free recording of single keys and key combinations covering playback speed, playback controls, volume and booster, video transforms and screenshots, subtitles and quality, and page tools. Supports custom parameters, one-click recommended presets, duplicate key and YouTube native shortcut overlap notices, automatic skipping in text inputs, and a bottom-center on-screen status indicator when triggered."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Memory storage",
+							"text": "Fixed an issue where duplicate channel records or malformed fragments in memory data caused reading and writing to fail; duplicate entries are now automatically merged, malformed fragments are skipped, and storage is repaired on subsequent writes. Error notices for failed memory reads, saves, imports, or exports now include specific error details."
+						}
+					]
+				},
+				"ja": {
+					"added": [
+						{
+							"scope": "キーボードショートカット",
+							"text": "カスタムキーボードショートカット機能を追加しました。単一キーや組み合わせキーを自由に登録でき、再生速度、再生操作、音量・音量ブースター、映像変換・スクリーンショット、字幕・画質、ページツールなどの操作に対応します。パラメータ調整、おすすめプリセットのワンクリック適用、重複キーや YouTube 標準ショートカットとの競合通知、入力欄での自動回避、実行時の画面下部ステータス表示に対応しています。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "記憶ストレージ",
+							"text": "記憶データ内に重複したチャンネル記録や破損した断片がある場合に読み書きが失敗する問題を修正し、重複記録の自動統合、異常断片のスキップ、次回書き込み時の自動修復を行うようにしました。記憶データの保存・読み込み・インポート・エクスポートに失敗した際は、エラー通知に具体的な原因を表示します。"
+						}
+					]
+				}
+			}
+		},
+		{
+			"version": "2.0.4",
+			"date": "2026-11-21",
+			"changes": {
+				"zh-CN": {
+					"updated": [
+						{
+							"scope": "记忆存储",
+							"text": "优化播放速度、字幕状态和单视频字幕语言记忆的读写稳定性，减少多标签页操作冲突；拖动倍速滑块或滚轮调速改为松手或停顿后保存，自动恢复通用倍速不再覆盖分频道记忆，保存失败时会在页面右下角显示错误提示。"
+						},
+						{
+							"scope": "设置备份",
+							"text": "导出记忆失败时在弹窗中显示错误提示并禁止复制；导入前统一校验配置、记忆数据与云同步容量限制，异常时直接提示而不影响现有设置。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "直播聊天",
+							"text": "修复部分场景下 YouTube 直播聊天控件异常的问题。"
+						},
+						{
+							"scope": "页内全屏",
+							"text": "修复按 Esc 键无法退出页内全屏的问题。"
+						},
+						{
+							"scope": "自动切换画质",
+							"text": "修复关闭自动切换视频画质开关后，部分情况下仍会触发画质切换的问题。"
+						},
+						{
+							"scope": "播放器功能按钮",
+							"text": "修复关闭旋转视频或镜像视频开关后，画面未自动恢复正常方向或取消镜像的问题。"
+						}
+					]
+				},
+				"en": {
+					"updated": [
+						{
+							"scope": "Memory storage",
+							"text": "Improved read/write stability for playback speed, subtitle state, and per-video subtitle language memory to reduce conflicts across multiple tabs. Dragging the speed slider or adjusting speed with the scroll wheel now saves after releasing or pausing, restoring global speed no longer overwrites per-channel memory, and an error notice appears at the bottom-right corner of the page if saving fails."
+						},
+						{
+							"scope": "Settings backup",
+							"text": "Displays an error message in the modal and disables copying if exporting memory fails. Validates settings, memory data, and cloud sync storage limits before importing, reporting errors directly without affecting existing settings."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Live chat",
+							"text": "Fixed an issue where YouTube live chat controls malfunctioned in certain scenarios."
+						},
+						{
+							"scope": "In-page fullscreen",
+							"text": "Fixed an issue where pressing Esc did not exit in-page fullscreen."
+						},
+						{
+							"scope": "Automatic video quality",
+							"text": "Fixed an issue where video quality still switched in some cases when automatic video quality switching was disabled."
+						},
+						{
+							"scope": "Player function buttons",
+							"text": "Fixed an issue where turning off Rotate Video or Mirror Video did not automatically reset video orientation or mirroring."
+						}
+					]
+				},
+				"ja": {
+					"updated": [
+						{
+							"scope": "記憶ストレージ",
+							"text": "再生速度、字幕状態、動画別字幕言語の記憶における読み書きの安定性を改善し、複数タブ操作時の競合を軽減しました。倍速スライダーのドラッグやホイール操作による速度変更は操作完了後や停止後に保存されるようになり、共通の再生速度を自動復元してもチャンネル別の記憶を上書きしません。保存に失敗した場合はページ右下にエラー通知を表示します。"
+						},
+						{
+							"scope": "設定のバックアップ",
+							"text": "記憶データのエクスポートに失敗した際、ダイアログ内にエラーを表示してコピーを無効化するようにしました。インポート前に設定、記憶データ、クラウド同期の容量制限をまとめて検証し、異常時は既存設定に影響を与えずにエラーを表示します。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "ライブチャット",
+							"text": "一部の状況で YouTube ライブチャットの操作部品が正常に動作しない問題を修正しました。"
+						},
+						{
+							"scope": "ページ内全画面",
+							"text": "Esc キーでページ内全画面を終了できない問題を修正しました。"
+						},
+						{
+							"scope": "動画画質の自動切り替え",
+							"text": "動画画質の自動切り替えを無効にしている場合でも、一部の状況で画質が切り替わる問題を修正しました。"
+						},
+						{
+							"scope": "プレーヤー機能ボタン",
+							"text": "動画回転または動画ミラーのスイッチを無効にした際、映像の向きや反転が自動的に元に戻らない問題を修正しました。"
+						}
+					]
+				}
+			}
+		},
+		{
+			"version": "2.0.3",
+			"date": "2026-10-14",
+			"changes": {
+				"zh-CN": {
+					"updated": [
+						{
+							"scope": "设置界面",
+							"text": "再次优化了卡片样式。"
+						},
+						{
+							"scope": "迷你播放器",
+							"text": "支持拖动画面移动位置、拖动四角按比例调整大小。"
+						}
+					],
+					"added": [
+						{
+							"scope": "字幕优先语言",
+							"text": "可以选择字幕优先使用哪些语言。"
+						},
+						{
+							"scope": "字幕语言记忆",
+							"text": "可单独保存每个视频手动选择的字幕语言。"
+						},
+						{
+							"scope": "评论屏蔽",
+							"text": "可将 @用户名 添加到屏蔽列表，在屏蔽列表内的用户的评论将被自动隐藏。"
+						},
+						{
+							"scope": "设置备份",
+							"text": "导入导出设置时，可同时备份和恢复云同步记忆与本地单视频字幕语言记忆。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "字幕状态记忆",
+							"text": "修复通过 C 键或播放器设置切换字幕时状态未被记住的问题，通用记忆和分频道记忆可独立生效，自动恢复不再覆盖手动操作。"
+						},
+						{
+							"scope": "迷你播放器",
+							"text": "修复悬浮时控制栏一直显示、小尺寸播放器隐藏字幕的问题，恢复控制栏自动显隐。"
+						},
+						{
+							"scope": "播放器界面",
+							"text": "修复部分情况下视频下方进度条停止更新、悬浮视频时间一直显示 `00:00` 的问题。"
+						}
+					]
+				},
+				"en": {
+					"updated": [
+						{
+							"scope": "Settings UI",
+							"text": "Further refined the card styling."
+						},
+						{
+							"scope": "Mini player",
+							"text": "Drag the video to move it, or drag any of the four corners to resize it proportionally."
+						}
+					],
+					"added": [
+						{
+							"scope": "Subtitle language priorities",
+							"text": "Choose which languages to prioritize for subtitles."
+						},
+						{
+							"scope": "Subtitle language memory",
+							"text": "Save the manually selected subtitle language separately for each video."
+						},
+						{
+							"scope": "Comment blocking",
+							"text": "Add @usernames to the block list to automatically hide comments from those users."
+						},
+						{
+							"scope": "Settings backup",
+							"text": "Settings import and export can now back up and restore both cloud-synced memory and local per-video subtitle language memory."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Subtitle state memory",
+							"text": "Fixed subtitle state changes made with the C key or player settings not being remembered. Global and per-channel memory can work independently, and automatic restoration no longer overrides manual actions."
+						},
+						{
+							"scope": "Mini player",
+							"text": "Fixed controls staying visible while floating and subtitles being hidden at smaller player sizes, and restored automatic control visibility."
+						},
+						{
+							"scope": "Player UI",
+							"text": "Fixed the progress bar below the video stopping updates and the floating video time remaining at `00:00` in certain situations."
+						}
+					]
+				},
+				"ja": {
+					"updated": [
+						{
+							"scope": "設定画面",
+							"text": "カードのスタイルをさらに改善しました。"
+						},
+						{
+							"scope": "ミニプレーヤー",
+							"text": "動画画面のドラッグによる移動と、四隅のドラッグによる縦横比を保ったサイズ変更に対応しました。"
+						}
+					],
+					"added": [
+						{
+							"scope": "字幕の優先言語",
+							"text": "字幕で優先する言語を選択できます。"
+						},
+						{
+							"scope": "字幕言語の記憶",
+							"text": "手動で選択した字幕言語を動画ごとに個別に保存できます。"
+						},
+						{
+							"scope": "コメントの非表示",
+							"text": "@ユーザー名をブロックリストに追加すると、そのユーザーのコメントが自動的に非表示になります。"
+						},
+						{
+							"scope": "設定のバックアップ",
+							"text": "設定のインポートとエクスポートで、クラウド同期の記憶とローカルの動画別字幕言語の記憶を一緒にバックアップ、復元できるようになりました。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "字幕状態の記憶",
+							"text": "C キーやプレーヤー設定による字幕状態の変更が記憶されない問題を修正しました。共通の記憶とチャンネル別の記憶が独立して動作し、自動復元が手動操作を上書きしないようにしました。"
+						},
+						{
+							"scope": "ミニプレーヤー",
+							"text": "フローティング再生中に操作バーが表示されたままになる問題と、小さいプレーヤーで字幕が非表示になる問題を修正し、操作バーの自動表示と非表示を復元しました。"
+						},
+						{
+							"scope": "プレーヤー表示",
+							"text": "特定の状況で動画下部の進捗バーが更新されず、フローティング動画時間表示が `00:00` のままになる問題を修正しました。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"version": "2.0.2",
 			"date": "2026-09-21",
 			"changes": {

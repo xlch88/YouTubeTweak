@@ -1,3 +1,5 @@
+import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
+
 enum VideoQuality {
 	highres = "8K (4320p)",
 	hd2160 = "4K (2160p)",
@@ -10,7 +12,7 @@ enum VideoQuality {
 	tiny = "144p",
 }
 
-type MiniPlayerSize = "360x203" | "420x236" | "480x270" | "560x315" | "640x360" | "720x405";
+type MiniPlayerSize = `${number}x${number}`;
 type MiniPlayerPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 export type PlayerHideButtonMode = "auto" | "hide" | "show";
 export type PlayerButtonCollapseMode = "never" | "always" | "auto";
@@ -44,7 +46,7 @@ export type Config = {
 	"player.miniPlayer.enable": boolean;
 	"player.miniPlayer.size": MiniPlayerSize;
 	"player.miniPlayer.position": MiniPlayerPosition;
-	"player.miniPlayer.offset": number;
+	"player.miniPlayer.offset": number | { x: number; y: number };
 	"player.miniPlayer.triggerOffset": number;
 	"player.settings.maxVolume": boolean;
 	"player.settings.lockQuality": boolean;
@@ -54,6 +56,8 @@ export type Config = {
 	"player.settings.keepMusicVideosAtNormalSpeed": boolean;
 	"player.settings.saveSubtitleStatus": boolean;
 	"player.settings.saveSubtitleStatusByChannel": boolean;
+	"player.settings.saveSubtitleLanguageByVideo": boolean;
+	"player.settings.subtitleLanguages": string[];
 	"player.settings.nonStop": boolean;
 	"player.settings.volumeBooster": boolean;
 	"player.settings.volumeBoosterMultiplier": number;
@@ -64,6 +68,7 @@ export type Config = {
 	"player.ui.enableVideoZoom": boolean;
 
 	"comment.nickname": boolean;
+	"comment.blockedUsers": string;
 	"comment.autoShowMore": boolean;
 	"comment.autoTranslate": boolean;
 	"comment.showManualTranslateButtonForSkippedLanguages": boolean;
@@ -93,6 +98,8 @@ export type Config = {
 	"rollback.playerUI": boolean;
 	"other.customCss.enable": boolean;
 	"other.customCss.value": string;
+	"other.shortcuts.enable": boolean;
+	"other.shortcuts.items": KeyboardShortcutItem[];
 
 	"yttweak.enableChromeApiStatusChecker": boolean;
 	"yttweak.disableUpdateNotice": boolean;
@@ -135,6 +142,8 @@ const config: Config = {
 	"player.settings.keepMusicVideosAtNormalSpeed": false,
 	"player.settings.saveSubtitleStatus": true,
 	"player.settings.saveSubtitleStatusByChannel": true,
+	"player.settings.saveSubtitleLanguageByVideo": false,
+	"player.settings.subtitleLanguages": [],
 	"player.settings.nonStop": true,
 	"player.settings.volumeBooster": false,
 	"player.settings.volumeBoosterMultiplier": 2,
@@ -145,6 +154,7 @@ const config: Config = {
 	"player.ui.enableVideoZoom": true,
 
 	"comment.nickname": true,
+	"comment.blockedUsers": "",
 	"comment.autoShowMore": true,
 	"comment.autoTranslate": true,
 	"comment.showManualTranslateButtonForSkippedLanguages": true,
@@ -174,6 +184,8 @@ const config: Config = {
 	"rollback.playerUI": false,
 	"other.customCss.enable": false,
 	"other.customCss.value": "",
+	"other.shortcuts.enable": true,
+	"other.shortcuts.items": [],
 
 	"yttweak.enableChromeApiStatusChecker": true,
 	"yttweak.disableUpdateNotice": false,
@@ -181,6 +193,35 @@ const config: Config = {
 
 export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unknown>) {
 	const normalizedConfig = { ...rawConfig } as Record<string, unknown>;
+	if ("player.miniPlayer.offset" in normalizedConfig) {
+		const offset = normalizedConfig["player.miniPlayer.offset"];
+		if (typeof offset === "number" && Number.isFinite(offset)) {
+			normalizedConfig["player.miniPlayer.offset"] = Math.max(0, Math.min(96, offset));
+		} else if (offset && typeof offset === "object" && "x" in offset && "y" in offset) {
+			normalizedConfig["player.miniPlayer.offset"] = {
+				x: typeof offset.x === "number" && Number.isFinite(offset.x) ? Math.max(0, Math.round(offset.x)) : 16,
+				y: typeof offset.y === "number" && Number.isFinite(offset.y) ? Math.max(0, Math.round(offset.y)) : 16,
+			};
+		} else {
+			normalizedConfig["player.miniPlayer.offset"] = 16;
+		}
+	}
+	if ("player.settings.subtitleLanguages" in normalizedConfig) {
+		const languages = normalizedConfig["player.settings.subtitleLanguages"];
+		normalizedConfig["player.settings.subtitleLanguages"] = Array.isArray(languages)
+			? [
+					...new Set(
+						languages.filter(
+							(language): language is string =>
+								typeof language === "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*(?::asr)?$/i.test(language),
+						),
+					),
+				]
+			: [];
+	}
+	if ("comment.blockedUsers" in normalizedConfig && typeof normalizedConfig["comment.blockedUsers"] !== "string") {
+		normalizedConfig["comment.blockedUsers"] = "";
+	}
 	for (const key of [
 		"player.ui.hideButton.autoplay",
 		"player.ui.hideButton.subtitles",
@@ -199,6 +240,12 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	}
 	if (typeof normalizedConfig["other.customCss.value"] !== "string") {
 		normalizedConfig["other.customCss.value"] = "";
+	}
+	if ("other.shortcuts.enable" in normalizedConfig && typeof normalizedConfig["other.shortcuts.enable"] !== "boolean") {
+		normalizedConfig["other.shortcuts.enable"] = true;
+	}
+	if ("other.shortcuts.items" in normalizedConfig) {
+		normalizedConfig["other.shortcuts.items"] = normalizeShortcutItems(normalizedConfig["other.shortcuts.items"]);
 	}
 	if (typeof normalizedConfig["other.logoCountryCode"] !== "string") {
 		normalizedConfig["other.logoCountryCode"] = "";

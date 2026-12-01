@@ -82,6 +82,13 @@ function setInPageFullscreen(active: boolean) {
 	});
 }
 
+export function toggleInPageFullscreen() {
+	if (!isWatchPage()) return null;
+	const nextState = !document.body.classList.contains(BODY_ACTIVE_CLASS);
+	setInPageFullscreen(nextState);
+	return nextState;
+}
+
 function mountInPageFullscreenButton() {
 	const fullscreenButton = videoPlayer.player?.querySelector<HTMLButtonElement>(".ytp-right-controls .ytp-fullscreen-button");
 	const fullscreenIcon = fullscreenButton?.querySelector<SVGElement>("svg");
@@ -120,6 +127,11 @@ function syncButtonVisibility() {
 export default {
 	"player.ui.inPageFullscreen": {
 		setup() {
+			window.addEventListener("keydown", (event) => {
+				if (event.key === "Escape" && document.body.classList.contains(BODY_ACTIVE_CLASS)) {
+					setInPageFullscreen(false);
+				}
+			});
 			window.addEventListener("yt-navigate-start", () => {
 				cancelPendingLayoutRefresh();
 				document.body.classList.remove(BODY_ACTIVE_CLASS);

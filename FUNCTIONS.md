@@ -76,16 +76,18 @@ Configurable options:
 
 Notes:
 
-- When both global memory and per-channel memory are enabled, per-channel memory has priority.
+- When both global memory and per-channel memory are enabled, per-channel memory has priority; restoring global memory does not automatically overwrite the current channel's per-channel memory.
 - Speeds set through YouTube's own menu or keyboard shortcuts are not saved in this memory.
+- Dragging the speed slider saves the speed when you release the mouse; adjusting with the mouse wheel saves after a short pause or when leaving the page.
 - Restoring either global or per-channel speed memory requires the extension to identify the channel that owns the current video.
 - Memory data can be exported together with settings from the general settings.
+- If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
 
 <a name="player-speed-button-music"></a>
 
 ### Start Music Videos at 1×
 
-Default: `Off` | Version: v2.0.0 (2026-09-14)
+Default: `Off` | Version: `v2.0.0 (2026-09-14)`
 
 When a video loads and YouTube identifies its category as music, this option starts playback at 1× instead of restoring a saved global or channel speed. It also works when speed memory is turned off.
 
@@ -115,7 +117,7 @@ Configurable options:
 
 - Show speed buttons/speed slider: controls whether the extension's speed entry is shown in the player.
 - Enabled buttons: select the highlighted speed choices you want to show: 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x, 2.25x, 2.5x, 2.75x, 3x, 5x, or 10x.
-- Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space.
+- Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically.
 - Enable speed slider: after enabling this, you can hold and drag left or right on the speed area to adjust speed continuously.
 - Mouse wheel step: wheel speed adjustment can follow the enabled speed buttons, or use 0.0625, 0.125, 0.25, 0.5, 1, or a custom step.
 
@@ -207,15 +209,59 @@ Configurable options:
 
 Notes:
 
-- Automatic subtitle state restoration requires both "Remember subtitle enabled state" and "Remember subtitle enabled state separately for each channel" to be enabled.
+- Global and per-channel memory can be enabled independently. When both are enabled, the current channel's memory takes priority, with global memory used as a fallback.
+- Clicking the player's subtitle button, turning subtitles on or off in the player settings, or successfully toggling subtitles with YouTube's C key records the new state. Automatic restoration does not overwrite remembered manual choices.
 - If a video has no subtitles, the extension cannot force-generate YouTube subtitles.
 - Per-channel memory requires the extension to identify the channel that owns the current video.
+- If saving memory fails (for example, because browser sync storage capacity or write limits were reached), a dismissible error notice appears at the bottom-right corner of the YouTube page; if this persists, export your settings as a backup first.
+
+<a name="player-subtitle-save-language"></a>
+
+### Remember the Manually Selected Subtitle Language for Each Video
+
+Default: `Off` | Version: `v2.0.3 (2026-10-14)`
+
+When enabled, manually clicking YouTube's player settings and selecting a different subtitle language on a normal video watch page saves that choice for the video. This is useful when you revisit a video and want to keep using particular subtitles without affecting other videos.
+
+Notes:
+
+- Only manual subtitle changes in the player settings menu are recorded, not automatic selections or restorations made by the extension. Simply turning subtitles on or off does not save a language.
+- Authored and auto-generated subtitles are distinguished. If you manually choose YouTube's auto-translate option, the target language is also remembered.
+- On your next visit, the language is restored only if subtitles are already on. Restoring a language will not turn subtitles on; their on/off state remains controlled by YouTube and "Remember subtitle on/off status".
+- The video's remembered language takes priority over "Preferred subtitle languages" below. If the original subtitles or translation target are no longer available, the priority list is tried instead.
+- These per-video memories are stored only in the extension's local storage in the current browser, without browser cloud sync. To migrate them, check "Also export memory" when exporting settings.
+- Turning this option off stops recording and restoring languages but does not delete existing memories.
+- If saving memory fails, a dismissible error notice appears at the bottom-right corner of the YouTube page.
+
+<a name="player-subtitle-priority"></a>
+
+### Preferred Subtitle Languages
+
+Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
+
+Set the order in which subtitle languages are selected on normal video watch pages. For example, after adding Chinese, English, and Japanese in that order, the extension first looks for Chinese subtitles, then English if Chinese is unavailable, and finally Japanese.
+
+Configurable options:
+
+- Add language: choose a language from the drop-down list. Names are displayed as "name in the current interface language (native name)", for example, "English (English)". Base languages and their regional variants appear in the same group.
+- Subtitle type: each language offers separate choices for authored subtitles and subtitles marked "Auto-generated". Both can be added and ordered independently. "Auto-generated" means subtitles recognized from speech by YouTube, not subtitles translated from another language.
+- Priority order: drag the handle on the left of an entry (or press the Up/Down arrow keys while it is focused), or click the move-up and move-down buttons. Entries higher in the list take priority.
+- Remove language: click the remove button on the right of an entry to stop automatically selecting it.
+
+Notes:
+
+- Candidate languages come from the extension's built-in language list, not the current video's subtitles. Adding a language does not mean that the video provides it.
+- Selecting a base language tries that language and its regional variants; selecting a specific variant narrows the match. Authored and auto-generated subtitles are not interchangeable and must be added separately.
+- Languages are selected only when subtitles are on. This does not change the subtitle on/off state or automatically enable YouTube auto-translate.
+- If the current video has a usable remembered manual language choice, that memory is restored first. The priority list is used only when no usable memory exists.
+- If no subtitles match, YouTube's existing selection is retained. After you manually change subtitles in the current video, the extension will not override the choice with the priority list.
+- This feature selects subtitle languages independently of the subtitle translation toggle in the "Translation" category.
 
 <a name="player-function-buttons"></a>
 
 ## Function Buttons
 
-The rotate, mirror, screenshot, and in-page fullscreen buttons can be enabled independently. For the function button group, choose never collapse, always collapse, or automatic collapsing when the player control bar runs out of space. Automatic collapsing is the default; the separate in-page fullscreen button is not part of this group.
+The rotate, mirror, screenshot, and in-page fullscreen buttons can be enabled independently. For the function button group (which also includes the volume booster button), choose never collapse, always collapse, or automatic collapsing when the player control bar runs out of space. Automatic collapsing is the default; when collapsed, only the first visible button is shown, and hovering over the button group expands the rest. The separate in-page fullscreen button is not part of this group.
 
 <a name="player-function-buttons-rotate"></a>
 
@@ -234,6 +280,7 @@ Notes:
 
 - Rotation only affects the display effect on the current page and does not modify the video itself.
 - When rotated by 90 or 270 degrees, the extension will try to scale the image to fit the player area.
+- Turning this toggle off automatically resets the rotation angle to 0 degrees and restores the normal video orientation.
 
 <a name="player-function-buttons-mirror"></a>
 
@@ -252,6 +299,7 @@ Notes:
 
 - Mirroring only affects the display effect and does not change the video file.
 - Mirroring can be used together with rotation.
+- Turning this toggle off automatically cancels the current horizontal flip and restores the normal video image.
 
 <a name="player-function-buttons-screenshot"></a>
 
@@ -281,13 +329,13 @@ Notes:
 
 ### In-Page Fullscreen Button
 
-Default: `Off` | Version: v2.0.0 (2026-09-14)
+Default: `Off` | Version: `v2.0.0 (2026-09-14)`
 
-Shows an additional button beside YouTube's fullscreen button on normal video watch pages. Click it to fill the browser page with the video while keeping the browser tabs and toolbar available; click it again to leave this view.
+Shows an additional button beside YouTube's fullscreen button on normal video watch pages. Click it to fill the browser page with the video while keeping the browser tabs and toolbar available; click the button again or press Esc to leave this view.
 
-This is useful when you want a larger video without entering system fullscreen. Changing pages or turning off this setting exits in-page fullscreen.
+This is useful when you want a larger video without entering system fullscreen. Changing pages or turning off this setting also exits in-page fullscreen.
 
-Entering in-page fullscreen also switches to theater mode. Clicking the button again or turning off the setting returns to the normal layout, even if theater mode was already active before entering; the previous theater mode is not retained.
+Entering in-page fullscreen also switches to theater mode. Pressing Esc, clicking the button again, or turning off the setting returns to the normal layout, even if theater mode was already active before entering; the previous theater mode is not retained.
 
 <a name="player-button-display"></a>
 
@@ -354,12 +402,14 @@ Usage:
 - Move the mouse to the middle area of the video image and scroll up to zoom in.
 - After zooming in, scroll down to zoom out until the original size is restored.
 - After zooming in, hold the left mouse button and drag to move the image.
+- In the scrolling mini player, dragging moves the entire floating player instead of panning the zoomed image.
 
 Notes:
 
 - The maximum zoom is 4x.
 - Video zoom will not trigger when the mouse is over player buttons, the control bar, links, input boxes, or similar areas.
 - When the video is at its original size, only the area in the center of the video where the zoom hint appears captures the mouse wheel; the rest of the page can still scroll normally.
+- Turning this toggle off or switching videos automatically restores the original video size.
 - This feature only affects the current video image and does not change the video source file.
 
 <a name="player-mini-player"></a>
@@ -382,19 +432,27 @@ Suitable use cases:
 
 Configurable options:
 
-- Size: you can select 360×203, 420×236, 480×270, 560×315, 640×360, or 720×405.
+- Size: you can select 360×203, 420×236, 480×270, 560×315, 640×360, or 720×405. Custom dimensions set by dragging also appear here.
 - Position: you can select bottom-right, bottom-center, bottom-left, top-right, top-center, or top-left.
-- Screen margin: sets the distance between the mini player and the screen edge.
-- Activate after scrolling past the player: sets how many pixels away from the original player before entering mini player mode.
+- Screen margin: set horizontal X and vertical Y distances separately, in pixels, measured from the edges of the page's visible area at the selected corner. Centered positions remain horizontally centered.
+- Activate after scrolling past the player: set how many pixels past the original player to scroll before entering mini player mode, from 0 to 400 pixels.
+
+Dragging:
+
+- Hold and drag an unobstructed area of the video to move the entire mini player. Player buttons, menus, and the control bar retain their own interactions.
+- Drag any of the four corners to resize while preserving the video's aspect ratio. The size is limited by the page's visible area, with a minimum width of 260 pixels when enough space is available.
+- When you release the mouse, the corner is selected according to whether the player's center is in the top-left, top-right, bottom-left, or bottom-right region of the page's visible area, and the X and Y margins are saved. Resizing also saves the dimensions.
+- Dragging only previews changes; settings are saved on release. Press Esc to cancel the current drag and restore the previous layout.
 
 Notes:
 
 - This feature only takes effect on normal video watch pages.
-- It will not enter mini player mode during full-screen playback or picture-in-picture playback.
+- It will not stay in floating mini player mode during full-screen playback, picture-in-picture playback, or after the video has ended.
 - The mini player has a close button. After clicking it, floating will be disabled for the current scroll; when you scroll back near the player or switch videos, triggering will be allowed again.
 - When the screen is too small, the actual display size is automatically reduced to avoid exceeding the screen.
-- While floating, the extension's speed buttons, function button group, and corner video time are hidden.
-- When the actual display width is below 520 pixels, subtitles and some native control buttons are also hidden; this includes the 480×270 and smaller presets. To view subtitles during floating playback, choose a larger size and ensure the screen can accommodate sufficient display width.
+- While floating, the extension's speed buttons, function button group, and corner video time, as well as YouTube's native progress bar, ad overlays, and end-screen recommendations, are hidden. If "Progress Bar Below the Video" is enabled, a compact progress bar still appears at the bottom of the mini player.
+- When the actual display width is below 520 pixels, right-side native control buttons are hidden; below 420 pixels, only the play and mute buttons remain on the left, while subtitles remain visible. The control bar follows YouTube's automatic visibility behavior instead of staying visible while floating.
+- Subtitles scale down with the player while retaining a readable font size of at least approximately 14 pixels, and long content wraps. Leaving mini player mode restores the original subtitle display without changing YouTube's subtitle font-size preference.
 
 <a name="player-ui"></a>
 
@@ -470,7 +528,7 @@ Notes:
 
 ### Real-Time Network Speed
 
-Default: `Bottom-right of the video and control bar; fixed MB/s; page traffic total off` | Version: v2.0.0 (2026-09-14)
+Default: `Bottom-right of the video and control bar; fixed MB/s; page traffic total off` | Version: `v2.0.0 (2026-09-14)`
 
 Shows the current player transfer speed so you can tell when the video is loading data. These settings are under Player → UI.
 
@@ -683,7 +741,8 @@ Translation mode descriptions:
 
 Notes:
 
-- This feature requires the video itself to have available subtitles.
+- This feature requires the video itself to have available subtitles, and supports regular subtitles, auto-generated subtitles, and styled/positioned subtitles.
+- Subtitles whose language matches "Translation Target Language" or belongs to "Always Never Translate Languages" are automatically skipped.
 - After enabling or disabling subtitle translation, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 - If subtitle content is too long or the translation service fails, the extension keeps the original subtitles.
 - Subtitle translation is a feature that adjusts page loading content. If the page behaves abnormally, you can first disable this feature for troubleshooting.
@@ -725,7 +784,7 @@ Notes:
 
 ### Show a Manual Translation Button for Comments That Do Not Need Automatic Translation
 
-Default: `On` | Version: `v1.2.1 (2026-07-21)`
+Default: `On` | Version: `v1.2.2 (2026-07-25)`
 
 When enabled, a manual translation button appears beside a comment if its language is in "Always never translate languages", differs from the translation target language, and the translation service returns a translation different from the original. The translation appears only after you click the button.
 
@@ -736,6 +795,7 @@ Notes:
 - This feature depends on "Translate comment content" being enabled.
 - Comments in the target language do not show this button. Blank comments and comments containing only numbers or punctuation are skipped, and the button is also absent when the translation is identical to the original.
 - When disabled, excluded comments show neither an automatic translation nor the manual translation button; comments that need normal translation continue to be translated automatically.
+- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="translate-comment-line-by-line"></a>
 
@@ -754,6 +814,7 @@ Notes:
 
 - This feature depends on "Translate comment content" being enabled.
 - Line-by-line display is only obvious when the comment itself contains line breaks; normal single-line comments still show translation in the normal way.
+- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 
 <a name="other"></a>
 
@@ -809,7 +870,7 @@ Suitable use cases:
 
 Notes:
 
-- After enabling or disabling this, you may need to refresh the YouTube page.
+- After enabling or disabling this feature, the page prompts you to reload; you can choose to refresh the current page or all YouTube pages.
 - This feature needs to access the commenter's channel page to read the name, so loading speed depends on the network and YouTube page response.
 - If channel information cannot be read, comment display stays unchanged from YouTube's original display.
 
@@ -830,6 +891,22 @@ Notes:
 
 - This feature mainly affects the comment area.
 - After enabling this, long comments are expanded by default, and the manual collapse entry is hidden.
+
+<a name="other-comment-blocked-users"></a>
+
+### Hide Comments from Selected Users
+
+Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
+
+Enter accounts you do not want to see in the "Hidden commenters" text box to hide their comments in YouTube comment sections. This is useful for reducing disruptions from particular accounts.
+
+Usage and limitations:
+
+- Enter one account handle starting with @ per line, such as @example. Use the handle, not a display name or channel URL.
+- Matching is case-insensitive. Leading and trailing spaces and blank lines are ignored; entries without a leading @ or containing whitespace have no effect.
+- Hiding a top-level comment also hides its replies. Hiding a reply's author hides only the corresponding reply.
+- Both existing and subsequently loaded comments are processed. Removing an account from the list also restores its affected comments that are already loaded.
+- This only affects YouTube comments whose authors can be identified in the current browser. It does not block accounts, report users, or delete comments on your YouTube account, and does not filter video recommendations or live chat.
 
 <a name="other-anti-ad"></a>
 
@@ -1014,6 +1091,57 @@ Notes:
 - This option can be used independently and does not depend on "Disguise Premium Logo"; both can also take effect at the same time.
 - If YouTube changes its page layout, this label may temporarily be unavailable.
 
+<a name="other-shortcuts"></a>
+
+## Keyboard Shortcuts
+
+<a name="other-shortcuts-custom"></a>
+
+### Custom Keyboard Shortcuts
+
+Default: `On; empty list` | Version: `v2.1.0 (2026-11-23)`
+
+When enabled, you can use custom single keys or key combinations on YouTube pages to quickly control playback, volume, visual transforms, subtitles and quality, and common page actions. Triggering a shortcut briefly displays a status indicator centered at the bottom of the screen.
+
+Suitable use cases:
+
+- You want convenient keys to adjust playback speed, hold for temporary speed boost, or seek forward and backward by custom seconds.
+- You do not want to crowd the player control bar with buttons, yet still want quick keyboard access to screenshots, mirroring, rotation, zooming, or in-page fullscreen.
+- You want to copy a video link with the current timestamp, open the full-resolution thumbnail, or jump between the comments section and the top of the page with a single key.
+
+Configurable options:
+
+- Enable custom keyboard shortcuts: master switch controlling whether all configured shortcuts are active.
+- Add shortcut: opens the editor modal where you click the recording area and press a single key or combination (supports `Ctrl`, `Alt`, `Shift`, `Meta` combined with another key), search or filter by category to choose an action, and configure optional parameters:
+  - Speed step: set a custom step value (0.05× to 5×), or select "Follow speed buttons" to step through your currently enabled speed button presets.
+  - Target speed: supports 0.1× to 16× with quick preset values.
+  - Seek seconds: supports 1 to 3600 seconds with quick options such as 5s, 15s, 30s, and 85s.
+  - Volume value: adjust in steps (1% to 100%) or set directly to a specific volume (0% to 100%).
+  - Target quality: set to Auto or a specific resolution from 144p to 8K.
+- Presets: three built-in preset packs that can be imported with one click (keys that already exist in your list are skipped automatically without overwriting existing bindings):
+  - Speed controls: `D` speed up (+0.25×), `S` slow down (-0.25×), `R` toggle 1×, `A` toggle 2×.
+  - View tools: `W` toggle in-page fullscreen, `P` toggle picture-in-picture, `Shift + S` take video screenshot, `Shift + M` toggle horizontal mirror.
+  - Seek & loop: `[` seek backward 5 seconds, `]` seek forward 85 seconds, `Shift + L` toggle video loop.
+- List management: click the icon on the left of each item to enable or disable it individually, click a row to edit its settings, click the key badge on the right to re-record the key directly, delete individual items, or clear all items with two-step confirmation at the bottom of the list.
+
+Supported action categories:
+
+- Playback speed: speed up, slow down, toggle target speed (press again to return to the previous speed), set fixed playback speed, and hold for temporary speed (automatically restores the original speed when you release the key, switch tabs, or leave the window).
+- Playback controls: play / pause, seek forward, seek backward, next frame, previous frame (automatically pauses when stepping frames), restart video, toggle video loop, jump to live edge, previous video, and next video.
+- Volume & booster: mute / unmute, volume up, volume down, set volume, toggle volume booster, increase volume boost, and decrease volume boost.
+- View & tools: toggle in-page fullscreen, toggle fullscreen, toggle theater mode, toggle picture-in-picture, toggle mini player (exits the extension's scrolling mini player first if active), rotate 90° clockwise, rotate 90° counterclockwise, toggle horizontal mirror, zoom in, zoom out, reset video zoom, reset all video transforms, take video screenshot, and hide / show player controls.
+- Subtitles & quality: toggle subtitles, cycle subtitle language, set video quality, increase video quality, and decrease video quality.
+- Page & tools: copy video URL at current time, copy video URL, scroll to comments / back to top, and open full-resolution thumbnail in a new tab.
+
+Notes:
+
+- Custom shortcuts are automatically skipped while typing in search boxes, comment inputs, or during IME composition, so normal typing is unaffected.
+- Shortcuts invoke each capability directly and do not require turning on the corresponding speed buttons, rotate, mirror, screenshot, video zoom, in-page fullscreen, or volume booster buttons in the player control bar.
+- Press `Esc` while recording to cancel; standalone `Esc` or modifier-only keys cannot be bound as shortcuts.
+- If a recorded key duplicates an existing shortcut or overlaps with a common YouTube built-in shortcut, the editor displays a notice. When multiple enabled shortcuts share the same key, conflicting rows are highlighted in red and the earlier item in the list takes precedence. When overlapping a YouTube built-in shortcut, the custom shortcut takes precedence while enabled.
+- Player-related actions only trigger when an active video player is present on the page. Changes to the master switch or shortcut list take effect immediately without reloading the page.
+- Adjusting playback speed, subtitle state, or subtitle tracks via shortcuts respects your enabled memory settings; "Hold for temporary speed" is temporary only and does not overwrite saved speed memory.
+
 <a name="other-custom-css"></a>
 
 ## Custom CSS
@@ -1057,7 +1185,7 @@ These features show the current video's information, media formats, viewing rest
 
 ### View Video Information
 
-Default: `Read current video information when Insights opens` | Version: v2.0.0 (2026-09-14)
+Default: `Read current video information when Insights opens` | Version: `v2.0.0 (2026-09-14)`
 
 The top of the page shows the video thumbnail, title, channel, and subscriber count. Below it are the view count, like count, video length in seconds, subscriber count, and detailed information, allowing you to quickly check the current video's basic information.
 
@@ -1081,7 +1209,7 @@ If a prompt requires confirmation on the page, return to YouTube and click "I un
 
 ### View Video Formats and Playback Specifications
 
-Default: `Group collapsed; fetch additional media formats when expanded` | Version: v2.0.0 (2026-09-14)
+Default: `Group collapsed; fetch additional media formats when expanded` | Version: `v2.0.0 (2026-09-14)`
 
 Lists the retrieved video resolutions and their formats, ordered from highest to lowest resolution. Multiple formats at the same resolution are combined into an expandable group, while a single format is shown directly, making it easier to compare codecs, frame rates, and bitrates at the same quality.
 
@@ -1108,7 +1236,7 @@ The first time you expand Video Quality or Audio Formats, additional formats are
 
 ### View Audio Specifications
 
-Default: `Group collapsed; fetch additional media formats when expanded` | Version: v2.0.0 (2026-09-14)
+Default: `Group collapsed; fetch additional media formats when expanded` | Version: `v2.0.0 (2026-09-14)`
 
 Lists the retrieved audio formats, ordered from highest to lowest bitrate. Multiple formats using the same codec are combined into an expandable group, while a single format is shown directly, making it easier to compare audio codecs and sound specifications.
 
@@ -1122,7 +1250,7 @@ In addition to the codec, bitrate, media size, and format number, entries may sh
 
 ### View Subtitle Languages and Types
 
-Default: `Shown when subtitle information is available; group collapsed` | Version: v2.0.0 (2026-09-14)
+Default: `Shown when subtitle information is available; group collapsed` | Version: `v2.0.0 (2026-09-14)`
 
 Lists subtitle languages in a compact multi-column layout, with the language code, whether the subtitles are automatically generated from speech, and whether they support YouTube automatic translation, making it easier to check which subtitles the video provides.
 
@@ -1136,7 +1264,7 @@ Lists subtitle languages in a compact multi-column layout, with the language cod
 
 ### View Audio Tracks and the Default Audio Version
 
-Default: `Shown when audio track information is available; group collapsed` | Version: v2.0.0 (2026-09-14)
+Default: `Shown when audio track information is available; group collapsed` | Version: `v2.0.0 (2026-09-14)`
 
 Lists the retrieved audio track names, default track marker, and the codecs and number of formats for each track, making it easier to check whether a video provides different languages or audio versions.
 
@@ -1150,7 +1278,7 @@ If complete track names cannot be retrieved, only a number, the default track, a
 
 ### View Available and Unavailable Regions
 
-Default: `Group and region lists collapsed` | Version: v2.0.0 (2026-09-14)
+Default: `Group and region lists collapsed` | Version: `v2.0.0 (2026-09-14)`
 
 Use this section to check the video's availability in different countries or regions. When regional restrictions apply, "Available regions" and "Unavailable regions" appear side by side within the same panel, separated by a vertical divider, with their respective counts. The two columns can be expanded or collapsed independently; each has a limited height when expanded and uses a vertical scrollbar if there are many entries.
 
@@ -1164,7 +1292,7 @@ The lists show region names and codes. "No restrictions" appears when the video 
 
 ### View Playback Restrictions and Available Capabilities
 
-Default: `Collapsed; expanded or collapsed state remembered` | Version: v2.0.0 (2026-09-14)
+Default: `Collapsed; expanded or collapsed state remembered` | Version: `v2.0.0 (2026-09-14)`
 
 The "Restrictions" panel has a red icon and groups the video's viewing restrictions and available capabilities. A check mark means the item is true, a cross means it is false, and "?" means it has not been confirmed; a loading state appears while information is being read. Colors also distinguish favorable states from restrictions, so a check mark does not necessarily mean there are no restrictions: for example, a check mark for "Age restriction" means an age restriction exists.
 
@@ -1203,7 +1331,7 @@ These markers help explain the information currently available; they do not bypa
 
 ### Select Languages and Query in Batches
 
-Default: `Manual start; language selector collapsed; first 10 remaining languages selected by popularity; up to 10 languages initially; 10 per subsequent batch` | Version: v2.0.0 (2026-09-14)
+Default: `Manual start; language selector collapsed; first 10 remaining languages selected by popularity; up to 10 languages initially; 10 per subsequent batch` | Version: `v2.0.0 (2026-09-14)`
 
 This panel is last on the Insights page and lets you compare the thumbnails, titles, and descriptions YouTube displays in different languages. The selection and loading controls are below the results; queries start only when you click the loading button.
 
@@ -1222,7 +1350,7 @@ Languages are ordered by estimated internet users, with regional variants last. 
 
 ### View Thumbnails, Titles, and Descriptions
 
-Default: `Shown after results are available; descriptions collapsed` | Version: v2.0.0 (2026-09-14)
+Default: `Shown after results are available; descriptions collapsed` | Version: `v2.0.0 (2026-09-14)`
 
 Results have separate "Thumbnails" and "Titles and descriptions" sections. Each groups identical content and lists the languages it includes, making it easier to find content differences between languages.
 
@@ -1234,7 +1362,7 @@ Query progress shows the number of languages checked and the number of grouped v
 
 ### Reuse Local Query Results
 
-Default: `Stored locally in this browser per video; valid for 60 minutes; checked and cleaned when the popup opens` | Version: v2.0.0 (2026-09-14)
+Default: `Stored locally in this browser per video; valid for 60 minutes; checked and cleaned when the popup opens` | Version: `v2.0.0 (2026-09-14)`
 
 Successful query results are cached automatically and can be restored directly when the popup reopens, reducing repeated queries. If the current video has valid cached results when the popup opens, all of its still-valid language results are renewed for the validity period stated above; entries for other videos are not renewed, and expired results are not restored to a valid state.
 
@@ -1256,7 +1384,7 @@ These features are used for the extension's own language, settings, updates, abo
 
 Default: `Always shown` | Version: `v1.0.0 (2025-05-19)`
 
-The General page shows the extension name, version number, build time, and the commit corresponding to the current version. It also provides entries for the project home page, changelog, and issue feedback. The Safari version uses the YouTweak name and corresponding icon, while other versions display YouTube Tweak.
+The General page shows the extension name, version number, build time, and the commit corresponding to the current version. It also provides entries for the project home page, changelog, and issue feedback. Clicking "Changelog" opens the built-in changelog view directly inside the popup, with a link to the full changelog page in the corresponding language. The Safari version uses the YouTweak name and corresponding icon, while other versions display YouTube Tweak.
 
 Suitable use cases:
 
@@ -1399,12 +1527,14 @@ You can export the current extension settings as text for backup, migration to a
 
 Configurable options:
 
-- Also export memory: exports memory data such as per-channel speed and subtitle state.
+- Also export memory: backs up cloud-synced global and per-channel playback speeds and subtitle on/off states, together with locally stored per-video subtitle language memories.
 
 Notes:
 
-- If "Also export memory" is not checked, only normal settings are exported.
+- The memory option covers both cloud-synced memory and local per-video memory. Neither is exported when it is unchecked.
+- When "Also export memory" is checked, if reading memory fails, the export dialog displays an error message and temporarily disables the copy button to prevent copying an incomplete backup.
 - The exported content is copied to the clipboard; if copying fails, you can manually select and copy the text.
+- Local interface data such as card expansion states and Insights query caches are not included in this backup.
 
 <a name="general-config-import"></a>
 
@@ -1416,15 +1546,17 @@ You can paste previously exported settings text to restore settings to the curre
 
 Notes:
 
-- Import failure usually means the text format is incorrect or the content is incomplete.
-- If the imported content contains memory data, the panel will require extra confirmation on whether to import that memory.
-- Importing memory may overwrite existing per-channel speed, subtitle, and other memories in the current browser.
+- Before importing, the settings text, memory format, and browser sync storage capacity are validated together. If the format is incorrect, the content is incomplete, the memory data is invalid, or the sync storage limit would be exceeded, the import dialog displays an error message directly without partially overwriting existing settings.
+- If the imported content includes cloud-synced or local per-video memory, the panel requires separate confirmation to import it. Without confirmation, only regular settings are imported.
+- After confirmation, each memory category included in the backup replaces the corresponding current memory entirely rather than merging with it. If an included category is empty, its current memory is cleared.
+- Memory categories absent from the backup remain unchanged. For example, importing an older backup without local memory does not clear existing per-video subtitle language memories.
+- Imported per-video subtitle language memories remain local to the current browser and are not moved to cloud sync.
 
 <a name="general-config-reset"></a>
 
 ### Reset Settings
 
-Default: `Restore regular settings; retain per-channel memory` | Version: `v1.0.0 (2025-05-19)`
+Default: `Restore regular settings; retain existing memory` | Version: `v1.0.0 (2025-05-19)`
 
 You can restore extension settings to their default values.
 
@@ -1432,7 +1564,7 @@ Notes:
 
 - A confirmation prompt appears before reset.
 - After reset, the panel returns to the "Player" page.
-- Resetting normal settings does not specifically clear per-channel memory. If you need to migrate or overwrite memory, use the memory options in import/export.
+- Resetting regular settings does not clear cloud-synced or local per-video memory. To migrate or replace memory, use the memory options in import/export.
 
 <a name="general-installed"></a>
 

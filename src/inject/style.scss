@@ -1,5 +1,6 @@
 @use "./plugins/anti-ad.scss";
 @use "./plugins/reloadNotice.scss";
+@use "./plugins/memory.scss";
 @use "./plugins/comment-nickname.scss";
 @use "./plugins/comment-translate.scss";
 @use "./plugins/translate-dom.scss";
@@ -13,3 +14,4 @@
 @use "./plugins/player-volumeBooster.scss";
 @use "./plugins/rollback.scss";
 @use "./plugins/shorts-blocker.scss";
+@use "./plugins/other-shortcuts.scss";

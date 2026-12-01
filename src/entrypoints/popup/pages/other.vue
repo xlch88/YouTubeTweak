@@ -38,6 +38,18 @@
 					<span>{{ $t("comment.context.checkbox.autoShowMore") }}</span>
 					<DocsHelpLink anchor="other-comment-auto-more" />
 				</label>
+				<label class="blocked-comment-users">
+					<span class="form-item">
+						<span>{{ $t("other.comment.blockedUsers") }}</span>
+						<DocsHelpLink anchor="other-comment-blocked-users" />
+					</span>
+					<textarea
+						v-model="config['comment.blockedUsers']"
+						rows="5"
+						spellcheck="false"
+						:placeholder="'@username1\n@username2'"
+					></textarea>
+				</label>
 			</div>
 		</SettingsCard>
 
@@ -130,6 +142,8 @@
 			</div>
 		</SettingsCard>
 
+		<KeyboardShortcutsCard />
+
 		<SettingsCard card-id="other-custom-css">
 			<template #title>
 				<span>{{ $t("other.customCss.title") }}</span>
@@ -164,6 +178,7 @@ import { CodeJar } from "codejar";
 import Prism from "prismjs/components/prism-core";
 import "prismjs/components/prism-css";
 import DocsHelpLink from "../components/DocsHelpLink.vue";
+import KeyboardShortcutsCard from "../components/other/KeyboardShortcutsCard.vue";
 import SettingsCard from "../components/SettingsCard.vue";
 import useConfigStore from "../util/config";
 const config = useConfigStore();
@@ -255,6 +270,21 @@ function saveCustomCss() {
 </script>
 
 <style lang="scss" scoped>
+.blocked-comment-users {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 8px;
+
+	textarea {
+		box-sizing: border-box;
+		width: 100%;
+		min-height: 100px;
+		padding: 8px;
+		resize: vertical;
+	}
+}
+
 .custom-css-editor {
 	width: 100%;
 	min-height: 140px;

@@ -6,6 +6,50 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
 
+## [2.1.0] - 2026-11-23
+
+### Added
+
+- **Keyboard shortcuts:** Added customizable keyboard shortcuts with free recording of single keys and key combinations covering playback speed, playback controls, volume and booster, video transforms and screenshots, subtitles and quality, and page tools. Supports custom parameters, one-click recommended presets, duplicate key and YouTube native shortcut overlap notices, automatic skipping in text inputs, and a bottom-center on-screen status indicator when triggered.
+
+### Fixed
+
+- **Memory storage:** Fixed an issue where duplicate channel records or malformed fragments in memory data caused reading and writing to fail; duplicate entries are now automatically merged, malformed fragments are skipped, and storage is repaired on subsequent writes. Error notices for failed memory reads, saves, imports, or exports now include specific error details.
+
+## [2.0.4] - 2026-11-21
+
+### Updated
+
+- **Memory storage:** Improved read/write stability for playback speed, subtitle state, and per-video subtitle language memory to reduce conflicts across multiple tabs. Dragging the speed slider or adjusting speed with the scroll wheel now saves after releasing or pausing, restoring global speed no longer overwrites per-channel memory, and an error notice appears at the bottom-right corner of the page if saving fails.
+- **Settings backup:** Displays an error message in the modal and disables copying if exporting memory fails. Validates settings, memory data, and cloud sync storage limits before importing, reporting errors directly without affecting existing settings.
+
+### Fixed
+
+- **Live chat:** Fixed an issue where YouTube live chat controls malfunctioned in certain scenarios.
+- **In-page fullscreen:** Fixed an issue where pressing Esc did not exit in-page fullscreen.
+- **Automatic video quality:** Fixed an issue where video quality still switched in some cases when automatic video quality switching was disabled.
+- **Player function buttons:** Fixed an issue where turning off Rotate Video or Mirror Video did not automatically reset video orientation or mirroring.
+
+## [2.0.3] - 2026-10-14
+
+### Updated
+
+- **Settings UI:** Further refined the card styling.
+- **Mini player:** Drag the video to move it, or drag any of the four corners to resize it proportionally.
+
+### Added
+
+- **Subtitle language priorities:** Choose which languages to prioritize for subtitles.
+- **Subtitle language memory:** Save the manually selected subtitle language separately for each video.
+- **Comment blocking:** Add @usernames to the block list to automatically hide comments from those users.
+- **Settings backup:** Settings import and export can now back up and restore both cloud-synced memory and local per-video subtitle language memory.
+
+### Fixed
+
+- **Subtitle state memory:** Fixed subtitle state changes made with the C key or player settings not being remembered. Global and per-channel memory can work independently, and automatic restoration no longer overrides manual actions.
+- **Mini player:** Fixed controls staying visible while floating and subtitles being hidden at smaller player sizes, and restored automatic control visibility.
+- **Player UI:** Fixed the progress bar below the video stopping updates and the floating video time remaining at `00:00` in certain situations.
+
 ## [2.0.2] - 2026-09-21
 
 ### Fixed
