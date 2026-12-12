@@ -1,8 +1,9 @@
+import { parseBlockedUsers } from "../../util/blockedUsers";
 import config from "../config";
 import type { Plugin } from "../types";
 import "./comment-blockedUsers.scss";
 
-let blockedUsers = new Set<string>();
+let blockedUsers = new Map<string, string>();
 
 function updateComment(comment: HTMLElement) {
 	const author =
@@ -26,13 +27,7 @@ function updateComment(comment: HTMLElement) {
 }
 
 function updateBlockedUsers() {
-	blockedUsers = new Set(
-		config
-			.get("comment.blockedUsers", "")
-			.split(/\r?\n/)
-			.map((line) => line.trim().normalize("NFC").toLowerCase())
-			.filter((line) => /^@\S+$/.test(line)),
-	);
+	blockedUsers = parseBlockedUsers(config.get("comment.blockedUsers", ""));
 	document
 		.querySelectorAll<HTMLElement>(".yttweak-comment-blocked")
 		.forEach((element) => element.classList.remove("yttweak-comment-blocked"));

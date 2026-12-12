@@ -1,3 +1,4 @@
+import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import config from "../config";
 import { videoPlayer } from "../mainWorld";
 
@@ -452,17 +453,9 @@ function finishGesture(save: boolean) {
 	if (completed.player.hasPointerCapture(completed.pointerId)) completed.player.releasePointerCapture(completed.pointerId);
 	if (completed.moved) suppressClickUntil = performance.now() + 300;
 	if (save && completed.moved && isMiniPlayerActive && currentPinnedPlayer === completed.player && isEligibleToFloat()) {
-		const { left, top, width, height } = completed.rect;
-		const viewportWidth = document.documentElement.clientWidth;
-		const viewportHeight = document.documentElement.clientHeight;
-		const horizontal = left + width / 2 < viewportWidth / 2 ? "left" : "right";
-		const vertical = top + height / 2 < viewportHeight / 2 ? "top" : "bottom";
+		const { width, height } = completed.rect;
 		config.setMany({
-			"player.miniPlayer.position": `${vertical}-${horizontal}`,
-			"player.miniPlayer.offset": {
-				x: Math.max(0, Math.round(horizontal === "left" ? left : viewportWidth - left - width)),
-				y: Math.max(0, Math.round(vertical === "top" ? top : viewportHeight - top - height)),
-			},
+			...getMiniPlayerPlacement(completed.rect, document.documentElement.clientWidth, document.documentElement.clientHeight),
 			...(completed.mode === "move" ? {} : { "player.miniPlayer.size": `${Math.round(width)}x${Math.ceil(height)}` as const }),
 		});
 		applyBodyClasses(config.get("player.miniPlayer.position", "bottom-right"));
