@@ -182,6 +182,7 @@ import { useI18n } from "vue-i18n";
 import { toastKey, copyText } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import { getActiveTab, sourceRevision } from "../../util/popup";
+import { useScrollPosition } from "../../util/navigation";
 import { computed, onActivated, onDeactivated, onMounted, onBeforeUnmount, inject, ref, watch } from "vue";
 import type { ExperimentFlags } from "@/inject/experimentFlags";
 
@@ -201,6 +202,14 @@ const modifiedCount = computed(() => Object.keys(draft.value).length);
 const { t } = useI18n();
 const toast = inject(toastKey)!;
 const list = ref<HTMLElement>();
+const restoreScroll = useScrollPosition(list, () => "other.experiments.list");
+watch(
+	comparing,
+	(pending) => {
+		if (!pending) restoreScroll();
+	},
+	{ flush: "post" },
+);
 const header = ref<HTMLElement>();
 const rowHeight = 60;
 const scrollTop = ref(0);

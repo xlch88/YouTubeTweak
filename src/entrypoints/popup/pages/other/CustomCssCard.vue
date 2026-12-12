@@ -54,12 +54,14 @@ import Prism from "prismjs/components/prism-core";
 import "prismjs/components/prism-css";
 import useConfigStore, { saveErrorKey, saveSettings } from "../../util/config";
 import { toastKey } from "../../util/feedback";
+import { useScrollPosition } from "../../util/navigation";
 
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘S" : "Ctrl + S";
 const config = useConfigStore();
 const { tm, t } = useI18n();
 const toast = inject(toastKey)!;
 const customCssEditor = ref<HTMLElement | null>(null);
+const restoreScroll = useScrollPosition(customCssEditor, () => "other.customCss.editor");
 const customCssPlaceholder = computed(() => {
 	const message = tm("other.customCss.placeholder");
 	return typeof message === "string" ? message : "";
@@ -102,6 +104,7 @@ onMounted(() => {
 	);
 	customCssJar.onUpdate(updateDraft);
 	customCssJar.updateCode(draft.value?.code ?? config["other.customCss.value"], false);
+	restoreScroll();
 	window.addEventListener("pagehide", autoSave);
 });
 

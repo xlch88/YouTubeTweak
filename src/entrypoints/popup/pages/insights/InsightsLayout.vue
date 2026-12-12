@@ -50,7 +50,7 @@
 			</div>
 			<div v-else-if="loadFailed && !video" class="warning" role="alert">{{ $t("insights.label.dashboard.unavailable") }}</div>
 			<div class="content" ref="content">
-				<Transition name="slide-fade" mode="out-in" @enter="content?.scrollTo(0, 0)">
+				<Transition name="slide-fade" mode="out-in" @enter="restoreScroll">
 					<KeepAlive>
 						<RestrictionsPanel
 							v-if="section.key === 'overview'"
@@ -93,8 +93,9 @@
 	</section>
 </template>
 <script setup lang="ts">
-import { getActiveTab, params, watchVideoId } from "../../util/popup";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { getActiveTab, watchVideoId } from "../../util/popup";
+import { usePanel, useScrollPosition } from "../../util/navigation";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { MediaListItem, MediaSection, InsightFlag } from "./types";
@@ -738,7 +739,6 @@ const regionSection = computed<MediaSection>(() => {
 });
 const supportedRegionCount = computed(() => new Set(availableCountryCodes.value || []).size);
 const content = ref<HTMLElement>();
-const selected = ref(params.get("tab") === "insights" ? params.get("panel")?.split(".").pop() : "overview");
 const panels = computed<MediaSection[]>(() => [
 	{ key: "overview", items: [] },
 	{ key: "videoFormats", items: videoFormatItems.value, count: videoFormatItems.value.length },
@@ -749,7 +749,13 @@ const panels = computed<MediaSection[]>(() => [
 	{ key: "languageVersions", items: [], count: languageVersionCount.value },
 	{ key: "rawData", items: [] },
 ]);
+const selected = usePanel(
+	"insights",
+	panels.value.map((panel) => panel.key),
+);
 const section = computed(() => panels.value.find((panel) => panel.key === selected.value) ?? panels.value[0]);
+const restoreScroll = useScrollPosition(content, () => "insights." + section.value.key);
+watch(video, restoreScroll, { flush: "post" });
 const duration = computed(() => {
 	const seconds = Number(videoDetails.value.lengthSeconds || microformat.value.lengthSeconds);
 	if (!seconds || !Number.isFinite(seconds)) return "";

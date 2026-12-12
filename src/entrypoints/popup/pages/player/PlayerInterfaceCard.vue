@@ -97,6 +97,7 @@ import RangeInput from "../../components/RangeInput.vue";
 import { useDelayedSave } from "../../util/useDelayedSave";
 import PositionTabs from "../../components/player/PositionTabs.vue";
 import SettingsTabs from "../../components/SettingsTabs.vue";
+import { usePanel } from "../../util/navigation";
 import PlayerInterfacePreview from "../../components/player/PlayerInterfacePreview.vue";
 import VideoZoomCard from "./VideoZoomCard.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
@@ -105,7 +106,7 @@ import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
 const tabs = ["progress", "time", "network", "ending", "zoom"] as const;
-const tab = ref<(typeof tabs)[number]>("progress");
+const tab = usePanel("player.ui", tabs);
 const direction = ref("forward");
 watch(tab, (next, previous) => {
 	direction.value = tabs.indexOf(next) > tabs.indexOf(previous) ? "forward" : "backward";

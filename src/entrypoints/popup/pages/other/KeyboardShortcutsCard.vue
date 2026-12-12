@@ -24,7 +24,7 @@
 				{{ $t("other.shortcuts.button.add") }}
 			</button>
 		</div>
-		<div class="list" :inert="saving" :class="{ inactive: !config['other.shortcuts.enable'] }">
+		<div ref="list" class="list" :inert="saving" :class="{ inactive: !config['other.shortcuts.enable'] }">
 			<table class="data-table" v-if="items.length" :aria-label="$t('other.shortcuts.tableTitle')">
 				<thead>
 					<tr>
@@ -181,6 +181,7 @@
 import { useFeedback } from "../../util/feedback";
 import Modal from "../../components/Modal.vue";
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from "vue";
+import { useScrollPosition } from "../../util/navigation";
 import { useI18n } from "vue-i18n";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import ShortcutEditorModal from "../../components/other/ShortcutEditorModal.vue";
@@ -198,6 +199,8 @@ import {
 } from "@/util/shortcuts";
 
 const config = useConfigStore();
+const list = ref<HTMLElement>();
+useScrollPosition(list, () => "other.shortcuts.list");
 const { t } = useI18n();
 
 const presetLabels: Partial<Record<ShortcutAction, string>> = {

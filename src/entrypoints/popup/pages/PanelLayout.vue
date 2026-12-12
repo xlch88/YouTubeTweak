@@ -1,6 +1,6 @@
 <template>
 	<div class="popup-content">
-		<nav v-if="panels.length" class="panel-sidebar" :aria-label="$t('tabs.' + tab + '.title')">
+		<nav v-if="panels.length" ref="sidebar" class="panel-sidebar" :aria-label="$t('tabs.' + tab + '.title')">
 			<template v-for="panel in panels" :key="panel.title">
 				<h2 v-if="panel.groupTitle">{{ $t(panel.groupTitle) }}</h2>
 				<button
@@ -27,9 +27,9 @@
 		</nav>
 		<main ref="main" @scroll.passive="onScroll">
 			<slot v-if="$slots.default" :panel="current" />
-			<Transition v-else name="panel-slide" mode="out-in" @enter="main?.scrollTo(0, 0)">
+			<Transition v-else name="panel-slide" mode="out-in" @enter="restoreScroll">
 				<KeepAlive>
-					<component :is="current.component" :key="current.title" />
+					<component :is="current.component" :key="current.title" @vue:mounted="restoreScroll" />
 				</KeepAlive>
 			</Transition>
 		</main>
@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends { title: string; icon: string; groupTitle?: string; count?: number; component?: Component }">
-import { params } from "../util/popup";
+import { usePanel, useScrollPosition } from "../util/navigation";
 import { computed, ref, type Component } from "vue";
 
 const props = defineProps<{
@@ -45,8 +45,14 @@ const props = defineProps<{
 	panels: T[];
 }>();
 const main = ref<HTMLElement>();
-const selected = ref(params.get("tab") === props.tab ? (params.get("panel") ?? "") : "");
+const sidebar = ref<HTMLElement>();
+const selected = usePanel(
+	props.tab,
+	props.panels.map((panel) => panel.title),
+);
 const current = computed(() => props.panels.find((panel) => panel.title === selected.value) ?? props.panels[0]);
+useScrollPosition(sidebar, () => "sidebar." + props.tab);
+const restoreScroll = useScrollPosition(main, () => current.value.title);
 function onScroll() {
 	const container = main.value!;
 	container.style.setProperty("--panel-scroll", Math.min(120, container.scrollTop) + "px");

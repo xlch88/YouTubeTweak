@@ -1,5 +1,5 @@
 <template>
-	<div id="general-about">
+	<div id="general-about" ref="container">
 		<div class="identity">
 			<div class="art"><img :src="branding.logo" alt="" /></div>
 			<h1>{{ branding.displayName }}</h1>
@@ -29,7 +29,7 @@
 			</footer>
 		</div>
 		<div class="side">
-			<Transition name="panel-slide" mode="out-in">
+			<Transition name="panel-slide" mode="out-in" @enter="restoreScroll">
 				<div v-if="!page" class="home">
 					<div class="news">
 						<div class="heading">
@@ -169,11 +169,14 @@ import ConfigCard from "./ConfigCard.vue";
 import { locales, setLocale } from "../../util/i18n";
 import { useI18n } from "vue-i18n";
 import { branding, params } from "../../util/popup";
+import { usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
 import { READ_CHANGELOG_VERSION_STORAGE_KEY, compareVersions, markChangelogVersionRead } from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
-const page = ref<"" | "preferences" | "manage">("");
+const page = usePanel("general", ["", "preferences", "manage"] as const);
+const container = ref<HTMLElement>();
+const restoreScroll = useScrollPosition(container, () => "general." + page.value);
 const config = useConfigStore();
 const { t, locale } = useI18n();
 
