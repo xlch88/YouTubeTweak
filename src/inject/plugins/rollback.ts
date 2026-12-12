@@ -1,6 +1,14 @@
 import config from "../config";
 import type { Plugin } from "../types";
 
+type LayoutElement = Element & {
+	polymerController?: {
+		[key: string]: unknown;
+		setProperties?: (values: Record<string, boolean>, includeReadOnly: boolean) => void;
+		maybeHideStructuredDescriptionPanel?: () => void;
+	};
+};
+
 let restoreLayout: (() => void) | undefined;
 let resizeTimer: number | undefined;
 
@@ -21,48 +29,70 @@ function syncCompactList(metadata = document.querySelector("ytd-watch-metadata")
 	if (watch && (enabled || changed)) resizePlayer();
 }
 
-function syncDescription(metadata = document.querySelector("ytd-watch-metadata")) {
+function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-watch-metadata")) {
 	const enabled = config.get("rollback.description");
 	document.body.classList.toggle("yttweak-rollback-description", enabled);
 	if (metadata && (enabled || restoreLayout)) resizePlayer();
 	restoreLayout?.();
 	restoreLayout = undefined;
-	const watch = metadata?.closest("ytd-watch-flexy");
+	const watch = metadata?.closest<LayoutElement>("ytd-watch-flexy");
 	if (!enabled || !watch || !metadata) return;
 
 	// Return to recommendations first so YouTube releases the inline comments.
 	if (watch.hasAttribute("fixed-panel-expanded")) watch.querySelector<HTMLButtonElement>("#fixed-side-menu button")?.click();
 
-	const controller = (watch as Element & { polymerController?: Record<string, boolean> }).polymerController;
 	const panelProperties = ["fixedDefaultPanels", "showFixedSideMenu"];
-	const metadataAttributes = [
-		"enable-top-right-watch-metadata",
-		"enable-single-line-title-metadata",
-		"enable-sd-ep-open-on-title-click",
-		"larger-item-wrap",
-	];
+	const metadataProperties = {
+		"enable-top-right-watch-metadata": "enableTopRightWatchMetadata",
+		"enable-single-line-title-metadata": "enableSingleLineTitleMetadata",
+		"enable-sd-ep-open-on-title-click": "enableSdEpOpenOnTitleClick",
+		"larger-item-wrap": null, // Styling only.
+	};
+	const originalMetadata: Record<string, boolean> = {};
 	const changed = new Set<string>();
 	const apply = () => {
+		const controller = watch.polymerController;
 		for (const key of panelProperties) {
 			if (controller?.[key] === true) {
 				changed.add(key);
 				controller[key] = false;
 			}
 		}
-		for (const name of metadataAttributes) {
-			if (metadata.hasAttribute(name)) {
+
+		// Polymer uses these computed properties to create the info row and handle title clicks.
+		const details = metadata.polymerController;
+		const overrides: Record<string, boolean> = {};
+		for (const [name, key] of Object.entries(metadataProperties)) {
+			if (key && details?.setProperties && details[key] === true) {
+				originalMetadata[key] = true;
+				overrides[key] = false;
+			} else if (metadata.hasAttribute(name)) {
 				changed.add(name);
 				metadata.removeAttribute(name);
 			}
 		}
+		if (Object.keys(overrides).length) details?.setProperties?.(overrides, true);
+
+		// Let YouTube release an already open description, including its reserved sidebar space.
+		if (details?.isTwoColumns && details.hasInlineStructuredDescription && watch.hasAttribute("engagement-panel-expanded")) {
+			const panel = watch.querySelector<LayoutElement>(
+				'#secondary [target-id="engagement-panel-structured-description"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]',
+			);
+			panel?.polymerController?.maybeHideStructuredDescriptionPanel?.();
+		}
 	};
 	const observer = new MutationObserver(apply);
-	observer.observe(watch, { attributeFilter: ["fixed-default-panels", "show-fixed-side-menu"] });
-	observer.observe(metadata, { attributeFilter: metadataAttributes });
+	observer.observe(watch, { attributeFilter: ["fixed-default-panels", "show-fixed-side-menu", "engagement-panel-expanded"] });
+	observer.observe(metadata, { attributeFilter: Object.keys(metadataProperties) });
 	apply();
 
 	restoreLayout = () => {
 		observer.disconnect();
+		const controller = watch.polymerController;
+		const details = metadata.polymerController;
+		if (details?.isTwoColumns && Object.keys(originalMetadata).length) details.setProperties?.(originalMetadata, true);
+		// Another video can reuse this element with a different owner layout.
+		if (details?.largerItemWrap === false) changed.delete("larger-item-wrap");
 		for (const key of changed) {
 			if (controller && panelProperties.includes(key)) controller[key] = true;
 			else metadata.setAttribute(key, "");

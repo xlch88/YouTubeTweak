@@ -5,7 +5,12 @@ body.yttweak-rollback-compact-recommendations ytd-watch-flexy[is-two-columns_]:n
 	--ytd-watch-compact-thumbnail-width: 168px !important;
 
 	&[default-two-column-layout] {
-		--ytd-watch-flexy-space-below-player: 0px !important;
+		// Use the extra height over 16:9 for the title and its translation, up to two lines.
+		--ytd-watch-flexy-space-below-player: clamp(
+			0px,
+			100vw * (var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16) - 9 / 16),
+			72px
+		) !important;
 	}
 
 	#secondary.ytd-watch-flexy {
@@ -64,16 +69,15 @@ body.yttweak-rollback-description ytd-watch-flexy {
 		display: none !important;
 	}
 
-	ytd-watch-metadata {
-		#title-row > #ytd-watch-info-text {
-			display: none !important;
+	ytd-watch-metadata #bottom-row {
+		> #description,
+		ytd-watch-info-text {
+			display: block !important;
 		}
 
-		#bottom-row {
-			> #description,
-			ytd-watch-info-text {
-				display: block !important;
-			}
+		// Animated digits have a taller line box than the surrounding text.
+		ytd-watch-info-text :is(#info-container, #view-count, #date-text) {
+			align-items: center;
 		}
 	}
 }
