@@ -13,16 +13,16 @@
 				<option value="anonymous">{{ $t("insights.label.raw.anonymous") }}</option>
 			</select>
 			<div class="actions">
-				<button type="button" :disabled="!response" :aria-expanded="finding" @click="finding ? closeFind() : openFind()">
+				<button type="button" :disabled="!preview" :aria-expanded="finding" @click="finding ? closeFind() : openFind()">
 					{{ $t("insights.label.raw.find") }}
 				</button>
 				<button type="button" :disabled="!response" @click="copy">{{ $t("insights.label.raw.copy") }}</button>
-				<button type="button" :disabled="!response" @click="downloadJson([videoId, source, kind, 'json'].join('.'), json)">
+				<button type="button" :disabled="!response" @click="downloadJson([videoId, source, kind, 'json'].join('.'), exportJson())">
 					{{ $t("insights.label.raw.download") }}
 				</button>
 			</div>
 		</div>
-		<div v-if="finding && response" class="find-bar" @keydown.esc.prevent="closeFind">
+		<div v-if="finding && preview" class="find-bar" @keydown.esc.prevent="closeFind">
 			<input
 				ref="search"
 				type="search"
@@ -39,10 +39,10 @@
 			<button type="button" :aria-label="$t('insights.label.raw.close')" @click="closeFind">×</button>
 		</div>
 		<textarea
-			v-if="response"
+			v-if="preview"
 			class="viewer"
 			ref="viewer"
-			:value="json"
+			:value="preview"
 			:aria-label="kind"
 			readonly
 			spellcheck="false"
@@ -55,7 +55,10 @@
 				<path d="M18 6h-3q-5 0-5 6v6q0 6-6 6 6 0 6 6v6q0 6 5 6h3M30 6h3q5 0 5 6v6q0 6 6 6-6 0-6 6v6q0 6-5 6h-3M20 24h.1m7.9 0h.1" />
 			</svg>
 			<strong>{{ kind }}</strong>
-			<span>{{ $t(source === "anonymous" && verifying ? "insights.label.raw.loading" : "insights.label.dashboard.empty") }}</span>
+			<span v-if="response">{{ $t("insights.label.raw.tooLarge", { limit: $n(RAW_PREVIEW_LIMIT) }) }}</span>
+			<span v-else>{{
+				$t(source === "anonymous" && verifying ? "insights.label.raw.loading" : "insights.label.dashboard.empty")
+			}}</span>
 		</div>
 		<div class="bottom">
 			<span>{{ $t("insights.label.raw.privacy") }}</span><strong role="status" v-if="feedback">{{
@@ -65,7 +68,8 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onDeactivated, ref, toRaw, watch } from "vue";
+import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue";
+import { previewJson, RAW_PREVIEW_LIMIT } from "./rawJson";
 import { copyText, downloadJson, useFeedback } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 const props = defineProps<{
@@ -85,8 +89,10 @@ const response = computed(() => {
 			? props.data?.anonymousVideo
 			: props.data?.anonymousVideoNext;
 });
-// Avoid tracking every nested property while serializing the response.
-const json = computed(() => JSON.stringify(toRaw(response.value), null, 2));
+const preview = computed(() => (response.value ? previewJson(response.value) : ""));
+function exportJson() {
+	return preview.value || JSON.stringify(response.value, null, 2);
+}
 
 const viewer = ref<HTMLTextAreaElement>();
 const { message: feedback, show } = useFeedback(2000);
@@ -97,10 +103,10 @@ const query = ref("");
 const current = ref(-1);
 const matches = computed(() => {
 	const hits: number[] = [];
-	if (!query.value || !response.value) return hits;
+	if (!query.value || !preview.value) return hits;
 	const pattern = new RegExp(query.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
 	let hit;
-	while ((hit = pattern.exec(json.value))) hits.push(hit.index);
+	while ((hit = pattern.exec(preview.value))) hits.push(hit.index);
 	return hits;
 });
 watch(matches, () => (current.value = -1));
@@ -113,7 +119,7 @@ function moveMatch(step: number) {
 	el.focus();
 	el.setSelectionRange(offset, offset + query.value.length);
 	// A programmatic textarea selection doesn't always scroll into view.
-	const before = json.value.slice(0, offset);
+	const before = preview.value.slice(0, offset);
 	const line = before.split("\n").length - 1;
 	const style = getComputedStyle(el);
 	el.scrollTop = line * parseFloat(style.lineHeight) - el.clientHeight / 2;
@@ -151,12 +157,13 @@ onActivated(() => window.addEventListener("keydown", handleShortcut));
 onDeactivated(() => window.removeEventListener("keydown", handleShortcut));
 watch(response, () => {
 	feedback.value = "";
+	if (finding.value && !preview.value) closeFind();
 	viewer.value?.scrollTo(0, 0);
 });
 async function copy() {
 	const target = response.value;
 	if (!target) return;
-	const ok = await copyText(json.value);
+	const ok = await copyText(exportJson());
 	if (response.value === target) show(ok ? "copied" : "failed");
 }
 </script>

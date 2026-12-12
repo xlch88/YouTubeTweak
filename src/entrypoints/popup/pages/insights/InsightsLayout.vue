@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import { getActiveTab, watchVideoId } from "../../util/popup";
 import { usePanel, useScrollPosition } from "../../util/navigation";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { MediaListItem, MediaSection, InsightFlag } from "./types";
@@ -275,7 +275,8 @@ const FALLBACK_REGION_NAMES: Record<string, string> = {
 };
 
 const { t } = useI18n();
-const insightsData = ref<InsightsData | null>(null);
+// Responses are replaced as a whole. Don't proxy every field of large watch responses.
+const insightsData = shallowRef<InsightsData | null>(null);
 const videoPreview = ref<VideoPreview | null>(null);
 const loadFailed = ref(false);
 const tabResolved = ref(false);

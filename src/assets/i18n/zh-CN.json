@@ -550,6 +550,7 @@
 				"copy": "复制 JSON",
 				"download": "下载 JSON",
 				"privacy": "数据可能包含个人信息和临时链接，分享前请检查。",
+				"tooLarge": "数据超过 {limit} 个字符，已跳过预览。仍可复制或下载完整 JSON。",
 				"loading": "正在读取…",
 				"source": "数据来源"
 			},
