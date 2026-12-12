@@ -1049,6 +1049,20 @@ Notes:
 - This feature mainly affects the two-column layout of desktop video watch pages.
 - It is a visual rollback adjustment for the page. Its effect may change after YouTube redesigns the page.
 
+<a name="other-experiments"></a>
+
+## Experiment flags
+
+**Possible experiments** shows flags enabled in the original page configuration but missing or disabled for a guest. Switch to guest-only flags, all differences, all current flags or modified flags. Guest flags missing from the current page are read-only. Sign-in, membership and the guest's own experiment assignment can all explain differences.
+
+Opening the panel requests the same video without cookies, or the homepage outside watch pages. Guest data is cached in the tab for 30 minutes and matched by video, language, region and client version. **Refresh guest data** bypasses the cache without reloading the video or discarding edits.
+
+Open **Other → Experiment flags** on YouTube to search the boolean flags supplied by the current page, player and player client. Available flags can vary by page and account.
+
+**Default** follows the original YouTube value shown in parentheses. Choose **ON** or **OFF** to override it. **Apply and reload** saves your choices for this site and reloads the current tab. Other tabs pick up the changes on their next load. Choices do not sync across devices.
+
+Change a few flags at a time. If playback or the page breaks, use **Modified only** to revert individual changes or **Reset all**, then apply. Missing flags and flags whose types have changed are ignored and removed from saved choices on the next apply. Server-controlled experiments may be unaffected.
+
 <a name="other-appearance"></a>
 
 ## Appearance

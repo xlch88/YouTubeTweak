@@ -64,6 +64,7 @@ test("bootstrap handles both ytcfg.set signatures, retired flags and reset", (t)
 	let stored = JSON.stringify({ "web:a": false, "web:b": true, "web:gone": true });
 	Object.assign(globalThis, {
 		window: page,
+		location: { href: "https://www.youtube.com/" },
 		localStorage: {
 			getItem: () => stored,
 			setItem: (_key: string, value: string) => (stored = value),
@@ -72,6 +73,7 @@ test("bootstrap handles both ytcfg.set signatures, retired flags and reset", (t)
 	});
 	t.after(() => {
 		Reflect.deleteProperty(globalThis, "window");
+		Reflect.deleteProperty(globalThis, "location");
 		Reflect.deleteProperty(globalThis, "localStorage");
 		delete wirelessRedstone.handlers.getExperimentFlags;
 		delete wirelessRedstone.handlers.saveExperimentFlags;
@@ -94,6 +96,19 @@ test("bootstrap handles both ytcfg.set signatures, retired flags and reset", (t)
 	wirelessRedstone.handlers.getExperimentFlags(null, (result) => assert.deepEqual(result.flags, { "web:b": false, "web:c": true }));
 	wirelessRedstone.handlers.saveExperimentFlags({ "web:b": true, "web:gone": true }, (ok) => assert.equal(ok, true));
 	assert.deepEqual(JSON.parse(stored), { "web:b": true });
+	let pageId = "";
+	wirelessRedstone.handlers.getExperimentFlags(null, (result) => (pageId = result.pageId));
+	assert.ok(pageId);
+	const patch = { pageId, url: location.href, changes: { "web:c": false, "web:gone": true } };
+	wirelessRedstone.handlers.saveExperimentFlags(patch, (ok) => assert.equal(ok, true));
+	assert.deepEqual(JSON.parse(stored), { "web:b": true, "web:c": false });
+	wirelessRedstone.handlers.saveExperimentFlags({ ...patch, changes: { "web:b": null } }, (ok) => assert.equal(ok, true));
+	for (const changed of [{ pageId: "stale" }, { url: "https://m.youtube.com/" }]) {
+		wirelessRedstone.handlers.saveExperimentFlags({ ...patch, changes: { "web:c": null }, ...changed }, (ok) =>
+			assert.equal(ok, false),
+		);
+	}
+	assert.deepEqual(JSON.parse(stored), { "web:c": false });
 	wirelessRedstone.handlers.saveExperimentFlags({}, (ok) => assert.equal(ok, true));
 	assert.equal(stored, "");
 });

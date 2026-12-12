@@ -18,6 +18,7 @@ export default function initExperiments() {
 		}
 	}
 	const defaults: ExperimentFlags = {};
+	const pageId = crypto.randomUUID();
 	function currentConfig() {
 		return {
 			EXPERIMENT_FLAGS: page.ytcfg?.get?.("EXPERIMENT_FLAGS"),
@@ -30,7 +31,7 @@ export default function initExperiments() {
 		for (const key of Object.keys(defaults)) {
 			if (Object.hasOwn(flags, key)) flags[key] = defaults[key];
 		}
-		reply({ flags, overrides: loadOverrides() });
+		reply({ flags, overrides: loadOverrides(), pageId });
 	};
 	wirelessRedstone.handlers.getAnonymousExperimentFlags = async (refresh, reply) => {
 		const cacheKey = "YTTweak-AnonymousFlags";
@@ -47,7 +48,7 @@ export default function initExperiments() {
 				const cache = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
 				if (cache?.url === url.href && cache.version === version && Date.now() - cache.time < 30 * 60_000) {
 					const flags = readOverrides(cache.flags);
-					if (Object.keys(flags).some((key) => key.startsWith("web:"))) return reply({ flags, time: cache.time });
+					if (Object.keys(flags).some((key) => key.startsWith("web:"))) return reply({ flags, time: cache.time, pageId });
 				}
 			} catch {
 				// Storage may be unavailable or contain an older cache format.
@@ -67,17 +68,21 @@ export default function initExperiments() {
 			} catch {
 				// The comparison still works without a cache.
 			}
-			reply(result);
+			reply({ ...result, pageId });
 		} catch {
 			reply({ error: "anonymous-config-unavailable" });
 		}
 	};
 	wirelessRedstone.handlers.saveExperimentFlags = (data, reply) => {
 		try {
+			if (data?.changes && (data.pageId !== pageId || data.url !== location.href)) return reply(false);
 			const flags = experimentFlags(currentConfig());
-			const next = readOverrides(data);
+			const next = data?.changes ? loadOverrides() : readOverrides(data);
+			for (const [key, value] of Object.entries(readOverrides(data?.changes))) {
+				if (Object.hasOwn(flags, key)) next[key] = value;
+			}
 			for (const key of Object.keys(next)) {
-				if (!Object.hasOwn(flags, key)) delete next[key];
+				if (data?.changes ? data.changes[key] === null : !Object.hasOwn(flags, key)) delete next[key];
 			}
 			if (Object.keys(next).length) localStorage.setItem(storageKey, JSON.stringify(next));
 			else localStorage.removeItem(storageKey);
