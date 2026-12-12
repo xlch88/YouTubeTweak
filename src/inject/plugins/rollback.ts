@@ -20,20 +20,43 @@ function resizePlayer() {
 }
 
 const panelObserver = new MutationObserver(resizePlayer);
+// YouTube can add or replace the title row after the metadata element is mounted.
+const metadataObserver = new ResizeObserver(([{ target }]) => {
+	const watch = target.closest<HTMLElement>("ytd-watch-flexy");
+	const titleHeight = target.querySelector<HTMLElement>("#title-row")?.offsetHeight;
+	if (!watch || !titleHeight) return;
+	const height = `${titleHeight}px`;
+	if (watch.style.getPropertyValue("--yttweak-watch-title-height") === height) return;
+	watch.style.setProperty("--yttweak-watch-title-height", height);
+	resizePlayer();
+});
+
+function syncPlayerSize(metadata: Element | null) {
+	panelObserver.disconnect();
+	metadataObserver.disconnect();
+	if (!metadata) return;
+	const watch = metadata.closest<HTMLElement>("ytd-watch-flexy");
+	if (!watch) return;
+	if (config.get("rollback.compactList") || config.get("rollback.description")) {
+		panelObserver.observe(watch, { attributeFilter: ["fixed-panel-expanded"] });
+		metadataObserver.observe(metadata);
+	} else {
+		watch.style.removeProperty("--yttweak-watch-title-height");
+	}
+	resizePlayer();
+}
+
 function syncCompactList(metadata = document.querySelector("ytd-watch-metadata")) {
 	const enabled = config.get("rollback.compactList");
 	const changed = document.body.classList.contains("yttweak-rollback-compact-recommendations") !== enabled;
 	document.body.classList.toggle("yttweak-rollback-compact-recommendations", enabled);
-	panelObserver.disconnect();
-	const watch = metadata?.closest("ytd-watch-flexy");
-	if (enabled && watch) panelObserver.observe(watch, { attributeFilter: ["fixed-panel-expanded"] });
-	if (watch && (enabled || changed)) resizePlayer();
+	if (enabled || changed) syncPlayerSize(metadata);
 }
 
 function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-watch-metadata")) {
 	const enabled = config.get("rollback.description");
 	document.body.classList.toggle("yttweak-rollback-description", enabled);
-	if (metadata && (enabled || restoreLayout)) resizePlayer();
+	if (enabled || restoreLayout) syncPlayerSize(metadata);
 	restoreLayout?.();
 	restoreLayout = undefined;
 	const watch = metadata?.closest<LayoutElement>("ytd-watch-flexy");

@@ -1,17 +1,19 @@
+body:is(.yttweak-rollback-compact-recommendations, .yttweak-rollback-description)
+	ytd-watch-flexy[is-two-columns_][default-two-column-layout]:not([fixed-panel-expanded]) {
+	// 12px above the title, 8px above the 40px avatar and 4px below it.
+	--ytd-watch-flexy-space-below-player: calc(var(--yttweak-watch-title-height, 28px) + 64px) !important;
+
+	// Wide but short windows can fit less than YouTube's 480px minimum.
+	&[flexy-large-window_]:not([is-extra-wide-video_]) {
+		--ytd-watch-flexy-min-player-height: clamp(360px, var(--ytd-watch-flexy-max-player-height, 480px), 480px) !important;
+	}
+}
+
 // Expanded panels use #secondary as a full-width overlay and move recommendations below the player.
 body.yttweak-rollback-compact-recommendations ytd-watch-flexy[is-two-columns_]:not([fixed-panel-expanded]) {
 	--ytd-watch-flexy-sidebar-width: 402px !important;
 	--ytd-watch-flexy-sidebar-min-width: 300px !important;
 	--ytd-watch-compact-thumbnail-width: 168px !important;
-
-	&[default-two-column-layout] {
-		// Use the extra height over 16:9 for the title and its translation, up to two lines.
-		--ytd-watch-flexy-space-below-player: clamp(
-			0px,
-			100vw * (var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16) - 9 / 16),
-			72px
-		) !important;
-	}
 
 	#secondary.ytd-watch-flexy {
 		min-width: 300px !important;
@@ -57,10 +59,6 @@ body.yttweak-rollback-compact-recommendations ytd-watch-flexy[is-two-columns_]:n
 			min-width: var(--ytd-watch-flexy-min-player-width) !important;
 		}
 	}
-}
-
-body.yttweak-rollback-description:not(.yttweak-rollback-compact-recommendations) ytd-watch-flexy[default-two-column-layout] {
-	--ytd-watch-flexy-space-below-player: 48px !important;
 }
 
 body.yttweak-rollback-description ytd-watch-flexy {
