@@ -1,6 +1,6 @@
 import { defineBackground } from "wxt/utils/define-background";
 import { READ_CHANGELOG_VERSION_STORAGE_KEY, syncVersionNoticeBadge } from "@/util/versionNotice";
-import { createMemoryService, type MemoryReply } from "@/memory";
+import { createMemoryService, PartialImportError, type MemoryReply } from "@/memory";
 
 function reloadAllYouTubeTabs() {
 	return browser.tabs
@@ -58,7 +58,11 @@ export default defineBackground({
 					(value) => sendResponse({ ok: true, value } satisfies MemoryReply),
 					(error) => {
 						console.error("Memory request failed:", error);
-						sendResponse({ ok: false, error: error instanceof Error ? error.message : String(error) } satisfies MemoryReply);
+						sendResponse({
+							ok: false,
+							error: error instanceof Error ? error.message : String(error),
+							syncApplied: error instanceof PartialImportError,
+						} satisfies MemoryReply);
 					},
 				);
 				return true;

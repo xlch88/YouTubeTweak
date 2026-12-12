@@ -1,39 +1,52 @@
-import DefaultConfig, { normalizeConfig } from "../defaultConfig";
+import DefaultConfig, { normalizeConfig, type Config } from "../defaultConfig";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 const logger = createLogger("config");
-import type { Config } from "../defaultConfig";
+
+const pending = new Map<keyof Config, Partial<Config>>();
 
 export default {
-	config: {} as Config,
+	config: { ...DefaultConfig },
 	memory: {},
 	onUpdate: null as null | ((data: any) => void),
-	skipUpdateEvent: false,
 
 	init() {
 		return new Promise((resolve) => {
 			wirelessRedstone.handlers.configUpdate = (data: {
-				settings: {
-					oldValue: Partial<Config>;
-					newValue: Partial<Config>;
+				settings?: {
+					oldValue?: Partial<Config>;
+					newValue?: Partial<Config>;
 				};
-				memory: {
+				memory?: {
 					oldValue: Record<string, any>;
 					newValue: Record<string, any>;
 				};
 			}) => {
 				logger.log("config update:", data);
 
-				if (this.skipUpdateEvent) return (this.skipUpdateEvent = false);
-
 				if (data.settings) {
-					this.config = { ...this.config, ...normalizeConfig(data.settings.newValue) };
+					const oldValue = this.config;
+					const newValue = { ...DefaultConfig, ...normalizeConfig(data.settings.newValue ?? {}) };
+					// Keep newer local edits while applying unrelated updates from other tabs.
+					let changed = false;
+					for (const key of Object.keys(newValue) as (keyof Config)[]) {
+						const patch = pending.get(key);
+						if (patch && JSON.stringify(patch[key]) === JSON.stringify(newValue[key])) pending.delete(key);
+						if (
+							pending.has(key) ||
+							(typeof newValue[key] === "object" && JSON.stringify(oldValue[key]) === JSON.stringify(newValue[key]))
+						)
+							Reflect.set(newValue, key, oldValue[key]);
+						else if (newValue[key] !== oldValue[key]) changed = true;
+					}
+					this.config = newValue;
+					data.settings = changed ? { oldValue, newValue } : undefined;
 				}
 				if (data.memory) {
 					this.memory = { ...this.memory, ...data.memory.newValue };
 				}
 
-				if (this.onUpdate) this.onUpdate(data);
+				if (data.settings || data.memory) this.onUpdate?.(data);
 			};
 			wirelessRedstone.send(
 				"getConfig",
@@ -58,8 +71,18 @@ export default {
 		this.setMany({ [key]: value });
 	},
 	setMany(values: Partial<Config>) {
-		Object.assign(this.config, values);
-		this.skipUpdateEvent = true;
-		wirelessRedstone.send("setConfig", { settings: this.config });
+		this.config = { ...this.config, ...values };
+		const keys = Object.keys(values) as (keyof Config)[];
+		for (const key of keys) pending.set(key, values);
+		wirelessRedstone.send("setConfig", { settings: values }, (saved) => {
+			for (const key of keys) {
+				if (pending.get(key) === values) pending.delete(key);
+			}
+			if (!saved) {
+				wirelessRedstone.send("getConfig", ["settings"], (data) => {
+					wirelessRedstone.handlers.configUpdate({ settings: { newValue: data.settings } }, () => {});
+				});
+			}
+		});
 	},
 };

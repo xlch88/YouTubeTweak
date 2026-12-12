@@ -1,8 +1,11 @@
+import defaultConfig, { type Config } from "./defaultConfig";
+import { parseSettings } from "./util/settings";
+
 export type MemoryFields = { s: number; c: "0" | "1"; l: string };
 export type MemoryChange = { channelId: string; key: keyof MemoryFields; value?: number | string };
 type StorageItems = Record<string, unknown>;
 type StorageArea = {
-	get: () => Promise<StorageItems>;
+	get: (key?: string) => Promise<StorageItems>;
 	set: (items: StorageItems) => Promise<unknown>;
 	remove: (keys: string[]) => Promise<unknown>;
 };
@@ -13,8 +16,10 @@ export type MemoryRequest =
 	| { action: "delete"; area: Area; channelId: string }
 	| { action: "clear"; area: Area }
 	| { action: "export" }
+	| { action: "patchSettings"; settings: Partial<Config>; memoryChunk?: unknown; localMemoryChunk?: unknown }
 	| { action: "import"; memoryChunk?: unknown; localMemoryChunk?: unknown; settings?: StorageItems };
-export type MemoryReply = { ok: true; value: unknown } | { ok: false; error: string; message?: string };
+export type MemoryReply = { ok: true; value: unknown } | { ok: false; error: string; message?: string; syncApplied?: boolean };
+export class PartialImportError extends Error {}
 
 export function isMemoryReply(reply: unknown): reply is MemoryReply {
 	if (!reply || typeof reply !== "object") return false;
@@ -217,29 +222,35 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 		{};
 	const revisions = { sync: 0, local: 0 };
 
-	async function load(area: Area) {
-		if (cache[area]) return cache[area];
-		// A storage change during get() must not install a stale snapshot.
+	// A storage change during get() must not install or overwrite a stale snapshot.
+	async function readSnapshot(area: Area, key?: string) {
 		let revision: number;
 		let items: StorageItems;
 		do {
 			revision = revisions[area];
-			items = await storage[area].get();
+			items = await storage[area].get(key);
 		} while (revision !== revisions[area]);
+		return items;
+	}
+
+	async function load(area: Area) {
+		if (cache[area]) return cache[area];
+		const items = await readSnapshot(area);
 		return (cache[area] = { items, ...parseMemory(items, area) });
 	}
 
-	async function commit(area: Area, before: StorageItems, after: StorageItems) {
+	async function commit(area: Area, before: StorageItems, after: StorageItems, importing = false) {
 		const updated = Object.fromEntries(
 			Object.entries(after).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key])),
 		);
 		const removed = Object.keys(before).filter((key) => !(key in after));
-		if (!Object.keys(updated).length && !removed.length) return;
+		if (!Object.keys(updated).length && !removed.length) return false;
 		validateCapacity(after, area);
 		// Replace obsolete chunks with empty values in the SAME set as the new data.
 		// This avoids both temporarily doubling the quota and deleting old data before a failed set.
 		const write = { ...Object.fromEntries(removed.map((key) => [key, key === "memoryI" ? 0 : ""])), ...updated };
 		validateCapacity({ ...before, ...write }, area);
+		const revision = revisions[area];
 		try {
 			for (let attempt = 0; ; attempt++) {
 				try {
@@ -248,10 +259,19 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 				} catch (error) {
 					if (attempt === 2 || /quota/i.test(String(error))) throw error;
 					await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+					if (revision !== revisions[area]) throw error;
 				}
 			}
 			// Empty chunks remain readable if key cleanup fails; never restore old data over a committed write.
-			if (removed.length) await storage[area].remove(removed);
+			if (removed.length) {
+				try {
+					await storage[area].remove(removed);
+				} catch (error) {
+					if (!importing) throw error;
+					console.warn("Imported data was saved, but empty memory keys remain:", error);
+				}
+			}
+			return true;
 		} finally {
 			delete cache[area];
 		}
@@ -264,13 +284,17 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 				localMemoryChunk: Object.fromEntries(Object.entries(await storage.local.get()).filter(([key]) => isMemoryStorageKey(key))),
 			};
 		}
-		if (request.action === "import") {
+		if (request.action === "import" || request.action === "patchSettings") {
+			const patch = request.action === "patchSettings" ? parseSettings(request.settings, true) : undefined;
 			const updates: { area: Area; before: StorageItems; after: StorageItems }[] = [];
-			for (const area of ["sync", "local"] as const) {
+			// Read sync last so no local I/O separates a settings snapshot from its write.
+			for (const area of ["local", "sync"] as const) {
 				const chunk = area === "sync" ? request.memoryChunk : request.localMemoryChunk;
 				if (chunk === undefined && !(area === "sync" && request.settings !== undefined)) continue;
+				if (area === "sync" && chunk === undefined && request.localMemoryChunk !== undefined && patch && !Object.keys(patch).length)
+					continue;
 				// Read raw storage here so a valid import can repair malformed existing memory.
-				const before = await storage[area].get();
+				const before = await readSnapshot(area, chunk === undefined ? "settings" : undefined);
 				let after = { ...before };
 				if (chunk !== undefined) {
 					if (!chunk || typeof chunk !== "object" || Array.isArray(chunk)) throw new Error("Invalid memory chunk");
@@ -281,21 +305,35 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 						? packMemory(nonMemoryBefore, parsed.entries, parsed.nextIndex).items
 						: { ...nonMemoryBefore, ...chunk };
 				}
-				if (area === "sync" && request.settings !== undefined) {
+				if (area === "sync" && patch) {
+					// Merge in the background queue so two popup windows cannot replace each other's changes.
+					if (before.settings === undefined || Object.keys(patch).length) {
+						after.settings = { ...defaultConfig, ...parseSettings(before.settings), ...patch };
+					}
+				} else if (area === "sync" && request.settings !== undefined) {
 					if (!request.settings || typeof request.settings !== "object" || Array.isArray(request.settings))
 						throw new Error("Invalid settings");
 					after.settings = request.settings;
 				}
 				validateCapacity(after, area);
-				updates.push({ area, before, after });
+				updates.unshift({ area, before, after });
 			}
 			// Validate BOTH areas before the first write. Storage areas themselves are not transactional.
-			for (const { area, before, after } of updates) await commit(area, before, after);
+			let syncApplied = false;
+			for (const { area, before, after } of updates) {
+				try {
+					const written = await commit(area, before, after, true);
+					if (area === "sync") syncApplied = written;
+				} catch (error) {
+					if (syncApplied) throw new PartialImportError(error instanceof Error ? error.message : String(error));
+					throw error;
+				}
+			}
 			return true;
 		}
 		if (request.area !== "sync" && request.area !== "local") throw new Error("Invalid memory storage area");
 		if (request.action === "clear") {
-			const before = await storage[request.area].get();
+			const before = await readSnapshot(request.area);
 			await commit(request.area, before, Object.fromEntries(Object.entries(before).filter(([key]) => !isMemoryStorageKey(key))));
 			return true;
 		}

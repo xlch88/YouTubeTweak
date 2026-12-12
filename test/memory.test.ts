@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
-import { createMemoryService, isMemoryReply, isMemoryStorageKey, type MemoryChange } from "../src/memory";
+import { createMemoryService, isMemoryReply, isMemoryStorageKey, PartialImportError, type MemoryChange } from "../src/memory";
 
 type StorageMap = Record<string, unknown>;
 type AreaName = "sync" | "local";
@@ -436,6 +436,43 @@ describe("corrupted and legacy storage fault tolerance", () => {
 });
 
 describe("import and export edge cases", () => {
+	it("reports a partial import and retries only the failed local data", async () => {
+		let fail = true;
+		const env = createMockMemoryEnv({
+			onSet(area) {
+				if (area === "local" && fail) throw new Error("local quota exceeded");
+			},
+		});
+		const localMemoryChunk = { memoryI: 3, memory_1: `@video_abc!2:l=${makeCaptionValue("ja")};` };
+		await assert.rejects(
+			env.service.handle({ action: "patchSettings", settings: { "comment.nickname": false }, localMemoryChunk }),
+			PartialImportError,
+		);
+		assert.equal(Reflect.get(env.data.sync.settings as object, "comment.nickname"), false);
+		assert.deepEqual(env.data.local, {});
+		fail = false;
+		await env.service.handle({ action: "patchSettings", settings: { "comment.nickname": true } });
+		await env.service.handle({ action: "patchSettings", settings: {}, localMemoryChunk });
+		assert.equal(env.calls.set.sync.length, 2);
+		assert.equal(Reflect.get(env.data.sync.settings as object, "comment.nickname"), true);
+		assert.deepEqual(env.data.local, localMemoryChunk);
+	});
+
+	it("re-reads settings invalidated by another writer during a patch", async () => {
+		const env = createMockMemoryEnv({
+			sync: { settings: { "player.settings.volumeBoosterMultiplier": 2 } },
+			onGet() {
+				if (env.calls.get.sync !== 1) return;
+				env.data.sync.settings = { "player.settings.volumeBoosterMultiplier": 4 };
+				env.service.invalidate("sync");
+			},
+		});
+		await env.service.handle({ action: "patchSettings", settings: { "comment.nickname": false } });
+		assert.equal(env.calls.get.sync, 2);
+		assert.equal(Reflect.get(env.data.sync.settings as object, "player.settings.volumeBoosterMultiplier"), 4);
+		assert.equal(Reflect.get(env.data.sync.settings as object, "comment.nickname"), false);
+	});
+
 	it("auto-merges duplicates when importing legacy backups and strips obsolete tables", async () => {
 		mock.method(console, "warn", () => {});
 

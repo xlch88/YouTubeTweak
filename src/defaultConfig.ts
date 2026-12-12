@@ -1,6 +1,6 @@
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
 
-enum VideoQuality {
+export enum VideoQuality {
 	highres = "8K (4320p)",
 	hd2160 = "4K (2160p)",
 	hd1440 = "1440p",
@@ -12,6 +12,7 @@ enum VideoQuality {
 	tiny = "144p",
 }
 
+export const speedOptions = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 5, 10] as const;
 type MiniPlayerSize = `${number}x${number}`;
 type MiniPlayerPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 export type PlayerHideButtonMode = "auto" | "hide" | "show";
@@ -25,7 +26,7 @@ export type Config = {
 	"player.ui.enableSpeedSlider": boolean;
 	"player.ui.speedSliderWheelMode": "speedButtons" | "custom";
 	"player.ui.speedSliderStep": number;
-	"player.ui.speedButtons": Array<0.25 | 0.5 | 0.75 | 1 | 1.25 | 1.5 | 1.75 | 2 | 2.25 | 2.5 | 2.75 | 3 | 5 | 10>;
+	"player.ui.speedButtons": Array<(typeof speedOptions)[number]>;
 	"player.ui.enableVolumeBooster": boolean;
 	"player.ui.inPageFullscreen": boolean;
 	"player.ui.hideButton.autoplay": PlayerHideButtonMode;

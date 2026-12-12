@@ -63,16 +63,18 @@ export default function isolatedWorld() {
 				reply(result);
 			});
 		},
-		setConfig(data: Parameters<typeof browser.storage.sync.set>[0], reply: (result: boolean) => void) {
-			browser.storage.sync
-				.set(data)
-				.then(() => {
-					reply(true);
-				})
-				.catch((e) => {
-					logger.error("Failed to set config:", e);
-					reply(false);
+		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
+			try {
+				const result = await browser.runtime.sendMessage({
+					type: "memoryRequest",
+					request: { action: "patchSettings", settings: data.settings },
 				});
+				if (!isMemoryReply(result) || !result.ok || result.value !== true) throw new Error(result?.error || "Settings save failed");
+				reply(true);
+			} catch (error) {
+				logger.error("Failed to set config:", error);
+				reply(false);
+			}
 		},
 		getReloadNoticeMessages(type: "chromeApiOffline" | "reloadOnToggle", reply: (result: Record<string, string>) => void) {
 			reply({
