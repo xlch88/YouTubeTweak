@@ -6,6 +6,28 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
 
+## [3.0.0] - 2026-12-13
+
+### Updated
+
+- **New interface:** The sidebar groups settings by feature so they’re easier to find. You can preview changes, open settings in a separate window, and pick up where you left off.
+- **Insights:** Added more detailed video, audio, subtitle, and audio track information. Language versions with identical content are grouped together.
+- **Ad blocking:** Removed the video ad blocking option that no longer worked. You can still block image and text ads and creator product recommendations.
+- **Settings sync:** Improved saving and syncing of long custom CSS and large blocklists. Reduced cases where simultaneous changes to multiple settings overwrote one another.
+
+### Added
+
+- **Rollback:** Restore the old video description, compact recommendations with small thumbnails, and the old title font independently. You can move just the view count, date, and description back below the video.
+- **Experiment flags:** Search and compare experiment settings for the current page and a guest visit. Turn individual flags on or off and reload the page. If the page stops working properly, reset flags for the current site under General → Manage settings.
+- **Raw data in Insights:** View, search, copy, and download player and watch page data for the current page or an anonymous visit. Previews are skipped above 500,000 characters, but you can still copy and download the full JSON.
+- **Settings backup:** Download and import JSON files and review the number of settings that will change before importing.
+
+### Fixed
+
+- **Subtitles:** Fixed the settings window slowing down or freezing when dragging preferred subtitle languages to reorder them.
+- **Watch page layout:** Fixed an issue where restoring the old layout made the player too tall, pushing the title and channel avatar below the visible area.
+- **Channel information:** Fixed some channel usernames appearing as encoded characters in Insights.
+
 ## [2.1.0] - 2026-11-23
 
 ### Added
