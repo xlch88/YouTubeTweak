@@ -3,20 +3,6 @@ import { useI18n } from "vue-i18n";
 import useConfigStore from "../../util/config";
 
 const examples = {
-	"zh-CN": {
-		title: "湖畔日落",
-		sunset: "太阳正缓缓落下。",
-		lake: "湖面一片金黄。",
-		visit: "好想去这里！",
-		beautiful: "真美！",
-	},
-	"zh-TW": {
-		title: "湖畔日落",
-		sunset: "太陽正緩緩落下。",
-		lake: "湖面一片金黃。",
-		visit: "好想去這裡！",
-		beautiful: "真美！",
-	},
 	en: {
 		title: "Sunset by the lake",
 		sunset: "The sun is slowly setting.",
@@ -180,15 +166,18 @@ const examples = {
 	},
 };
 
+function previewLanguage(code: string) {
+	const language = code.split("-")[0];
+	return language === "zh" ? "ja" : language;
+}
+
 export function useTranslationPreview() {
 	const config = useConfigStore();
 	const { locale } = useI18n();
 	return computed(() => {
 		const requested = config["comment.targetLanguage"];
-		const code = requested === "auto" ? locale.value : requested;
-		const target = code === "zh-HK" ? "zh-TW" : code.startsWith("zh") ? code : code.split("-")[0];
-		const fallback = locale.value.startsWith("zh") ? locale.value : locale.value.split("-")[0];
-		const lang = Object.hasOwn(examples, target) ? target : fallback;
+		const target = previewLanguage(requested);
+		const lang = Object.hasOwn(examples, target) ? target : previewLanguage(locale.value);
 		const translated = examples[lang as keyof typeof examples] ?? examples.en;
 		const source = translated === examples.en ? examples.ja : examples.en;
 		return { source, translated, lang, skipped: translated === examples.ja || source === examples.ja ? examples.fr : examples.ja };
