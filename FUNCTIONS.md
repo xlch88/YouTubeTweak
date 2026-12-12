@@ -53,7 +53,7 @@ Notes:
 
 ## Playback Speed
 
-Playback rules appear first. Expand "Speed controls" to adjust the buttons, slider, and mouse wheel; collapsing this section only hides its settings and does not turn the controls off.
+Open “Playback” for playback rules or “Speed controls” to configure speed buttons, the slider and the mouse wheel.
 
 <a name="player-speed-button-save"></a>
 
@@ -116,7 +116,7 @@ Suitable use cases:
 Configurable options:
 
 - Show speed buttons/speed slider: controls whether the extension's speed entry is shown in the player.
-- Enabled buttons: select the highlighted speed choices you want to show: 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x, 2.25x, 2.5x, 2.75x, 3x, 5x, or 10x.
+- Choose a speed from the “＋ Add” menu to add its button. Click the minus sign next to a speed to remove it. The menu only lists speeds you haven’t added yet.
 - Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically.
 - Enable speed slider: after enabling this, you can hold and drag left or right on the speed area to adjust speed continuously.
 - Mouse wheel step: wheel speed adjustment can follow the enabled speed buttons, or use 0.0625, 0.125, 0.25, 0.5, 1, or a custom step.

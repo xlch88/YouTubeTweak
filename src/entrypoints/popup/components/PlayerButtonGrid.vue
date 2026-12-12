@@ -1,5 +1,5 @@
 <template>
-	<div ref="buttonGrid" class="function-buttons" :class="{ 'native-grid': native, 'speed-options': speed }">
+	<div ref="buttonGrid" class="function-buttons" :class="{ 'native-grid': native }">
 		<slot />
 	</div>
 </template>
@@ -8,7 +8,7 @@
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-const props = defineProps<{ native?: boolean; speed?: boolean }>();
+const props = defineProps<{ native?: boolean }>();
 const buttonGrid = ref<HTMLElement>();
 const { locale } = useI18n();
 
@@ -34,37 +34,6 @@ watch(
 	grid-auto-rows: 1fr;
 	gap: 8px;
 	padding: 16px;
-
-	&.speed-options {
-		display: flex;
-		max-width: 836px;
-		overflow-x: auto;
-		gap: 3px;
-		padding-block: 6px 14px;
-		font-variant-numeric: tabular-nums;
-
-		.button-option {
-			flex: 1 0 0;
-			min-width: max-content;
-			min-height: 32px;
-			padding: 0 4px;
-			justify-content: center;
-			border-radius: 7px;
-			white-space: nowrap;
-
-			> span {
-				font-size: 11.5px;
-
-				small {
-					font-size: 10px;
-				}
-			}
-
-			&:has(input:disabled) {
-				cursor: not-allowed;
-			}
-		}
-	}
 
 	&.native-grid {
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px, var(--option-width, 64px)), 1fr));

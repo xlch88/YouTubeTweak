@@ -8,13 +8,13 @@
 					:class="{ collapsed: config['player.ui.collapseSpeedButtons'] === 'always' }"
 				>
 					<button
-						v-for="speed in previewSpeeds"
+						v-for="speed in selectedSpeeds"
 						:key="speed"
 						type="button"
-						:aria-pressed="config['player.ui.speedButtons'].includes(speed)"
+						:aria-label="$t('player.subtitles.priority.remove') + ' ' + speed + '×'"
 						:class="{ highlight: highlighted === String(speed), anchor: speed === previewAnchor }"
 						v-on="highlightEvents(String(speed))"
-						@click="toggleSpeed(speed)"
+						@click="removeSpeed(speed)"
 					>
 						<i class="icon speed" aria-hidden="true"></i>
 						<span>{{ speed }}×</span>
@@ -27,18 +27,27 @@
 			<div id="player-speed-controls" class="card">
 				<SettingSwitch v-model="config['player.ui.enableSpeedButtons']" label-key="player.playbackSpeed.checkbox.enable" />
 				<fieldset :disabled="!config['player.ui.enableSpeedButtons']" :aria-label="$t('player.playbackSpeed.tips.controls')">
-					<PlayerButtonGrid speed dir="ltr" role="group" :aria-label="$t('player.playbackSpeed.tips.enabledButtons')">
-						<label
-							class="form-item button-option"
-							v-for="speed in speeds"
+					<div class="form-item speed-options" role="group" :aria-label="$t('player.playbackSpeed.tips.enabledButtons')">
+						<div
+							v-for="speed in selectedSpeeds"
 							:key="speed"
+							class="speed-chip"
+							dir="ltr"
 							:class="{ highlight: highlighted === String(speed) }"
 							v-on="highlightEvents(String(speed))"
 						>
-							<input type="checkbox" v-model="config['player.ui.speedButtons']" :value="speed" />
-							<span>{{ speed }}<small>×</small></span>
-						</label>
-					</PlayerButtonGrid>
+							{{ speed }}×
+							<RemoveItem :name="speed + '×'" @click="removeSpeed(speed)" />
+						</div>
+						<select
+							v-if="availableSpeeds.length"
+							:aria-label="$t('other.shortcuts.button.confirmAdd')"
+							@change="addSpeed($event.target as HTMLSelectElement)"
+						>
+							<option disabled selected value="">＋ {{ $t("other.shortcuts.button.confirmAdd") }}</option>
+							<option v-for="speed in availableSpeeds" :key="speed" :value="speed" dir="ltr">{{ speed }}×</option>
+						</select>
+					</div>
 					<ButtonCollapseSelect
 						v-model="config['player.ui.collapseSpeedButtons']"
 						:label="$t('player.playbackSpeed.checkbox.collapse')"
@@ -87,23 +96,26 @@ import SettingsPreview from "../../components/SettingsPreview.vue";
 import { computed, ref } from "vue";
 import { speedOptions as speeds } from "@/defaultConfig";
 import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
-import PlayerButtonGrid from "../../components/PlayerButtonGrid.vue";
+import RemoveItem from "../../components/RemoveItem.vue";
 import { useButtonHighlight } from "../../util/useButtonHighlight";
 import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
 import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
-const previewSpeeds = computed(() =>
-	speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed) || highlighted.value === String(speed)),
-);
-const previewAnchor = computed(() => (config["player.ui.speedButtons"].includes(1) ? 1 : previewSpeeds.value[0]));
+const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
+const availableSpeeds = computed(() => speeds.filter((speed) => !selectedSpeeds.value.includes(speed)));
+const previewAnchor = computed(() => (selectedSpeeds.value.includes(1) ? 1 : selectedSpeeds.value[0]));
 
-function toggleSpeed(speed: (typeof speeds)[number]) {
-	const selected = config["player.ui.speedButtons"];
-	config["player.ui.speedButtons"] = selected.includes(speed)
-		? selected.filter((value: number) => value !== speed)
-		: [...selected, speed];
+function addSpeed(select: HTMLSelectElement) {
+	const value = Number(select.value);
+	config["player.ui.speedButtons"] = speeds.filter((speed) => speed === value || selectedSpeeds.value.includes(speed));
+	select.value = "";
+}
+
+function removeSpeed(speed: (typeof speeds)[number]) {
+	highlighted.value = "";
+	config["player.ui.speedButtons"] = selectedSpeeds.value.filter((value) => value !== speed);
 }
 
 const speedSliderStepPresets = [0.0625, 0.125, 0.25, 0.5, 1];
@@ -134,10 +146,46 @@ const speedSliderWheelStepSelectValue = computed({
 
 <style lang="scss" scoped>
 @use "../../../../assets/player-icons" as icons;
+@use "../../style/selection";
+
+.speed-options.form-item {
+	flex-wrap: wrap;
+	cursor: default;
+	&:hover {
+		background: transparent;
+	}
+	.speed-chip,
+	select {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 30px;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		font-size: 13px;
+	}
+	.speed-chip {
+		padding: 2px 3px 2px 10px;
+		font-variant-numeric: tabular-nums;
+		@include selection.active;
+		button:not(:hover) {
+			background: transparent;
+			color: inherit;
+		}
+	}
+	select {
+		padding: 3px 8px;
+		background: var(--settings-bg);
+		color: var(--settings-highlight);
+		&:is(:hover, :focus-visible) {
+			background: var(--settings-accent-soft);
+		}
+	}
+}
 .speed-preview {
 	margin-left: auto;
-	flex-wrap: wrap;
-	justify-content: flex-end;
+	overflow-x: auto;
+	justify-content: safe flex-end;
 	font-variant-numeric: tabular-nums;
 
 	&:empty {
