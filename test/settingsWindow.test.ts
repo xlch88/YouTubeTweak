@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
+import { initSettingsWindows } from "../src/util/settingsWindow";
+
+test("one settings window per browsing mode, with toolbar and changelog restoration", async (t) => {
+	const page = "moz-extension://test/popup.html";
+	type Win = { id: number; incognito: boolean; type: string; state?: string; tabs?: { url: string }[] };
+	const windows: Win[] = [
+		{ id: 1, type: "normal", incognito: false },
+		{ id: 2, type: "normal", incognito: true },
+		{ id: 3, type: "popup", incognito: false, tabs: [{ url: page + "?action=installed" }] },
+	];
+	const toolbar = new Map<number | undefined, string>();
+	const activations: { id: number; sourceWindow: number }[] = [];
+	let clicked!: (tab: { windowId: number }) => void;
+	let removed!: (id: number) => void;
+	let changed!: (change: object, area: string) => void;
+	let message!: (request: object, sender: { url: string }, respond: (result: boolean) => void) => boolean;
+	let read = false;
+	const api = {
+		runtime: {
+			getURL: () => page,
+			getManifest: () => ({ version: "2.1.0" }),
+			onMessage: { addListener: (listener: typeof message) => (message = listener) },
+			sendMessage: async (msg: (typeof activations)[number]) => {
+				activations.push(msg);
+			},
+		},
+		storage: {
+			local: { get: async () => (read ? { readChangelogVersion: "2.1.0" } : {}) },
+			sync: { get: async () => ({}) },
+			onChanged: { addListener: (listener: typeof changed) => (changed = listener) },
+		},
+		action: {
+			setBadgeText: async () => {},
+			setBadgeBackgroundColor: async () => {},
+			setPopup: async ({ windowId, popup }: { windowId?: number; popup: string }) => toolbar.set(windowId, popup),
+			onClicked: { addListener: (listener: typeof clicked) => (clicked = listener) },
+		},
+		windows: {
+			get: async (id: number) => windows.find((win) => win.id === id),
+			getAll: async ({ windowTypes }: { windowTypes: string[] }) => windows.filter((win) => windowTypes.includes(win.type)),
+			create: async (options: Win & { url: string }) => {
+				const win = { ...options, id: windows.length + 1, tabs: [{ url: options.url }] };
+				windows.push(win);
+				return win;
+			},
+			update: async (id: number, patch: object) =>
+				Object.assign(
+					windows.find((win) => win.id === id)!,
+					patch,
+				),
+			onRemoved: { addListener: (listener: typeof removed) => (removed = listener) },
+			onCreated: { addListener() {} },
+		},
+	};
+	Object.assign(globalThis, { browser: api });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	initSettingsWindows(true);
+	const open = (sourceWindow: number) =>
+		new Promise<boolean>((resolve) => message({ type: "openSettingsWindow", create: true, sourceWindow }, { url: page }, resolve));
+	assert.deepEqual(await Promise.all([open(1), open(1), open(1)]), [true, true, true]);
+	assert.equal(windows.length, 4);
+	assert.equal(toolbar.get(1), "");
+	assert.match(toolbar.get(2)!, /changelog=1/);
+	assert.equal(activations.length, 2);
+	assert.ok(activations.every((msg) => msg.id === 4));
+	await open(2);
+	assert.equal(windows.length, 5);
+	assert.equal(toolbar.get(2), "");
+
+	// Simulate a background restart while both windows still exist.
+	initSettingsWindows(true);
+	windows[3].state = "minimized";
+	clicked({ windowId: 1 });
+	await setImmediate();
+	assert.equal(windows[3].state, "normal");
+	assert.equal(activations.at(-1)?.id, 4);
+	assert.equal(windows.length, 5);
+	removed(windows.pop()!.id);
+	await setImmediate();
+	assert.match(toolbar.get(2)!, /changelog=1/);
+	read = true;
+	changed({ readChangelogVersion: {} }, "local");
+	await setImmediate();
+	assert.equal(toolbar.get(1), "");
+	assert.equal(toolbar.get(2), "popup.html");
+	removed(windows.pop()!.id);
+	await setImmediate();
+	assert.equal(toolbar.get(1), "popup.html");
+});

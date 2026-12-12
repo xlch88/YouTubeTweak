@@ -116,6 +116,8 @@ export default defineConfig({
 				: {}),
 			default_locale: browser === "edge" ? "en" : "zh_CN",
 			permissions: ["storage", "tabs"],
+			// Chromium cannot load an extension page in a private window in spanning mode.
+			...(browser === "chrome" || browser === "edge" ? { incognito: "split" as const } : {}),
 			host_permissions: ["*://*.youtube.com/*"],
 			key:
 				browser === "edge"

@@ -41,21 +41,15 @@ export async function syncVersionNoticeBadge() {
 		(typeof readChangelogVersion !== "string" || getFeatureVersion(readChangelogVersion) !== getFeatureVersion(appVersion));
 
 	await actionApi.setBadgeText({ text: hasUnreadChangelog ? BADGE_TEXT : "" }).catch(() => {});
-	await actionApi
-		.setPopup({
-			popup: hasUnreadChangelog ? VERSION_NOTICE_POPUP_URL : "popup.html",
-		})
-		.catch(() => {});
-
-	if (!hasUnreadChangelog) return;
+	if (!hasUnreadChangelog) return "popup.html";
 
 	await actionApi.setBadgeBackgroundColor({ color: BADGE_BACKGROUND_COLOR }).catch(() => {});
 	if ("setBadgeTextColor" in actionApi) {
 		await actionApi.setBadgeTextColor({ color: BADGE_TEXT_COLOR }).catch(() => {});
 	}
+	return VERSION_NOTICE_POPUP_URL;
 }
 
 export async function markChangelogVersionRead() {
 	await browser.storage.local.set({ [READ_CHANGELOG_VERSION_STORAGE_KEY]: browser.runtime.getManifest().version });
-	await syncVersionNoticeBadge();
 }

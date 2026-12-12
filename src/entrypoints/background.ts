@@ -1,5 +1,6 @@
 import { defineBackground } from "wxt/utils/define-background";
-import { READ_CHANGELOG_VERSION_STORAGE_KEY, syncVersionNoticeBadge } from "@/util/versionNotice";
+import { READ_CHANGELOG_VERSION_STORAGE_KEY } from "@/util/versionNotice";
+import { initSettingsWindows } from "@/util/settingsWindow";
 import { createMemoryService, PartialImportError, type MemoryReply } from "@/memory";
 
 function reloadAllYouTubeTabs() {
@@ -15,7 +16,7 @@ export default defineBackground({
 	main() {
 		const memory = createMemoryService(browser.storage);
 		browser.storage.onChanged.addListener((_changes, area) => memory.invalidate(area));
-		syncVersionNoticeBadge().catch(() => {});
+		initSettingsWindows();
 
 		browser.runtime.onInstalled.addListener((details) => {
 			switch (details.reason) {
@@ -31,7 +32,6 @@ export default defineBackground({
 							if (typeof result[READ_CHANGELOG_VERSION_STORAGE_KEY] === "string" || !details.previousVersion) return;
 							return browser.storage.local.set({ [READ_CHANGELOG_VERSION_STORAGE_KEY]: details.previousVersion });
 						})
-						.then(() => syncVersionNoticeBadge())
 						.catch(() => {});
 
 					browser.storage.local
