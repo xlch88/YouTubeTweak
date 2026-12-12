@@ -61,9 +61,9 @@
 			}}</span>
 		</div>
 		<div class="bottom">
-			<span>{{ $t("insights.label.raw.privacy") }}</span><strong role="status" v-if="feedback">{{
-				$t("insights.label.dashboard." + feedback)
-			}}</strong>
+			<span>{{ $t("insights.label.raw.privacy") }}</span>
+			<DocsHelpLink anchor="insights-raw-view" />
+			<strong role="status" v-if="feedback">{{ $t("insights.label.dashboard." + feedback) }}</strong>
 		</div>
 	</div>
 </template>
@@ -72,6 +72,7 @@ import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue"
 import { previewJson, RAW_PREVIEW_LIMIT } from "./rawJson";
 import { copyText, downloadJson, useFeedback } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
+import DocsHelpLink from "../../components/DocsHelpLink.vue";
 const props = defineProps<{
 	data: Record<"video" | "videoNext" | "anonymousVideo" | "anonymousVideoNext", object | null> | null;
 	videoId: string;
@@ -291,8 +292,12 @@ async function copy() {
 		border-top: 1px solid var(--settings-divider);
 		color: var(--settings-muted);
 		font-size: 12px;
-		justify-content: space-between;
+		&:hover .docs-help-link {
+			opacity: 1;
+			pointer-events: auto;
+		}
 		strong {
+			margin-inline-start: auto;
 			color: var(--settings-accent-ink);
 		}
 	}
