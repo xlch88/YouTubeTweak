@@ -1,16 +1,11 @@
-import { videoPlayer } from "../mainWorld";
 import { bodyClass } from "../util/helper";
 import { createLogger } from "../../logger";
 import fetchHooker from "../fetchHooker";
 import config from "../config";
-import { checkPlayerAD } from "../util/helper";
 import type { Plugin } from "../types";
 const logger = createLogger("anti-ad");
 
 let antiADSlotInterval: null | number;
-let antiVideoADSlotInterval: null | number = null;
-
-const adVideoCheckTimeouts: number[] = [];
 
 export default {
 	"other.antiAD.enable": {

@@ -936,12 +936,12 @@ Notes:
 
 Default: `Unavailable` | Version: `v1.0.0 (2025-05-19)`
 
-The current version has discontinued the extension's built-in video ad blocking feature. Its entry in the settings panel appears as an unavailable option with a strikethrough and can no longer be enabled.
+YouTube Tweak no longer blocks video ads. The settings panel links to two third-party extensions.
 
 Alternatives:
 
-- uBlock Origin: blocks common webpage ads, including video ads.
-- SponsorBlock: skips sponsor or promotional segments added to videos by their creators.
+- [uBlock Origin](https://ublockorigin.com/) filters web ads.
+- [SponsorBlock](https://sponsor.ajay.app/) skips sponsor or promotional segments added by creators.
 
 Notes:
 

@@ -936,12 +936,12 @@ YouTube Tweak 是一个用于增强 YouTube 网页版体验的浏览器扩展，
 
 默认: `不可用` | 版本：`v1.0.0 (2025-05-19)`
 
-当前版本已停用扩展内置的视频广告屏蔽功能。设置面板中的入口会显示为不可选择的划线选项，无法再开启。
+YouTube Tweak 已停用内置的视频广告屏蔽功能。设置面板提供了两个第三方扩展的链接。
 
 可选方案：
 
-- uBlock Origin：用于屏蔽包括视频广告在内的常见网页广告。
-- SponsorBlock：用于跳过视频内容中由作者加入的赞助或推广片段。
+- [uBlock Origin](https://ublockorigin.com/) 用于过滤网页广告。
+- [SponsorBlock](https://sponsor.ajay.app/) 用于跳过创作者植入的赞助或推广片段。
 
 注意事项：
 

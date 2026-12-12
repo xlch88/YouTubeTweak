@@ -270,9 +270,7 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	}
 	delete normalizedConfig["other.playerNetworkSpeed.enable"];
 
-	if (typeof normalizedConfig["other.antiAD.enableVideo"] !== undefined) {
-		delete normalizedConfig["other.antiAD.enableVideo"];
-	}
+	delete normalizedConfig["other.antiAD.enableVideo"];
 	return normalizedConfig as Partial<Config>;
 }
 
