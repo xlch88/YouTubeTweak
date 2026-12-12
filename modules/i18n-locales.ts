@@ -1,9 +1,11 @@
 import { defineWxtModule } from "wxt/modules";
 import fs from "fs";
+import { getBranding } from "../build/branding";
 
 export default defineWxtModule({
 	setup(wxt) {
 		wxt.hooks.hook("build:before", () => {
+			const { isSafari } = getBranding(wxt.config);
 			const fallbackLocale = JSON.parse(fs.readFileSync("src/assets/i18n/en-US.json", "utf-8"));
 			// fs.rmSync("./public/_locales", { recursive: true, force: true });
 
@@ -27,16 +29,14 @@ export default defineWxtModule({
 				};
 
 				const messagesJsonFile = `${dir}/messages.json`;
-				const extName =
-					wxt.config.browser === "safari"
-						? localeData.manifest.name_apple || localeData.manifest.name
-						: wxt.config.browser === "edge"
-							? localeData.manifest.name_edge || localeData.manifest.name
-							: localeData.manifest.name;
-				const extDescription =
-					wxt.config.browser === "safari"
-						? localeData.manifest.description_apple || localeData.manifest.description
-						: localeData.manifest.description;
+				const extName = isSafari
+					? localeData.manifest.name_apple || localeData.manifest.name
+					: wxt.config.browser === "edge"
+						? localeData.manifest.name_edge || localeData.manifest.name
+						: localeData.manifest.name;
+				const extDescription = isSafari
+					? localeData.manifest.description_apple || localeData.manifest.description
+					: localeData.manifest.description;
 				const messagesContent = JSON.stringify(
 					{
 						manifest_name: {

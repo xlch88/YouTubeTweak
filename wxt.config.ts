@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import "dotenv/config";
+import { getBranding } from "./build/branding";
 
 const githubRepositoryUrl = "https://github.com/xlch88/YouTubeTweak";
 const extensionIconSizes = [16, 32, 48, 64, 128, 256, 512, 1024];
@@ -74,7 +75,7 @@ export default defineConfig({
 
 	hooks: {
 		"build:done": async (wxt) => {
-			if (wxt.config.browser !== "safari") return;
+			if (!getBranding(wxt.config).isSafari) return;
 
 			const appleLogoPath = resolve(wxt.config.srcDir, "assets/img/logo_apple.svg");
 			await Promise.all(
@@ -102,17 +103,18 @@ export default defineConfig({
 		},
 	},
 
-	manifest: ({ browser, manifestVersion, mode, command }) => {
-		const appName = browser === "safari" ? "YouTweak" : "YouTubeTweak";
+	manifest: (env) => {
+		const { browser, manifestVersion } = env;
+		const { isSafari, compactName } = getBranding(env);
 
 		return {
 			name: "__MSG_manifest_name__",
 			description: "__MSG_manifest_description__",
-			short_name: appName,
-			...(browser === "safari"
+			short_name: compactName,
+			...(isSafari
 				? manifestVersion === 2
-					? { browser_action: { default_title: appName } }
-					: { action: { default_title: appName } }
+					? { browser_action: { default_title: compactName } }
+					: { action: { default_title: compactName } }
 				: {}),
 			default_locale: browser === "edge" ? "en" : "zh_CN",
 			permissions: ["storage", "tabs"],
@@ -168,11 +170,7 @@ export default defineConfig({
 				...getBuildInfo(),
 				version: pkg.version,
 			}),
-			__APP_BRANDING__: JSON.stringify({
-				isSafari: env.browser === "safari",
-				displayName: env.browser === "safari" ? "YouTweak" : "YouTube Tweak",
-				compactName: env.browser === "safari" ? "YouTweak" : "YouTubeTweak",
-			}),
+			__APP_BRANDING__: JSON.stringify(getBranding(env)),
 			__IS_DEV__: env.mode === "development",
 		},
 		plugins:
