@@ -113,17 +113,22 @@ const anchors = {
 		margin: 8px 0 12px;
 		min-height: 43px;
 		> svg {
+			flex: none;
 			width: 40px;
 			height: 40px;
 			border-radius: 50%;
 			margin-inline-end: 4px;
 		}
 		.owner {
+			min-width: 0;
+			white-space: nowrap;
 			font-size: 16px;
 			line-height: 22px;
 			font-weight: 500;
 			small {
 				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
 				color: #606060;
 				font-size: 12px;
 				line-height: 18px;
@@ -179,21 +184,13 @@ const anchors = {
 		}
 		.snippet {
 			position: relative;
-			&:not(.expanded) {
-				> div:last-of-type {
-					padding-inline-end: 25%;
-				}
-				button {
-					position: absolute;
-					inset-inline-end: 0;
-					bottom: 0;
-				}
-				.translation + button {
-					inset-inline-end: 7px;
-					bottom: 7px;
-				}
+			> div:last-of-type {
+				padding-inline-end: min(40%, 12em);
 			}
 			button {
+				position: absolute;
+				inset-inline-end: 0;
+				bottom: 0;
 				border: 0;
 				background: none;
 				padding: 0;
@@ -205,6 +202,10 @@ const anchors = {
 					text-decoration: underline;
 				}
 			}
+			.translation + button {
+				inset-inline-end: 7px;
+				bottom: 7px;
+			}
 		}
 		.translation {
 			margin-top: 5px;
@@ -214,8 +215,8 @@ const anchors = {
 		}
 		details {
 			border-top: 1px solid #ddd;
-			margin-top: 6px;
-			padding-top: 4px;
+			margin-top: 4px;
+			padding-top: 2px;
 			summary {
 				cursor: pointer;
 				list-style: none;
@@ -253,28 +254,16 @@ const anchors = {
 			}
 		}
 	}
-	&:has(details) {
-		padding-block: 6px;
+	@mixin compact-watch {
+		padding-block: 4px;
 		.channel {
-			display: none;
+			margin: 4px 0 6px;
+			min-height: 40px;
 		}
 		.description {
 			padding: 6px 10px;
-			> strong {
-				display: none;
-			}
-		}
-	}
-	@container preview (height < 230px) or (width < 480px) {
-		padding-block: 6px;
-		.channel {
-			display: none;
-		}
-		.video-title {
-			font-size: 14px;
-		}
-		.description {
-			padding: 6px 10px;
+			font-size: 12px;
+			line-height: 16px;
 			> strong {
 				display: none;
 			}
@@ -282,17 +271,51 @@ const anchors = {
 				padding: 1px 4px;
 				margin-top: 2px;
 			}
+			.snippet .translation + button {
+				bottom: 3px;
+			}
+		}
+	}
+	&:has(details) {
+		@include compact-watch;
+	}
+	@container preview (height < 230px) or (width < 480px) {
+		@include compact-watch;
+		.video-title {
+			font-size: 14px;
+		}
+	}
+	@container preview (width < 560px) {
+		.channel b {
+			display: none;
+		}
+	}
+	@container preview (width < 480px) {
+		.channel span:not(.subscribe) {
+			display: none;
+		}
+		.description .snippet > div {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			overflow: hidden;
+		}
+	}
+	@container preview (height < 230px) {
+		.channel {
+			display: none;
 		}
 	}
 	@container preview (height < 202px) {
 		&:has(details) .video-title {
 			display: none;
 		}
-		.description {
-			line-height: 16px;
-			font-size: 12px;
-			.snippet.expanded > div {
+		.description .snippet.expanded {
+			> div {
 				display: none;
+			}
+			button {
+				position: static;
 			}
 		}
 	}
