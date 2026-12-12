@@ -1,11 +1,12 @@
 import defaultConfig, { type Config } from "./defaultConfig";
 import { parseSettings } from "./util/settings";
+import { separateSettings } from "./util/settingsStorage";
 
 export type MemoryFields = { s: number; c: "0" | "1"; l: string };
 export type MemoryChange = { channelId: string; key: keyof MemoryFields; value?: number | string };
 type StorageItems = Record<string, unknown>;
 type StorageArea = {
-	get: (key?: string) => Promise<StorageItems>;
+	get: (keys?: string[]) => Promise<StorageItems>;
 	set: (items: StorageItems) => Promise<unknown>;
 	remove: (keys: string[]) => Promise<unknown>;
 };
@@ -39,6 +40,47 @@ export function isMemoryStorageKey(key: string) {
 
 function storageBytes(key: string, value: unknown) {
 	return encoder.encode(key).length + encoder.encode(JSON.stringify(value)).length;
+}
+
+function writeSettings(items: StorageItems, patch: StorageItems, replace: boolean) {
+	const settings: StorageItems = replace ? { ...patch } : { ...defaultConfig, ...parseSettings(items.settings), ...patch };
+	items.settings = settings;
+	for (const key of separateSettings) {
+		const value = settings[key];
+		delete settings[key];
+		// Migrate inline values on the next save. Leave unrelated (possibly still syncing) chunks alone.
+		if (!replace && !Object.hasOwn(patch, key) && Object.hasOwn(items, key)) continue;
+		for (const name of Object.keys(items)) {
+			if (name.startsWith(key + ".")) delete items[name];
+		}
+		if (value === undefined) {
+			delete items[key];
+			continue;
+		}
+		if (storageBytes(key, value) <= 8192) {
+			items[key] = value;
+			continue;
+		}
+		const text = typeof value === "string" ? value : JSON.stringify(value);
+		if (text.length > SYNC_QUOTA) throw new Error("Sync storage quota exceeded");
+		const id = crypto.randomUUID();
+		let count = 0;
+		for (let start = 0; start < text.length;) {
+			const name = key + "." + count++;
+			// Find a boundary using the actual escaped JSON size, including the key and the revision.
+			let end = start;
+			let high = Math.min(start + 8192, text.length);
+			while (end < high) {
+				const mid = Math.ceil((end + high) / 2);
+				if (storageBytes(name, [id, text.slice(start, mid)]) <= TABLE_LIMIT) end = mid;
+				else high = mid - 1;
+			}
+			if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1])) end--;
+			items[name] = [id, text.slice(start, end)];
+			start = end;
+		}
+		items[key] = { id, count, json: typeof value !== "string" };
+	}
 }
 
 function cleanChannelId(channelId: string) {
@@ -215,20 +257,48 @@ function validateCapacity(items: StorageItems, area: Area) {
 	if (bytes > SYNC_QUOTA || Object.keys(items).length > 512) throw new Error("Sync storage quota exceeded");
 }
 
-/** One service in the background owns reads, writes, imports and deletion for every tab. */
-export function createMemoryService(storage: Record<Area, StorageArea>) {
+/** One queue per background. In Chromium split mode the two backgrounds share local and sync storage. */
+export function createMemoryService(storage: Record<Area, StorageArea>, splitContext?: boolean | Promise<boolean | undefined>) {
 	let queue: Promise<unknown> = Promise.resolve();
 	const cache: Partial<Record<Area, { items: StorageItems; entries: Map<string, MemoryEntry>; nextIndex: number; repaired: boolean }>> =
 		{};
 	const revisions = { sync: 0, local: 0 };
+	let writeDeadline = Infinity;
+
+	async function run(request: MemoryRequest) {
+		if (request.action === "get" || request.action === "export" || splitContext === undefined) return execute(request);
+		const incognito = await splitContext;
+		if (incognito === undefined) return execute(request);
+
+		// Peterson's two-writer lock. One atomic set announces intent and yields priority to the other worker.
+		// Only store deadlines, never a tab, channel or setting. An abandoned claim expires after a worker crash.
+		const own = incognito ? "writerPrivate" : "writerRegular";
+		const other = incognito ? "writerRegular" : "writerPrivate";
+		writeDeadline = Date.now() + 30_000;
+		await storage.local.set({ [own]: writeDeadline, writerLast: own });
+		try {
+			for (;;) {
+				const state = await storage.local.get([other, "writerLast"]);
+				if (!(Number(state[other]) > Date.now()) || state.writerLast !== own) break;
+				if (Date.now() >= writeDeadline) throw new Error("Storage write timed out");
+				await new Promise((resolve) => setTimeout(resolve, 25));
+			}
+			// The other worker's storage events may still be in flight.
+			if ("area" in request) delete cache[request.area];
+			return await execute(request);
+		} finally {
+			writeDeadline = Infinity;
+			await storage.local.remove([own, "writerLast"]).catch((error) => console.warn("Storage lock cleanup failed:", error));
+		}
+	}
 
 	// A storage change during get() must not install or overwrite a stale snapshot.
-	async function readSnapshot(area: Area, key?: string) {
+	async function readSnapshot(area: Area) {
 		let revision: number;
 		let items: StorageItems;
 		do {
 			revision = revisions[area];
-			items = await storage[area].get(key);
+			items = await storage[area].get();
 		} while (revision !== revisions[area]);
 		return items;
 	}
@@ -254,6 +324,7 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 		try {
 			for (let attempt = 0; ; attempt++) {
 				try {
+					if (Date.now() >= writeDeadline) throw new Error("Storage write timed out");
 					if ((await storage[area].set(write)) === false) throw new Error("Memory storage write failed");
 					break;
 				} catch (error) {
@@ -294,7 +365,7 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 				if (area === "sync" && chunk === undefined && request.localMemoryChunk !== undefined && patch && !Object.keys(patch).length)
 					continue;
 				// Read raw storage here so a valid import can repair malformed existing memory.
-				const before = await readSnapshot(area, chunk === undefined ? "settings" : undefined);
+				const before = await readSnapshot(area);
 				let after = { ...before };
 				if (chunk !== undefined) {
 					if (!chunk || typeof chunk !== "object" || Array.isArray(chunk)) throw new Error("Invalid memory chunk");
@@ -308,12 +379,12 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 				if (area === "sync" && patch) {
 					// Merge in the background queue so two popup windows cannot replace each other's changes.
 					if (before.settings === undefined || Object.keys(patch).length) {
-						after.settings = { ...defaultConfig, ...parseSettings(before.settings), ...patch };
+						writeSettings(after, patch, false);
 					}
 				} else if (area === "sync" && request.settings !== undefined) {
 					if (!request.settings || typeof request.settings !== "object" || Array.isArray(request.settings))
 						throw new Error("Invalid settings");
-					after.settings = request.settings;
+					writeSettings(after, request.settings, true);
 				}
 				validateCapacity(after, area);
 				updates.unshift({ area, before, after });
@@ -396,7 +467,7 @@ export function createMemoryService(storage: Record<Area, StorageArea>) {
 			delete cache[area];
 		},
 		handle(request: MemoryRequest): Promise<unknown> {
-			const result = queue.then(() => execute(request));
+			const result = queue.then(() => run(request));
 			queue = result.catch(() => undefined);
 			return result;
 		},

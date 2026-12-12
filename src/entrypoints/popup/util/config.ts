@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import defaultConfig, { type Config } from "@/defaultConfig";
 import { isMemoryReply, PartialImportError, type MemoryRequest } from "@/memory";
 import { parseSettings } from "@/util/settings";
+import { watchSettings } from "@/util/settingsStorage";
 
 const useConfigStore = defineStore("config", {
 	state: () => structuredClone(defaultConfig),
@@ -26,7 +27,6 @@ export async function initConfig(store: ReturnType<typeof useConfigStore>, onErr
 	let persisted = structuredClone(defaultConfig);
 	let snapshot = structuredClone(defaultConfig);
 	let applying = false;
-	let receivedChange = false;
 
 	function applyStorage() {
 		const changes = keys.filter((key) => !pending.has(key) && JSON.stringify(snapshot[key]) !== JSON.stringify(persisted[key]));
@@ -41,23 +41,17 @@ export async function initConfig(store: ReturnType<typeof useConfigStore>, onErr
 		}
 	}
 
-	browser.storage.onChanged.addListener((changes, area) => {
-		if (area !== "sync" || !changes.settings) return;
-		receivedChange = true;
-		persisted = { ...defaultConfig, ...parseSettings(changes.settings.newValue) };
-		for (const [key, patch] of pending) {
-			if (JSON.stringify(persisted[key]) === JSON.stringify(patch[key])) pending.delete(key);
-		}
-		applyStorage();
-	});
 	try {
-		const { settings } = await browser.storage.sync.get("settings");
-		// An onChanged event while get() was in flight already supplied a newer snapshot.
-		if (!receivedChange) {
-			persisted = { ...defaultConfig, ...parseSettings(settings) };
+		const { settings, missing } = await watchSettings((next) => {
+			persisted = { ...defaultConfig, ...parseSettings(next) };
+			for (const [key, patch] of pending) {
+				if (JSON.stringify(persisted[key]) === JSON.stringify(patch[key])) pending.delete(key);
+			}
 			applyStorage();
-			if (settings === undefined) await saveSettings({});
-		}
+		});
+		persisted = { ...defaultConfig, ...parseSettings(settings) };
+		applyStorage();
+		if (missing) await saveSettings({});
 	} catch (error) {
 		onError(error);
 	}

@@ -1,7 +1,7 @@
 import { defineBackground } from "wxt/utils/define-background";
 import { READ_CHANGELOG_VERSION_STORAGE_KEY } from "@/util/versionNotice";
 import { initSettingsWindows } from "@/util/settingsWindow";
-import { createMemoryService, PartialImportError, type MemoryReply } from "@/memory";
+import { createMemoryService, isMemoryStorageKey, PartialImportError, type MemoryReply } from "@/memory";
 
 function reloadAllYouTubeTabs() {
 	return browser.tabs
@@ -14,9 +14,17 @@ function reloadAllYouTubeTabs() {
 export default defineBackground({
 	persistent: false,
 	main() {
-		const memory = createMemoryService(browser.storage);
-		browser.storage.onChanged.addListener((_changes, area) => memory.invalidate(area));
-		initSettingsWindows();
+		const splitContext =
+			browser.runtime.getManifest().incognito === "split"
+				? Promise.resolve()
+						.then(() => browser.extension?.isAllowedIncognitoAccess?.())
+						.catch(() => undefined)
+						.then((allowed) => (allowed === false ? undefined : browser.extension?.inIncognitoContext === true))
+				: undefined;
+		const memory = createMemoryService(browser.storage, splitContext);
+		browser.storage.onChanged.addListener((changes, area) => {
+			if (area === "sync" || Object.keys(changes).some(isMemoryStorageKey)) memory.invalidate(area);
+		});
 
 		browser.runtime.onInstalled.addListener((details) => {
 			switch (details.reason) {
@@ -103,8 +111,13 @@ export default defineBackground({
 			return true;
 		});
 
-		browser.runtime.onUpdateAvailable.addListener((details) => {
+		browser.runtime.onUpdateAvailable?.addListener?.((details) => {
 			browser.storage.local.set({ waitUpdate: details.version }).catch(() => {});
 		});
+		try {
+			initSettingsWindows();
+		} catch (error) {
+			console.warn("Standalone settings unavailable:", error);
+		}
 	},
 });

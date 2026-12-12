@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { createMemoryService, isMemoryReply, isMemoryStorageKey, PartialImportError, type MemoryChange } from "../src/memory";
+import { readSettings } from "../src/util/settingsStorage";
 
 type StorageMap = Record<string, unknown>;
 type AreaName = "sync" | "local";
@@ -62,10 +63,12 @@ function createMockMemoryEnv(options: MockStorageOptions = {}) {
 		},
 	});
 
+	const storage = { sync: makeArea("sync"), local: makeArea("local") };
 	return {
 		data,
 		calls,
-		service: createMemoryService({ sync: makeArea("sync"), local: makeArea("local") }),
+		storage,
+		service: createMemoryService(storage),
 	};
 }
 
@@ -93,6 +96,58 @@ afterEach(() => {
 });
 
 describe("memory utility helpers", () => {
+	it("serializes split backgrounds and recovers after a failed or abandoned write", async () => {
+		const { storage, data } = createMockMemoryEnv({
+			sync: { settings: { "other.customCss.value": ".legacy{}", "comment.blockedUsers": "@legacy" } },
+			local: { writerPrivate: Date.now() - 1 },
+			async onSet(area) {
+				if (area === "sync") await new Promise((resolve) => setTimeout(resolve, 5));
+			},
+		});
+		const regular = createMemoryService(storage, false);
+		const privateWindow = createMemoryService(storage, true);
+		await regular.handle({ action: "patchSettings", settings: { "comment.nickname": false } });
+		assert.equal(data.sync["other.customCss.value"], ".legacy{}");
+		assert.equal(data.sync["comment.blockedUsers"], "@legacy");
+		await Promise.all([
+			regular.handle({ action: "patchSettings", settings: { "player.settings.saveSpeed": false } }),
+			privateWindow.handle({ action: "patchSettings", settings: { "comment.autoShowMore": false } }),
+			regular.handle({ action: "set", area: "sync", changes: [{ channelId: "one", key: "s", value: 2 }] }),
+			privateWindow.handle({ action: "set", area: "sync", changes: [{ channelId: "two", key: "s", value: 3 }] }),
+		]);
+		assert.equal(readSettings(data.sync)["player.settings.saveSpeed"], false);
+		assert.equal(readSettings(data.sync)["comment.autoShowMore"], false);
+		assert.deepEqual(assertCleanTables(data.sync), new Set(["one", "two"]));
+		await assert.rejects(
+			privateWindow.handle({ action: "patchSettings", settings: { "other.customCss.value": "a".repeat(103000) } }),
+			/quota/i,
+		);
+		assert.deepEqual(data.local, {});
+	});
+
+	it("keeps arrays round-trippable, migrates legacy fields atomically and leaves unrelated chunks untouched", async () => {
+		let fail = true;
+		const { service, data, calls } = createMockMemoryEnv({
+			sync: { settings: { "other.customCss.value": "body{}", "comment.blockedUsers": "@name" } },
+			onSet() {
+				if (fail) throw new Error("quota");
+			},
+		});
+		const original = structuredClone(data.sync);
+		const list = Array.from({ length: 1600 }, (_, i) => "en-" + (i + 10));
+		const settings = { "comment.neverTranslateLanguages": list, "other.customCss.value": "💬".repeat(4010) };
+		await assert.rejects(service.handle({ action: "patchSettings", settings }), /quota/);
+		assert.deepEqual(data.sync, original);
+		fail = false;
+		await service.handle({ action: "patchSettings", settings });
+		await service.handle({ action: "patchSettings", settings: { "comment.nickname": false } });
+		assert.deepEqual(Object.keys(calls.set.sync.at(-1)!), ["settings"]);
+		assert.deepEqual(readSettings(data.sync)["comment.neverTranslateLanguages"], list);
+		assert.equal(readSettings(data.sync)["other.customCss.value"], settings["other.customCss.value"]);
+		assert.equal(data.sync["comment.blockedUsers"], "@name");
+		assert.deepEqual(await service.handle({ action: "export" }), { memoryChunk: {}, localMemoryChunk: {} });
+	});
+
 	it("validates MemoryReply shapes strictly", () => {
 		assert.equal(isMemoryReply({ ok: true, value: null }), true);
 		assert.equal(isMemoryReply({ ok: true, value: undefined }), true);

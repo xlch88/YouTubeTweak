@@ -1168,7 +1168,8 @@ Configurable options:
 
 Notes:
 
-- Content is saved when the text box loses focus and applied to already opened YouTube pages.
+- Click Save, press Ctrl+S or ⌘S, or leave the editor to apply your CSS to open YouTube pages.
+- Large stylesheets are split into chunks for sync. If storage is full, the last saved stylesheet stays in place. Copy your draft before closing the popup.
 - Incorrect CSS may cause abnormal YouTube page display.
 - After turning off the switch, custom styles are removed from the page.
 

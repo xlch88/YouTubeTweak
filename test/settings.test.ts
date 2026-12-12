@@ -6,6 +6,7 @@ import defaults, { type Config } from "../src/defaultConfig";
 import useConfigStore, { initConfig, saveSettings } from "../src/entrypoints/popup/util/config";
 import { createMemoryService, type MemoryRequest } from "../src/memory";
 import { parseSettings } from "../src/util/settings";
+import { readSettings, separateSettings, watchSettings } from "../src/util/settingsStorage";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
 
 test("the player sends field patches and accepts sync updates during local edits", async (t) => {
@@ -93,21 +94,25 @@ test("malformed fields block the entire import but do not break loading other sa
 });
 
 test("popup windows merge concurrent changes, tolerate late notifications and recover from failed saves", async (t) => {
-	let saved: Config = structuredClone({ ...defaults, futureSetting: 27 });
-	const listeners: ((changes: { settings: { newValue: Config } }, area: string) => void)[] = [];
+	const items: Record<string, unknown> = { settings: structuredClone({ ...defaults, futureSetting: 27 }) };
+	const listeners: ((changes: Record<string, { newValue?: unknown }>, area: string) => void)[] = [];
 	const requests: MemoryRequest[] = [];
 	const errors: unknown[] = [];
 	let notify = true;
-	function broadcast() {
-		for (const listener of listeners) listener({ settings: { newValue: structuredClone(saved) } }, "sync");
+	function broadcast(changes = items) {
+		const event = Object.fromEntries(Object.entries(changes).map(([key, newValue]) => [key, { newValue }]));
+		for (const listener of listeners) listener(structuredClone(event), "sync");
 	}
 	const sync = {
-		get: async () => ({ settings: structuredClone(saved) }),
-		set: async (items: Record<string, unknown>) => {
-			saved = structuredClone(items.settings as Config);
-			if (notify) broadcast();
+		get: async () => structuredClone(items),
+		set: async (changes: Record<string, unknown>) => {
+			Object.assign(items, structuredClone(changes));
+			if (notify) broadcast(changes);
 		},
-		remove: async () => {},
+		remove: async (keys: string[]) => {
+			for (const key of keys) delete items[key];
+			if (notify) broadcast(Object.fromEntries(keys.map((key) => [key, undefined])));
+		},
 	};
 	const service = createMemoryService({ sync, local: sync });
 	Object.defineProperty(globalThis, "browser", {
@@ -138,30 +143,73 @@ test("popup windows merge concurrent changes, tolerate late notifications and re
 	b.$patch({ "index.videoPerRow.count": 6, "index.videoPerRow.enable": true });
 	await setImmediate();
 	assert.equal(requests.length, 2);
-	assert.equal(saved["comment.nickname"], false);
-	assert.equal(saved["index.videoPerRow.count"], 6);
+	assert.equal(readSettings(items)["comment.nickname"], false);
+	assert.equal(readSettings(items)["index.videoPerRow.count"], 6);
 	assert.equal(b["comment.nickname"], false);
 	assert.equal(a["index.videoPerRow.count"], 6);
-	assert.equal(Reflect.get(saved, "futureSetting"), 27);
+	assert.equal(Reflect.get(items.settings as object, "futureSetting"), 27);
+	for (const key of separateSettings) {
+		assert.ok(!Object.hasOwn(items.settings as object, key));
+		assert.deepEqual(items[key], defaults[key]);
+	}
 	await assert.rejects(saveSettings({ "comment.nickname": true }, { localMemoryChunk: { invalid: true } }), /Invalid memory/);
-	assert.equal(saved["comment.nickname"], false);
+	assert.equal(readSettings(items)["comment.nickname"], false);
 
 	notify = false;
 	b["player.ui.speedButtons"].push(3);
 	await setImmediate();
-	assert.deepEqual(b["player.ui.speedButtons"], saved["player.ui.speedButtons"]);
+	assert.deepEqual(b["player.ui.speedButtons"], readSettings(items)["player.ui.speedButtons"]);
 	broadcast();
 	assert.ok(a["player.ui.speedButtons"].includes(3));
 	assert.equal(requests.length, 4);
 
 	notify = true;
-	await assert.rejects(saveSettings({ "other.customCss.value": "a".repeat(8192) }), /quota/i);
-	assert.equal(saved["other.customCss.value"], "");
-	a["comment.blockedUsers"] = "x".repeat(8192);
+	const css = '/* 🎨 字幕 */\nbody::before { content: "test\\n"; }\n'.repeat(500);
+	await saveSettings({ "other.customCss.value": css });
+	assert.equal(a["other.customCss.value"], css);
+	assert.equal(b["other.customCss.value"], css);
+	const users = "@中文用户名\n".repeat(500);
+	a["comment.blockedUsers"] = users;
+	await setImmediate();
+	assert.equal(b["comment.blockedUsers"], users);
+	assert.equal(readSettings(items)["other.customCss.value"], css);
+	for (const [key, value] of Object.entries(items)) {
+		assert.ok(Buffer.byteLength(key) + Buffer.byteLength(JSON.stringify(value)) <= 8192);
+	}
+	const before = structuredClone(items);
+	await assert.rejects(saveSettings({ "other.customCss.value": "a".repeat(96000), "comment.nickname": true }), /quota/i);
+	assert.deepEqual(items, before);
+	a["comment.blockedUsers"] = "x".repeat(103000);
 	await setImmediate();
 	assert.equal(errors.length, 1);
-	assert.equal(a["comment.blockedUsers"], "");
+	assert.equal(a["comment.blockedUsers"], users);
 	await saveSettings({ "other.customCss.value": "body {}" });
 	assert.equal(b["other.customCss.value"], "body {}");
-	assert.equal(saved["comment.nickname"], false);
+	assert.equal(readSettings(items)["comment.nickname"], false);
+	assert.ok(!Object.keys(items).some((key) => key.startsWith("other.customCss.value.")));
+	await saveSettings(defaults);
+	assert.deepEqual(readSettings(items), { ...defaults, futureSetting: 27 });
+	assert.ok(!Object.keys(items).some((key) => key.startsWith("comment.blockedUsers.")));
+});
+
+test("settings events during initial load and out-of-order chunks never expose a partial stylesheet", async (t) => {
+	const key = "other.customCss.value";
+	let change!: (changes: Record<string, { newValue: unknown }>, area: string) => void;
+	const cloud = {
+		sync: { get: async () => ({ settings: { [key]: "legacy" } }) },
+		onChanged: { addListener: (fn: typeof change) => (change = fn) },
+	};
+	Object.assign(globalThis, { browser: { storage: cloud } });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	const seen: unknown[] = [];
+	const initial = watchSettings((settings) => seen.push(settings[key]));
+	change({ [key]: { newValue: "current" } }, "sync");
+	assert.equal((await initial).settings[key], "current");
+	change({ [key]: { newValue: { count: 2, id: "a" } }, [key + ".1"]: { newValue: ["b", "old"] } }, "sync");
+	change({ [key + ".0"]: { newValue: ["a", "hello"] } }, "sync");
+	change({ [key + ".1"]: { newValue: ["a", " world"] } }, "sync");
+	change({ memory_1: { newValue: "" } }, "sync");
+	assert.deepEqual(seen, ["current", "current", "hello world"]);
 });

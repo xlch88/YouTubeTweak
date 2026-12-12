@@ -1,4 +1,5 @@
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
+import { watchSettings } from "@/util/settingsStorage";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 
@@ -10,6 +11,10 @@ export default function isolatedWorld() {
 	logger.log("Initializing isolated world...");
 
 	wirelessRedstone.init("isolated");
+	const config = watchSettings((newValue) => wirelessRedstone.send("configUpdate", { settings: { newValue } })).catch((error) => {
+		logger.error("Failed to load settings:", error);
+		return { settings: {}, memory: undefined };
+	});
 	const reloadNoticeMessages = {
 		chromeApiOffline: browser.i18n.getMessage("reload_notice_chrome_api_offline", __APP_BRANDING__.compactName),
 		reloadOnToggle: browser.i18n.getMessage("reload_notice_on_toggle"),
@@ -58,10 +63,9 @@ export default function isolatedWorld() {
 					reply(false);
 				});
 		},
-		getConfig(data: Parameters<typeof browser.storage.sync.get>[0], reply: (result: Record<string, any>) => void) {
-			browser.storage.sync.get(data).then((result) => {
-				reply(result);
-			});
+		async getConfig(keys: string[], reply: (result: Record<string, unknown>) => void) {
+			const { settings, memory } = await config;
+			reply(keys?.includes("memory") ? { settings, memory } : { settings });
 		},
 		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
 			try {
@@ -128,14 +132,6 @@ export default function isolatedWorld() {
 			});
 		});
 	}
-	browser.storage.onChanged.addListener((changes, areaName) => {
-		if (areaName === "sync" && typeof changes === "object" && changes.settings !== undefined) {
-			wirelessRedstone.send("configUpdate", changes);
-		}
-	});
-	// browser.runtime.onMessage.addListener((msg) => {
-	// 	console.log("Received update from background:", msg.changes);
-	// });
 
 	let chromeApiStatusChecker: number | undefined;
 	Object.assign(wirelessRedstone.handlers, {
