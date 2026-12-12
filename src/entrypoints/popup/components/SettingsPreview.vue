@@ -51,6 +51,10 @@ main:has(> .grouped-settings > .settings-preview) {
 	&:has(.settings-preview.compact) {
 		--preview-size: 96px;
 		--preview-min: 72px;
+		&:has(.player-preview) {
+			--preview-size: 64px;
+			--preview-min: var(--preview-size);
+		}
 	}
 	&:has(.settings-preview.collapsed) {
 		scroll-padding-top: 42px;

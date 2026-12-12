@@ -73,7 +73,7 @@ export const panels = {
 	other: [
 		{
 			title: "other.index.title",
-			icon: "M2 11l10-8 10 8M5 9v11h5v-6h4v6h5V9",
+			icon: "M2 5h20M2 19h20M2 9h4v6H2zM10 9h4v6h-4zM18 9h4v6h-4z",
 			component: defineAsyncComponent(() => import("./other/HomeCard.vue")),
 		},
 		{

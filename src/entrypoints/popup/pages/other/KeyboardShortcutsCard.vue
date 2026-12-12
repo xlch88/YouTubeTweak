@@ -462,6 +462,7 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 			.action {
 				gap: 8px;
 				svg {
+					margin-left: 10px;
 					color: var(--settings-accent-ink);
 					width: 18px;
 					height: 18px;

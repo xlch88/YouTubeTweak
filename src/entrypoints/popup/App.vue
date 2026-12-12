@@ -288,7 +288,7 @@ header {
 		&.brand {
 			flex: 0 0 var(--sidebar-width);
 			justify-content: center;
-			border-inline-end: 1px solid var(--settings-divider);
+			border-inline-end: 1px solid #00000008;
 		}
 
 		&.tabs {

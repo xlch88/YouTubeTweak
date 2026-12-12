@@ -37,7 +37,7 @@
 	&:not(.overlay) {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
+		justify-content: flex-end;
 		height: 100%;
 		padding: 4px 14px;
 		@container preview (height < 90px) {
