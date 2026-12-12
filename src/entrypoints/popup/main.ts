@@ -5,7 +5,6 @@ import App from "./App.vue";
 import "./style/global.scss";
 import "./style/elements.scss";
 import { initI18n } from "./util/i18n";
-import { configPlugin } from "./util/config";
 
 declare global {
 	const __APP_INFO__: { version: string; build: string; commit: { id: string; url: string } };
@@ -28,7 +27,6 @@ const pinia = createPinia();
 
 if (import.meta.env.DEV) app.config.performance = true;
 
-pinia.use(configPlugin);
 app.use(pinia);
 
 initI18n().then((i18n) => {

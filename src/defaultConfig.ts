@@ -245,9 +245,6 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 		if (normalizedConfig[key] === true) normalizedConfig[key] = "hide";
 		if (normalizedConfig[key] === false) normalizedConfig[key] = "auto";
 	}
-	if (normalizedConfig["player.ui.hideButton.subtitles"] === "show") {
-		normalizedConfig["player.ui.hideButton.subtitles"] = "auto";
-	}
 	if (typeof normalizedConfig["other.customCss.value"] !== "string") {
 		normalizedConfig["other.customCss.value"] = "";
 	}

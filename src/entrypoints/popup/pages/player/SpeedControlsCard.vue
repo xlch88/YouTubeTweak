@@ -1,0 +1,205 @@
+<template>
+	<div class="grouped-settings">
+		<SettingsPreview compact :hint="config['player.ui.enableSpeedButtons'] ? 'click' : undefined">
+			<PlayerControlsPreview>
+				<div
+					v-if="config['player.ui.enableSpeedButtons']"
+					class="button-group speed-preview"
+					:class="{ collapsed: config['player.ui.collapseSpeedButtons'] === 'always' }"
+				>
+					<button
+						v-for="speed in previewSpeeds"
+						:key="speed"
+						type="button"
+						:aria-pressed="config['player.ui.speedButtons'].includes(speed)"
+						:class="{ highlight: highlighted === String(speed), anchor: speed === previewAnchor }"
+						v-on="highlightEvents(String(speed))"
+						@click="toggleSpeed(speed)"
+					>
+						<i class="icon speed" aria-hidden="true"></i>
+						<span>{{ speed }}×</span>
+					</button>
+				</div>
+			</PlayerControlsPreview>
+		</SettingsPreview>
+		<section>
+			<h2>{{ $t("player.playbackSpeed.tips.controls") }}</h2>
+			<div id="player-speed-controls" class="card">
+				<SettingSwitch v-model="config['player.ui.enableSpeedButtons']" label-key="player.playbackSpeed.checkbox.enable" />
+				<fieldset :disabled="!config['player.ui.enableSpeedButtons']" :aria-label="$t('player.playbackSpeed.tips.controls')">
+					<PlayerButtonGrid speed dir="ltr" role="group" :aria-label="$t('player.playbackSpeed.tips.enabledButtons')">
+						<label
+							class="form-item button-option"
+							v-for="speed in speeds"
+							:key="speed"
+							:class="{ highlight: highlighted === String(speed) }"
+							v-on="highlightEvents(String(speed))"
+						>
+							<input type="checkbox" v-model="config['player.ui.speedButtons']" :value="speed" />
+							<span>{{ speed }}<small>×</small></span>
+						</label>
+					</PlayerButtonGrid>
+					<ButtonCollapseSelect
+						v-model="config['player.ui.collapseSpeedButtons']"
+						:label="$t('player.playbackSpeed.checkbox.collapse')"
+					/>
+				</fieldset>
+			</div>
+		</section>
+		<section>
+			<h2>{{ $t("player.playbackSpeed.sliderTitle") }}</h2>
+			<div id="player-speed-slider" class="card">
+				<fieldset :disabled="!config['player.ui.enableSpeedButtons']" :aria-label="$t('player.playbackSpeed.sliderTitle')">
+					<SettingSwitch v-model="config['player.ui.enableSpeedSlider']" label-key="player.playbackSpeed.checkbox.enableSlider" />
+					<label v-if="config['player.ui.enableSpeedSlider']" class="form-item value-select">
+						<span>{{ $t("player.playbackSpeed.select.sliderWheelStep") }}</span>
+						<select v-if="!showCustomSpeedSliderStepInput" v-model="speedSliderWheelStepSelectValue">
+							<option value="speedButtons">{{ $t("player.playbackSpeed.select.sliderWheelStepFollowButtons") }}</option>
+							<option v-if="speedSliderWheelStepSelectValue === 'currentCustom'" value="currentCustom">
+								{{ config["player.ui.speedSliderStep"] }}
+							</option>
+							<option v-for="step in speedSliderStepPresets" :value="String(step)" :key="step">{{ step }}</option>
+							<option value="custom">{{ $t("player.playbackSpeed.select.sliderWheelStepCustom") }}</option>
+						</select>
+						<span v-else class="speed-slider-step-custom">
+							<input
+								type="number"
+								min="0.0001"
+								max="10"
+								step="0.0001"
+								v-model.lazy.number="config['player.ui.speedSliderStep']"
+							/>
+							<button class="btn" type="button" @click="showCustomSpeedSliderStepInput = false">
+								{{ $t("player.playbackSpeed.select.sliderWheelStepPresets") }}
+							</button>
+						</span>
+					</label>
+				</fieldset>
+			</div>
+			<p>{{ $t("player.playbackSpeed.tips.slider") }}</p>
+		</section>
+	</div>
+</template>
+
+<script setup lang="ts">
+import SettingSwitch from "../../components/SettingSwitch.vue";
+import SettingsPreview from "../../components/SettingsPreview.vue";
+import { computed, ref } from "vue";
+import { speedOptions as speeds } from "@/defaultConfig";
+import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
+import PlayerButtonGrid from "../../components/PlayerButtonGrid.vue";
+import { useButtonHighlight } from "../../util/useButtonHighlight";
+import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
+import useConfigStore from "../../util/config";
+
+const config = useConfigStore();
+const { highlighted, highlightEvents } = useButtonHighlight();
+const previewSpeeds = computed(() =>
+	speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed) || highlighted.value === String(speed)),
+);
+const previewAnchor = computed(() => (config["player.ui.speedButtons"].includes(1) ? 1 : previewSpeeds.value[0]));
+
+function toggleSpeed(speed: (typeof speeds)[number]) {
+	const selected = config["player.ui.speedButtons"];
+	config["player.ui.speedButtons"] = selected.includes(speed)
+		? selected.filter((value: number) => value !== speed)
+		: [...selected, speed];
+}
+
+const speedSliderStepPresets = [0.0625, 0.125, 0.25, 0.5, 1];
+const showCustomSpeedSliderStepInput = ref(false);
+const speedSliderWheelStepSelectValue = computed({
+	get() {
+		if (config["player.ui.speedSliderWheelMode"] === "speedButtons") return "speedButtons";
+		return speedSliderStepPresets.includes(Number(config["player.ui.speedSliderStep"]))
+			? String(config["player.ui.speedSliderStep"])
+			: "currentCustom";
+	},
+	set(value) {
+		if (value === "currentCustom") return;
+		if (value === "speedButtons") {
+			config["player.ui.speedSliderWheelMode"] = "speedButtons";
+			showCustomSpeedSliderStepInput.value = false;
+			return;
+		}
+
+		config["player.ui.speedSliderWheelMode"] = "custom";
+		showCustomSpeedSliderStepInput.value = value === "custom";
+		if (value !== "custom") {
+			config["player.ui.speedSliderStep"] = Number(value);
+		}
+	},
+});
+</script>
+
+<style lang="scss" scoped>
+@use "../../../../assets/player-icons" as icons;
+.speed-preview {
+	margin-left: auto;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	font-variant-numeric: tabular-nums;
+
+	&:empty {
+		display: none;
+	}
+
+	button {
+		position: relative;
+		width: clamp(36px, 8cqw, 42px);
+		padding: 0;
+		font:
+			10px/1 Arial,
+			sans-serif;
+
+		.icon {
+			margin: 7px 9px 0 0;
+			width: 16px;
+			height: 16px;
+		}
+
+		span {
+			position: absolute;
+			top: 2px;
+			right: 3px;
+		}
+	}
+
+	&.collapsed:not(:hover, :focus-within, :has(.highlight)) button:not(.anchor) {
+		display: none;
+	}
+}
+
+.icon.speed {
+	flex: none;
+	background: currentColor;
+	mask: icons.$speed center / contain no-repeat;
+}
+
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	transition: opacity 0.15s;
+
+	&:disabled {
+		opacity: 0.55;
+	}
+}
+
+.form-item > .speed-slider-step-custom {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: 6px;
+
+	input[type="number"] {
+		width: 84px;
+	}
+
+	.btn {
+		flex: 0 0 auto;
+	}
+}
+</style>

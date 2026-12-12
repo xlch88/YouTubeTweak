@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import defaults from "../src/defaultConfig";
+import { setImmediate } from "node:timers/promises";
+import { createPinia } from "pinia";
+import defaults, { type Config } from "../src/defaultConfig";
+import useConfigStore, { initConfig, saveSettings } from "../src/entrypoints/popup/util/config";
+import { createMemoryService, type MemoryRequest } from "../src/memory";
 import { parseSettings } from "../src/util/settings";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
 
@@ -86,4 +90,78 @@ test("malformed fields block the entire import but do not break loading other sa
 		assert.throws(() => parseSettings(data, true), /Invalid setting/);
 		assert.equal(parseSettings(data)["comment.nickname"], false);
 	}
+});
+
+test("popup windows merge concurrent changes, tolerate late notifications and recover from failed saves", async (t) => {
+	let saved: Config = structuredClone({ ...defaults, futureSetting: 27 });
+	const listeners: ((changes: { settings: { newValue: Config } }, area: string) => void)[] = [];
+	const requests: MemoryRequest[] = [];
+	const errors: unknown[] = [];
+	let notify = true;
+	function broadcast() {
+		for (const listener of listeners) listener({ settings: { newValue: structuredClone(saved) } }, "sync");
+	}
+	const sync = {
+		get: async () => ({ settings: structuredClone(saved) }),
+		set: async (items: Record<string, unknown>) => {
+			saved = structuredClone(items.settings as Config);
+			if (notify) broadcast();
+		},
+		remove: async () => {},
+	};
+	const service = createMemoryService({ sync, local: sync });
+	Object.defineProperty(globalThis, "browser", {
+		configurable: true,
+		value: {
+			storage: { sync, onChanged: { addListener: (listener: (typeof listeners)[number]) => listeners.push(listener) } },
+			runtime: {
+				async sendMessage({ request }: { request: MemoryRequest }) {
+					requests.push(request);
+					try {
+						return { ok: true, value: await service.handle(request) };
+					} catch (error) {
+						return { ok: false, error: String(error) };
+					}
+				},
+			},
+		},
+	});
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	const a = useConfigStore(createPinia());
+	const b = useConfigStore(createPinia());
+	await Promise.all([a, b].map((store) => initConfig(store, (error) => errors.push(error))));
+	assert.equal(requests.length, 0);
+
+	a["comment.nickname"] = false;
+	b.$patch({ "index.videoPerRow.count": 6, "index.videoPerRow.enable": true });
+	await setImmediate();
+	assert.equal(requests.length, 2);
+	assert.equal(saved["comment.nickname"], false);
+	assert.equal(saved["index.videoPerRow.count"], 6);
+	assert.equal(b["comment.nickname"], false);
+	assert.equal(a["index.videoPerRow.count"], 6);
+	assert.equal(Reflect.get(saved, "futureSetting"), 27);
+	await assert.rejects(saveSettings({ "comment.nickname": true }, { localMemoryChunk: { invalid: true } }), /Invalid memory/);
+	assert.equal(saved["comment.nickname"], false);
+
+	notify = false;
+	b["player.ui.speedButtons"].push(3);
+	await setImmediate();
+	assert.deepEqual(b["player.ui.speedButtons"], saved["player.ui.speedButtons"]);
+	broadcast();
+	assert.ok(a["player.ui.speedButtons"].includes(3));
+	assert.equal(requests.length, 4);
+
+	notify = true;
+	await assert.rejects(saveSettings({ "other.customCss.value": "a".repeat(8192) }), /quota/i);
+	assert.equal(saved["other.customCss.value"], "");
+	a["comment.blockedUsers"] = "x".repeat(8192);
+	await setImmediate();
+	assert.equal(errors.length, 1);
+	assert.equal(a["comment.blockedUsers"], "");
+	await saveSettings({ "other.customCss.value": "body {}" });
+	assert.equal(b["other.customCss.value"], "body {}");
+	assert.equal(saved["comment.nickname"], false);
 });

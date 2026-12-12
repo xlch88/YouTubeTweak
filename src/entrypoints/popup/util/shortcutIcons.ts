@@ -1,5 +1,7 @@
 import type { ShortcutAction } from "@/util/shortcuts";
 
+const screenFrame = "M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z";
+
 // Unified 16x16 stroke icon paths (stroke-width 1.45, round caps & joins).
 export const SHORTCUT_ACTION_ICONS: Record<ShortcutAction, string> = {
 	"speed.up": "M3 4.5 7.5 8 3 11.5M8.5 4.5 13 8l-4.5 3.5",
@@ -28,14 +30,11 @@ export const SHORTCUT_ACTION_ICONS: Record<ShortcutAction, string> = {
 	"audio.boosterUp": "M3 9.5v2.5M6 7v5M9 5v7M12.5 11.5V4.5M10.8 6.2 12.5 4.5l1.7 1.7",
 	"audio.boosterDown": "M3 9.5v2.5M6 7v5M9 5v7M12.5 4.5v7M10.8 9.8 12.5 11.5l1.7-1.7",
 
-	"view.toggleInPageFullscreen":
-		"M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM2.5 6h11",
+	"view.toggleInPageFullscreen": screenFrame + "M2.5 6h11",
 	"view.toggleFullscreen": "M2.5 6V3.5H5M11 3.5h2.5V6M13.5 10v2.5H11M5 12.5H2.5V10",
 	"view.toggleTheater": "M2 4.8h12a1 1 0 0 1 1 1v4.4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5.8a1 1 0 0 1 1-1Z",
-	"view.togglePip":
-		"M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM8.5 7.8h4v2.7h-4V7.8Z",
-	"view.toggleMiniPlayer":
-		"M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4.6 5.6 7.4 8.4M7.4 6v2.4H5",
+	"view.togglePip": screenFrame + "M8.5 7.8h4v2.7h-4V7.8Z",
+	"view.toggleMiniPlayer": screenFrame + "M4.6 5.6 7.4 8.4M7.4 6v2.4H5",
 	"view.rotateCW": "M12.6 8.2A4.6 4.6 0 1 1 10.7 4.3M11.4 2.5v2.6H8.8",
 	"view.rotateCCW": "M3.4 8.2a4.6 4.6 0 1 0 1.9-3.9M4.6 2.5v2.6h2.6",
 	"view.toggleMirror": "M8 2.5v11M5.8 5.2 2.6 8l3.2 2.8V5.2ZM10.2 5.2 13.4 8l-3.2 2.8V5.2Z",
@@ -48,8 +47,7 @@ export const SHORTCUT_ACTION_ICONS: Record<ShortcutAction, string> = {
 	"view.toggleControls":
 		"M2.5 8s2.2-3.5 5.5-3.5S13.5 8 13.5 8s-2.2 3.5-5.5 3.5S2.5 8 2.5 8ZM8 9.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2ZM3 13 13 3",
 
-	"subtitle.toggle":
-		"M2.5 4h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM4.5 9.2h3M9 9.2h2.5M4.5 7h5",
+	"subtitle.toggle": "M2.5 4h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM4.5 9.2h3M9 9.2h2.5M4.5 7h5",
 	"subtitle.cycleTrack":
 		"M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM2.8 8h10.4M8 2.5c1.6 1.5 2.2 3.4 2.2 5.5s-.6 4-2.2 5.5c-1.6-1.5-2.2-3.4-2.2-5.5S6.4 4 8 2.5Z",
 	"quality.set": "M3 5h10M3 8h10M3 11h10M6 3.8v2.4M10.5 6.8v2.4M7 9.8v2.4",
@@ -59,6 +57,5 @@ export const SHORTCUT_ACTION_ICONS: Record<ShortcutAction, string> = {
 	"page.copyUrlWithTime": "M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM8 5v3.2l2.2 1.3",
 	"page.copyUrl": "M6.6 9.4 9.4 6.6M5.2 7.2 3.8 8.6a2.3 2.3 0 0 0 3.2 3.2l1.4-1.4M10.8 8.8l1.4-1.4A2.3 2.3 0 1 0 9 4.2L7.6 5.6",
 	"page.toggleComments": "M3 4.2h10a1 1 0 0 1 1 1v5.6a1 1 0 0 1-1 1H6.8L3.8 14v-2.2H3a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1Z",
-	"page.openThumbnail":
-		"M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM3 11l3-3 2.3 2.2 1.9-1.8L13 11M5.6 6.2a.4.4 0 1 0 0 .01",
+	"page.openThumbnail": screenFrame + "M3 11l3-3 2.3 2.2 1.9-1.8L13 11M5.6 6.2a.4.4 0 1 0 0 .01",
 };

@@ -57,7 +57,7 @@ Invoke-RestMethod http://127.0.0.1:9222/json/list |
 可以把 popup URL 打开成普通标签页，获得稳定、不会因失焦关闭的调试目标；优先复用已打开的 popup 。
 
 - 顶部页签通过按钮的可访问名称定位，切换后重新取快照，等待异步组件出现。
-- 设置卡片是 `details > summary`，折叠时先点击 summary；嵌套卡片也要展开，隐藏不等于功能不存在。
+- 设置卡片直接显示正文，先切换到对应的侧栏页面和页内标签，再检查 `.card > .card-body`。
 - checkbox 使用真实点击或表单工具修改，select 选择实际 option value，文本框按组件需要触发输入、变更或失焦。
 - 用 `element.matches(':disabled')` 检查禁用状态，不能只看 `element.disabled`，因为禁用可能来自父级 fieldset 。
 - 不要只改 DOM 的 `checked`、`value` 或直接调用插件 `enable()` 来宣称 UI 测试通过，这会绕过 Vue、存储或插件生命周期。
@@ -69,7 +69,7 @@ Invoke-RestMethod http://127.0.0.1:9222/json/list |
 | `src/defaultConfig.ts` | 配置键、默认值及归一化逻辑 |
 | `src/entrypoints/popup/pages/*.vue` | 设置键与实际控件的对应关系 |
 | `src/entrypoints/popup/util/config.ts` | Pinia 保存与配置通知 |
-| `src/entrypoints/popup/components/SettingsCard.vue` | 卡片折叠状态 |
+| `src/entrypoints/popup/pages/PanelLayout.vue` | 侧栏页面切换 |
 | `src/inject/isolatedWorld.ts` | 扩展 API、存储变化与 MAIN world 消息桥 |
 | `src/inject/mainWorld.ts` | 插件生命周期和页面调试入口 |
 

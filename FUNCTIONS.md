@@ -368,15 +368,15 @@ Configurable buttons:
 - Play on TV button.
 - Full screen button.
 
-Configurable display modes:
+Under Function Buttons, select Built-in buttons. Click an icon in the preview or its tile to cycle through these modes.
 
-- Auto: keep YouTube's default display behavior.
-- Hide: hide the corresponding button.
-- Force enable: try to keep the corresponding button visible.
+- Default lets YouTube decide when to show the button.
+- Force enable tries to keep the button visible.
+- Force disable hides the button.
 
 Notes:
 
-- The subtitles button only supports "Auto" and "Hide"; it does not provide "Force enable".
+- Showing a button cannot make an unavailable feature work. For example, showing the subtitles button does not add captions to a video without a subtitle track.
 - If YouTube's page structure changes, display control for individual buttons may temporarily stop working.
 
 <a name="player-video-zoom"></a>

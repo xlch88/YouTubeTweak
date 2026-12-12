@@ -1,7 +1,16 @@
-﻿import { createI18n } from "vue-i18n";
+﻿import { computed } from "vue";
+import { createI18n } from "vue-i18n";
 import en from "@/assets/i18n/en-US.json";
 
-export let i18n: ReturnType<typeof createI18n>;
+const i18n = createI18n<[typeof en], string>({
+	locale: "en-US",
+	fallbackLocale: "en-US",
+	messages: { "en-US": en },
+});
+let requestedLocale = "";
+
+export const compactNumbers = computed(() => new Intl.NumberFormat(i18n.global.locale, { notation: "compact" }));
+export const relativeTime = computed(() => new Intl.RelativeTimeFormat(i18n.global.locale));
 
 export const locales: Record<string, string> = {
 	"zh-CN": "简体中文 (Simple Chinese)",
@@ -46,54 +55,36 @@ export async function initI18n() {
 			}
 		}
 	}
-	if (!locale || !locales[locale]) {
-		locale = "en-US";
-	}
-	localStorage.setItem("lang", locale);
-	document.documentElement.lang = locale;
-
-	i18n = createI18n({
-		locale: locale,
-		fallbackLocale: "en-US",
-		messages: {
-			"en-US": en,
-		},
-	});
-
-	await loadLocaleMessages(locale);
+	await setLocale(locale || "en-US");
 	return i18n;
 }
 
-export async function loadLocaleMessages(locale: string) {
-	if (locale === "en-US") return Promise.resolve();
-	if (i18n.global.availableLocales.includes(locale)) {
-		return Promise.resolve();
-	}
-	let messages: Record<string, any>;
-
-	try {
-		messages = (await import(`@/assets/i18n/${locale}.json`)).default;
-	} catch (error) {
-		console.warn(`[i18n] Failed to load locale ${locale}, falling back to en-US.`, error);
-
-		i18n.global.locale = "en-US";
-
-		localStorage.setItem("lang", "en-US");
-		document.documentElement.lang = "en-US";
-		return Promise.resolve();
-	}
-
-	function cleanNeedTranslate(messages: Record<string, any>) {
-		for (const [key, value] of Object.entries(messages)) {
-			if (typeof value === "string" && value.startsWith("__NEED_TRANSLATE__")) {
-				delete messages[key];
-			} else if (typeof value === "object") {
-				cleanNeedTranslate(value);
-			}
+function cleanNeedTranslate(messages: Record<string, any>) {
+	for (const [key, value] of Object.entries(messages)) {
+		if (typeof value === "string" && value.startsWith("__NEED_TRANSLATE__")) {
+			delete messages[key];
+		} else if (value && typeof value === "object") {
+			cleanNeedTranslate(value);
 		}
 	}
-	cleanNeedTranslate(messages);
+}
 
+export async function setLocale(requested: string) {
+	requestedLocale = requested;
+	let locale = Object.hasOwn(locales, requested) ? requested : "en-US";
+	if (!i18n.global.availableLocales.includes(locale)) {
+		try {
+			const messages = (await import(`@/assets/i18n/${locale}.json`)).default;
+			cleanNeedTranslate(messages);
+			i18n.global.setLocaleMessage(locale, messages);
+		} catch (error) {
+			console.warn(`[i18n] Failed to load locale ${locale}, falling back to en-US.`, error);
+			locale = "en-US";
+		}
+		if (requested !== requestedLocale) return;
+	}
+	i18n.global.locale = locale;
 	document.documentElement.lang = locale;
-	i18n.global.setLocaleMessage(locale, messages);
+	document.documentElement.dir = new Intl.Locale(locale).maximize().script === "Arab" ? "rtl" : "ltr";
+	localStorage.setItem("lang", locale);
 }

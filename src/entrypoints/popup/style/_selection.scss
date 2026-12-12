@@ -1,0 +1,21 @@
+@mixin active($background: var(--settings-accent-soft), $color: var(--settings-accent-ink)) {
+	border-color: var(--settings-accent);
+	background-color: $background;
+	color: $color;
+
+	&:is(:hover, .highlight) {
+		background-color: var(--settings-accent-hover);
+	}
+}
+
+@mixin menu-transition {
+	@media (prefers-reduced-motion: no-preference) {
+		transition:
+			background-color 180ms ease,
+			color 180ms ease;
+	}
+}
+
+@mixin menu {
+	@include active(var(--settings-highlight-bg), var(--settings-highlight));
+}

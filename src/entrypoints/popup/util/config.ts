@@ -1,59 +1,91 @@
 import { defineStore } from "pinia";
-import { toRaw } from "vue";
-import { createLogger } from "@/logger";
-import defaultConfig, { normalizeConfig } from "@/defaultConfig";
+import defaultConfig, { type Config } from "@/defaultConfig";
+import { isMemoryReply, PartialImportError, type MemoryRequest } from "@/memory";
+import { parseSettings } from "@/util/settings";
 
-import type { PiniaPlugin } from "pinia";
-
-const logger = createLogger("config");
-
-export const STORAGE_KEY = "settings";
-
-export default defineStore("config", {
-	state: () => {
-		return JSON.parse(JSON.stringify(defaultConfig));
-	},
-
-	actions: {
-		loadStorage(init = false) {
-			browser.storage.sync.get(STORAGE_KEY).then((res) => {
-				this.$patch(normalizeConfig(res[STORAGE_KEY] || {}));
-				logger.info("loadStorage ->", res[STORAGE_KEY]);
-
-				if (init) {
-					this.saveStorage();
-				}
-			});
-		},
-		saveStorage() {
-			const rawData = toRaw(this.$state);
-			logger.info("saveStorage ->", rawData);
-			browser.storage.sync.set({ [STORAGE_KEY]: rawData }).catch((e) => {
-				logger.warn("save config error:", e);
-			});
-			browser.tabs.query({ url: "*://*.youtube.com/*" }).then((tabs) => {
-				tabs.forEach((tab) => {
-					if (!tab.id) return;
-
-					browser.tabs.sendMessage(tab.id, { action: "reloadConfig" }).catch((e) => {
-						logger.warn("sendMessage error:", e);
-					});
-				});
-			});
-		},
-	},
+const useConfigStore = defineStore("config", {
+	state: () => structuredClone(defaultConfig),
 });
+export default useConfigStore;
 
-export const configPlugin: PiniaPlugin = ({ store }) => {
-	let isInitial = true;
-	store.$subscribe(() => {
-		if (isInitial) {
-			isInitial = false;
-			return;
+export async function saveSettings(settings: Partial<Config>, memory: { memoryChunk?: unknown; localMemoryChunk?: unknown } = {}) {
+	const request: MemoryRequest = { action: "patchSettings", settings, ...memory };
+	const reply: unknown = await browser.runtime.sendMessage({ type: "memoryRequest", request });
+	if (!isMemoryReply(reply)) throw new Error("Missing or invalid settings response from background");
+	if (!reply.ok) throw reply.syncApplied ? new PartialImportError(reply.error) : new Error(reply.error);
+	if (reply.value !== true) throw new Error("Settings save not confirmed");
+}
+
+export function saveErrorKey(error: unknown) {
+	return /quota/i.test(String(error)) ? "memoryNotice.quota" : "memoryNotice.saveFailed";
+}
+
+export async function initConfig(store: ReturnType<typeof useConfigStore>, onError: (error: unknown) => void) {
+	const keys = Object.keys(defaultConfig) as (keyof Config)[];
+	const pending = new Map<keyof Config, Partial<Config>>();
+	let persisted = structuredClone(defaultConfig);
+	let snapshot = structuredClone(defaultConfig);
+	let applying = false;
+	let receivedChange = false;
+
+	function applyStorage() {
+		const changes = keys.filter((key) => !pending.has(key) && JSON.stringify(snapshot[key]) !== JSON.stringify(persisted[key]));
+		if (!changes.length) return;
+		applying = true;
+		try {
+			const patch = Object.fromEntries(changes.map((key) => [key, persisted[key]]));
+			Object.assign(snapshot, patch);
+			store.$patch((state) => Object.assign(state, structuredClone(patch)));
+		} finally {
+			applying = false;
 		}
-		logger.debug("update:", store);
-		store.saveStorage();
-	});
+	}
 
-	store.loadStorage(true);
-};
+	browser.storage.onChanged.addListener((changes, area) => {
+		if (area !== "sync" || !changes.settings) return;
+		receivedChange = true;
+		persisted = { ...defaultConfig, ...parseSettings(changes.settings.newValue) };
+		for (const [key, patch] of pending) {
+			if (JSON.stringify(persisted[key]) === JSON.stringify(patch[key])) pending.delete(key);
+		}
+		applyStorage();
+	});
+	try {
+		const { settings } = await browser.storage.sync.get("settings");
+		// An onChanged event while get() was in flight already supplied a newer snapshot.
+		if (!receivedChange) {
+			persisted = { ...defaultConfig, ...parseSettings(settings) };
+			applyStorage();
+			if (settings === undefined) await saveSettings({});
+		}
+	} catch (error) {
+		onError(error);
+	}
+
+	store.$subscribe(
+		async (_, state) => {
+			if (applying) return;
+			const next: Config = JSON.parse(JSON.stringify(state));
+			const changed = keys.filter((key) => JSON.stringify(next[key]) !== JSON.stringify(snapshot[key]));
+			if (!changed.length) return;
+			snapshot = next;
+			const patch = Object.fromEntries(changed.map((key) => [key, next[key]]));
+			for (const key of changed) pending.set(key, patch);
+			try {
+				await saveSettings(patch);
+				// The reply may arrive before onChanged. Never restore an older value in that gap.
+				for (const key of changed) {
+					if (pending.get(key) === patch) Object.assign(persisted, { [key]: next[key] });
+				}
+			} catch (error) {
+				onError(error);
+			} finally {
+				for (const key of changed) {
+					if (pending.get(key) === patch) pending.delete(key);
+				}
+				applyStorage();
+			}
+		},
+		{ flush: "sync", detached: true },
+	);
+}
