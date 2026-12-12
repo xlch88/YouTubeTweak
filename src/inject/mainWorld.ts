@@ -1,4 +1,5 @@
 import config from "./config";
+import { CHANGELOG_URL } from "@/util/versionNotice";
 import logger from "../logger";
 import { youtubeiAPIv1 } from "./util/youtubei";
 import wirelessRedstone from "./wirelessRedstone";
@@ -319,7 +320,7 @@ const YouTubeTweakApp = {
 
 export default async function mainWorld() {
 	if (["www.youtube.com", "m.youtube.com"].includes(location.host)) {
-		Object.values(pluginsDocumentStart).forEach((v) => v());
+		for (const init of pluginsDocumentStart) init();
 
 		let fetchHookerIsEnabled = false;
 		let xmlHttpRequestHookerIsEnabled = false;
@@ -333,6 +334,15 @@ export default async function mainWorld() {
 		}
 
 		wirelessRedstone.init("main");
+		wirelessRedstone.handlers.getChangelog = async (_, reply) => {
+			try {
+				const response = await fetch(CHANGELOG_URL, { cache: "no-store", credentials: "omit" });
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				reply(await response.json());
+			} catch {
+				reply({ error: "changelog-unavailable" });
+			}
+		};
 		wirelessRedstone.handlers.getInsightsData = (_data, reply) => {
 			const videoId = new URL(location.href).searchParams.get("v");
 			if (!videoId) {

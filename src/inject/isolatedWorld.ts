@@ -96,6 +96,7 @@ export default function isolatedWorld() {
 					"getExperimentFlags",
 					"getAnonymousExperimentFlags",
 					"saveExperimentFlags",
+					"getChangelog",
 					"getInsightsData",
 					"getInsightsVerificationData",
 					"getInsightsRegionsData",
@@ -106,10 +107,13 @@ export default function isolatedWorld() {
 				return;
 
 			return new Promise((resolve) => {
-				const timeout = window.setTimeout(() => {
-					if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
-					resolve({ error: "main-world-timeout" });
-				}, message.action === "getExperimentFlags" || message.action === "saveExperimentFlags" ? 2000 : 15000);
+				const timeout = window.setTimeout(
+					() => {
+						if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
+						resolve({ error: "main-world-timeout" });
+					},
+					message.action === "getExperimentFlags" || message.action === "saveExperimentFlags" ? 2000 : 15000,
+				);
 				const callbackId = wirelessRedstone.send(
 					message.action,
 					message.action === "saveExperimentFlags" || message.action === "getAnonymousExperimentFlags"
