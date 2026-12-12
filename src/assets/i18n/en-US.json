@@ -343,7 +343,8 @@
 			"title": "Rollback",
 			"checkbox": {
 				"description": "Restore the old video description",
-				"compactList": "Restore compact recommendations (small thumbnails)"
+				"compactList": "Restore compact recommendations (small thumbnails)",
+				"titleFont": "Restore the old title font"
 			}
 		},
 		"appearance": {

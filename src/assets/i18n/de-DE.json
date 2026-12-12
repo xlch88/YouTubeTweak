@@ -343,7 +343,8 @@
 			"title": "Rollback",
 			"checkbox": {
 				"description": "Alte Videobeschreibung wiederherstellen",
-				"compactList": "Kompakte Empfehlungen wiederherstellen (kleine Vorschaubilder)"
+				"compactList": "Kompakte Empfehlungen wiederherstellen (kleine Vorschaubilder)",
+				"titleFont": "Alte Titelschrift wiederherstellen"
 			}
 		},
 		"appearance": {

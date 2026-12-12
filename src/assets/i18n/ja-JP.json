@@ -343,7 +343,8 @@
 			"title": "ロールバック",
 			"checkbox": {
 				"description": "以前の動画説明欄に戻す",
-				"compactList": "以前のおすすめ一覧に戻す（小さいサムネイル）"
+				"compactList": "以前のおすすめ一覧に戻す（小さいサムネイル）",
+				"titleFont": "以前のタイトルフォントに戻す"
 			}
 		},
 		"appearance": {

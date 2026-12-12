@@ -343,7 +343,8 @@
 			"title": "Reversión",
 			"checkbox": {
 				"description": "Restaurar la descripción anterior del vídeo",
-				"compactList": "Restaurar las recomendaciones compactas (miniaturas pequeñas)"
+				"compactList": "Restaurar las recomendaciones compactas (miniaturas pequeñas)",
+				"titleFont": "Restaurar la fuente anterior de los títulos"
 			}
 		},
 		"appearance": {

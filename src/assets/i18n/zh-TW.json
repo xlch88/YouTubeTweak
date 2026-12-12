@@ -343,7 +343,8 @@
 			"title": "還原",
 			"checkbox": {
 				"description": "還原舊版影片說明",
-				"compactList": "還原舊版推薦清單（小縮圖）"
+				"compactList": "還原舊版推薦清單（小縮圖）",
+				"titleFont": "還原舊版標題字型"
 			}
 		},
 		"appearance": {

@@ -81,3 +81,20 @@ body.yttweak-rollback-description ytd-watch-flexy {
 		}
 	}
 }
+
+// Only the Marquee rollout loads this font. Keep regular video cards and body text unchanged.
+head:has(> link[rel="stylesheet"][href*="YouTube+Marquee"]) ~ body.yttweak-rollback-title-font {
+	:is(
+		h1.ytd-watch-metadata,
+		.count-text.ytd-comments-header-renderer,
+		.title.ytd-playlist-panel-renderer,
+		#title.ytd-rich-shelf-renderer,
+		#title.ytd-rich-grid-renderer,
+		#title.ytd-shelf-renderer,
+		.ytShelfHeaderLayoutTitleTypography
+	) {
+		font-family: Roboto, Arial, sans-serif !important;
+		font-weight: 700 !important;
+		font-variation-settings: "wdth" 100 !important;
+	}
+}

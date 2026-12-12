@@ -343,7 +343,8 @@
 			"title": "Geri alma",
 			"checkbox": {
 				"description": "Eski video açıklamasını geri getir",
-				"compactList": "Eski öneri listesini geri getir (küçük resimler)"
+				"compactList": "Eski öneri listesini geri getir (küçük resimler)",
+				"titleFont": "Eski başlık yazı tipini geri getir"
 			}
 		},
 		"appearance": {

@@ -343,7 +343,8 @@
 			"title": "Ripristino",
 			"checkbox": {
 				"description": "Ripristina la vecchia descrizione del video",
-				"compactList": "Ripristina i consigli compatti (miniature piccole)"
+				"compactList": "Ripristina i consigli compatti (miniature piccole)",
+				"titleFont": "Ripristina il vecchio carattere dei titoli"
 			}
 		},
 		"appearance": {

@@ -9,7 +9,7 @@
 							<div class="progress"></div>
 						</div>
 						<div class="title">
-							<strong>Sunset by the lake</strong>
+							<strong :class="{ condensed: !config['rollback.titleFont'] }">Sunset by the lake</strong>
 							<small v-if="!config['rollback.description']">{{ stats }}</small>
 						</div>
 						<div class="owner">
@@ -43,7 +43,7 @@
 		<section>
 			<div class="card">
 				<SettingSwitch
-					v-for="(date, key) in { description: '2026-12-12', compactList: '2026-06-12' }"
+					v-for="(date, key) in { description: '2026-12-12', compactList: '2026-06-12', titleFont: '2026-12-13' }"
 					:key="key"
 					v-model="config[`rollback.${key}`]"
 					:label-key="'other.rollback.checkbox.' + key"
@@ -133,7 +133,16 @@ const scenes = ["lake", "sunset", "title", "sunset", "lake", "title", "lake", "s
 		justify-content: space-between;
 		strong {
 			font-size: 13px;
+			font-family: Roboto, Arial, sans-serif;
 			flex: none;
+			transform-origin: left;
+			&:dir(rtl) {
+				transform-origin: right;
+			}
+			&.condensed {
+				font-weight: 600;
+				transform: scaleX(0.9);
+			}
 		}
 	}
 	small {
@@ -266,6 +275,9 @@ const scenes = ["lake", "sunset", "title", "sunset", "lake", "title", "lake", "s
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
+		.title strong {
+			transition: transform 0.2s ease;
+		}
 		.related,
 		.related :deep(svg),
 		.menu,

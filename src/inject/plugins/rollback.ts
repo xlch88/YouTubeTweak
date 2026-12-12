@@ -1,5 +1,6 @@
 import config from "../config";
 import type { Plugin } from "../types";
+import { bodyClass } from "../util/helper";
 
 type LayoutElement = Element & {
 	polymerController?: {
@@ -111,4 +112,5 @@ export default {
 		enable: syncCompactList,
 		disable: syncCompactList,
 	},
+	"rollback.titleFont": bodyClass("yttweak-rollback-title-font"),
 } as Record<string, Plugin>;

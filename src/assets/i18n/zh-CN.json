@@ -343,7 +343,8 @@
 			"title": "回退",
 			"checkbox": {
 				"description": "恢复旧版视频描述",
-				"compactList": "恢复旧版推荐列表（小图）"
+				"compactList": "恢复旧版推荐列表（小图）",
+				"titleFont": "恢复旧版标题字体"
 			}
 		},
 		"appearance": {

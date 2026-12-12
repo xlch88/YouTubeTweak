@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeConfig } from "../src/defaultConfig";
+import defaultConfig, { normalizeConfig } from "../src/defaultConfig";
 
 test("legacy watch layout selections retain their description and recommendation settings", () => {
 	for (const [legacy, description, compactList] of [
@@ -14,8 +14,16 @@ test("legacy watch layout selections retain their description and recommendation
 		const migrated = normalizeConfig({ "rollback.playerUI": legacy });
 		assert.equal(migrated["rollback.description"], description);
 		assert.equal(migrated["rollback.compactList"], compactList);
+		assert.equal({ ...defaultConfig, ...migrated }["rollback.titleFont"], false);
 		assert.ok(!("rollback.playerUI" in migrated));
 	}
+});
+
+test("title font rollback works independently of the old layout selection", () => {
+	const settings = normalizeConfig({ "rollback.playerUI": "off", "rollback.titleFont": true });
+	assert.equal(settings["rollback.titleFont"], true);
+	assert.equal(settings["rollback.description"], false);
+	assert.equal(settings["rollback.compactList"], false);
 });
 
 test("explicit rollback choices take precedence over legacy settings and survive repeated normalization", () => {

@@ -98,6 +98,7 @@ export type Config = {
 	"shorts-blocker.enable.menu": boolean;
 	"rollback.description": boolean;
 	"rollback.compactList": boolean;
+	"rollback.titleFont": boolean;
 	"other.customCss.enable": boolean;
 	"other.customCss.value": string;
 	"other.shortcuts.enable": boolean;
@@ -185,6 +186,7 @@ const config: Config = {
 	"shorts-blocker.enable.menu": false,
 	"rollback.description": false,
 	"rollback.compactList": false,
+	"rollback.titleFont": false,
 	"other.customCss.enable": false,
 	"other.customCss.value": "",
 	"other.shortcuts.enable": true,

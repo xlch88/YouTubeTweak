@@ -343,7 +343,8 @@
 			"title": "Rollback",
 			"checkbox": {
 				"description": "Pulihkan deskripsi video lama",
-				"compactList": "Pulihkan daftar rekomendasi ringkas (thumbnail kecil)"
+				"compactList": "Pulihkan daftar rekomendasi ringkas (thumbnail kecil)",
+				"titleFont": "Pulihkan font judul lama"
 			}
 		},
 		"appearance": {

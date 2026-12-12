@@ -105,7 +105,8 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 	for (const key of Object.keys(defaults) as (keyof Config)[]) {
 		if (!Object.hasOwn(raw, key)) {
 			// Do not copy defaults synthesized by normalizeConfig into a partial import.
-			if (key.startsWith("rollback.") && Object.hasOwn(raw, "rollback.playerUI")) settings[key] = normalized[key];
+			if ((key === "rollback.description" || key === "rollback.compactList") && Object.hasOwn(raw, "rollback.playerUI"))
+				settings[key] = normalized[key];
 			if (key === "other.playerNetworkSpeed.mode" && typeof raw["other.playerNetworkSpeed.enable"] === "boolean")
 				settings[key] = normalized[key];
 			continue;

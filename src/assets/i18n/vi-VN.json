@@ -343,7 +343,8 @@
 			"title": "Hoàn nguyên",
 			"checkbox": {
 				"description": "Khôi phục mô tả video cũ",
-				"compactList": "Khôi phục danh sách đề xuất cũ (hình thu nhỏ)"
+				"compactList": "Khôi phục danh sách đề xuất cũ (hình thu nhỏ)",
+				"titleFont": "Khôi phục phông chữ tiêu đề cũ"
 			}
 		},
 		"appearance": {

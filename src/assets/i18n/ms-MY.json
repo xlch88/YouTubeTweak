@@ -343,7 +343,8 @@
 			"title": "Gulung balik",
 			"checkbox": {
 				"description": "Pulihkan perihalan video lama",
-				"compactList": "Pulihkan senarai cadangan padat (lakaran kecil)"
+				"compactList": "Pulihkan senarai cadangan padat (lakaran kecil)",
+				"titleFont": "Pulihkan fon tajuk lama"
 			}
 		},
 		"appearance": {
