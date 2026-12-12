@@ -2,20 +2,33 @@ import config from "../config";
 import type { Plugin } from "../types";
 
 let restoreLayout: (() => void) | undefined;
+let resizeTimer: number | undefined;
 
-function syncLayout(metadata = document.querySelector("ytd-watch-metadata")) {
-	const layout = config.get("rollback.playerUI");
-	document.body.classList.toggle("yttweak-rollback-player-ui-2026-06-12", layout === "2026-06-12");
-	document.body.classList.toggle("yttweak-rollback-player-ui-2026-12-12", layout !== "off");
+function resizePlayer() {
+	// YouTube sizes the video separately. Background tabs can suspend animation frames.
+	window.clearTimeout(resizeTimer);
+	resizeTimer = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
+}
 
-	// YouTube sizes the video element separately from its CSS container.
-	if (metadata && (layout !== "off" || restoreLayout)) {
-		requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
-	}
+const panelObserver = new MutationObserver(resizePlayer);
+function syncCompactList(metadata = document.querySelector("ytd-watch-metadata")) {
+	const enabled = config.get("rollback.compactList");
+	const changed = document.body.classList.contains("yttweak-rollback-compact-recommendations") !== enabled;
+	document.body.classList.toggle("yttweak-rollback-compact-recommendations", enabled);
+	panelObserver.disconnect();
+	const watch = metadata?.closest("ytd-watch-flexy");
+	if (enabled && watch) panelObserver.observe(watch, { attributeFilter: ["fixed-panel-expanded"] });
+	if (watch && (enabled || changed)) resizePlayer();
+}
+
+function syncDescription(metadata = document.querySelector("ytd-watch-metadata")) {
+	const enabled = config.get("rollback.description");
+	document.body.classList.toggle("yttweak-rollback-description", enabled);
+	if (metadata && (enabled || restoreLayout)) resizePlayer();
 	restoreLayout?.();
 	restoreLayout = undefined;
 	const watch = metadata?.closest("ytd-watch-flexy");
-	if (layout === "off" || !watch || !metadata) return;
+	if (!enabled || !watch || !metadata) return;
 
 	// Return to recommendations first so YouTube releases the inline comments.
 	if (watch.hasAttribute("fixed-panel-expanded")) watch.querySelector<HTMLButtonElement>("#fixed-side-menu button")?.click();
@@ -58,11 +71,14 @@ function syncLayout(metadata = document.querySelector("ytd-watch-metadata")) {
 }
 
 export default {
-	"rollback.playerUI": {
-		initWatchMetadata: syncLayout,
-		configUpdate(oldConfig, newConfig) {
-			if (oldConfig["rollback.playerUI"] !== newConfig["rollback.playerUI"]) syncLayout();
-			return false;
-		},
+	"rollback.description": {
+		initWatchMetadata: syncDescription,
+		enable: syncDescription,
+		disable: syncDescription,
+	},
+	"rollback.compactList": {
+		initWatchMetadata: syncCompactList,
+		enable: syncCompactList,
+		disable: syncCompactList,
 	},
 } as Record<string, Plugin>;

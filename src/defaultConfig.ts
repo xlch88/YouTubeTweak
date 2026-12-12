@@ -95,7 +95,8 @@ export type Config = {
 	"shorts-blocker.enable.index": boolean;
 	"shorts-blocker.enable.watch": boolean;
 	"shorts-blocker.enable.menu": boolean;
-	"rollback.playerUI": "off" | "2026-06-12" | "2026-12-12";
+	"rollback.description": boolean;
+	"rollback.compactList": boolean;
 	"other.customCss.enable": boolean;
 	"other.customCss.value": string;
 	"other.shortcuts.enable": boolean;
@@ -181,7 +182,8 @@ const config: Config = {
 	"shorts-blocker.enable.index": false,
 	"shorts-blocker.enable.watch": false,
 	"shorts-blocker.enable.menu": false,
-	"rollback.playerUI": "off",
+	"rollback.description": false,
+	"rollback.compactList": false,
 	"other.customCss.enable": false,
 	"other.customCss.value": "",
 	"other.shortcuts.enable": true,
@@ -195,8 +197,10 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	const normalizedConfig = { ...rawConfig } as Record<string, unknown>;
 	if ("rollback.playerUI" in normalizedConfig) {
 		const layout = normalizedConfig["rollback.playerUI"];
-		if (layout === true) normalizedConfig["rollback.playerUI"] = "2026-06-12";
-		else if (layout !== "2026-06-12" && layout !== "2026-12-12") normalizedConfig["rollback.playerUI"] = "off";
+		const compact = layout === true || layout === "2026-06-12";
+		normalizedConfig["rollback.description"] ??= compact || layout === "2026-12-12";
+		normalizedConfig["rollback.compactList"] ??= compact;
+		delete normalizedConfig["rollback.playerUI"];
 	}
 	if ("player.miniPlayer.offset" in normalizedConfig) {
 		const offset = normalizedConfig["player.miniPlayer.offset"];

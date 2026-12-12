@@ -1031,7 +1031,12 @@ Notes:
 
 Default: `Off` | Version: `v1.1.7 (2026-06-12)`
 
-After enabling this, the extension adjusts part of the YouTube watch page layout closer to the old style, such as restoring a narrower right recommendation column and smaller recommendation thumbnails.
+Use either option independently or enable both. Turn both off to use YouTube's default layout.
+
+- **Restore the old video description** (2026-12-12) hides the fixed side menu and moves the view count, date and description below the video.
+- **Restore compact recommendations** (2026-06-12) narrows the recommendations column and reduces thumbnail size.
+
+The previous 2026-12-12 setting enables only the first option. The 2026-06-12 setting and the original enabled switch activate both.
 
 Suitable use cases:
 

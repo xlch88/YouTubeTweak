@@ -1,70 +1,64 @@
-body.yttweak-rollback-player-ui-2026-06-12 {
-	// A compact sidebar leaves more width for the player, up to the viewport height.
-	ytd-watch-flexy[default-two-column-layout][is-two-columns_] {
+// Expanded panels use #secondary as a full-width overlay and move recommendations below the player.
+body.yttweak-rollback-compact-recommendations ytd-watch-flexy[is-two-columns_]:not([fixed-panel-expanded]) {
+	--ytd-watch-flexy-sidebar-width: 402px !important;
+	--ytd-watch-flexy-sidebar-min-width: 300px !important;
+	--ytd-watch-compact-thumbnail-width: 168px !important;
+
+	&[default-two-column-layout] {
 		--ytd-watch-flexy-space-below-player: 0px !important;
 	}
 
-	/* YouTube watch page: force old compact right-column layout */
-	ytd-watch-flexy[is-two-columns_] {
-		--ytd-watch-flexy-sidebar-width: 402px !important;
-		--ytd-watch-flexy-sidebar-min-width: 300px !important;
-		--ytd-watch-compact-thumbnail-width: 168px !important;
-	}
-
-	/* right column width: old = 402 + 16px padding */
-	ytd-watch-flexy[is-two-columns_] #secondary.ytd-watch-flexy {
-		width: 402px !important;
+	#secondary.ytd-watch-flexy {
 		min-width: 300px !important;
 	}
 
-	ytd-watch-flexy[is-two-columns_] #secondary-inner.ytd-watch-flexy,
-	ytd-watch-flexy[is-two-columns_] #related.ytd-watch-flexy,
-	ytd-watch-flexy[is-two-columns_] ytd-watch-next-secondary-results-renderer.ytd-watch-flexy {
+	#secondary.ytd-watch-flexy,
+	#secondary-inner.ytd-watch-flexy,
+	#related.ytd-watch-flexy,
+	ytd-watch-next-secondary-results-renderer.ytd-watch-flexy {
 		width: 402px !important;
 	}
 
-	/* yt-lockup-view-model: kill new 62.5% big thumbnail bullshit */
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytLockupViewModelHost {
-		width: 402px !important;
+	#secondary yt-lockup-view-model {
+		.ytLockupViewModelHost {
+			width: 402px !important;
+		}
+
+		.ytLockupViewModelContentImage {
+			width: 168px !important;
+			max-width: 168px !important;
+			flex: 0 0 auto !important;
+			padding-right: 8px !important;
+		}
+
+		.ytThumbnailViewModelHost,
+		.ytThumbnailViewModelImage,
+		.ytCoreImageHost,
+		yt-thumbnail-bottom-overlay-view-model {
+			width: 168px !important;
+		}
+
+		.ytLockupViewModelMetadata {
+			flex: 1 1 0% !important;
+			min-width: 0 !important;
+		}
 	}
 
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytLockupViewModelContentImage {
-		width: 168px !important;
-		max-width: 168px !important;
-		flex: 0 0 auto !important;
-		padding-right: 8px !important;
-	}
-
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytThumbnailViewModelHost,
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytThumbnailViewModelImage,
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytCoreImageHost,
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model yt-thumbnail-bottom-overlay-view-model {
-		width: 168px !important;
-	}
-
-	ytd-watch-flexy[is-two-columns_] #secondary yt-lockup-view-model .ytLockupViewModelMetadata {
-		flex: 1 1 0% !important;
-		min-width: 0 !important;
-	}
-
-	/* Fix YouTube non-16:9 videos rendered inside a 16:9 outer shell */
-	ytd-watch-flexy[is-two-columns_][respect-aspect-ratio]:not([full-bleed-player]):not([is-vertical-video_]) #primary.ytd-watch-flexy {
-		max-width: var(--ytd-watch-flexy-max-player-width) !important;
-		min-width: var(--ytd-watch-flexy-min-player-width) !important;
-	}
-
-	/* Keep the actual player shell aligned with the corrected primary width */
-	ytd-watch-flexy[is-two-columns_][respect-aspect-ratio]:not([full-bleed-player]):not([is-vertical-video_]) #player.ytd-watch-flexy {
-		max-width: var(--ytd-watch-flexy-max-player-width) !important;
-		min-width: var(--ytd-watch-flexy-min-player-width) !important;
+	// Keep the player shell aligned with the primary column for non-16:9 videos.
+	&[respect-aspect-ratio]:not([full-bleed-player]):not([is-vertical-video_]) {
+		#primary.ytd-watch-flexy,
+		#player.ytd-watch-flexy {
+			max-width: var(--ytd-watch-flexy-max-player-width) !important;
+			min-width: var(--ytd-watch-flexy-min-player-width) !important;
+		}
 	}
 }
 
-body.yttweak-rollback-player-ui-2026-12-12 ytd-watch-flexy {
-	&[default-two-column-layout] {
-		--ytd-watch-flexy-space-below-player: 48px !important;
-	}
+body.yttweak-rollback-description:not(.yttweak-rollback-compact-recommendations) ytd-watch-flexy[default-two-column-layout] {
+	--ytd-watch-flexy-space-below-player: 48px !important;
+}
 
+body.yttweak-rollback-description ytd-watch-flexy {
 	#fixed-side-menu,
 	#secondary-split-scroll-spacer {
 		display: none !important;
