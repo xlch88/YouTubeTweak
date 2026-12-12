@@ -75,6 +75,7 @@
 				"save": "Comportamento di riproduzione",
 				"controls": "Controlli della velocità",
 				"enabledButtons": "Pulsanti abilitati:",
+				"minimum": "Attiva i pulsanti della velocità e aggiungi almeno due velocità per usare il cursore.",
 				"slider": "Quando è attivo, trascina a sinistra o a destra per regolare la velocità in modo continuo; la rotellina usa il passo selezionato."
 			},
 			"select": {

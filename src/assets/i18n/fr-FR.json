@@ -75,6 +75,7 @@
 				"save": "Comportement de lecture",
 				"controls": "Commandes de vitesse",
 				"enabledButtons": "Boutons activés :",
+				"minimum": "Activez les boutons de vitesse et ajoutez au moins deux vitesses pour utiliser le curseur.",
 				"slider": "Une fois activé, faites glisser vers la gauche ou la droite pour régler la vitesse en continu ; la molette utilise le pas sélectionné."
 			},
 			"select": {

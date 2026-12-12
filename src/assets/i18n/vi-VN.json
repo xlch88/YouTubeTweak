@@ -75,6 +75,7 @@
 				"save": "Hành vi phát",
 				"controls": "Điều khiển tốc độ",
 				"enabledButtons": "Các nút đang bật:",
+				"minimum": "Bật nút tốc độ và thêm ít nhất hai tốc độ để dùng thanh trượt.",
 				"slider": "Khi bật, kéo sang trái hoặc phải để chỉnh tốc độ liên tục; con lăn chuột dùng bước đã chọn."
 			},
 			"select": {

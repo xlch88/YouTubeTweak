@@ -75,6 +75,7 @@
 				"save": "Comportamento de reprodução",
 				"controls": "Controles de velocidade",
 				"enabledButtons": "Botões ativados:",
+				"minimum": "Ative os botões de velocidade e adicione pelo menos duas velocidades para usar o controle deslizante.",
 				"slider": "Quando ativado, arraste para a esquerda ou direita para ajustar a velocidade continuamente; a roda do mouse usa o passo selecionado."
 			},
 			"select": {

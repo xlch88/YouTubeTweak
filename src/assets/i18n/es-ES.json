@@ -75,6 +75,7 @@
 				"save": "Comportamiento de reproducción",
 				"controls": "Controles de velocidad",
 				"enabledButtons": "Botones activados:",
+				"minimum": "Activa los botones de velocidad y añade al menos dos velocidades para usar el deslizador.",
 				"slider": "Al activarlo, arrastra a izquierda o derecha para ajustar la velocidad de forma continua; la rueda del ratón usa el paso seleccionado."
 			},
 			"select": {

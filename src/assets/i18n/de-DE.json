@@ -75,6 +75,7 @@
 				"save": "Wiedergabeverhalten",
 				"controls": "Geschwindigkeitsregler",
 				"enabledButtons": "Aktivierte Schaltflächen:",
+				"minimum": "Aktiviere die Tempotasten und füge mindestens zwei Geschwindigkeiten hinzu, um den Regler zu nutzen.",
 				"slider": "Wenn aktiviert, kannst du zum stufenlosen Anpassen nach links oder rechts ziehen; das Mausrad nutzt die gewählte Rad-Schrittweite."
 			},
 			"select": {

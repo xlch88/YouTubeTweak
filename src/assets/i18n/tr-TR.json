@@ -75,6 +75,7 @@
 				"save": "Oynatma davranışı",
 				"controls": "Hız kontrolleri",
 				"enabledButtons": "Etkin düğmeler:",
+				"minimum": "Kaydırıcıyı kullanmak için hız düğmelerini açıp en az iki hız ekleyin.",
 				"slider": "Etkinleştirildiğinde hızı sürekli ayarlamak için sola veya sağa sürükleyin; fare tekerleği seçilen adımı kullanır."
 			},
 			"select": {

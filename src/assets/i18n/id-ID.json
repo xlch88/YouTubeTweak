@@ -75,6 +75,7 @@
 				"save": "Perilaku pemutaran",
 				"controls": "Kontrol kecepatan",
 				"enabledButtons": "Tombol yang diaktifkan:",
+				"minimum": "Aktifkan tombol kecepatan dan tambahkan minimal dua kecepatan untuk menggunakan penggeser.",
 				"slider": "Saat diaktifkan, seret ke kiri atau kanan untuk mengatur kecepatan secara kontinu; roda mouse memakai langkah yang dipilih."
 			},
 			"select": {

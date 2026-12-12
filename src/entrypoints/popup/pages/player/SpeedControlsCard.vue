@@ -58,9 +58,13 @@
 		<section>
 			<h2>{{ $t("player.playbackSpeed.sliderTitle") }}</h2>
 			<div id="player-speed-slider" class="card">
-				<fieldset :disabled="!config['player.ui.enableSpeedButtons']" :aria-label="$t('player.playbackSpeed.sliderTitle')">
-					<SettingSwitch v-model="config['player.ui.enableSpeedSlider']" label-key="player.playbackSpeed.checkbox.enableSlider" />
-					<label v-if="config['player.ui.enableSpeedSlider']" class="form-item value-select">
+				<fieldset :disabled="!sliderAvailable" :aria-label="$t('player.playbackSpeed.sliderTitle')">
+					<SettingSwitch
+						:model-value="sliderAvailable && config['player.ui.enableSpeedSlider']"
+						label-key="player.playbackSpeed.checkbox.enableSlider"
+						@update:model-value="config['player.ui.enableSpeedSlider'] = $event"
+					/>
+					<label v-if="sliderAvailable && config['player.ui.enableSpeedSlider']" class="form-item value-select">
 						<span>{{ $t("player.playbackSpeed.select.sliderWheelStep") }}</span>
 						<select v-if="!showCustomSpeedSliderStepInput" v-model="speedSliderWheelStepSelectValue">
 							<option value="speedButtons">{{ $t("player.playbackSpeed.select.sliderWheelStepFollowButtons") }}</option>
@@ -85,7 +89,7 @@
 					</label>
 				</fieldset>
 			</div>
-			<p>{{ $t("player.playbackSpeed.tips.slider") }}</p>
+			<p>{{ $t(sliderAvailable ? "player.playbackSpeed.tips.slider" : "player.playbackSpeed.tips.minimum") }}</p>
 		</section>
 	</div>
 </template>
@@ -104,6 +108,7 @@ import useConfigStore from "../../util/config";
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
+const sliderAvailable = computed(() => config["player.ui.enableSpeedButtons"] && selectedSpeeds.value.length > 1);
 const availableSpeeds = computed(() => speeds.filter((speed) => !selectedSpeeds.value.includes(speed)));
 const previewAnchor = computed(() => (selectedSpeeds.value.includes(1) ? 1 : selectedSpeeds.value[0]));
 
@@ -150,6 +155,8 @@ const speedSliderWheelStepSelectValue = computed({
 
 .speed-options.form-item {
 	flex-wrap: wrap;
+	gap: 10px;
+	padding-block: 12px;
 	cursor: default;
 	&:hover {
 		background: transparent;
@@ -165,16 +172,42 @@ const speedSliderWheelStepSelectValue = computed({
 		font-size: 13px;
 	}
 	.speed-chip {
-		padding: 2px 3px 2px 10px;
+		position: relative;
+		justify-content: center;
+		flex: 0 0 56px;
 		font-variant-numeric: tabular-nums;
 		@include selection.active;
-		button:not(:hover) {
-			background: transparent;
-			color: inherit;
+
+		button {
+			position: absolute;
+			top: -7px;
+			right: -6px;
+			width: 17px;
+			height: 17px;
+			border: 1px solid var(--settings-surface);
+			background: var(--settings-accent-pressed);
+			color: var(--settings-surface);
+			transition:
+				opacity 0.12s,
+				background-color 0.12s;
+
+			&:hover {
+				background: var(--settings-danger);
+			}
+		}
+		@media (hover: hover) {
+			&:not(:hover, :focus-within) button {
+				pointer-events: none;
+				opacity: 0;
+			}
+		}
+		&:has(button:disabled) button {
+			visibility: hidden;
 		}
 	}
 	select {
 		padding: 3px 8px;
+		max-width: 100%;
 		background: var(--settings-bg);
 		color: var(--settings-highlight);
 		&:is(:hover, :focus-visible) {

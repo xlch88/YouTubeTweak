@@ -75,6 +75,7 @@
 				"save": "Tingkah laku main balik",
 				"controls": "Kawalan kelajuan",
 				"enabledButtons": "Butang diaktifkan:",
+				"minimum": "Aktifkan butang kelajuan dan tambah sekurang-kurangnya dua kelajuan untuk menggunakan peluncur.",
 				"slider": "Apabila diaktifkan, seret ke kiri atau kanan untuk melaras kelajuan secara berterusan; roda tetikus menggunakan langkah yang dipilih."
 			},
 			"select": {

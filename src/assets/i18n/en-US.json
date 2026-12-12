@@ -75,6 +75,7 @@
 				"save": "Playback behavior",
 				"controls": "Speed controls",
 				"enabledButtons": "Enabled buttons:",
+				"minimum": "Enable speed buttons and add at least two speeds to use the slider.",
 				"slider": "When enabled, drag left or right for continuous speed; the mouse wheel uses the selected wheel step."
 			},
 			"select": {
