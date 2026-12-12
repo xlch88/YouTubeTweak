@@ -91,6 +91,9 @@ export default function isolatedWorld() {
 		browser.runtime.onMessage.addListener((message) => {
 			if (
 				![
+					"getExperimentFlags",
+					"getAnonymousExperimentFlags",
+					"saveExperimentFlags",
 					"getInsightsData",
 					"getInsightsVerificationData",
 					"getInsightsRegionsData",
@@ -101,12 +104,17 @@ export default function isolatedWorld() {
 				return;
 
 			return new Promise((resolve) => {
-				const timeout = window.setTimeout(() => resolve({ error: "main-world-timeout" }), 15000);
-				wirelessRedstone.send(
+				const timeout = window.setTimeout(() => {
+					if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
+					resolve({ error: "main-world-timeout" });
+				}, message.action === "getExperimentFlags" || message.action === "saveExperimentFlags" ? 2000 : 15000);
+				const callbackId = wirelessRedstone.send(
 					message.action,
-					message.action === "getInsightsLanguageVersion"
-						? { videoId: message.payload?.videoId, language: message.payload?.language }
-						: null,
+					message.action === "saveExperimentFlags" || message.action === "getAnonymousExperimentFlags"
+						? message.payload
+						: message.action === "getInsightsLanguageVersion"
+							? { videoId: message.payload?.videoId, language: message.payload?.language }
+							: null,
 					(data) => {
 						window.clearTimeout(timeout);
 						resolve(data);

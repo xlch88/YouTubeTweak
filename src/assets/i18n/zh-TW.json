@@ -270,6 +270,32 @@
 				"showNickname": "顯示留言者暱稱 (頻道名稱)"
 			}
 		},
+		"experiments": {
+			"suspected": "疑似灰度測試",
+			"anonymousOnly": "匿名訪客獨有",
+			"differences": "所有差異",
+			"everything": "全部開關",
+			"refresh": "重新整理匿名設定",
+			"compareError": "匿名比對失敗，請重試或查看全部開關。",
+			"compared": "匿名設定更新於 {time}，快取 30 分鐘。登入狀態、會員權益等也可能造成差異。",
+			"empty": "沒有符合條件的開關",
+			"guest": "匿名",
+			"unavailable": "目前頁面未提供",
+			"title": "灰度測試開關",
+			"hint": "僅列出目前頁面提供的布林開關。變更儲存在目前網站，套用後重新整理目前分頁，其他頁面下次載入時生效。部分實驗仍由伺服器控制。",
+			"error": "請在 YouTube 頁面開啟此面板。若擴充功能剛更新，請先重新整理頁面。",
+			"retry": "重試",
+			"search": "搜尋開關名稱",
+			"all": "全部來源",
+			"web": "網頁",
+			"player": "播放器",
+			"client": "播放器用戶端",
+			"modified": "只看已修改",
+			"reset": "全部還原預設",
+			"apply": "套用並重新整理",
+			"missing": "有 {count} 個已儲存的開關目前無法使用，已略過。套用時將清除這些記錄。",
+			"default": "預設"
+		},
 		"rollback": {
 			"title": "還原",
 			"checkbox": {

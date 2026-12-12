@@ -270,6 +270,32 @@
 				"showNickname": "显示评论者昵称(频道名)"
 			}
 		},
+		"experiments": {
+			"suspected": "疑似灰度测试",
+			"anonymousOnly": "匿名访客独有",
+			"differences": "所有差异",
+			"everything": "全部开关",
+			"refresh": "刷新匿名配置",
+			"compareError": "匿名对比失败，请重试或查看全部开关。",
+			"compared": "匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "没有符合条件的开关",
+			"guest": "匿名",
+			"unavailable": "当前页未提供",
+			"title": "灰度测试开关",
+			"hint": "仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "重试",
+			"search": "搜索开关名称",
+			"all": "全部来源",
+			"web": "网页",
+			"player": "播放器",
+			"client": "播放器客户端",
+			"modified": "只看已修改",
+			"reset": "全部恢复默认",
+			"apply": "应用并刷新",
+			"missing": "有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "默认"
+		},
 		"rollback": {
 			"title": "回退",
 			"checkbox": {

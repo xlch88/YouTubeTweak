@@ -127,6 +127,8 @@
 			</div>
 		</SettingsCard>
 
+		<ExperimentFlagsCard />
+
 		<SettingsCard card-id="other-appearance">
 			<template #title>
 				<span>{{ $t("other.appearance.title") }}</span>
@@ -182,6 +184,7 @@ import { CodeJar } from "codejar";
 import Prism from "prismjs/components/prism-core";
 import "prismjs/components/prism-css";
 import DocsHelpLink from "../components/DocsHelpLink.vue";
+import ExperimentFlagsCard from "../components/other/ExperimentFlagsCard.vue";
 import KeyboardShortcutsCard from "../components/other/KeyboardShortcutsCard.vue";
 import SettingsCard from "../components/SettingsCard.vue";
 import useConfigStore from "../util/config";

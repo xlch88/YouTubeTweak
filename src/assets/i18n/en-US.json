@@ -270,6 +270,32 @@
 				"showNickname": "Show commenter nickname (channel name)"
 			}
 		},
+		"experiments": {
+			"suspected": "Possible experiments",
+			"anonymousOnly": "Guest only",
+			"differences": "All differences",
+			"everything": "All flags",
+			"refresh": "Refresh guest data",
+			"compareError": "Guest comparison failed. Retry or view all flags.",
+			"compared": "Guest data updated at {time} and cached for 30 minutes. Sign-in and membership can also explain differences.",
+			"empty": "No matching flags",
+			"guest": "Guest",
+			"unavailable": "Not on this page",
+			"title": "Experiment flags",
+			"hint": "Only boolean flags supplied by this page are listed. Changes are saved for this site. Applying reloads this tab and affects other pages on their next load. Some experiments are controlled by YouTube’s servers.",
+			"error": "Open this panel on YouTube. If the extension just updated, reload the page first.",
+			"retry": "Retry",
+			"search": "Search flag names",
+			"all": "All sources",
+			"web": "Web",
+			"player": "Player",
+			"client": "Player client",
+			"modified": "Modified only",
+			"reset": "Reset all",
+			"apply": "Apply and reload",
+			"missing": "Skipping {count} unavailable saved flags. Applying will remove these entries.",
+			"default": "Default"
+		},
 		"rollback": {
 			"title": "Rollback",
 			"checkbox": {
