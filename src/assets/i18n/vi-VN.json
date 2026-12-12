@@ -16,6 +16,8 @@
 		"currentPage": "Tải lại trang này",
 		"allYouTubePages": "Tải lại tất cả trang YouTube"
 	},
+	"openWindow": "Mở trong cửa sổ mới",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "Trình phát"
@@ -36,12 +38,21 @@
 			"title": "Thống kê"
 		}
 	},
+	"preview": {
+		"title": "Xem trước",
+		"expand": "Mở rộng",
+		"collapse": "Thu gọn",
+		"click": "Nhấp vào nút để thay đổi cài đặt",
+		"drag": "Kéo để thay đổi vị trí"
+	},
 	"common": {
 		"getHelp": "Nhận trợ giúp"
 	},
 	"player": {
+		"playbackOptions": "Tùy chọn phát",
 		"lockQuality": {
-			"title": "Khóa chất lượng",
+			"title": "Chất lượng video",
+			"preferred": "Chất lượng ưu tiên",
 			"checkbox": {
 				"enable": "Tự động chuyển sang chất lượng này khi bắt đầu phát"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "Thanh trượt tốc độ",
 			"title": "Tốc độ phát",
 			"checkbox": {
 				"save": "Ghi nhớ tốc độ phát",
 				"saveByChannel": "Ghi nhớ tốc độ phát theo kênh",
-				"keepMusicVideosAtNormalSpeed": "Bắt đầu phát video âm nhạc ở tốc độ 1×",
+				"keepMusicVideosAtNormalSpeed": "Bắt đầu phát video âm nhạc ở tốc độ {speed}",
 				"enable": "Hiển thị nút/thanh trượt tốc độ",
 				"collapse": "Thu gọn các nút tốc độ",
 				"enableSlider": "Bật thanh trượt tốc độ"
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "Âm lượng tối đa",
 			"title": "Bộ tăng âm lượng",
 			"checkbox": {
-				"showControl": "Hiển thị điều khiển tăng âm bên cạnh dải tốc độ",
+				"showControl": "Bộ tăng âm lượng",
 				"enableByDefault": "Bật bộ tăng âm theo mặc định",
 				"maxVolume": "Tắt bộ cân bằng ở âm lượng tối đa (đúng 100%)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
-			"title": "Nút chức năng",
+			"extension": "Tính năng tiện ích",
+			"title": "Các nút",
 			"checkbox": {
-				"enableRotateButton": "Bật nút xoay video",
-				"enableMirrorButton": "Bật nút lật gương video",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "Xoay video",
+				"enableMirrorButton": "Lật video",
+				"enableScreenshotButton": "Chụp khung hình",
 				"collapse": "Thu gọn các nút chức năng",
-				"inPageFullscreen": "Hiện nút toàn màn hình trong trang"
+				"inPageFullscreen": "Toàn màn hình trong trang"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "Ẩn nút",
+			"title": "Nút tích hợp",
 			"checkbox": {
-				"autoplay": "Ẩn nút tự động phát",
-				"subtitles": "Ẩn nút phụ đề",
-				"settings": "Ẩn nút cài đặt",
-				"miniPlayer": "Ẩn nút trình phát mini",
-				"pip": "Ẩn nút hình trong hình",
-				"size": "Ẩn nút chế độ rạp",
-				"remote": "Ẩn nút truyền lên TV",
-				"fullscreen": "Ẩn nút toàn màn hình"
+				"autoplay": "Tự động phát",
+				"subtitles": "Phụ đề",
+				"settings": "Cài đặt",
+				"miniPlayer": "Trình phát mini",
+				"pip": "Hình trong hình",
+				"size": "Chế độ rạp",
+				"remote": "Truyền lên TV",
+				"fullscreen": "Toàn màn hình"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "Mặc định",
+				"hide": "Luôn ẩn",
+				"show": "Luôn hiện"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "Trình phát mini khi cuộn",
+			"layoutTitle": "Kích thước và vị trí",
+			"title": "Trình phát mini",
 			"checkbox": {
-				"enable": "Tiếp tục phát trong trình phát mini nổi khi cuộn"
+				"enable": "Hiện trình phát mini khi cuộn"
 			},
 			"select": {
 				"size": "Kích thước",
 				"position": "Vị trí",
 				"offset": "Lề màn hình (px)",
 				"triggerOffset": "Kích hoạt sau khi cuộn qua trình phát (px)"
-			},
-			"tips": {
-				"enable": "Giữ video hiện tại nổi khi bạn cuộn. Đóng từ trình phát bất cứ lúc nào."
 			}
 		},
 		"ui": {
-			"title": "Giao diện",
+			"groupTitle": "Giao diện",
+			"title": "Hiển thị video",
+			"tabs": {
+				"progress": "Tiến trình",
+				"time": "Thời gian",
+				"network": "Tốc độ mạng",
+				"ending": "Màn hình kết thúc"
+			},
 			"checkbox": {
 				"hideCeElement": "Làm mờ video/tác giả đề xuất ở cuối video",
 				"progressEnable": "Hiển thị thanh tiến trình dưới video",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "Tốc độ mạng theo thời gian thực",
-				"label": "Vị trí tốc độ mạng theo thời gian thực",
+				"label": "Vị trí",
 				"option": {
 					"off": "Tắt",
 					"controls": "Chỉ trên thanh điều khiển",
-					"both": "Góc dưới bên phải video và thanh điều khiển"
+					"both": "Thanh điều khiển + góc dưới phải"
 				},
 				"unit": {
 					"label": "Đơn vị tốc độ",
 					"option": {
 						"mb": "MB/s cố định",
-						"auto": "KB/s | MB/s tự động"
+						"auto": "KB/s ↔ MB/s tự động"
 					}
 				},
 				"trackPageTraffic": "Thống kê mức sử dụng dữ liệu của trang"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "Khác",
 			"checkbox": {
-				"nonStop": "Tắt tự động tạm dừng video (nhắc: \"Video đã tạm dừng, tiếp tục xem?\")"
+				"nonStop": "Tắt tự động tạm dừng video"
+			},
+			"tips": {
+				"nonStop": "nhắc: \"Video đã tạm dừng, tiếp tục xem?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "Theo ngôn ngữ của YouTube"
 				},
-				"neverTranslate": "Không bao giờ dịch các ngôn ngữ này (nhấn Ctrl để chọn nhiều)"
+				"neverTranslate": "Không tự động dịch"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "Trang chủ",
+			"title": "Video mỗi hàng",
 			"checkbox": {
 				"videoPerRow": "Khóa số video mỗi hàng"
 			}
@@ -245,35 +267,81 @@
 			"title": "Chặn quảng cáo",
 			"checkbox": {
 				"enable": "Chặn quảng cáo bản địa dạng hình ảnh và văn bản",
-				"enableVideo": "Chặn quảng cáo video",
 				"enableMerch": "Chặn hàng hóa kênh"
 			},
 			"tips": {
-				"enable": "Tính năng thử nghiệm (không ổn định). Trong một số trường hợp bạn vẫn cần bấm \"Bỏ qua\" trong trình phát và có thể bị YouTube phát hiện.",
-				"videoDeprecated": "Tính năng chặn quảng cáo video không còn khả dụng. Bạn nên sử dụng các tiện ích sau:",
-				"uBlockOrigin": "Tiện ích chặn quảng cáo đa dụng, bao gồm cả quảng cáo video",
-				"sponsorBlock": "Chặn nội dung tiếp thị tài trợ được chèn trong video"
-			}
+				"enable": "Tính năng thử nghiệm. Một số quảng cáo vẫn có thể xuất hiện.",
+				"uBlockOrigin": "Lọc quảng cáo trên web",
+				"sponsorBlock": "Bỏ qua đoạn tài trợ do nhà sáng tạo chèn"
+			},
+			"preview": {
+				"sponsored": "Được tài trợ",
+				"visit": "Truy cập web",
+				"shirt": "Áo thun",
+				"mug": "Cốc",
+				"cap": "Mũ"
+			},
+			"extensions": "Quảng cáo video và tài trợ · Tiện ích bên thứ ba"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "Chặn Shorts trên trang chủ",
+				"enableIndex": "Ẩn Shorts trên trang chủ và trong kết quả tìm kiếm",
 				"enableWatch": "Chặn Shorts trên trang xem video",
 				"enableMenu": "Chặn Shorts trong thanh bên/menu"
 			}
 		},
 		"comment": {
 			"title": "Bình luận",
+			"addAccount": "Thêm tài khoản",
+			"blockedHint": "Mỗi dòng một tên bắt đầu bằng {at}, không phân biệt chữ hoa và chữ thường.",
 			"blockedUsers": "Ẩn bình luận của những người dùng này",
 			"checkbox": {
 				"showNickname": "Hiển thị tên kênh của người bình luận"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "Hoàn nguyên",
 			"checkbox": {
-				"playerUI": "Khôi phục bố cục trình phát cũ"
+				"description": "Khôi phục mô tả video cũ",
+				"compactList": "Khôi phục danh sách đề xuất cũ (hình thu nhỏ)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Ngụy trang thành logo Premium"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "Thay đổi mã quốc gia của logo"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -295,6 +367,7 @@
 		},
 		"shortcuts": {
 			"title": "Phím tắt",
+			"tableTitle": "Phím tắt",
 			"checkbox": {
 				"enable": "Bật phím tắt tùy chỉnh"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "Trùng với phím tắt gốc của YouTube ({native}) và sẽ ghi đè khi đang bật."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "Bật hoặc tắt phím tắt này",
 				"edit": "Sửa",
 				"editKey": "Nhấp để đổi phím tắt",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "Quay lại YouTube, nhấp vào “Tôi hiểu và muốn tiếp tục”, sau đó mở lại Thống kê.",
 				"watchPageRequired": "Trước tiên, hãy mở trang xem video YouTube."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "Ngày:",
 				"likeCount": "Lượt thích:",
 				"viewCount": "Lượt xem:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "Chất lượng video",
 				"audioFormats": "Định dạng âm thanh",
 				"subtitles": "Phụ đề",
@@ -596,7 +754,10 @@
 				"complete": "Đã tải tất cả ngôn ngữ",
 				"thumbnails": "Ảnh thu nhỏ",
 				"textVersions": "Tiêu đề và mô tả",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "Các ngôn ngữ có trong phiên bản",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "Không có mô tả",
 				"cooldown": "Chờ {seconds} giây trước khi tiếp tục",
 				"failed": "Không thể kiểm tra {language}. Đã dừng đợt này; bạn có thể thử lại sau.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "Cập nhật",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "Bạn có chắc muốn đặt lại tất cả cài đặt?",
 				"importSuccess": "Nhập cài đặt thành công!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "Nhập cài đặt thất bại, vui lòng kiểm tra định dạng.",
 				"copySuccess": "Sao chép cài đặt thành công!",
 				"copyError": "Sao chép thất bại, hãy thử lại hoặc dùng Ctrl+C."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "Cài đặt dịch"
+			"title": "Cài đặt",
+			"preferences": "Ngôn ngữ",
+			"content": "Nội dung",
+			"video": "Thông tin video",
+			"search": "Tìm ngôn ngữ hoặc mã",
+			"empty": "Không tìm thấy ngôn ngữ",
+			"skipNote": "Áp dụng cho mọi biến thể khu vực của từng ngôn ngữ."
 		},
 		"subtitle": {
-			"title": "Dịch phụ đề",
+			"title": "Phụ đề",
 			"checkbox": {
 				"timedtext": "Bật dịch phụ đề"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "Dịch bình luận"
+			"title": "Bình luận"
 		},
 		"global": {
-			"title": "Toàn cục",
+			"title": "Danh sách video",
 			"checkbox": {
 				"videoListTitle": "Dịch tiêu đề trong danh sách video"
 			}
 		},
 		"watch": {
-			"title": "Trang xem video",
+			"subscribe": "Đăng ký",
+			"subscribers": "{count} người đăng ký",
+			"views": "{count} lượt xem",
+			"more": "thêm",
+			"less": "Ẩn bớt",
+			"summary": "Tóm tắt video",
+			"title": "Trang xem",
 			"checkbox": {
 				"videoTitle": "Dịch tiêu đề video",
 				"videoDescription": "Dịch mô tả video",

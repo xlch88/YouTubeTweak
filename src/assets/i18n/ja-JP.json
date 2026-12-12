@@ -16,6 +16,8 @@
 		"currentPage": "このページを再読み込み",
 		"allYouTubePages": "すべての YouTube ページを再読み込み"
 	},
+	"openWindow": "新しいウィンドウで開く",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "プレイヤー"
@@ -36,32 +38,42 @@
 			"title": "インサイト"
 		}
 	},
+	"preview": {
+		"title": "プレビュー",
+		"expand": "展開",
+		"collapse": "折りたたむ",
+		"click": "ボタンをクリックして設定を変更",
+		"drag": "ドラッグして位置を調整"
+	},
 	"common": {
 		"getHelp": "ヘルプを表示"
 	},
 	"player": {
+		"playbackOptions": "再生オプション",
 		"lockQuality": {
-			"title": "画質を固定",
+			"title": "画質",
+			"preferred": "優先画質",
 			"checkbox": {
-				"enable": "再生時に画質を自動的に次に切り替える"
+				"enable": "再生時に画質を自動で切り替える"
 			},
 			"tips": {
 				"quality": "指定された画質が存在しない場合は、存在する最高画質に自動的に切り替えます。"
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "再生速度スライダー",
 			"title": "再生速度",
 			"checkbox": {
 				"save": "再生速度を記憶する",
 				"saveByChannel": "チャンネルごとに再生速度を記憶する",
-				"keepMusicVideosAtNormalSpeed": "ミュージックビデオの再生を1倍速で開始する",
+				"keepMusicVideosAtNormalSpeed": "音楽動画を{speed}で開始",
 				"enable": "再生速度ボタン/スライダーを表示する",
 				"collapse": "再生速度ボタンを折りたたむ",
 				"enableSlider": "再生速度スライダーを有効にする"
 			},
 			"tips": {
 				"save": "再生動作",
-				"controls": "速度調整コントロール",
+				"controls": "速度調整",
 				"enabledButtons": "有効になったボタン",
 				"slider": "有効にすると、左右にドラッグして連続的に速度を調整できます。マウスホイールは選択した刻み幅を使います。"
 			},
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "最大音量",
 			"title": "音量ブースター",
 			"checkbox": {
-				"showControl": "速度バーの横にブースターコントロールを表示",
+				"showControl": "音量ブースター",
 				"enableByDefault": "デフォルトでブースターを有効化",
 				"maxVolume": "音量最大時に音量均衡を無効化（真の100％音量）"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "拡張機能",
 			"title": "機能ボタン",
 			"checkbox": {
-				"enableRotateButton": "動画の回転ボタンを有効にする",
-				"enableMirrorButton": "動画のミラーボタンを有効にする",
-				"enableScreenshotButton": "動画スクリーンショットボタンを有効にする",
+				"enableRotateButton": "動画の回転",
+				"enableMirrorButton": "左右反転",
+				"enableScreenshotButton": "スクリーンショット",
 				"collapse": "機能ボタンを折りたたむ",
-				"inPageFullscreen": "ページ内全画面表示ボタンを表示する"
+				"inPageFullscreen": "ページ内全画面"
 			}
 		},
 		"buttonCollapse": {
@@ -121,7 +135,7 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "ボタンの表示",
+			"title": "標準ボタン",
 			"checkbox": {
 				"autoplay": "自動再生ボタン",
 				"subtitles": "字幕ボタン",
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "スクロール時のミニプレーヤー",
+			"layoutTitle": "サイズと位置",
+			"title": "ミニプレーヤー",
 			"checkbox": {
-				"enable": "スクロール中もフローティングミニプレーヤーで再生を続ける"
+				"enable": "スクロール時にミニプレーヤーを表示"
 			},
 			"select": {
 				"size": "サイズ",
 				"position": "位置",
 				"offset": "画面余白 (px)",
 				"triggerOffset": "プレーヤーを越えてスクロールした後に有効化 (px)"
-			},
-			"tips": {
-				"enable": "スクロール中に現在の動画をフローティング表示します。いつでもプレーヤーから閉じられます。"
 			}
 		},
 		"ui": {
-			"title": "UI",
+			"groupTitle": "UI",
+			"title": "画面表示",
+			"tabs": {
+				"progress": "進行状況バー",
+				"time": "再生時間",
+				"network": "通信速度",
+				"ending": "終了画面"
+			},
 			"checkbox": {
 				"hideCeElement": "動画の終わりに表示されるおすすめまたはチャンネルを半透明にする",
 				"progressEnable": "動画の下に進行バーを表示する",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "リアルタイムネットワーク速度",
-				"label": "リアルタイムネットワーク速度の表示位置",
+				"label": "表示位置",
 				"option": {
 					"off": "オフ",
 					"controls": "コントロールバーのみ",
-					"both": "動画の右下とコントロールバー"
+					"both": "コントロールバーと右下"
 				},
 				"unit": {
-					"label": "速度単位",
+					"label": "単位",
 					"option": {
 						"mb": "MB/s 固定",
-						"auto": "KB/s | MB/s 自動"
+						"auto": "KB/s ↔ MB/s 自動"
 					}
 				},
 				"trackPageTraffic": "ページのデータ使用量を計測"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "その他",
 			"checkbox": {
-				"nonStop": "動画の自動一時停止を無効にする（「動画が一時停止しました。視聴を続けますか？」という表示）"
+				"nonStop": "動画の自動一時停止を無効にする"
+			},
+			"tips": {
+				"nonStop": "「動画が一時停止しました。視聴を続けますか？」という表示"
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "YouTube の言語に合わせる"
 				},
-				"neverTranslate": "これらの言語は常に翻訳しない（Ctrlで複数選択）"
+				"neverTranslate": "自動翻訳しない言語"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "ホーム",
+			"title": "1 行の動画数",
 			"checkbox": {
 				"videoPerRow": "ホームのおすすめ動画の1行あたりの数を固定する"
 			}
@@ -245,32 +267,51 @@
 			"title": "広告ブロック",
 			"checkbox": {
 				"enable": "画像とテキストのネイティブ広告をブロックする",
-				"enableVideo": "動画広告をブロックする",
 				"enableMerch": "チャンネル主のおすすめ商品をブロックする"
 			},
 			"tips": {
-				"enable": "ラボ機能(不安定)。一部の状況ではまだ「スキップ」をクリックする必要があり、YouTubeに検出される可能性もある。",
-				"videoDeprecated": "動画広告ブロック機能は廃止されました。以下の拡張機能の使用をおすすめします：",
-				"uBlockOrigin": "動画広告を含む一般的な広告ブロック拡張機能",
-				"sponsorBlock": "動画内のスポンサーによる宣伝コンテンツをブロック"
-			}
+				"enable": "試験的な機能です。一部の広告は表示される場合があります。",
+				"uBlockOrigin": "ウェブ広告をブロック",
+				"sponsorBlock": "投稿者によるスポンサー紹介をスキップ"
+			},
+			"preview": {
+				"sponsored": "スポンサー",
+				"visit": "サイトを見る",
+				"shirt": "Tシャツ",
+				"mug": "マグカップ",
+				"cap": "キャップ"
+			},
+			"extensions": "動画広告とスポンサー区間 · 外部の拡張機能"
 		},
 		"shorts": {
 			"title": "ショート (Shorts)",
 			"checkbox": {
-				"enableIndex": "ホームのおすすめショートを非表示",
+				"enableIndex": "ホームと検索結果のショートを非表示",
 				"enableWatch": "動画再生ページのおすすめショートを非表示",
 				"enableMenu": "メニューからショートを非表示"
 			}
 		},
 		"comment": {
 			"title": "コメント",
+			"addAccount": "アカウントを追加",
+			"blockedHint": "各行に {at} で始まるハンドルを 1 つ入力します。大文字と小文字は区別しません。",
 			"blockedUsers": "コメントを非表示にするユーザー",
 			"checkbox": {
 				"showNickname": "コメント投稿者のニックネーム（チャンネル名）を表示する"
 			}
 		},
 		"experiments": {
+			"name": "フラグ名",
+			"original": "元の値",
+			"override": "上書き",
+			"updated": "ゲスト設定の更新時刻 {time}",
+			"changed": "変更済み",
+			"pending": "未適用",
+			"copy": "フラグ名をコピー",
+			"copied": "コピーしました",
+			"copyFailed": "コピーできませんでした",
+			"previous": "前のページ",
+			"next": "次のページ",
 			"suspected": "試験運用の候補",
 			"anonymousOnly": "ゲストのみ",
 			"differences": "すべての差分",
@@ -281,7 +322,7 @@
 			"empty": "該当するフラグはありません",
 			"guest": "ゲスト",
 			"unavailable": "このページでは利用不可",
-			"title": "試験運用機能の切り替え",
+			"title": "試験運用機能",
 			"hint": "現在のページで利用できる真偽値のフラグのみ表示します。変更はこのサイトに保存され、適用時にこのタブを再読み込みします。他のページには次の読み込み時に反映されます。サーバー側で制御される機能もあります。",
 			"error": "YouTube でこのパネルを開いてください。拡張機能を更新した場合はページを再読み込みしてください。",
 			"retry": "再試行",
@@ -289,7 +330,7 @@
 			"all": "すべて",
 			"web": "ウェブ",
 			"player": "プレーヤー",
-			"client": "プレーヤークライアント",
+			"client": "再生クライアント",
 			"modified": "変更済みのみ",
 			"reset": "すべてリセット",
 			"apply": "適用して再読み込み",
@@ -299,17 +340,22 @@
 		"rollback": {
 			"title": "ロールバック",
 			"checkbox": {
-				"playerUI": "旧プレーヤーレイアウトに戻す"
+				"description": "以前の動画説明欄に戻す",
+				"compactList": "以前のおすすめ一覧に戻す（小さいサムネイル）"
 			}
 		},
 		"appearance": {
 			"title": "外観",
 			"checkbox": {
-				"premiumLogo": "Premium ロゴに偽装"
+				"premiumLogo": "Premium ロゴを表示"
 			},
-			"logoCountryCode": "ロゴの国コードを変更"
+			"hint": "変更されるのはロゴの表示のみです。メンバーシップや地域設定には影響しません。空欄にすると YouTube 標準の地域表示に戻ります。",
+			"logoCountryCode": "ロゴの地域表示"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "カスタム CSS",
 			"checkbox": {
 				"enable": "YouTube にカスタム CSS を注入"
@@ -320,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "キーボードショートカット",
+			"title": "ショートカット",
+			"tableTitle": "キーボードショートカット",
 			"checkbox": {
 				"enable": "カスタムキーボードショートカットを有効にする"
 			},
@@ -360,6 +407,8 @@
 				"nativeOverlap": "YouTube 標準ショートカット（{native}）と重複しており、有効時は上書きされます。"
 			},
 			"list": {
+				"enabled": "有効",
+				"manage": "操作",
 				"toggle": "このショートカットを有効／無効にする",
 				"edit": "編集",
 				"editKey": "クリックしてキーを変更",
@@ -488,7 +537,88 @@
 				"ageGateDescription": "YouTube に戻り、「理解した上で続行する」をクリックしてから、インサイトを開き直してください。",
 				"watchPageRequired": "まず YouTube の動画視聴ページを開いてください。"
 			},
+			"raw": {
+				"page": "現在のページ",
+				"anonymous": "匿名アクセス",
+				"find": "JSON を検索",
+				"previous": "前の一致",
+				"next": "次の一致",
+				"close": "検索を閉じる",
+				"copy": "JSON をコピー",
+				"download": "JSON を保存",
+				"privacy": "個人情報や一時リンクが含まれる場合があります。共有前に確認してください。",
+				"loading": "読み込み中…",
+				"source": "データソース"
+			},
+			"formatFields": {
+				"languageCode": "言語コード",
+				"vssId": "字幕トラック ID",
+				"trackName": "字幕トラック名",
+				"kind": "字幕の種類",
+				"isTranslatable": "翻訳可能",
+				"isDefault": "デフォルト字幕",
+				"isForced": "強制字幕",
+				"audioIsDefault": "デフォルト音声",
+				"audioTrackId": "音声トラック ID",
+				"captionTrackIndices": "関連字幕とインデックス",
+				"defaultCaptionTrackIndex": "デフォルト字幕のインデックス",
+				"captionsInitialState": "字幕の初期状態",
+				"hasDefaultTrack": "デフォルト字幕あり",
+				"itag": "形式 ID",
+				"mimeType": "メディアタイプとコーデック",
+				"bitrate": "ビットレート",
+				"averageBitrate": "平均ビットレート",
+				"contentLength": "ファイルサイズ",
+				"approxDurationMs": "おおよその再生時間",
+				"audioSampleRate": "音声サンプルレート",
+				"loudnessDb": "ラウドネス",
+				"trackAbsoluteLoudnessLkfs": "音声トラックの絶対ラウドネス",
+				"quality": "品質レベル",
+				"projectionType": "投影方式",
+				"audioQuality": "音質レベル",
+				"audioChannels": "チャンネル数",
+				"isDrc": "ダイナミックレンジ圧縮",
+				"highReplication": "高レプリケーションフラグ",
+				"primaries": "原色",
+				"transferCharacteristics": "伝達特性",
+				"matrixCoefficients": "マトリクス係数",
+				"initRange": "初期化セグメントのバイト範囲",
+				"indexRange": "インデックスのバイト範囲",
+				"audioTrack": "音声トラック ID",
+				"lastModified": "最終更新日時"
+			},
+			"dashboard": {
+				"audioQuality": "音質",
+				"basic": "基本情報",
+				"features": "機能と制限",
+				"unavailable": "動画情報を取得できません。動画ページを再読み込みしてください。",
+				"copy": "クリックしてコピー",
+				"copied": "コピーしました",
+				"failed": "コピー失敗",
+				"resolution": "解像度",
+				"codec": "コーデック",
+				"rate": "ビットレート",
+				"size": "サイズ",
+				"sample": "サンプルレート",
+				"channels": "チャンネル",
+				"quality": "画質",
+				"language": "言語",
+				"code": "コード",
+				"formats": "形式数",
+				"search": "国・地域・コードを検索",
+				"empty": "データなし",
+				"targets": "翻訳先の言語",
+				"searchLanguage": "言語またはコードを検索"
+			},
 			"metadata": {
+				"resolution": "最高解像度",
+				"audioRate": "最高音声ビットレート",
+				"audioCodecs": "音声コーデック",
+				"sampleRate": "サンプルレート",
+				"uploadDate": "アップロード日時",
+				"publishDate": "公開日時",
+				"description": "動画の説明",
+				"videoId": "動画 ID",
 				"date": "日付：",
 				"likeCount": "いいね数：",
 				"viewCount": "視聴回数：",
@@ -587,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "生データ",
+				"overview": "概要",
 				"videoFormats": "動画画質",
 				"audioFormats": "音声形式",
 				"subtitles": "字幕",
@@ -602,7 +734,7 @@
 				"translatable": "翻訳可能",
 				"default": "デフォルト",
 				"loadingFormats": "追加のメディア形式を取得中...",
-				"loadFormatsFailed": "読み込みに失敗しました。折りたたんで再度開くと再試行できます。",
+				"loadFormatsFailed": "追加の形式を読み込めません。タブを切り替えて再試行してください。",
 				"languageVersions": "言語別バージョン"
 			},
 			"languageVersions": {
@@ -622,7 +754,10 @@
 				"complete": "すべての言語を読み込みました",
 				"thumbnails": "サムネイル",
 				"textVersions": "タイトルと説明",
-				"languages": "含まれる言語",
+				"detection": "タイトルと説明から言語を推定します。判定できない場合は番号を表示します。",
+				"languages": "一致する表示言語",
+				"sameThumbnail": "同じサムネイル",
+				"sameText": "同じタイトルと説明",
 				"noDescription": "説明なし",
 				"cooldown": "{seconds} 秒待ってから続行してください",
 				"failed": "{language} を確認できなかったため、今回の処理を停止しました。時間をおいて再試行できます。",
@@ -632,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "環境設定",
+		"interfaceLanguage": "表示言語",
+		"check": "更新を確認",
+		"current": "現在のバージョン",
+		"manage": "設定の管理",
+		"choose": "JSON ファイルを選択",
+		"download": "JSON をダウンロード",
+		"changes": "変更する設定 · {count}",
 		"update": {
 			"title": "アップデート",
 			"checkbox": {
@@ -684,6 +827,7 @@
 			"alert": {
 				"resetConfig": "すべての設定をリセットしますか？",
 				"importSuccess": "設定のインポートに成功しました！",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "設定のインポートに失敗しました。フォーマットを確認してください。",
 				"copySuccess": "設定のコピーに成功しました！",
 				"copyError": "設定のコピーに失敗しました。再試行するか、Ctrl+Cを使ってください。"
@@ -734,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "翻訳設定"
+			"title": "設定",
+			"preferences": "言語設定",
+			"content": "翻訳対象",
+			"video": "動画情報",
+			"search": "言語名またはコードで検索",
+			"empty": "該当する言語がありません",
+			"skipNote": "同じ言語のすべての地域に適用されます。"
 		},
 		"subtitle": {
-			"title": "字幕翻訳",
+			"title": "字幕",
 			"checkbox": {
 				"timedtext": "字幕翻訳を有効にする"
 			},
@@ -750,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "コメント翻訳"
+			"title": "コメント"
 		},
 		"global": {
-			"title": "全体",
+			"title": "動画一覧",
 			"checkbox": {
 				"videoListTitle": "動画一覧の動画タイトルを翻訳する"
 			}
 		},
 		"watch": {
-			"title": "動画再生ページ",
+			"subscribe": "チャンネル登録",
+			"subscribers": "チャンネル登録者数 {count}人",
+			"views": "{count} 回視聴",
+			"more": "もっと見る",
+			"less": "折りたたむ",
+			"summary": "動画の概要",
+			"title": "再生ページ",
 			"checkbox": {
 				"videoTitle": "動画タイトルを翻訳する",
 				"videoDescription": "動画の説明を翻訳する",

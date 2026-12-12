@@ -16,6 +16,8 @@
 		"currentPage": "Перезагрузить эту страницу",
 		"allYouTubePages": "Перезагрузить все страницы YouTube"
 	},
+	"openWindow": "Открыть в новом окне",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "Плеер"
@@ -36,12 +38,21 @@
 			"title": "Анализ"
 		}
 	},
+	"preview": {
+		"title": "Предпросмотр",
+		"expand": "Развернуть",
+		"collapse": "Свернуть",
+		"click": "Нажмите кнопку, чтобы изменить настройки",
+		"drag": "Перетащите, чтобы изменить положение"
+	},
 	"common": {
 		"getHelp": "Получить помощь"
 	},
 	"player": {
+		"playbackOptions": "Воспроизведение",
 		"lockQuality": {
-			"title": "Фиксировать качество",
+			"title": "Качество видео",
+			"preferred": "Предпочитаемое качество",
 			"checkbox": {
 				"enable": "Автоматически переключать на это качество при начале воспроизведения"
 			},
@@ -50,18 +61,19 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "Ползунок скорости",
 			"title": "Скорость воспроизведения",
 			"checkbox": {
 				"save": "Запоминать скорость воспроизведения",
 				"saveByChannel": "Запоминать скорость воспроизведения для каждого канала",
-				"keepMusicVideosAtNormalSpeed": "Начинать воспроизведение музыкальных видео со скоростью 1×",
+				"keepMusicVideosAtNormalSpeed": "Начинать воспроизведение музыкальных видео со скоростью {speed}",
 				"enable": "Показывать кнопки/ползунок скорости",
 				"collapse": "Свернуть кнопки скорости",
 				"enableSlider": "Включить ползунок скорости"
 			},
 			"tips": {
 				"save": "Поведение воспроизведения",
-				"controls": "Элементы управления скоростью",
+				"controls": "Управление скоростью",
 				"enabledButtons": "Включенные кнопки:",
 				"slider": "После включения перетаскивайте влево или вправо для плавной настройки скорости; колесо мыши использует выбранный шаг."
 			},
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "Максимальная громкость",
 			"title": "Усилитель громкости",
 			"checkbox": {
-				"showControl": "Показывать управление усилителем рядом с полосой скорости",
+				"showControl": "Усилитель громкости",
 				"enableByDefault": "Включать усилитель по умолчанию",
 				"maxVolume": "Отключить эквалайзер на максимальной громкости (настоящие 100%)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
-			"title": "Функциональные кнопки",
+			"extension": "Функции расширения",
+			"title": "Кнопки",
 			"checkbox": {
-				"enableRotateButton": "Включить кнопку поворота видео",
-				"enableMirrorButton": "Включить кнопку зеркального отражения видео",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "Поворот видео",
+				"enableMirrorButton": "Отражение видео",
+				"enableScreenshotButton": "Снимок кадра",
 				"collapse": "Свернуть функциональные кнопки",
-				"inPageFullscreen": "Показывать кнопку полноэкранного режима внутри страницы"
+				"inPageFullscreen": "На всю вкладку"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "Скрывать кнопки",
+			"title": "Встроенные кнопки",
 			"checkbox": {
-				"autoplay": "Скрыть кнопку автопроигрывания",
-				"subtitles": "Скрыть кнопку субтитров",
-				"settings": "Скрыть кнопку настроек",
-				"miniPlayer": "Скрыть кнопку мини-плеера",
-				"pip": "Скрыть кнопку картинка-в-картинке",
-				"size": "Скрыть кнопку театрального режима",
-				"remote": "Скрыть кнопку трансляции на ТВ",
-				"fullscreen": "Скрыть кнопку полноэкранного режима"
+				"autoplay": "Автовоспроизведение",
+				"subtitles": "Субтитры",
+				"settings": "Настройки",
+				"miniPlayer": "Мини-плеер",
+				"pip": "Картинка в картинке",
+				"size": "Режим кинотеатра",
+				"remote": "Трансляция",
+				"fullscreen": "На весь экран"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "По умолчанию",
+				"hide": "Всегда скрывать",
+				"show": "Всегда показывать"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "Мини-плеер при прокрутке",
+			"layoutTitle": "Размер и положение",
+			"title": "Мини-плеер",
 			"checkbox": {
-				"enable": "Продолжать воспроизведение в плавающем мини-плеере при прокрутке"
+				"enable": "Показывать мини-плеер при прокрутке"
 			},
 			"select": {
 				"size": "Размер",
 				"position": "Позиция",
 				"offset": "Отступ от края экрана (px)",
 				"triggerOffset": "Активировать после прокрутки ниже плеера (px)"
-			},
-			"tips": {
-				"enable": "Закрепляет текущее видео поверх страницы при прокрутке. Его можно закрыть из плеера в любой момент."
 			}
 		},
 		"ui": {
-			"title": "Интерфейс",
+			"groupTitle": "Интерфейс",
+			"title": "Отображение",
+			"tabs": {
+				"progress": "Прогресс",
+				"time": "Время видео",
+				"network": "Скорость сети",
+				"ending": "Заставка"
+			},
 			"checkbox": {
 				"hideCeElement": "Сделать полупрозрачными рекомендуемые ролики и авторов в конце видео",
 				"progressEnable": "Показывать полосу прогресса под видео",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "Скорость сети в реальном времени",
-				"label": "Расположение скорости сети в реальном времени",
+				"label": "Положение",
 				"option": {
 					"off": "Выключено",
 					"controls": "Только на панели управления",
-					"both": "В правом нижнем углу видео и на панели управления"
+					"both": "Панель управления + справа внизу"
 				},
 				"unit": {
 					"label": "Единица скорости",
 					"option": {
 						"mb": "Фиксированные MB/s",
-						"auto": "Автоматически KB/s | MB/s"
+						"auto": "Автоматически KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "Учитывать расход данных страницы"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "Прочее",
 			"checkbox": {
-				"nonStop": "Отключить автоматическую паузу видео (подсказка: \"Видео приостановлено. Продолжить просмотр?\")"
+				"nonStop": "Отключить автоматическую паузу видео"
+			},
+			"tips": {
+				"nonStop": "подсказка: \"Видео приостановлено. Продолжить просмотр?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "Следовать языку YouTube"
 				},
-				"neverTranslate": "Никогда не переводить эти языки (Ctrl для множественного выбора)"
+				"neverTranslate": "Не переводить автоматически"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "Главная",
+			"title": "Видео в ряду",
 			"checkbox": {
 				"videoPerRow": "Фиксировать количество видео в строке"
 			}
@@ -245,35 +267,81 @@
 			"title": "Блокировка рекламы",
 			"checkbox": {
 				"enable": "Блокировать нативные объявления с изображением и текстом",
-				"enableVideo": "Блокировать видеорекламу",
 				"enableMerch": "Блокировать товары канала"
 			},
 			"tips": {
-				"enable": "Экспериментальная функция (нестабильна). В некоторых случаях вам все равно придется нажать 'Пропустить' в плеере, и это может быть обнаружено YouTube.",
-				"videoDeprecated": "Функция блокировки видеорекламы больше недоступна. Рекомендуем использовать следующие расширения:",
-				"uBlockOrigin": "Универсальное расширение для блокировки рекламы, включая видеорекламу",
-				"sponsorBlock": "Блокирует встроенные в видео рекламные интеграции"
-			}
+				"enable": "Экспериментальная функция. Часть рекламы может остаться.",
+				"uBlockOrigin": "Фильтрует рекламу на сайтах",
+				"sponsorBlock": "Пропускает рекламные интеграции авторов"
+			},
+			"preview": {
+				"sponsored": "Реклама",
+				"visit": "На сайт",
+				"shirt": "Футболка",
+				"mug": "Кружка",
+				"cap": "Кепка"
+			},
+			"extensions": "Видеореклама и спонсоры · Сторонние расширения"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "Блокировать Shorts на главной странице",
+				"enableIndex": "Скрыть Shorts на главной и в результатах поиска",
 				"enableWatch": "Блокировать Shorts на странице просмотра",
 				"enableMenu": "Блокировать Shorts в боковом меню"
 			}
 		},
 		"comment": {
 			"title": "Комментарии",
+			"addAccount": "Добавить аккаунт",
+			"blockedHint": "По одному имени с {at} в строке. Регистр не учитывается.",
 			"blockedUsers": "Скрывать комментарии этих пользователей",
 			"checkbox": {
 				"showNickname": "Показывать название канала автора комментария"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "Откат",
 			"checkbox": {
-				"playerUI": "Восстановить старую раскладку плеера"
+				"description": "Вернуть прежнее описание видео",
+				"compactList": "Вернуть компактные рекомендации (маленькие обложки)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Имитировать логотип Premium"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "Изменить код страны логотипа"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -295,6 +367,7 @@
 		},
 		"shortcuts": {
 			"title": "Горячие клавиши",
+			"tableTitle": "Горячие клавиши",
 			"checkbox": {
 				"enable": "Включить пользовательские горячие клавиши"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "Совпадает со стандартной клавишей YouTube ({native}) и переопределит её при активации."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "Включить или отключить клавишу",
 				"edit": "Изменить",
 				"editKey": "Нажмите, чтобы изменить клавишу",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "Вернитесь на YouTube, нажмите «Я понимаю и хочу продолжить», затем снова откройте «Инсайты».",
 				"watchPageRequired": "Сначала откройте страницу просмотра видео YouTube."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "Дата:",
 				"likeCount": "Число лайков:",
 				"viewCount": "Просмотры:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "Качество видео",
 				"audioFormats": "Аудиоформаты",
 				"subtitles": "Субтитры",
@@ -596,7 +754,10 @@
 				"complete": "Все языки загружены",
 				"thumbnails": "Обложки",
 				"textVersions": "Названия и описания",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "Включённые языки",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "Нет описания",
 				"cooldown": "Подождите {seconds} сек., прежде чем продолжить",
 				"failed": "Не удалось проверить {language}. Обработка этой группы остановлена; повторите попытку позже.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "Обновления",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "Сбросить все настройки?",
 				"importSuccess": "Настройки успешно импортированы!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "Не удалось импортировать настройки, проверьте формат.",
 				"copySuccess": "Настройки успешно скопированы!",
 				"copyError": "Не удалось скопировать настройки, попробуйте снова или используйте Ctrl+C."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "Настройки перевода"
+			"title": "Настройки",
+			"preferences": "Языки",
+			"content": "Содержимое",
+			"video": "О видео",
+			"search": "Поиск по языку или коду",
+			"empty": "Языки не найдены",
+			"skipNote": "Применяется ко всем региональным вариантам языка."
 		},
 		"subtitle": {
-			"title": "Перевод субтитров",
+			"title": "Субтитры",
 			"checkbox": {
 				"timedtext": "Включить перевод субтитров"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "Перевод комментариев"
+			"title": "Комментарии"
 		},
 		"global": {
-			"title": "Глобально",
+			"title": "Списки видео",
 			"checkbox": {
 				"videoListTitle": "Переводить названия в списках видео"
 			}
 		},
 		"watch": {
-			"title": "Страница просмотра видео",
+			"subscribe": "Подписаться",
+			"subscribers": "{count} подписчиков",
+			"views": "{count} просмотров",
+			"more": "ещё",
+			"less": "Свернуть",
+			"summary": "Краткое содержание видео",
+			"title": "Страница видео",
 			"checkbox": {
 				"videoTitle": "Переводить название видео",
 				"videoDescription": "Переводить описание видео",

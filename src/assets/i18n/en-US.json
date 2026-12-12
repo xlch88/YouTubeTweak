@@ -16,6 +16,8 @@
 		"currentPage": "Reload this page",
 		"allYouTubePages": "Reload all YouTube pages"
 	},
+	"openWindow": "Open in new window",
+	"openWindowFailed": "Could not open the settings window. Please try again.",
 	"tabs": {
 		"player": {
 			"title": "Player"
@@ -36,12 +38,21 @@
 			"title": "Insights"
 		}
 	},
+	"preview": {
+		"title": "Preview",
+		"expand": "Expand",
+		"collapse": "Collapse",
+		"click": "Click a button to change settings",
+		"drag": "Drag to reposition"
+	},
 	"common": {
 		"getHelp": "Get help"
 	},
 	"player": {
+		"playbackOptions": "Playback",
 		"lockQuality": {
-			"title": "Lock quality",
+			"title": "Video quality",
+			"preferred": "Preferred quality",
 			"checkbox": {
 				"enable": "Automatically switch to this quality when playback starts"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "Speed slider",
 			"title": "Playback speed",
 			"checkbox": {
 				"save": "Remember playback speed",
 				"saveByChannel": "Remember playback speed per channel",
-				"keepMusicVideosAtNormalSpeed": "Start music videos at 1× speed",
+				"keepMusicVideosAtNormalSpeed": "Start music videos at {speed} speed",
 				"enable": "Show speed buttons/speed slider",
 				"collapse": "Collapse speed buttons",
 				"enableSlider": "Enable speed slider"
@@ -73,10 +85,11 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "Maximum volume",
 			"title": "Volume booster",
 			"checkbox": {
-				"showControl": "Show booster control beside the speed strip",
-				"enableByDefault": "Enable booster by default",
+				"showControl": "Volume booster",
+				"enableByDefault": "Enable by default",
 				"maxVolume": "Disable equalizer at max volume (true 100%)"
 			},
 			"select": {
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "Extension features",
 			"title": "Function Buttons",
 			"checkbox": {
-				"enableRotateButton": "Enable video rotation button",
-				"enableMirrorButton": "Enable video mirror button",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "Rotate video",
+				"enableMirrorButton": "Mirror video",
+				"enableScreenshotButton": "Screenshot",
 				"collapse": "Collapse function buttons",
-				"inPageFullscreen": "Show in-page fullscreen button"
+				"inPageFullscreen": "In-page fullscreen"
 			}
 		},
 		"buttonCollapse": {
@@ -121,20 +135,20 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "Button visibility",
+			"title": "Built-in buttons",
 			"checkbox": {
-				"autoplay": "Autoplay button",
-				"subtitles": "Subtitles button",
-				"settings": "Settings button",
-				"miniPlayer": "Mini player button",
-				"pip": "Picture-in-picture button",
-				"size": "Theater mode button",
-				"remote": "Cast to TV button",
-				"fullscreen": "Fullscreen button"
+				"autoplay": "Autoplay",
+				"subtitles": "Subtitles",
+				"settings": "Settings",
+				"miniPlayer": "Mini player",
+				"pip": "Picture-in-picture",
+				"size": "Theater mode",
+				"remote": "Cast to TV",
+				"fullscreen": "Fullscreen"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
+				"auto": "Default",
+				"hide": "Force disable",
 				"show": "Force enable"
 			}
 		},
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "Scroll mini-player",
+			"layoutTitle": "Size and position",
+			"title": "Mini-player",
 			"checkbox": {
-				"enable": "Keep playing in a floating mini-player while scrolling"
+				"enable": "Show mini-player on scroll"
 			},
 			"select": {
 				"size": "Size",
 				"position": "Position",
 				"offset": "Screen margin (px)",
 				"triggerOffset": "Activate after scrolling past player (px)"
-			},
-			"tips": {
-				"enable": "Float the current video while you scroll. Dismiss it from the player anytime."
 			}
 		},
 		"ui": {
-			"title": "UI",
+			"groupTitle": "UI",
+			"title": "Video display",
+			"tabs": {
+				"progress": "Progress bar",
+				"time": "Video time",
+				"network": "Network speed",
+				"ending": "End screen"
+			},
 			"checkbox": {
 				"hideCeElement": "Translucent the recommended videos/authors at the end of videos",
 				"progressEnable": "Show the progress bar below the video",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "Real-time network speed",
-				"label": "Real-time network speed position",
+				"label": "Position",
 				"option": {
 					"off": "Off",
 					"controls": "Control bar only",
-					"both": "Video bottom-right and control bar"
+					"both": "Control bar + bottom right"
 				},
 				"unit": {
-					"label": "Speed unit",
+					"label": "Unit",
 					"option": {
 						"mb": "Fixed MB/s",
-						"auto": "Automatic KB/s | MB/s"
+						"auto": "Automatic KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "Track page data usage"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "Other",
 			"checkbox": {
-				"nonStop": "Disable automatic video pausing (prompt: \"Video paused. Continue watching?\")"
+				"nonStop": "Disable automatic video pausing"
+			},
+			"tips": {
+				"nonStop": "prompt: \"Video paused. Continue watching?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "Follow YouTube's Language"
 				},
-				"neverTranslate": "Never translate these languages (Ctrl to multi-select)"
+				"neverTranslate": "Skip automatic translation"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "Homepage",
+			"title": "Videos per row",
 			"checkbox": {
 				"videoPerRow": "Lock number of videos per row"
 			}
@@ -245,37 +267,56 @@
 			"title": "Ad Block",
 			"checkbox": {
 				"enable": "Block image-and-text native ads",
-				"enableVideo": "Block video ads",
 				"enableMerch": "Block channel merchandise"
 			},
 			"tips": {
-				"enable": "Experimental feature (unstable). In some cases, you still need to click \"Skip\" additionally in the player, and it may be detected by YouTube.",
-				"videoDeprecated": "The video ad blocking feature is no longer available. We recommend the following extensions:",
-				"uBlockOrigin": "General-purpose ad blocker that also blocks video ads",
-				"sponsorBlock": "Blocks sponsored segments embedded in videos"
-			}
+				"enable": "Experimental. Some ads may still appear.",
+				"uBlockOrigin": "Filter web ads",
+				"sponsorBlock": "Skip creator-added sponsor segments"
+			},
+			"preview": {
+				"sponsored": "Sponsored",
+				"visit": "Visit site",
+				"shirt": "T-shirt",
+				"mug": "Mug",
+				"cap": "Cap"
+			},
+			"extensions": "Video ads and sponsorships · Third-party extensions"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "Block Shorts on homepage",
+				"enableIndex": "Hide Shorts on the homepage and in search results",
 				"enableWatch": "Block Shorts on video watch page",
 				"enableMenu": "Block Shorts in sidebar/menu"
 			}
 		},
 		"comment": {
 			"title": "Comment",
+			"addAccount": "Add account",
+			"blockedHint": "Enter one {at}handle per line. Matching ignores case.",
 			"blockedUsers": "Hidden commenters",
 			"checkbox": {
 				"showNickname": "Show commenter nickname (channel name)"
 			}
 		},
 		"experiments": {
+			"name": "Flag name",
+			"original": "Original",
+			"override": "Override",
+			"updated": "Guest data updated at {time}",
+			"changed": "Modified",
+			"pending": "Pending",
+			"copy": "Copy flag name",
+			"copied": "Copied",
+			"copyFailed": "Copy failed",
+			"previous": "Previous page",
+			"next": "Next page",
 			"suspected": "Possible experiments",
 			"anonymousOnly": "Guest only",
 			"differences": "All differences",
 			"everything": "All flags",
-			"refresh": "Refresh guest data",
+			"refresh": "Refresh comparison",
 			"compareError": "Guest comparison failed. Retry or view all flags.",
 			"compared": "Guest data updated at {time} and cached for 30 minutes. Sign-in and membership can also explain differences.",
 			"empty": "No matching flags",
@@ -299,17 +340,22 @@
 		"rollback": {
 			"title": "Rollback",
 			"checkbox": {
-				"playerUI": "Restore old player layout"
+				"description": "Restore the old video description",
+				"compactList": "Restore compact recommendations (small thumbnails)"
 			}
 		},
 		"appearance": {
 			"title": "Appearance",
 			"checkbox": {
-				"premiumLogo": "Disguise as the Premium logo"
+				"premiumLogo": "Show Premium logo"
 			},
-			"logoCountryCode": "Modify logo country code"
+			"hint": "Only the logo changes. Your membership and location stay the same. Leave the country code blank to use YouTube’s default.",
+			"logoCountryCode": "Logo country code"
 		},
 		"customCss": {
+			"conflict": "Saved CSS has changed. Save to overwrite it or discard your draft.",
+			"failed": "Draft retained. Save again to retry.",
+			"discard": "Discard draft",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -320,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "Keyboard shortcuts",
+			"title": "Shortcuts",
+			"tableTitle": "Keyboard shortcuts",
 			"checkbox": {
 				"enable": "Enable custom keyboard shortcuts"
 			},
@@ -360,6 +407,8 @@
 				"nativeOverlap": "Overlaps with YouTube's built-in shortcut ({native}) and will override it when active."
 			},
 			"list": {
+				"enabled": "Enabled",
+				"manage": "Manage",
 				"toggle": "Toggle shortcut",
 				"edit": "Edit",
 				"editKey": "Click to change shortcut key",
@@ -488,7 +537,88 @@
 				"ageGateDescription": "Return to YouTube, click “I understand and wish to proceed”, then reopen Insights.",
 				"watchPageRequired": "Open a YouTube video watch page first."
 			},
+			"raw": {
+				"page": "Current page",
+				"anonymous": "Anonymous",
+				"find": "Find JSON",
+				"previous": "Previous match",
+				"next": "Next match",
+				"close": "Close search",
+				"copy": "Copy JSON",
+				"download": "Download JSON",
+				"privacy": "Check for personal information and temporary links before sharing.",
+				"loading": "Loading…",
+				"source": "Data source"
+			},
+			"formatFields": {
+				"languageCode": "Language code",
+				"vssId": "Caption track ID",
+				"trackName": "Track name",
+				"kind": "Caption type",
+				"isTranslatable": "Translatable",
+				"isDefault": "Default captions",
+				"isForced": "Forced captions",
+				"audioIsDefault": "Default audio track",
+				"audioTrackId": "Audio track ID",
+				"captionTrackIndices": "Linked captions and indices",
+				"defaultCaptionTrackIndex": "Default caption index",
+				"captionsInitialState": "Initial caption state",
+				"hasDefaultTrack": "Has default captions",
+				"itag": "Format IDs",
+				"mimeType": "Media type and codecs",
+				"bitrate": "Bitrate",
+				"averageBitrate": "Average bitrate",
+				"contentLength": "File size",
+				"approxDurationMs": "Approximate duration",
+				"audioSampleRate": "Audio sample rate",
+				"loudnessDb": "Loudness",
+				"trackAbsoluteLoudnessLkfs": "Absolute track loudness",
+				"quality": "Quality level",
+				"projectionType": "Projection type",
+				"audioQuality": "Audio quality",
+				"audioChannels": "Audio channels",
+				"isDrc": "Dynamic range compression",
+				"highReplication": "High replication flag",
+				"primaries": "Color primaries",
+				"transferCharacteristics": "Transfer characteristics",
+				"matrixCoefficients": "Matrix coefficients",
+				"initRange": "Initialization byte range",
+				"indexRange": "Index byte range",
+				"audioTrack": "Audio track ID",
+				"lastModified": "Last modified"
+			},
+			"dashboard": {
+				"audioQuality": "Audio quality",
+				"basic": "Video details",
+				"features": "Features and restrictions",
+				"unavailable": "Unable to read video details. Reload the video page and try again.",
+				"copy": "Click to copy",
+				"copied": "Copied",
+				"failed": "Copy failed",
+				"resolution": "Resolution",
+				"codec": "Codec",
+				"rate": "Bitrate",
+				"size": "Size",
+				"sample": "Sample rate",
+				"channels": "Channels",
+				"quality": "Quality",
+				"language": "Language",
+				"code": "Code",
+				"formats": "Formats",
+				"search": "Search by country, region or code",
+				"empty": "No data available",
+				"targets": "Translation languages",
+				"searchLanguage": "Search languages or codes"
+			},
 			"metadata": {
+				"resolution": "Top resolution",
+				"audioRate": "Peak audio bitrate",
+				"audioCodecs": "Audio codecs",
+				"sampleRate": "Sample rate",
+				"uploadDate": "Uploaded",
+				"publishDate": "Published",
+				"description": "Description",
+				"videoId": "Video ID",
 				"date": "Date:",
 				"likeCount": "Like count:",
 				"viewCount": "View count:",
@@ -587,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "Raw data",
+				"overview": "Overview",
 				"videoFormats": "Video qualities",
 				"audioFormats": "Audio formats",
 				"subtitles": "Subtitles",
@@ -602,7 +734,7 @@
 				"translatable": "Translatable",
 				"default": "Default",
 				"loadingFormats": "Loading more media formats...",
-				"loadFormatsFailed": "Loading failed. Collapse and reopen to retry.",
+				"loadFormatsFailed": "Could not load more formats. Switch tabs and return to retry.",
 				"languageVersions": "Language versions"
 			},
 			"languageVersions": {
@@ -622,7 +754,10 @@
 				"complete": "All languages loaded",
 				"thumbnails": "Thumbnails",
 				"textVersions": "Titles and descriptions",
-				"languages": "Languages included",
+				"detection": "Language estimated from the title and description. A number is shown when uncertain.",
+				"languages": "Matching interface languages",
+				"sameThumbnail": "Same thumbnail",
+				"sameText": "Same title and description",
 				"noDescription": "No description",
 				"cooldown": "Wait {seconds} seconds before continuing",
 				"failed": "Could not check {language}. This batch has stopped; you can retry later.",
@@ -632,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "Preferences",
+		"interfaceLanguage": "Interface language",
+		"check": "Check for updates",
+		"current": "Current",
+		"manage": "Manage settings",
+		"choose": "Choose JSON file",
+		"download": "Download JSON",
+		"changes": "Settings to change · {count}",
 		"update": {
 			"title": "Updates",
 			"checkbox": {
@@ -684,6 +827,7 @@
 			"alert": {
 				"resetConfig": "Are you sure you want to reset all settings?",
 				"importSuccess": "Settings imported successfully!",
+				"partialImport": "Synced data was imported. Local history could not be saved. Retry to import only local history.",
 				"importError": "Failed to import settings, please check the format.",
 				"copySuccess": "Settings copied successfully!",
 				"copyError": "Failed to copy settings, please try again or use Ctrl+C."
@@ -734,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "Translation settings"
+			"title": "Settings",
+			"preferences": "Languages",
+			"content": "Content",
+			"video": "Video info",
+			"search": "Search by language or code",
+			"empty": "No matching languages",
+			"skipNote": "This applies to all regional variants of each language."
 		},
 		"subtitle": {
-			"title": "Subtitle translation",
+			"title": "Subtitles",
 			"checkbox": {
 				"timedtext": "Enable subtitle translation"
 			},
@@ -750,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "Comment translation"
+			"title": "Comments"
 		},
 		"global": {
-			"title": "Global",
+			"title": "Video lists",
 			"checkbox": {
 				"videoListTitle": "Translate video list titles"
 			}
 		},
 		"watch": {
-			"title": "Watch page translation",
+			"subscribe": "Subscribe",
+			"subscribers": "{count} subscribers",
+			"views": "{count} views",
+			"more": "more",
+			"less": "Show less",
+			"summary": "Video summary",
+			"title": "Watch page",
 			"checkbox": {
 				"videoTitle": "Translate watch page video title",
 				"videoDescription": "Translate video description",

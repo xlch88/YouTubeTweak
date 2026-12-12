@@ -16,6 +16,8 @@
 		"currentPage": "โหลดหน้านี้ใหม่",
 		"allYouTubePages": "โหลดหน้า YouTube ทั้งหมดใหม่"
 	},
+	"openWindow": "เปิดในหน้าต่างใหม่",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "เครื่องเล่น"
@@ -36,12 +38,21 @@
 			"title": "อินไซต์"
 		}
 	},
+	"preview": {
+		"title": "ตัวอย่าง",
+		"expand": "ขยาย",
+		"collapse": "ย่อ",
+		"click": "คลิกปุ่มเพื่อเปลี่ยนการตั้งค่า",
+		"drag": "ลากเพื่อเปลี่ยนตำแหน่ง"
+	},
 	"common": {
 		"getHelp": "รับความช่วยเหลือ"
 	},
 	"player": {
+		"playbackOptions": "ตัวเลือกการเล่น",
 		"lockQuality": {
-			"title": "ล็อกคุณภาพ",
+			"title": "คุณภาพวิดีโอ",
+			"preferred": "คุณภาพที่ต้องการ",
 			"checkbox": {
 				"enable": "สลับไปคุณภาพนี้อัตโนมัติเมื่อเริ่มเล่น"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "แถบเลื่อนความเร็ว",
 			"title": "ความเร็วในการเล่น",
 			"checkbox": {
 				"save": "จำความเร็วการเล่น",
 				"saveByChannel": "จำความเร็วการเล่นแยกตามช่อง",
-				"keepMusicVideosAtNormalSpeed": "เริ่มเล่นมิวสิกวิดีโอที่ความเร็ว 1×",
+				"keepMusicVideosAtNormalSpeed": "เริ่มเล่นมิวสิกวิดีโอที่ความเร็ว {speed}",
 				"enable": "แสดงปุ่ม/แถบเลื่อนความเร็ว",
 				"collapse": "ยุบปุ่มความเร็ว",
 				"enableSlider": "เปิดใช้แถบเลื่อนความเร็ว"
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "ระดับเสียงสูงสุด",
 			"title": "ตัวเพิ่มเสียง",
 			"checkbox": {
-				"showControl": "แสดงตัวควบคุมการเพิ่มเสียงข้างแถบความเร็ว",
+				"showControl": "ตัวเพิ่มเสียง",
 				"enableByDefault": "เปิดใช้ตัวเพิ่มเสียงเป็นค่าเริ่มต้น",
 				"maxVolume": "ปิดอีควอไลเซอร์เมื่อเสียงดังสุด (100% จริง)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "ฟีเจอร์ส่วนขยาย",
 			"title": "ปุ่มฟังก์ชัน",
 			"checkbox": {
-				"enableRotateButton": "เปิดปุ่มหมุนวิดีโอ",
-				"enableMirrorButton": "เปิดปุ่มกลับด้านกระจก",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "หมุนวิดีโอ",
+				"enableMirrorButton": "กลับด้านวิดีโอ",
+				"enableScreenshotButton": "จับภาพหน้าจอ",
 				"collapse": "ยุบปุ่มฟังก์ชัน",
-				"inPageFullscreen": "แสดงปุ่มเต็มหน้าจอภายในหน้า"
+				"inPageFullscreen": "เต็มหน้าจอภายในหน้า"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "ซ่อนปุ่ม",
+			"title": "ปุ่มในตัว",
 			"checkbox": {
-				"autoplay": "ซ่อนปุ่มเล่นอัตโนมัติ",
-				"subtitles": "ซ่อนปุ่มคำบรรยาย",
-				"settings": "ซ่อนปุ่มการตั้งค่า",
-				"miniPlayer": "ซ่อนปุ่มมินิเพลเยอร์",
-				"pip": "ซ่อนปุ่มภาพซ้อนภาพ",
-				"size": "ซ่อนปุ่มโหมดโรงภาพยนตร์",
-				"remote": "ซ่อนปุ่มส่งขึ้นทีวี",
-				"fullscreen": "ซ่อนปุ่มเต็มจอ"
+				"autoplay": "เล่นอัตโนมัติ",
+				"subtitles": "คำบรรยาย",
+				"settings": "การตั้งค่า",
+				"miniPlayer": "มินิเพลเยอร์",
+				"pip": "การแสดงภาพซ้อนภาพ",
+				"size": "โหมดโรงภาพยนตร์",
+				"remote": "แคสต์ไปยังทีวี",
+				"fullscreen": "เต็มหน้าจอ"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "ค่าเริ่มต้น",
+				"hide": "ซ่อนเสมอ",
+				"show": "แสดงเสมอ"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "มินิเพลเยอร์ขณะเลื่อน",
+			"layoutTitle": "ขนาดและตำแหน่ง",
+			"title": "มินิเพลเยอร์",
 			"checkbox": {
-				"enable": "เล่นต่อในมินิเพลเยอร์แบบลอยขณะเลื่อน"
+				"enable": "แสดงมินิเพลเยอร์เมื่อเลื่อน"
 			},
 			"select": {
 				"size": "ขนาด",
 				"position": "ตำแหน่ง",
 				"offset": "ระยะขอบหน้าจอ (px)",
 				"triggerOffset": "เปิดใช้งานหลังจากเลื่อนผ่านตัวเล่น (px)"
-			},
-			"tips": {
-				"enable": "ทำให้วิดีโอปัจจุบันลอยอยู่ขณะเลื่อน ปิดได้จากตัวเล่นทุกเมื่อ"
 			}
 		},
 		"ui": {
-			"title": "ส่วนติดต่อ",
+			"groupTitle": "ส่วนติดต่อ",
+			"title": "การแสดงผล",
+			"tabs": {
+				"progress": "แถบความคืบหน้า",
+				"time": "เวลาวิดีโอ",
+				"network": "ความเร็วเครือข่าย",
+				"ending": "หน้าจอตอนจบ"
+			},
 			"checkbox": {
 				"hideCeElement": "ทำวิดีโอ/ผู้แนะนำตอนท้ายให้กึ่งโปร่งใส",
 				"progressEnable": "แสดงแถบความคืบใต้คลิป",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "ความเร็วเครือข่ายแบบเรียลไทม์",
-				"label": "ตำแหน่งความเร็วเครือข่ายแบบเรียลไทม์",
+				"label": "ตำแหน่ง",
 				"option": {
 					"off": "ปิด",
 					"controls": "เฉพาะแถบควบคุม",
-					"both": "มุมขวาล่างของวิดีโอและแถบควบคุม"
+					"both": "แถบควบคุม + มุมขวาล่าง"
 				},
 				"unit": {
 					"label": "หน่วยความเร็ว",
 					"option": {
 						"mb": "MB/s คงที่",
-						"auto": "KB/s | MB/s อัตโนมัติ"
+						"auto": "KB/s ↔ MB/s อัตโนมัติ"
 					}
 				},
 				"trackPageTraffic": "นับการใช้ข้อมูลของหน้า"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "อื่นๆ",
 			"checkbox": {
-				"nonStop": "ปิดการหยุดวิดีโออัตโนมัติ (ข้อความ: \"วิดีโอถูกหยุดชั่วคราว ต้องการดูต่อหรือไม่?\")"
+				"nonStop": "ปิดการหยุดวิดีโออัตโนมัติ"
+			},
+			"tips": {
+				"nonStop": "ข้อความ: \"วิดีโอถูกหยุดชั่วคราว ต้องการดูต่อหรือไม่?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "ตามภาษาของ YouTube"
 				},
-				"neverTranslate": "ไม่ต้องแปลภาษานี้เลย (กด Ctrl เพื่อเลือกหลายภาษา)"
+				"neverTranslate": "ไม่แปลอัตโนมัติ"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "หน้าแรก",
+			"title": "วิดีโอต่อแถว",
 			"checkbox": {
 				"videoPerRow": "ล็อกจำนวนวิดีโอต่อแถว"
 			}
@@ -245,35 +267,81 @@
 			"title": "บล็อกโฆษณา",
 			"checkbox": {
 				"enable": "บล็อกโฆษณาแบบเนทีฟภาพและข้อความ",
-				"enableVideo": "บล็อกโฆษณาวิดีโอ",
 				"enableMerch": "บล็อกสินค้าช่อง"
 			},
 			"tips": {
-				"enable": "ฟีเจอร์ทดลอง (ไม่เสถียร) บางกรณียังต้องกด \"ข้าม\" ในตัวเล่น และอาจถูก YouTube ตรวจพบ.",
-				"videoDeprecated": "ฟีเจอร์บล็อกโฆษณาวิดีโอไม่พร้อมใช้งานแล้ว ขอแนะนำส่วนขยายต่อไปนี้:",
-				"uBlockOrigin": "ส่วนขยายบล็อกโฆษณาทั่วไป รวมถึงโฆษณาวิดีโอ",
-				"sponsorBlock": "บล็อกเนื้อหาการตลาดแบบสปอนเซอร์ที่แทรกอยู่ในวิดีโอ"
-			}
+				"enable": "ฟีเจอร์ทดลอง อาจยังมีโฆษณาบางส่วนปรากฏอยู่",
+				"uBlockOrigin": "กรองโฆษณาบนเว็บ",
+				"sponsorBlock": "ข้ามช่วงผู้สนับสนุนที่ครีเอเตอร์แทรกไว้"
+			},
+			"preview": {
+				"sponsored": "ได้รับการสนับสนุน",
+				"visit": "ไปที่เว็บไซต์",
+				"shirt": "เสื้อยืด",
+				"mug": "แก้ว",
+				"cap": "หมวก"
+			},
+			"extensions": "โฆษณาวิดีโอและผู้สนับสนุน · ส่วนขยายของบุคคลที่สาม"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "บล็อก Shorts ในหน้าแรก",
+				"enableIndex": "ซ่อน Shorts ในหน้าแรกและผลการค้นหา",
 				"enableWatch": "บล็อก Shorts ในหน้าดูวิดีโอ",
 				"enableMenu": "บล็อก Shorts ในแถบด้านข้าง/เมนู"
 			}
 		},
 		"comment": {
 			"title": "ความคิดเห็น",
+			"addAccount": "เพิ่มบัญชี",
+			"blockedHint": "ใส่แฮนเดิลที่ขึ้นต้นด้วย {at} หนึ่งรายการต่อบรรทัด โดยไม่สนใจตัวพิมพ์เล็กหรือใหญ่",
 			"blockedUsers": "ซ่อนความคิดเห็นของผู้ใช้เหล่านี้",
 			"checkbox": {
 				"showNickname": "แสดงชื่อช่องของผู้แสดงความคิดเห็น"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "ย้อนกลับ",
 			"checkbox": {
-				"playerUI": "คืนค่าเลย์เอาต์ตัวเล่นแบบเก่า"
+				"description": "คืนค่าคำอธิบายวิดีโอแบบเดิม",
+				"compactList": "คืนค่ารายการแนะนำแบบเดิม (ภาพขนาดเล็ก)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "ปลอมเป็นโลโก้ Premium"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "เปลี่ยนรหัสประเทศของโลโก้"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -295,6 +367,7 @@
 		},
 		"shortcuts": {
 			"title": "แป้นพิมพ์ลัด",
+			"tableTitle": "แป้นพิมพ์ลัด",
 			"checkbox": {
 				"enable": "เปิดใช้แป้นพิมพ์ลัดที่กำหนดเอง"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "ซ้ำกับแป้นลัดเดิมของ YouTube ({native}) และจะใช้แทนเมื่อเปิดใช้งาน"
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "เปิดหรือปิดแป้นลัดนี้",
 				"edit": "แก้ไข",
 				"editKey": "คลิกเพื่อเปลี่ยนปุ่มลัด",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "กลับไปที่ YouTube คลิก “ฉันเข้าใจและต้องการดำเนินการต่อ” แล้วเปิดข้อมูลเชิงลึกอีกครั้ง",
 				"watchPageRequired": "โปรดเปิดหน้าดูวิดีโอ YouTube ก่อน"
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "วันที่:",
 				"likeCount": "จำนวนถูกใจ:",
 				"viewCount": "จำนวนการดู:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "คุณภาพวิดีโอ",
 				"audioFormats": "รูปแบบเสียง",
 				"subtitles": "คำบรรยาย",
@@ -596,7 +754,10 @@
 				"complete": "โหลดทุกภาษาแล้ว",
 				"thumbnails": "ภาพปก",
 				"textVersions": "ชื่อและคำอธิบาย",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "ภาษาที่รวมอยู่",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "ไม่มีคำอธิบาย",
 				"cooldown": "รอ {seconds} วินาทีก่อนดำเนินการต่อ",
 				"failed": "ตรวจสอบ {language} ไม่สำเร็จ จึงหยุดชุดนี้ไว้ คุณสามารถลองอีกครั้งภายหลังได้",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "อัปเดต",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "คุณแน่ใจหรือไม่ว่าต้องการรีเซ็ตการตั้งค่าทั้งหมด?",
 				"importSuccess": "นำเข้าการตั้งค่าสำเร็จ!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "นำเข้าการตั้งค่าไม่สำเร็จ โปรดตรวจสอบรูปแบบ.",
 				"copySuccess": "คัดลอกการตั้งค่าสำเร็จ!",
 				"copyError": "คัดลอกไม่สำเร็จ โปรดลองอีกครั้งหรือใช้ Ctrl+C."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "การตั้งค่าการแปล"
+			"title": "การตั้งค่า",
+			"preferences": "การตั้งค่าภาษา",
+			"content": "เนื้อหา",
+			"video": "ข้อมูลวิดีโอ",
+			"search": "ค้นหาภาษาหรือรหัส",
+			"empty": "ไม่พบภาษา",
+			"skipNote": "ครอบคลุมภาษาถิ่นทั้งหมดของแต่ละภาษา"
 		},
 		"subtitle": {
-			"title": "การแปลคำบรรยาย",
+			"title": "คำบรรยาย",
 			"checkbox": {
 				"timedtext": "เปิดการแปลคำบรรยาย"
 			},
@@ -724,15 +900,21 @@
 			}
 		},
 		"comment": {
-			"title": "การแปลความคิดเห็น"
+			"title": "ความคิดเห็น"
 		},
 		"global": {
-			"title": "ทั่วทั้งเว็บไซต์",
+			"title": "รายการวิดีโอ",
 			"checkbox": {
 				"videoListTitle": "แปลชื่อวิดีโอในรายการ"
 			}
 		},
 		"watch": {
+			"subscribe": "ติดตาม",
+			"subscribers": "ผู้ติดตาม {count} คน",
+			"views": "การดู {count} ครั้ง",
+			"more": "เพิ่มเติม",
+			"less": "แสดงน้อยลง",
+			"summary": "สรุปวิดีโอ",
 			"title": "หน้าดูวิดีโอ",
 			"checkbox": {
 				"videoTitle": "แปลชื่อวิดีโอ",

@@ -16,6 +16,8 @@
 		"currentPage": "Recargar esta página",
 		"allYouTubePages": "Recargar todas las páginas de YouTube"
 	},
+	"openWindow": "Abrir en una ventana nueva",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "Reproductor"
@@ -36,12 +38,21 @@
 			"title": "Análisis"
 		}
 	},
+	"preview": {
+		"title": "Vista previa",
+		"expand": "Expandir",
+		"collapse": "Contraer",
+		"click": "Haz clic en un botón para cambiar los ajustes",
+		"drag": "Arrastra para mover"
+	},
 	"common": {
 		"getHelp": "Obtener ayuda"
 	},
 	"player": {
+		"playbackOptions": "Reproducción",
 		"lockQuality": {
-			"title": "Bloquear calidad",
+			"title": "Calidad de vídeo",
+			"preferred": "Calidad preferida",
 			"checkbox": {
 				"enable": "Cambiar automáticamente a esta calidad al iniciar la reproducción"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "Control deslizante de velocidad",
 			"title": "Velocidad de reproducción",
 			"checkbox": {
 				"save": "Recordar velocidad de reproducción",
 				"saveByChannel": "Recordar la velocidad por canal",
-				"keepMusicVideosAtNormalSpeed": "Iniciar los vídeos musicales a velocidad 1×",
+				"keepMusicVideosAtNormalSpeed": "Iniciar los vídeos musicales a velocidad {speed}",
 				"enable": "Mostrar botones/deslizador de velocidad",
 				"collapse": "Contraer botones de velocidad",
 				"enableSlider": "Activar deslizador de velocidad"
@@ -73,17 +85,18 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "Volumen máximo",
 			"title": "Potenciador de volumen",
 			"checkbox": {
-				"showControl": "Mostrar control del potenciador junto a la barra de velocidad",
-				"enableByDefault": "Activar potenciador de forma predeterminada",
+				"showControl": "Potenciador de volumen",
+				"enableByDefault": "Activar por defecto",
 				"maxVolume": "Desactivar el ecualizador al volumen máximo (100% real)"
 			},
 			"select": {
 				"multiplier": "Nivel de potenciación"
 			},
 			"tips": {
-				"control": "Añade una etapa de ganancia real por encima del 100 % de volumen integrado de YouTube. Usa el botón del reproductor para activarla o desactivarla al instante."
+				"control": "Supera el 100 % de volumen de YouTube. Actívalo o desactívalo desde el reproductor."
 			}
 		},
 		"subtitles": {
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
-			"title": "Botones de función",
+			"extension": "Funciones de la extensión",
+			"title": "Botones",
 			"checkbox": {
-				"enableRotateButton": "Habilitar botón de rotación del video",
-				"enableMirrorButton": "Habilitar botón de espejo del video",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "Girar vídeo",
+				"enableMirrorButton": "Reflejar vídeo",
+				"enableScreenshotButton": "Captura de pantalla",
 				"collapse": "Contraer botones de función",
-				"inPageFullscreen": "Mostrar botón de pantalla completa dentro de la página"
+				"inPageFullscreen": "Llenar pestaña"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "Ocultar botones",
+			"title": "Botones integrados",
 			"checkbox": {
-				"autoplay": "Ocultar botón de reproducción automática",
-				"subtitles": "Ocultar botón de subtítulos",
-				"settings": "Ocultar botón de configuración",
-				"miniPlayer": "Ocultar botón de minirreproductor",
-				"pip": "Ocultar botón de imagen en imagen",
-				"size": "Ocultar botón de modo teatro",
-				"remote": "Ocultar botón de enviar a TV",
-				"fullscreen": "Ocultar botón de pantalla completa"
+				"autoplay": "Reproducción automática",
+				"subtitles": "Subtítulos",
+				"settings": "Configuración",
+				"miniPlayer": "Minirreproductor",
+				"pip": "Imagen en imagen",
+				"size": "Modo cine",
+				"remote": "Enviar a TV",
+				"fullscreen": "Pantalla completa"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "Por defecto",
+				"hide": "Ocultar siempre",
+				"show": "Mostrar siempre"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "Minirreproductor al desplazarse",
+			"layoutTitle": "Tamaño y posición",
+			"title": "Minirreproductor",
 			"checkbox": {
-				"enable": "Mantener la reproducción en un minirreproductor flotante al desplazarse"
+				"enable": "Mostrar el minirreproductor al desplazarse"
 			},
 			"select": {
 				"size": "Tamaño",
 				"position": "Posición",
 				"offset": "Margen de pantalla (px)",
 				"triggerOffset": "Activar tras desplazarte más allá del reproductor (px)"
-			},
-			"tips": {
-				"enable": "Mantén el vídeo actual flotando mientras te desplazas. Ciérralo desde el reproductor en cualquier momento."
 			}
 		},
 		"ui": {
-			"title": "Interfaz",
+			"groupTitle": "Interfaz",
+			"title": "Visualización",
+			"tabs": {
+				"progress": "Progreso",
+				"time": "Tiempo",
+				"network": "Velocidad de red",
+				"ending": "Pantalla final"
+			},
 			"checkbox": {
 				"hideCeElement": "Volver translúcidos los videos/autores recomendados al final de los videos",
 				"progressEnable": "Mostrar la barra de progreso debajo del video",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "Velocidad de red en tiempo real",
-				"label": "Posición de la velocidad de red en tiempo real",
+				"label": "Posición",
 				"option": {
 					"off": "Desactivado",
 					"controls": "Solo en la barra de controles",
-					"both": "Esquina inferior derecha del vídeo y barra de controles"
+					"both": "Barra de controles + abajo a la derecha"
 				},
 				"unit": {
-					"label": "Unidad de velocidad",
+					"label": "Unidad",
 					"option": {
 						"mb": "MB/s fijo",
-						"auto": "KB/s | MB/s automático"
+						"auto": "KB/s ↔ MB/s automático"
 					}
 				},
 				"trackPageTraffic": "Registrar el uso de datos de la página"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "Otros",
 			"checkbox": {
-				"nonStop": "Desactivar la pausa automática del video (aviso: \"Video en pausa. ¿Quieres seguir viéndolo?\")"
+				"nonStop": "Desactivar la pausa automática del video"
+			},
+			"tips": {
+				"nonStop": "aviso: \"Video en pausa. ¿Quieres seguir viéndolo?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "Seguir el idioma de YouTube"
 				},
-				"neverTranslate": "Nunca traducir estos idiomas (usa Ctrl para selección múltiple)"
+				"neverTranslate": "No traducir automáticamente"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "Página principal",
+			"title": "Vídeos por fila",
 			"checkbox": {
 				"videoPerRow": "Fijar número de videos por fila"
 			}
@@ -245,35 +267,81 @@
 			"title": "Bloqueo de anuncios",
 			"checkbox": {
 				"enable": "Bloquear anuncios nativos de imagen y texto",
-				"enableVideo": "Bloquear anuncios de video",
 				"enableMerch": "Bloquear merchandising del canal"
 			},
 			"tips": {
-				"enable": "Función experimental (inestable). En algunos casos todavía tendrás que pulsar \"Saltar\" en el reproductor y puede ser detectado por YouTube.",
-				"videoDeprecated": "La función de bloqueo de anuncios de vídeo ya no está disponible. Recomendamos las siguientes extensiones:",
-				"uBlockOrigin": "Extensión de bloqueo de anuncios de uso general que también bloquea anuncios de vídeo",
-				"sponsorBlock": "Bloquea contenido promocional integrado en los vídeos"
-			}
+				"enable": "Función experimental. Algunos anuncios pueden seguir apareciendo.",
+				"uBlockOrigin": "Filtra anuncios web",
+				"sponsorBlock": "Omite patrocinios insertados por los creadores"
+			},
+			"preview": {
+				"sponsored": "Patrocinado",
+				"visit": "Visitar sitio",
+				"shirt": "Camiseta",
+				"mug": "Taza",
+				"cap": "Gorra"
+			},
+			"extensions": "Anuncios de vídeo y patrocinios · Extensiones externas"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "Bloquear Shorts en la página principal",
+				"enableIndex": "Ocultar Shorts en Inicio y en los resultados de búsqueda",
 				"enableWatch": "Bloquear Shorts en la página de reproducción",
 				"enableMenu": "Bloquear Shorts en la barra lateral o menú"
 			}
 		},
 		"comment": {
 			"title": "Comentarios",
+			"addAccount": "Añadir cuenta",
+			"blockedHint": "Un {at}usuario por línea. No se distinguen mayúsculas y minúsculas.",
 			"blockedUsers": "Ocultar comentarios de estos usuarios",
 			"checkbox": {
 				"showNickname": "Mostrar el nombre del canal del autor del comentario"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "Reversión",
 			"checkbox": {
-				"playerUI": "Restaurar diseño antiguo del reproductor"
+				"description": "Restaurar la descripción anterior del vídeo",
+				"compactList": "Restaurar las recomendaciones compactas (miniaturas pequeñas)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Simular el logo de Premium"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "Modificar el código de país del logo"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -294,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "Atajos de teclado",
+			"title": "Atajos",
+			"tableTitle": "Atajos de teclado",
 			"checkbox": {
 				"enable": "Activar atajos de teclado personalizados"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "Coincide con el atajo nativo de YouTube ({native}) y lo sobrescribirá cuando esté activo."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "Activar o desactivar atajo",
 				"edit": "Editar",
 				"editKey": "Haz clic para cambiar la tecla",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "Vuelve a YouTube, haz clic en «Entiendo y deseo continuar» y vuelve a abrir Perspectivas.",
 				"watchPageRequired": "Abre primero una página de reproducción de video de YouTube."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "Fecha:",
 				"likeCount": "Número de me gusta:",
 				"viewCount": "Número de reproducciones:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "Calidades de vídeo",
 				"audioFormats": "Formatos de audio",
 				"subtitles": "Subtítulos",
@@ -596,7 +754,10 @@
 				"complete": "Todos los idiomas se han cargado",
 				"thumbnails": "Miniaturas",
 				"textVersions": "Títulos y descripciones",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "Idiomas incluidos",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "Sin descripción",
 				"cooldown": "Espera {seconds} segundos antes de continuar",
 				"failed": "No se pudo consultar {language}. Este lote se ha detenido; puedes volver a intentarlo más tarde.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "Actualizaciones",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "¿Seguro que quieres restablecer todas las configuraciones?",
 				"importSuccess": "¡Configuración importada correctamente!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "Error al importar la configuración; verifica el formato.",
 				"copySuccess": "¡Configuración copiada correctamente!",
 				"copyError": "Error al copiar la configuración; inténtalo de nuevo o usa Ctrl+C."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "Configuración de traducción"
+			"title": "Ajustes",
+			"preferences": "Idiomas",
+			"content": "Contenido",
+			"video": "Información del vídeo",
+			"search": "Buscar idioma o código",
+			"empty": "Sin resultados",
+			"skipNote": "Se aplica a todas las variantes regionales de cada idioma."
 		},
 		"subtitle": {
-			"title": "Traducción de subtítulos",
+			"title": "Subtítulos",
 			"checkbox": {
 				"timedtext": "Activar traducción de subtítulos"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "Traducción de comentarios"
+			"title": "Comentarios"
 		},
 		"global": {
-			"title": "Global",
+			"title": "Listas de vídeos",
 			"checkbox": {
 				"videoListTitle": "Traducir los títulos de las listas de vídeos"
 			}
 		},
 		"watch": {
-			"title": "Página de reproducción de vídeo",
+			"subscribe": "Suscribirme",
+			"subscribers": "{count} suscriptores",
+			"views": "{count} visualizaciones",
+			"more": "más",
+			"less": "Mostrar menos",
+			"summary": "Resumen del vídeo",
+			"title": "Página del vídeo",
 			"checkbox": {
 				"videoTitle": "Traducir el título del vídeo",
 				"videoDescription": "Traducir la descripción del vídeo",

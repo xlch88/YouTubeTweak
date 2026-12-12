@@ -16,6 +16,8 @@
 		"currentPage": "重新整理目前頁面",
 		"allYouTubePages": "重新整理所有 YouTube 頁面"
 	},
+	"openWindow": "在新視窗開啟",
+	"openWindowFailed": "無法開啟設定視窗，請再試一次。",
 	"tabs": {
 		"player": {
 			"title": "播放器"
@@ -36,25 +38,35 @@
 			"title": "洞察"
 		}
 	},
+	"preview": {
+		"title": "效果預覽",
+		"expand": "展開",
+		"collapse": "收合",
+		"click": "點選按鈕可變更設定",
+		"drag": "拖曳可調整位置"
+	},
 	"common": {
 		"getHelp": "取得說明"
 	},
 	"player": {
+		"playbackOptions": "播放選項",
 		"lockQuality": {
-			"title": "鎖定解析度",
+			"title": "畫質",
+			"preferred": "偏好畫質",
 			"checkbox": {
-				"enable": "在每次播放時自動將解析度切換為"
+				"enable": "自動切換播放畫質"
 			},
 			"tips": {
-				"quality": "如果沒有此解析度，將會自動順延至其他的最高解析度。"
+				"quality": "如果沒有偏好畫質，將自動選擇低於它的最高可用畫質。"
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "倍速滑桿",
 			"title": "播放速度",
 			"checkbox": {
 				"save": "記住播放速度",
 				"saveByChannel": "為每個頻道分別記住播放速度",
-				"keepMusicVideosAtNormalSpeed": "音樂影片載入時使用 1×",
+				"keepMusicVideosAtNormalSpeed": "音樂影片載入時使用 {speed}",
 				"enable": "顯示倍速按鈕/倍速滑桿",
 				"collapse": "摺疊倍速按鈕",
 				"enableSlider": "啟用倍速滑桿"
@@ -63,7 +75,7 @@
 				"save": "播放規則",
 				"controls": "調速控制項",
 				"enabledButtons": "啟用的按鈕：",
-				"slider": "啟用後可以按住左右拖曳連續調速；滑鼠滾輪使用下方選擇的步長。"
+				"slider": "左右拖曳滑桿可連續調速，滾動滑鼠滾輪則依所選步長調整。"
 			},
 			"select": {
 				"sliderWheelStep": "滑鼠滾輪步長",
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "最大音量",
 			"title": "音量增強器",
 			"checkbox": {
-				"showControl": "在播放速度列旁顯示增強控制",
+				"showControl": "音量增強器",
 				"enableByDefault": "預設啟用音量增強",
 				"maxVolume": "最大音量時關閉統一音量 (真·100%音量)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "擴充功能",
 			"title": "功能按鈕",
 			"checkbox": {
-				"enableRotateButton": "啟用旋轉影片按鈕",
-				"enableMirrorButton": "啟用鏡像影片按鈕",
-				"enableScreenshotButton": "啟用影片截圖按鈕",
+				"enableRotateButton": "旋轉影片",
+				"enableMirrorButton": "鏡像影片",
+				"enableScreenshotButton": "影片截圖",
 				"collapse": "摺疊功能按鈕",
-				"inPageFullscreen": "顯示頁內全螢幕按鈕"
+				"inPageFullscreen": "頁內全螢幕"
 			}
 		},
 		"buttonCollapse": {
@@ -121,20 +135,20 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "按鈕顯示方式",
+			"title": "內建按鈕",
 			"checkbox": {
-				"autoplay": "自動播放按鈕",
-				"subtitles": "字幕按鈕",
-				"settings": "設定按鈕",
-				"miniPlayer": "迷你播放器按鈕",
-				"pip": "子母畫面按鈕",
-				"size": "劇場模式按鈕",
-				"remote": "在電視上播放按鈕",
-				"fullscreen": "全螢幕按鈕"
+				"autoplay": "自動播放",
+				"subtitles": "字幕",
+				"settings": "設定",
+				"miniPlayer": "迷你播放器",
+				"pip": "子母畫面",
+				"size": "劇院模式",
+				"remote": "電視播放",
+				"fullscreen": "全螢幕"
 			},
 			"option": {
-				"auto": "自動",
-				"hide": "隱藏",
+				"auto": "預設",
+				"hide": "強制停用",
 				"show": "強制啟用"
 			}
 		},
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "捲動迷你播放器",
+			"layoutTitle": "大小與位置",
+			"title": "迷你播放器",
 			"checkbox": {
-				"enable": "捲動時保持影片在浮動迷你播放器中播放"
+				"enable": "捲動時顯示迷你播放器"
 			},
 			"select": {
 				"size": "大小",
 				"position": "位置",
 				"offset": "螢幕邊距 (px)",
 				"triggerOffset": "捲動超過播放器後啟用 (px)"
-			},
-			"tips": {
-				"enable": "捲動頁面時讓目前影片浮動顯示，可隨時從播放器關閉。"
 			}
 		},
 		"ui": {
-			"title": "介面",
+			"groupTitle": "介面",
+			"title": "畫面顯示",
+			"tabs": {
+				"progress": "進度條",
+				"time": "影片時間",
+				"network": "網路速度",
+				"ending": "片尾推薦"
+			},
 			"checkbox": {
 				"hideCeElement": "半透明化結尾的推薦影片、作者",
 				"progressEnable": "在影片下方顯示進度條",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "即時網路速度",
-				"label": "即時網路速度顯示位置",
+				"label": "顯示位置",
 				"option": {
 					"off": "關閉",
 					"controls": "僅顯示於控制列",
-					"both": "影片右下角和控制列"
+					"both": "控制列 + 右下角"
 				},
 				"unit": {
 					"label": "速率單位",
 					"option": {
 						"mb": "固定 MB/s",
-						"auto": "自動 KB/s | MB/s"
+						"auto": "自動 KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "統計頁面使用流量"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "其他",
 			"checkbox": {
-				"nonStop": "停用影片自動暫停（提示「影片已暫停，繼續播放？」）"
+				"nonStop": "停用影片自動暫停"
+			},
+			"tips": {
+				"nonStop": "避免出現「影片已暫停，繼續播放？」的提示。"
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "跟隨YouTube語言"
 				},
-				"neverTranslate": "以下語言始終不翻譯（按Ctrl進行多選）"
+				"neverTranslate": "不自動翻譯的語言"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "首頁",
+			"title": "每列數量",
 			"checkbox": {
 				"videoPerRow": "鎖定首頁上每行推薦影片的數量"
 			}
@@ -245,37 +267,56 @@
 			"title": "刪除廣告",
 			"checkbox": {
 				"enable": "屏蔽圖文廣告",
-				"enableVideo": "屏蔽影片廣告",
 				"enableMerch": "刪除頻道商品推薦"
 			},
 			"tips": {
-				"enable": "實驗功能 (不穩定)，部分情況下仍需點擊播放器中的“跳過”，並有可能遭到YouTube檢測。",
-				"videoDeprecated": "影片廣告封鎖功能已停用，建議使用以下擴充功能：",
-				"uBlockOrigin": "通用廣告封鎖擴充功能，包含影片廣告",
-				"sponsorBlock": "封鎖影片業配"
-			}
+				"enable": "實驗功能，部分廣告可能仍會顯示。",
+				"uBlockOrigin": "過濾網頁廣告",
+				"sponsorBlock": "跳過創作者置入的贊助片段"
+			},
+			"preview": {
+				"sponsored": "贊助廣告",
+				"visit": "前往網站",
+				"shirt": "T 恤",
+				"mug": "馬克杯",
+				"cap": "棒球帽"
+			},
+			"extensions": "影片廣告與贊助片段 · 第三方擴充功能"
 		},
 		"shorts": {
 			"title": "Shorts (短影音)",
 			"checkbox": {
-				"enableIndex": "移除首頁 Shorts 推薦",
+				"enableIndex": "隱藏首頁和搜尋結果中的 Shorts",
 				"enableWatch": "移除影片播放頁面下面推薦的 Shorts 影片",
 				"enableMenu": "移除側邊欄中的 Shorts 按鈕"
 			}
 		},
 		"comment": {
 			"title": "留言",
+			"addAccount": "新增帳號",
+			"blockedHint": "每行輸入一個以 {at} 開頭的帳號，不分大小寫。",
 			"blockedUsers": "隱藏留言使用者",
 			"checkbox": {
 				"showNickname": "顯示留言者暱稱 (頻道名稱)"
 			}
 		},
 		"experiments": {
+			"name": "開關名稱",
+			"original": "原始值",
+			"override": "覆寫",
+			"updated": "匿名設定更新於 {time}",
+			"changed": "已修改",
+			"pending": "尚未套用",
+			"copy": "複製開關名稱",
+			"copied": "已複製",
+			"copyFailed": "複製失敗",
+			"previous": "上一頁",
+			"next": "下一頁",
 			"suspected": "疑似灰度測試",
 			"anonymousOnly": "匿名訪客獨有",
 			"differences": "所有差異",
 			"everything": "全部開關",
-			"refresh": "重新整理匿名設定",
+			"refresh": "重新比對",
 			"compareError": "匿名比對失敗，請重試或查看全部開關。",
 			"compared": "匿名設定更新於 {time}，快取 30 分鐘。登入狀態、會員權益等也可能造成差異。",
 			"empty": "沒有符合條件的開關",
@@ -299,17 +340,22 @@
 		"rollback": {
 			"title": "還原",
 			"checkbox": {
-				"playerUI": "還原舊版播放器版面配置"
+				"description": "還原舊版影片說明",
+				"compactList": "還原舊版推薦清單（小縮圖）"
 			}
 		},
 		"appearance": {
 			"title": "外觀",
 			"checkbox": {
-				"premiumLogo": "偽裝 Premium logo"
+				"premiumLogo": "顯示 Premium Logo"
 			},
-			"logoCountryCode": "修改 Logo 國家代碼"
+			"hint": "僅變更 Logo 外觀，不會開通會員或變更所在地區。地區標示留空時使用 YouTube 預設值。",
+			"logoCountryCode": "Logo 地區標示"
 		},
 		"customCss": {
+			"conflict": "已儲存的 CSS 有變更，已暫停自動儲存。手動儲存會覆蓋新內容。",
+			"failed": "已保留草稿，請手動儲存以重試。",
+			"discard": "捨棄草稿",
 			"title": "自訂 CSS",
 			"checkbox": {
 				"enable": "在 YouTube 注入自訂 CSS"
@@ -320,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "鍵盤快捷鍵",
+			"title": "快捷鍵",
+			"tableTitle": "鍵盤快捷鍵",
 			"checkbox": {
 				"enable": "啟用自訂鍵盤快捷鍵"
 			},
@@ -360,6 +407,8 @@
 				"nativeOverlap": "此按鍵與 YouTube 原生快捷鍵（{native}）重疊，生效時將覆蓋原生行為。"
 			},
 			"list": {
+				"enabled": "啟用",
+				"manage": "操作",
 				"toggle": "啟用或停用此快捷鍵",
 				"edit": "編輯",
 				"editKey": "點擊修改快捷鍵",
@@ -488,7 +537,88 @@
 				"ageGateDescription": "請回到 YouTube 頁面點擊「我瞭解並希望繼續觀看」，然後重新開啟洞察頁。",
 				"watchPageRequired": "請先開啟一個 YouTube 影片觀看頁面。"
 			},
+			"raw": {
+				"page": "目前頁面",
+				"anonymous": "匿名瀏覽",
+				"find": "尋找 JSON",
+				"previous": "上一個",
+				"next": "下一個",
+				"close": "關閉尋找",
+				"copy": "複製 JSON",
+				"download": "下載 JSON",
+				"privacy": "資料可能包含個人資訊和臨時連結，分享前請先檢查。",
+				"loading": "讀取中…",
+				"source": "資料來源"
+			},
+			"formatFields": {
+				"languageCode": "語言代碼",
+				"vssId": "字幕軌 ID",
+				"trackName": "字幕軌名稱",
+				"kind": "字幕類型",
+				"isTranslatable": "允許翻譯",
+				"isDefault": "預設字幕",
+				"isForced": "強制字幕",
+				"audioIsDefault": "預設音軌",
+				"audioTrackId": "音軌 ID",
+				"captionTrackIndices": "關聯字幕與索引",
+				"defaultCaptionTrackIndex": "預設字幕索引",
+				"captionsInitialState": "字幕初始狀態",
+				"hasDefaultTrack": "有預設字幕",
+				"itag": "格式編號",
+				"mimeType": "媒體類型與編碼",
+				"bitrate": "位元率",
+				"averageBitrate": "平均位元率",
+				"contentLength": "檔案大小",
+				"approxDurationMs": "估計時長",
+				"audioSampleRate": "音訊取樣率",
+				"loudnessDb": "響度",
+				"trackAbsoluteLoudnessLkfs": "音軌絕對響度",
+				"quality": "品質等級",
+				"projectionType": "投影方式",
+				"audioQuality": "音質等級",
+				"audioChannels": "聲道數",
+				"isDrc": "動態範圍壓縮",
+				"highReplication": "高複製標記",
+				"primaries": "色彩原色",
+				"transferCharacteristics": "轉移特性",
+				"matrixCoefficients": "矩陣係數",
+				"initRange": "初始化區段位元組範圍",
+				"indexRange": "索引區段位元組範圍",
+				"audioTrack": "音軌 ID",
+				"lastModified": "最後修改時間"
+			},
+			"dashboard": {
+				"audioQuality": "音質",
+				"basic": "基本資訊",
+				"features": "功能與限制",
+				"unavailable": "暫時無法讀取影片資訊，請重新整理影片頁面後再試。",
+				"copy": "點擊複製",
+				"copied": "已複製",
+				"failed": "複製失敗",
+				"resolution": "解析度",
+				"codec": "編碼",
+				"rate": "位元率",
+				"size": "大小",
+				"sample": "取樣率",
+				"channels": "聲道",
+				"quality": "畫質",
+				"language": "語言",
+				"code": "代碼",
+				"formats": "格式數",
+				"search": "搜尋國家、地區或代碼",
+				"empty": "暫無資料",
+				"targets": "可翻譯的目標語言",
+				"searchLanguage": "搜尋語言或代碼"
+			},
 			"metadata": {
+				"resolution": "最高解析度",
+				"audioRate": "最高音訊位元率",
+				"audioCodecs": "音訊編碼",
+				"sampleRate": "取樣率",
+				"uploadDate": "上傳時間",
+				"publishDate": "發布時間",
+				"description": "影片說明",
+				"videoId": "影片 ID",
 				"date": "日期：",
 				"likeCount": "點讚數：",
 				"viewCount": "觀看次數：",
@@ -587,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "原始資料",
+				"overview": "概覽",
 				"videoFormats": "影片畫質",
 				"audioFormats": "音訊格式",
 				"subtitles": "字幕",
@@ -602,7 +734,7 @@
 				"translatable": "可翻譯",
 				"default": "預設",
 				"loadingFormats": "正在取得更多媒體格式...",
-				"loadFormatsFailed": "載入失敗，收合後重新展開即可重試。",
+				"loadFormatsFailed": "無法載入更多格式，切換分頁後再試。",
 				"languageVersions": "語言版本"
 			},
 			"languageVersions": {
@@ -622,7 +754,10 @@
 				"complete": "所有語言已載入完成",
 				"thumbnails": "封面",
 				"textVersions": "標題與描述",
-				"languages": "包含語言",
+				"detection": "根據標題和說明推測語言，無法確定時顯示版本編號。",
+				"languages": "相符的介面語言",
+				"sameThumbnail": "共用封面",
+				"sameText": "共用標題與說明",
 				"noDescription": "沒有描述",
 				"cooldown": "請等待 {seconds} 秒後再繼續",
 				"failed": "查詢 {language} 失敗，已停止本批；稍後可繼續重試。",
@@ -632,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "偏好設定",
+		"interfaceLanguage": "介面語言",
+		"check": "檢查更新",
+		"current": "目前版本",
+		"manage": "設定管理",
+		"choose": "選擇 JSON 檔案",
+		"download": "下載 JSON",
+		"changes": "將變更 {count} 項設定",
 		"update": {
 			"title": "更新",
 			"checkbox": {
@@ -684,6 +827,7 @@
 			"alert": {
 				"resetConfig": "確定要重置此擴充程式的所有設定嗎？",
 				"importSuccess": "設定導入成功！",
+				"partialImport": "同步資料已匯入，本機記憶儲存失敗。重試時只會匯入本機記憶。",
 				"importError": "設定導入失敗，請檢查格式。",
 				"copySuccess": "設定複製成功！",
 				"copyError": "設定複製失敗，請重試或使用 Ctrl+C。"
@@ -734,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "翻譯設定"
+			"title": "設定",
+			"preferences": "語言偏好",
+			"content": "翻譯內容",
+			"video": "影片資訊",
+			"search": "搜尋語言或代碼",
+			"empty": "找不到相符的語言",
+			"skipNote": "同一語言的所有地區版本都會略過自動翻譯。"
 		},
 		"subtitle": {
-			"title": "字幕翻譯",
+			"title": "字幕",
 			"checkbox": {
 				"timedtext": "開啟字幕翻譯"
 			},
@@ -750,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "評論翻譯"
+			"title": "留言"
 		},
 		"global": {
-			"title": "全域",
+			"title": "影片清單",
 			"checkbox": {
 				"videoListTitle": "翻譯影片清單中的標題"
 			}
 		},
 		"watch": {
-			"title": "影片播放頁面",
+			"subscribe": "訂閱",
+			"subscribers": "{count} 位訂閱者",
+			"views": "觀看次數：{count} 次",
+			"more": "更多",
+			"less": "收合",
+			"summary": "影片摘要",
+			"title": "播放頁",
 			"checkbox": {
 				"videoTitle": "翻譯影片標題",
 				"videoDescription": "翻譯影片說明",

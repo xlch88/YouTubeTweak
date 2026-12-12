@@ -16,6 +16,8 @@
 		"currentPage": "刷新当前页面",
 		"allYouTubePages": "刷新全部 YouTube 页面"
 	},
+	"openWindow": "在新窗口打开",
+	"openWindowFailed": "无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "播放器"
@@ -36,25 +38,35 @@
 			"title": "洞察"
 		}
 	},
+	"preview": {
+		"title": "效果预览",
+		"expand": "展开",
+		"collapse": "收起",
+		"click": "点击按钮可更改设置",
+		"drag": "拖动可调整位置"
+	},
 	"common": {
 		"getHelp": "获取帮助"
 	},
 	"player": {
+		"playbackOptions": "播放选项",
 		"lockQuality": {
-			"title": "锁定画质",
+			"title": "画质",
+			"preferred": "首选画质",
 			"checkbox": {
-				"enable": "在每次播放时自动将画质切换为"
+				"enable": "自动切换播放画质"
 			},
 			"tips": {
-				"quality": "如果没有此画质，将会自动下降为此值以下的最高画质。"
+				"quality": "如果没有首选画质，将自动选择低于它的最高可用画质。"
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "倍速滑块",
 			"title": "播放速度",
 			"checkbox": {
 				"save": "记住播放器速度",
 				"saveByChannel": "为每个频道分别记住播放速度",
-				"keepMusicVideosAtNormalSpeed": "音乐视频加载时使用 1×",
+				"keepMusicVideosAtNormalSpeed": "音乐视频加载时使用 {speed}",
 				"enable": "显示倍速按钮/倍速滑块",
 				"collapse": "折叠倍速按钮",
 				"enableSlider": "启用倍速滑块"
@@ -63,7 +75,7 @@
 				"save": "播放规则",
 				"controls": "调速控件",
 				"enabledButtons": "启用的按钮：",
-				"slider": "启用后可以按住左右拖拽连续调速；鼠标滚轮使用下面选择的步长。"
+				"slider": "左右拖动滑块可连续调速，滚动鼠标滚轮则按所选步长调整。"
 			},
 			"select": {
 				"sliderWheelStep": "鼠标滚轮步长",
@@ -73,10 +85,11 @@
 			}
 		},
 		"volumeBooster": {
-			"title": "音量增强器",
+			"maxVolumeTitle": "最大音量",
+			"title": "音量增强",
 			"checkbox": {
-				"showControl": "在倍速栏旁显示增强控制",
-				"enableByDefault": "默认启用音量增强",
+				"showControl": "音量增强",
+				"enableByDefault": "默认开启",
 				"maxVolume": "最大音量时关闭音量均衡(真正100%音量)"
 			},
 			"select": {
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "扩展功能",
 			"title": "功能按钮",
 			"checkbox": {
-				"enableRotateButton": "启用旋转视频按钮",
-				"enableMirrorButton": "启用镜像视频按钮",
-				"enableScreenshotButton": "启用视频截图按钮",
+				"enableRotateButton": "旋转视频",
+				"enableMirrorButton": "镜像视频",
+				"enableScreenshotButton": "视频截图",
 				"collapse": "折叠功能按钮",
-				"inPageFullscreen": "显示页内全屏按钮"
+				"inPageFullscreen": "页内全屏"
 			}
 		},
 		"buttonCollapse": {
@@ -121,20 +135,20 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "按钮显示方式",
+			"title": "内置按钮",
 			"checkbox": {
-				"autoplay": "自动播放按钮",
-				"subtitles": "字幕按钮",
-				"settings": "设置按钮",
-				"miniPlayer": "迷你播放器按钮",
-				"pip": "画中画按钮",
-				"size": "剧场模式按钮",
-				"remote": "在电视上播放按钮",
-				"fullscreen": "全屏按钮"
+				"autoplay": "自动播放",
+				"subtitles": "字幕",
+				"settings": "设置",
+				"miniPlayer": "迷你播放器",
+				"pip": "画中画",
+				"size": "剧场模式",
+				"remote": "电视播放",
+				"fullscreen": "全屏"
 			},
 			"option": {
-				"auto": "自动",
-				"hide": "隐藏",
+				"auto": "默认",
+				"hide": "强制禁用",
 				"show": "强制启用"
 			}
 		},
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "滚动迷你播放器",
+			"layoutTitle": "大小与位置",
+			"title": "迷你播放器",
 			"checkbox": {
-				"enable": "滚动时保持视频在悬浮迷你播放器中播放"
+				"enable": "滚动时显示迷你播放器"
 			},
 			"select": {
 				"size": "大小",
 				"position": "位置",
 				"offset": "屏幕边距 (px)",
 				"triggerOffset": "滚动超过播放器后激活 (px)"
-			},
-			"tips": {
-				"enable": "滚动页面时让当前视频悬浮显示，可随时从播放器关闭。"
 			}
 		},
 		"ui": {
-			"title": "界面",
+			"groupTitle": "界面",
+			"title": "画面显示",
+			"tabs": {
+				"progress": "进度条",
+				"time": "视频时间",
+				"network": "网络速度",
+				"ending": "片尾推荐"
+			},
 			"checkbox": {
 				"hideCeElement": "半透明结尾的推荐视频/作者",
 				"progressEnable": "在视频下方显示进度条",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "实时网络速度",
-				"label": "实时网络速度显示位置",
+				"label": "显示位置",
 				"option": {
 					"off": "关闭",
-					"controls": "仅显示在控制条",
-					"both": "视频右下角和控制条"
+					"controls": "仅控制条",
+					"both": "控制条 + 右下角"
 				},
 				"unit": {
-					"label": "速率单位",
+					"label": "单位",
 					"option": {
 						"mb": "固定 MB/s",
-						"auto": "自动 KB/s | MB/s"
+						"auto": "自动 KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "统计页面使用流量"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "其他",
 			"checkbox": {
-				"nonStop": "禁用自动暂停视频（提示“视频已暂停，继续播放？”）"
+				"nonStop": "禁用自动暂停视频"
+			},
+			"tips": {
+				"nonStop": "避免出现“视频已暂停，继续播放？”的提示。"
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "跟随YouTube语言"
 				},
-				"neverTranslate": "以下语言始终不翻译（按Ctrl进行多选）"
+				"neverTranslate": "不自动翻译的语言"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "首页",
+			"title": "每行数量",
 			"checkbox": {
 				"videoPerRow": "锁定首页推荐视频每行数量"
 			}
@@ -245,37 +267,56 @@
 			"title": "广告屏蔽",
 			"checkbox": {
 				"enable": "屏蔽图文广告",
-				"enableVideo": "屏蔽视频广告",
 				"enableMerch": "屏蔽频道主商品推荐"
 			},
 			"tips": {
-				"enable": "实验功能(不稳定)，部分情况下仍需在播放器点击“跳过”，并且可能会被YouTube检测。",
-				"videoDeprecated": "视频广告屏蔽功能已作废，推荐使用以下扩展：",
-				"uBlockOrigin": "通用广告屏蔽扩展，包含视频广告",
-				"sponsorBlock": "屏蔽视频植入式营销内容"
-			}
+				"enable": "实验功能，部分广告可能仍会显示。",
+				"uBlockOrigin": "过滤网页广告",
+				"sponsorBlock": "跳过创作者植入的赞助片段"
+			},
+			"preview": {
+				"sponsored": "赞助商广告",
+				"visit": "访问网站",
+				"shirt": "T 恤",
+				"mug": "马克杯",
+				"cap": "棒球帽"
+			},
+			"extensions": "视频广告与赞助片段 · 第三方扩展"
 		},
 		"shorts": {
 			"title": "Shorts (短视频)",
 			"checkbox": {
-				"enableIndex": "屏蔽首页Shorts推荐",
-				"enableWatch": "屏蔽视频播放页面Shorts推荐",
-				"enableMenu": "在侧边栏里屏蔽 Shorts"
+				"enableIndex": "屏蔽首页和搜索结果中的 Shorts",
+				"enableWatch": "屏蔽播放页中的 Shorts 推荐",
+				"enableMenu": "隐藏侧边栏中的 Shorts 入口"
 			}
 		},
 		"comment": {
 			"title": "评论",
+			"addAccount": "添加账号",
+			"blockedHint": "每行一个账号名，以 {at} 开头，不区分大小写。",
 			"blockedUsers": "屏蔽评论用户",
 			"checkbox": {
 				"showNickname": "显示评论者昵称(频道名)"
 			}
 		},
 		"experiments": {
+			"name": "开关名称",
+			"original": "原始值",
+			"override": "覆盖",
+			"updated": "匿名配置更新于 {time}",
+			"changed": "已修改",
+			"pending": "未应用",
+			"copy": "复制开关名称",
+			"copied": "已复制",
+			"copyFailed": "复制失败",
+			"previous": "上一页",
+			"next": "下一页",
 			"suspected": "疑似灰度测试",
 			"anonymousOnly": "匿名访客独有",
 			"differences": "所有差异",
 			"everything": "全部开关",
-			"refresh": "刷新匿名配置",
+			"refresh": "刷新对比",
 			"compareError": "匿名对比失败，请重试或查看全部开关。",
 			"compared": "匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
 			"empty": "没有符合条件的开关",
@@ -299,17 +340,22 @@
 		"rollback": {
 			"title": "回退",
 			"checkbox": {
-				"playerUI": "回到旧版播放界面布局"
+				"description": "恢复旧版视频描述",
+				"compactList": "恢复旧版推荐列表（小图）"
 			}
 		},
 		"appearance": {
 			"title": "外观",
 			"checkbox": {
-				"premiumLogo": "伪装 Premium logo"
+				"premiumLogo": "显示 Premium Logo"
 			},
-			"logoCountryCode": "修改 Logo 国家代码"
+			"hint": "仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
+			"logoCountryCode": "Logo 地区标识"
 		},
 		"customCss": {
+			"conflict": "已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "草稿已保留，请手动保存重试。",
+			"discard": "放弃草稿",
 			"title": "自定义 CSS",
 			"checkbox": {
 				"enable": "在 YouTube 注入自定义 CSS"
@@ -320,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "键盘快捷键",
+			"title": "快捷键",
+			"tableTitle": "键盘快捷键",
 			"checkbox": {
 				"enable": "启用自定义键盘快捷键"
 			},
@@ -360,6 +407,8 @@
 				"nativeOverlap": "此按键与 YouTube 原生快捷键（{native}）重叠，生效时将覆盖原生行为。"
 			},
 			"list": {
+				"enabled": "启用",
+				"manage": "操作",
 				"toggle": "启用或禁用此快捷键",
 				"edit": "编辑",
 				"editKey": "点击修改快捷键",
@@ -488,7 +537,88 @@
 				"ageGateDescription": "请回到 YouTube 页面点击“我了解并希望继续观看”，然后重新打开洞察页。",
 				"watchPageRequired": "请先打开一个 YouTube 视频观看页面。"
 			},
+			"raw": {
+				"page": "当前页面",
+				"anonymous": "匿名访问",
+				"find": "查找 JSON",
+				"previous": "上一个",
+				"next": "下一个",
+				"close": "关闭查找",
+				"copy": "复制 JSON",
+				"download": "下载 JSON",
+				"privacy": "数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "正在读取…",
+				"source": "数据来源"
+			},
+			"formatFields": {
+				"languageCode": "语言代码",
+				"vssId": "字幕轨道 ID",
+				"trackName": "字幕轨道名称",
+				"kind": "字幕类型",
+				"isTranslatable": "允许翻译",
+				"isDefault": "默认字幕",
+				"isForced": "强制字幕",
+				"audioIsDefault": "默认音轨",
+				"audioTrackId": "音轨 ID",
+				"captionTrackIndices": "关联字幕及索引",
+				"defaultCaptionTrackIndex": "默认字幕索引",
+				"captionsInitialState": "字幕初始状态",
+				"hasDefaultTrack": "有默认字幕",
+				"itag": "格式编号",
+				"mimeType": "媒体类型与编码",
+				"bitrate": "码率",
+				"averageBitrate": "平均码率",
+				"contentLength": "文件大小",
+				"approxDurationMs": "估计时长",
+				"audioSampleRate": "音频采样率",
+				"loudnessDb": "响度",
+				"trackAbsoluteLoudnessLkfs": "音轨绝对响度",
+				"quality": "质量等级",
+				"projectionType": "投影方式",
+				"audioQuality": "音质等级",
+				"audioChannels": "声道数",
+				"isDrc": "动态范围压缩",
+				"highReplication": "高复制标记",
+				"primaries": "色彩原色",
+				"transferCharacteristics": "传递特性",
+				"matrixCoefficients": "矩阵系数",
+				"initRange": "初始化段字节范围",
+				"indexRange": "索引段字节范围",
+				"audioTrack": "音轨 ID",
+				"lastModified": "最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "音质",
+				"basic": "基本信息",
+				"features": "功能与限制",
+				"unavailable": "暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "点击复制",
+				"copied": "已复制",
+				"failed": "复制失败",
+				"resolution": "分辨率",
+				"codec": "编码",
+				"rate": "码率",
+				"size": "大小",
+				"sample": "采样率",
+				"channels": "声道",
+				"quality": "画质",
+				"language": "语言",
+				"code": "代码",
+				"formats": "格式数",
+				"search": "搜索国家、地区或代码",
+				"empty": "暂无数据",
+				"targets": "可翻译成的语言",
+				"searchLanguage": "搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "最高分辨率",
+				"audioRate": "最高音频码率",
+				"audioCodecs": "音频编码",
+				"sampleRate": "采样率",
+				"uploadDate": "上传时间",
+				"publishDate": "发布时间",
+				"description": "视频简介",
+				"videoId": "视频 ID",
 				"date": "日期：",
 				"likeCount": "点赞数：",
 				"viewCount": "观看次数：",
@@ -587,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "原始数据",
+				"overview": "概览",
 				"videoFormats": "视频画质",
 				"audioFormats": "音频格式",
 				"subtitles": "字幕",
@@ -602,7 +734,7 @@
 				"translatable": "可翻译",
 				"default": "默认",
 				"loadingFormats": "正在获取更多媒体格式...",
-				"loadFormatsFailed": "加载失败，收起后重新展开即可重试。",
+				"loadFormatsFailed": "更多格式加载失败，切换标签后重试。",
 				"languageVersions": "语言版本"
 			},
 			"languageVersions": {
@@ -622,7 +754,10 @@
 				"complete": "所有语言已加载完成",
 				"thumbnails": "封面",
 				"textVersions": "标题与描述",
-				"languages": "包含语言",
+				"detection": "根据标题和描述推测语言，无法确定时显示版本编号。",
+				"languages": "匹配的界面语言",
+				"sameThumbnail": "共用封面",
+				"sameText": "共用标题与描述",
 				"noDescription": "没有描述",
 				"cooldown": "请等待 {seconds} 秒后再继续",
 				"failed": "查询 {language} 失败，已停止本批；稍后可继续重试。",
@@ -632,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "偏好设置",
+		"interfaceLanguage": "界面语言",
+		"check": "检查更新",
+		"current": "当前版本",
+		"manage": "配置管理",
+		"choose": "选择 JSON 文件",
+		"download": "下载 JSON",
+		"changes": "将更改 {count} 项设置",
 		"update": {
 			"title": "更新",
 			"checkbox": {
@@ -684,6 +827,7 @@
 			"alert": {
 				"resetConfig": "确定要重置全部设置吗？",
 				"importSuccess": "设置导入成功！",
+				"partialImport": "同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "设置导入失败，请检查格式。",
 				"copySuccess": "设置复制成功！",
 				"copyError": "设置复制失败，请重试或使用 Ctrl+C。"
@@ -734,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "翻译设定"
+			"title": "设置",
+			"preferences": "语言偏好",
+			"content": "翻译内容",
+			"video": "视频信息",
+			"search": "搜索语言或代码",
+			"empty": "没有匹配的语言",
+			"skipNote": "同一语言的所有地区版本都会跳过自动翻译。"
 		},
 		"subtitle": {
-			"title": "字幕翻译",
+			"title": "字幕",
 			"checkbox": {
 				"timedtext": "开启字幕翻译"
 			},
@@ -750,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "评论翻译"
+			"title": "评论"
 		},
 		"global": {
-			"title": "全局",
+			"title": "视频列表",
 			"checkbox": {
 				"videoListTitle": "翻译视频列表的标题"
 			}
 		},
 		"watch": {
-			"title": "视频播放页面",
+			"subscribe": "订阅",
+			"subscribers": "{count}位订阅者",
+			"views": "{count}次观看",
+			"more": "更多",
+			"less": "收起",
+			"summary": "视频摘要",
+			"title": "播放页",
 			"checkbox": {
 				"videoTitle": "翻译视频标题",
 				"videoDescription": "翻译视频描述",

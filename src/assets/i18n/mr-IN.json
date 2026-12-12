@@ -16,6 +16,8 @@
 		"currentPage": "हे पृष्ठ रीलोड करा",
 		"allYouTubePages": "सर्व YouTube पृष्ठे रीलोड करा"
 	},
+	"openWindow": "नवीन विंडोमध्ये उघडा",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "प्लेअर"
@@ -36,12 +38,21 @@
 			"title": "आकलन"
 		}
 	},
+	"preview": {
+		"title": "पूर्वावलोकन",
+		"expand": "विस्तृत करा",
+		"collapse": "संकुचित करा",
+		"click": "सेटिंग्ज बदलण्यासाठी बटणावर क्लिक करा",
+		"drag": "स्थान बदलण्यासाठी ड्रॅग करा"
+	},
 	"common": {
 		"getHelp": "मदत मिळवा"
 	},
 	"player": {
+		"playbackOptions": "प्लेबॅक पर्याय",
 		"lockQuality": {
-			"title": "गुणवत्ता लॉक करा",
+			"title": "व्हिडिओ गुणवत्ता",
+			"preferred": "पसंतीची गुणवत्ता",
 			"checkbox": {
 				"enable": "प्लेबॅक सुरू झाल्यावर आपोआप या गुणवत्तेकडे स्विच करा"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "वेग स्लायडर",
 			"title": "प्लेबॅक गती",
 			"checkbox": {
 				"save": "प्लेबॅक गती लक्षात ठेवा",
 				"saveByChannel": "प्रत्येक चॅनेलसाठी प्लेबॅक गती लक्षात ठेवा",
-				"keepMusicVideosAtNormalSpeed": "संगीत व्हिडिओ 1× वेगाने सुरू करा",
+				"keepMusicVideosAtNormalSpeed": "संगीत व्हिडिओ {speed} वेगाने सुरू करा",
 				"enable": "वेग बटणे/वेग स्लायडर दाखवा",
 				"collapse": "गती बटणे संकुचित करा",
 				"enableSlider": "वेग स्लायडर सक्षम करा"
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "कमाल आवाज",
 			"title": "व्हॉल्यूम बूस्टर",
 			"checkbox": {
-				"showControl": "स्पीड स्ट्रिपजवळ बूस्टर नियंत्रण दाखवा",
+				"showControl": "व्हॉल्यूम बूस्टर",
 				"enableByDefault": "बूस्टर डीफॉल्टने सक्षम करा",
 				"maxVolume": "कमाल आवाजावर इक्वलायझर निष्क्रिय करा (खरे 100%)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "विस्ताराची वैशिष्ट्ये",
 			"title": "फंक्शन बटणे",
 			"checkbox": {
-				"enableRotateButton": "व्हिडिओ फिरविण्याचे बटण सक्षम करा",
-				"enableMirrorButton": "व्हिडिओ मिरर बटण सक्षम करा",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "व्हिडिओ फिरवा",
+				"enableMirrorButton": "व्हिडिओ मिरर करा",
+				"enableScreenshotButton": "स्क्रीनशॉट",
 				"collapse": "फंक्शन बटणे संकुचित करा",
-				"inPageFullscreen": "पृष्ठामधील पूर्णस्क्रीन बटण दाखवा"
+				"inPageFullscreen": "पृष्ठात पूर्णस्क्रीन"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "बटणे लपवा",
+			"title": "अंगभूत बटणे",
 			"checkbox": {
-				"autoplay": "ऑटोप्ले बटण लपवा",
-				"subtitles": "उपशीर्षक बटण लपवा",
-				"settings": "सेटिंग्ज बटण लपवा",
-				"miniPlayer": "मिनी प्लेअर बटण लपवा",
-				"pip": "पिक्चर-इन-पिक्चर बटण लपवा",
-				"size": "थिएटर मोड बटण लपवा",
-				"remote": "टीव्हीवर कास्ट बटण लपवा",
-				"fullscreen": "फुलस्क्रीन बटण लपवा"
+				"autoplay": "ऑटोप्ले",
+				"subtitles": "सबटायटल",
+				"settings": "सेटिंग्ज",
+				"miniPlayer": "मिनी प्लेअर",
+				"pip": "पिक्चर इन पिक्चर",
+				"size": "थिएटर मोड",
+				"remote": "टीव्हीवर कास्ट",
+				"fullscreen": "पूर्ण स्क्रीन"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "डीफॉल्ट",
+				"hide": "नेहमी लपवा",
+				"show": "नेहमी दाखवा"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "स्क्रोल मिनी-प्लेयर",
+			"layoutTitle": "आकार आणि स्थान",
+			"title": "मिनी-प्लेयर",
 			"checkbox": {
-				"enable": "स्क्रोल करताना तरंगत्या मिनी-प्लेयरमध्ये प्लेबॅक सुरू ठेवा"
+				"enable": "स्क्रोल करताना मिनी प्लेअर दाखवा"
 			},
 			"select": {
 				"size": "आकार",
 				"position": "स्थान",
 				"offset": "स्क्रीन मार्जिन (px)",
 				"triggerOffset": "प्लेयरच्या पुढे स्क्रोल केल्यानंतर सक्रिय करा (px)"
-			},
-			"tips": {
-				"enable": "स्क्रोल करताना सध्याचा व्हिडिओ तरंगता ठेवा. तो कधीही प्लेयरमधून बंद करा."
 			}
 		},
 		"ui": {
-			"title": "UI",
+			"groupTitle": "UI",
+			"title": "व्हिडिओ प्रदर्शन",
+			"tabs": {
+				"progress": "प्रगती पट्टी",
+				"time": "व्हिडिओ वेळ",
+				"network": "नेटवर्क वेग",
+				"ending": "अंतिम स्क्रीन"
+			},
 			"checkbox": {
 				"hideCeElement": "व्हिडिओच्या शेवटी शिफारस केलेले व्हिडिओ/लेखक अर्धपारदर्शक करा",
 				"progressEnable": "व्हिडिओखाली प्रगती पट्टी दाखवा",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "रिअल-टाइम नेटवर्क गती",
-				"label": "रिअल-टाइम नेटवर्क गतीचे स्थान",
+				"label": "स्थान",
 				"option": {
 					"off": "बंद",
 					"controls": "फक्त कंट्रोल बारमध्ये",
-					"both": "व्हिडिओच्या उजव्या खालच्या कोपऱ्यात आणि कंट्रोल बारमध्ये"
+					"both": "कंट्रोल बार + खाली उजवीकडे"
 				},
 				"unit": {
 					"label": "गतीचे एकक",
 					"option": {
 						"mb": "निश्चित MB/s",
-						"auto": "स्वयंचलित KB/s | MB/s"
+						"auto": "स्वयंचलित KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "पृष्ठाचा डेटा वापर मोजा"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "इतर",
 			"checkbox": {
-				"nonStop": "व्हिडिओचे स्वयंचलित थांबवणे बंद करा (सूचना: \"व्हिडिओ थांबवला आहे, पाहणे सुरू ठेवायचे का?\")"
+				"nonStop": "व्हिडिओचे स्वयंचलित थांबवणे बंद करा"
+			},
+			"tips": {
+				"nonStop": "सूचना: \"व्हिडिओ थांबवला आहे, पाहणे सुरू ठेवायचे का?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "YouTube ची भाषा अनुसरा"
 				},
-				"neverTranslate": "या भाषा कधीही अनुवाद करू नका (बहु-निवडीसाठी Ctrl दाबा)"
+				"neverTranslate": "आपोआप भाषांतर करू नका"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "मुख्यपृष्ठ",
+			"title": "प्रति ओळ व्हिडिओ",
 			"checkbox": {
 				"videoPerRow": "प्रत्येक ओळीत व्हिडिओंची संख्या लॉक करा"
 			}
@@ -245,35 +267,81 @@
 			"title": "जाहिरात अवरोधक",
 			"checkbox": {
 				"enable": "प्रतिमा+मजकूर स्थानिक जाहिराती ब्लॉक करा",
-				"enableVideo": "व्हिडिओ जाहिराती ब्लॉक करा",
 				"enableMerch": "चॅनेल मर्चेंडाईज ब्लॉक करा"
 			},
 			"tips": {
-				"enable": "प्रायोगिक वैशिष्ट्य (अस्थिर). काही परिस्थितीत, प्लेअरमध्ये \"Skip\" क्लिक करणे आवश्यक राहील आणि YouTube द्वारे ओळखले जाऊ शकते.",
-				"videoDeprecated": "व्हिडिओ जाहिरात ब्लॉक करण्याचे वैशिष्ट्य आता उपलब्ध नाही. खालील एक्स्टेंशन वापरण्याची शिफारस केली जाते:",
-				"uBlockOrigin": "व्हिडिओ जाहिरातींसह सर्वसाधारण जाहिरात ब्लॉकिंग एक्स्टेंशन",
-				"sponsorBlock": "व्हिडिओमध्ये समाविष्ट केलेला प्रायोजित विपणन मजकूर ब्लॉक करते"
-			}
+				"enable": "प्रायोगिक सुविधा. काही जाहिराती अजूनही दिसू शकतात.",
+				"uBlockOrigin": "वेब जाहिराती फिल्टर करा",
+				"sponsorBlock": "निर्मात्याने जोडलेले प्रायोजित भाग वगळा"
+			},
+			"preview": {
+				"sponsored": "प्रायोजित",
+				"visit": "साइट पहा",
+				"shirt": "टी-शर्ट",
+				"mug": "मग",
+				"cap": "टोपी"
+			},
+			"extensions": "व्हिडिओ जाहिराती आणि प्रायोजक · बाह्य विस्तार"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "मुख्यपृष्ठावर Shorts ब्लॉक करा",
+				"enableIndex": "मुख्यपृष्ठ आणि शोध परिणामांमधील Shorts लपवा",
 				"enableWatch": "पाहण्याच्या पानावर Shorts ब्लॉक करा",
 				"enableMenu": "साइडबार/मेनूमध्ये Shorts ब्लॉक करा"
 			}
 		},
 		"comment": {
 			"title": "टिप्पणी",
+			"addAccount": "खाते जोडा",
+			"blockedHint": "प्रत्येक ओळीत {at} ने सुरू होणारे एक हँडल लिहा. लहान आणि मोठ्या अक्षरांत फरक केला जात नाही.",
 			"blockedUsers": "या वापरकर्त्यांच्या टिप्पण्या लपवा",
 			"checkbox": {
 				"showNickname": "टिप्पणी करणाऱ्याचे चॅनेल नाव दाखवा"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "रोलबॅक",
 			"checkbox": {
-				"playerUI": "जुना प्लेयर लेआउट पुनर्संचयित करा"
+				"description": "व्हिडिओचे जुने वर्णन परत आणा",
+				"compactList": "जुनी शिफारस सूची परत आणा (लहान थंबनेल)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Premium लोगो म्हणून दाखवा"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "लोगोचा देश कोड बदला"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -294,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "कीबोर्ड शॉर्टकट",
+			"title": "शॉर्टकट",
+			"tableTitle": "कीबोर्ड शॉर्टकट",
 			"checkbox": {
 				"enable": "कस्टम कीबोर्ड शॉर्टकट सक्षम करा"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "YouTube च्या मूळ शॉर्टकटशी ({native}) जुळते आणि सक्रिय असताना त्याला ओव्हरराइड करेल."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "शॉर्टकट चालू किंवा बंद करा",
 				"edit": "संपादित करा",
 				"editKey": "की बदलण्यासाठी क्लिक करा",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "YouTube वर परत जा, “मला समजले आहे आणि मला पुढे जायचे आहे” वर क्लिक करा, त्यानंतर आकलन पुन्हा उघडा.",
 				"watchPageRequired": "प्रथम YouTube व्हिडिओ पाहण्याचे पृष्ठ उघडा."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "दिनांक:",
 				"likeCount": "लाईक संख्या:",
 				"viewCount": "दृश्य संख्या:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "व्हिडिओ गुणवत्ता",
 				"audioFormats": "ऑडिओ स्वरूप",
 				"subtitles": "उपशीर्षके",
@@ -596,7 +754,10 @@
 				"complete": "सर्व भाषा लोड झाल्या आहेत",
 				"thumbnails": "थंबनेल",
 				"textVersions": "शीर्षके आणि वर्णने",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "समाविष्ट भाषा",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "वर्णन नाही",
 				"cooldown": "पुढे जाण्यापूर्वी {seconds} सेकंद थांबा",
 				"failed": "{language} तपासता आली नाही. हा संच थांबवला आहे; नंतर पुन्हा प्रयत्न करू शकता.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "अद्यतने",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "तुम्हाला सर्व सेटिंग्ज रीसेट करायच्या आहेत याची खात्री आहे का?",
 				"importSuccess": "सेटिंग्ज यशस्वीपणे आयात केल्या!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "सेटिंग्ज आयात करण्यात अयशस्वी, कृपया स्वरूप तपासा.",
 				"copySuccess": "सेटिंग्ज यशस्वीपणे कॉपी केल्या!",
 				"copyError": "सेटिंग्ज कॉपी करण्यात अयशस्वी, पुन्हा प्रयत्न करा किंवा Ctrl+C वापरा."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "भाषांतर सेटिंग्ज"
+			"title": "सेटिंग्ज",
+			"preferences": "भाषा प्राधान्ये",
+			"content": "मजकूर",
+			"video": "व्हिडिओ माहिती",
+			"search": "भाषा किंवा कोड शोधा",
+			"empty": "भाषा सापडली नाही",
+			"skipNote": "प्रत्येक भाषेच्या सर्व प्रादेशिक रूपांना लागू होते."
 		},
 		"subtitle": {
-			"title": "सबटायटल भाषांतर",
+			"title": "उपशीर्षके",
 			"checkbox": {
 				"timedtext": "सबटायटल भाषांतर सुरू करा"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "टिप्पणी भाषांतर"
+			"title": "टिप्पण्या"
 		},
 		"global": {
-			"title": "सर्वत्र",
+			"title": "व्हिडिओ सूची",
 			"checkbox": {
 				"videoListTitle": "व्हिडिओ सूचीतील शीर्षकांचे भाषांतर करा"
 			}
 		},
 		"watch": {
-			"title": "व्हिडिओ पाहण्याचे पृष्ठ",
+			"subscribe": "सदस्यत्व घ्या",
+			"subscribers": "{count} सदस्य",
+			"views": "{count} व्ह्यू",
+			"more": "अधिक",
+			"less": "कमी दाखवा",
+			"summary": "व्हिडिओचा सारांश",
+			"title": "व्हिडिओ पृष्ठ",
 			"checkbox": {
 				"videoTitle": "व्हिडिओ शीर्षकाचे भाषांतर करा",
 				"videoDescription": "व्हिडिओ वर्णनाचे भाषांतर करा",

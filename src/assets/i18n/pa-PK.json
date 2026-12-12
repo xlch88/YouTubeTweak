@@ -16,6 +16,8 @@
 		"currentPage": "ایہہ صفحہ دوبارہ لوڈ کرو",
 		"allYouTubePages": "سارے YouTube صفحے دوبارہ لوڈ کرو"
 	},
+	"openWindow": "ਨਵੀਂ ਵਿੰਡੋ ਵਿੱਚ ਖੋਲ੍ਹੋ",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "پلیئر"
@@ -36,12 +38,21 @@
 			"title": "بصیرت"
 		}
 	},
+	"preview": {
+		"title": "جھلک",
+		"expand": "کھولو",
+		"collapse": "سمیٹو",
+		"click": "سیٹنگاں بدلّن لئی بٹن تے کلک کرو",
+		"drag": "جگہ بدلّن لئی کھچو"
+	},
 	"common": {
 		"getHelp": "مدد حاصل کریں"
 	},
 	"player": {
+		"playbackOptions": "پلے بیک دے اختیار",
 		"lockQuality": {
-			"title": "کوالٹی لاک کرو",
+			"title": "ویڈیو دی کوالٹی",
+			"preferred": "پسندیدہ کوالٹی",
 			"checkbox": {
 				"enable": "ہر واری پلے بیک شروع ہون تے خود ایہہ کوالٹی لاگو کرو"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "رفتار سلائیڈر",
 			"title": "پلے بیک دی رفتار",
 			"checkbox": {
 				"save": "پلے بیک رفتار یاد رکھو",
 				"saveByChannel": "ہر چینل لئی الگ رفتار یاد رکھو",
-				"keepMusicVideosAtNormalSpeed": "میوزک ویڈیوز نوں 1× رفتار تے شروع کرو",
+				"keepMusicVideosAtNormalSpeed": "میوزک ویڈیوز نوں {speed} رفتار تے شروع کرو",
 				"enable": "رفتار بٹن/رفتار سلائیڈر دکھاؤ",
 				"collapse": "رفتار دے بٹن سمیٹو",
 				"enableSlider": "رفتار سلائیڈر چالو کرو"
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "ودھ توں ودھ والیوم",
 			"title": "والیوم بوسٹر",
 			"checkbox": {
-				"showControl": "رفتار پٹی دے نال بوسٹر کنٹرول وکھاؤ",
+				"showControl": "والیوم بوسٹر",
 				"enableByDefault": "بوسٹر نوں پہلے توں چالو کرو",
 				"maxVolume": "وَدھ توں وادھ آواز اُتے ایکو لائزر بند کرو (اصلی 100%)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "ایکسٹینشن دیاں خصوصیات",
 			"title": "فنکشن بٹن",
 			"checkbox": {
-				"enableRotateButton": "ویڈیو گھماؤن والا بٹن فعال کرو",
-				"enableMirrorButton": "ویڈیو دا عکس والا بٹن فعال کرو",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "ویڈیو گھماؤ",
+				"enableMirrorButton": "ویڈیو دا عکس",
+				"enableScreenshotButton": "سکرین شاٹ",
 				"collapse": "فنکشن بٹن سمیٹو",
-				"inPageFullscreen": "صفحے وچ پوری سکرین دا بٹن وکھاؤ"
+				"inPageFullscreen": "صفحے وچ پوری سکرین"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "بٹن لُکاؤ",
+			"title": "پہلاں توں موجود بٹن",
 			"checkbox": {
-				"autoplay": "آٹو پلے بٹن لُکاؤ",
-				"subtitles": "سب ٹائٹل بٹن لُکاؤ",
-				"settings": "سیٹنگ بٹن لُکاؤ",
-				"miniPlayer": "منی پلیئر بٹن لُکاؤ",
-				"pip": "تصویر اندر تصویر بٹن لُکاؤ",
-				"size": "تھیئٹر موڈ بٹن لُکاؤ",
-				"remote": "ٹی وی اُتے کاسٹ بٹن لُکاؤ",
-				"fullscreen": "فل سکرین بٹن لُکاؤ"
+				"autoplay": "آٹو پلے",
+				"subtitles": "سب ٹائٹل",
+				"settings": "سیٹنگاں",
+				"miniPlayer": "منی پلیئر",
+				"pip": "تصویر وچ تصویر",
+				"size": "تھیٹر موڈ",
+				"remote": "ٹی وی تے کاسٹ",
+				"fullscreen": "پوری سکرین"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "ڈیفالٹ",
+				"hide": "ہمیشہ لُکاؤ",
+				"show": "ہمیشہ وکھاؤ"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "سکرول منی پلیئر",
+			"layoutTitle": "سائز تے جگہ",
+			"title": "منی پلیئر",
 			"checkbox": {
-				"enable": "سکرول کردے ویلے تیرن والے منی پلیئر وچ چلدے رہن دیو"
+				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ"
 			},
 			"select": {
 				"size": "سائز",
 				"position": "جگہ",
 				"offset": "سکرین مارجن (px)",
 				"triggerOffset": "پلیئر توں اگے سکرول کرن بعد چالو کرو (px)"
-			},
-			"tips": {
-				"enable": "سکرول کردے ویلے موجودہ ویڈیو نوں تیرن دیو۔ پلیئر توں کسے وی ویلے بند کرو۔"
 			}
 		},
 		"ui": {
-			"title": "UI",
+			"groupTitle": "UI",
+			"title": "ویڈیو ڈسپلے",
+			"tabs": {
+				"progress": "پیش رفت",
+				"time": "ویڈیو دا ویلا",
+				"network": "نیٹ ورک دی رفتار",
+				"ending": "آخری سکرین"
+			},
 			"checkbox": {
 				"hideCeElement": "ویڈیو دے آخر وچ سفارش کردہ ویڈیو/مصنف نوں نیم شفاف کرو",
 				"progressEnable": "ویڈیو تھلے پیش رفت بار وکھاؤ",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "ریئل ٹائم نیٹ ورک سپیڈ",
-				"label": "ریئل ٹائم نیٹ ورک سپیڈ دی جگہ",
+				"label": "جگہ",
 				"option": {
 					"off": "بند",
 					"controls": "صرف کنٹرول بار وچ",
-					"both": "ویڈیو دے تھلے سجے پاسے تے کنٹرول بار وچ"
+					"both": "کنٹرول بار تے ویڈیو دے تھلے سجے پاسے"
 				},
 				"unit": {
 					"label": "سپیڈ دی اکائی",
 					"option": {
 						"mb": "مقررہ MB/s",
-						"auto": "خودکار KB/s | MB/s"
+						"auto": "خودکار KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "صفحے دی ڈیٹا ورتوں گنو"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "ہور",
 			"checkbox": {
-				"nonStop": "ویڈیو دا خودکار وقفہ بند کرو (پیغام: \"ویڈیو روک دی گئی ہے، دیکھنا جاری رکھنا ہے؟\")"
+				"nonStop": "ویڈیو دا خودکار وقفہ بند کرو"
+			},
+			"tips": {
+				"nonStop": "پیغام: \"ویڈیو روک دی گئی ہے، دیکھنا جاری رکھنا ہے؟\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "YouTube دی زبان دے نال رہو"
 				},
-				"neverTranslate": "اِن زبانوں کا کبھی ترجمہ نہ کریں (متعدد انتخاب کے لیے Ctrl دبائیں)"
+				"neverTranslate": "خودکار ترجمہ نہ کرو"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "ہوم پیج",
+			"title": "ہر قطار وچ ویڈیو",
 			"checkbox": {
 				"videoPerRow": "ہر قطار وچ ویڈیوز دی گنتی لاک کرو"
 			}
@@ -245,35 +267,81 @@
 			"title": "اشتہار بلاک",
 			"checkbox": {
 				"enable": "تصویر تے متن والے اشتہار روکੋ",
-				"enableVideo": "ویڈیو اشتہار روکੋ",
 				"enableMerch": "چینل مرچنڈائز روکੋ"
 			},
 			"tips": {
-				"enable": "تجربی فیچر (غیر مستحکم). کجھ حالتاں وچ پلیئر وچ \"Skip\" وی دبانا پو سکدا اے تے YouTube پکڑ وی سکدا اے۔",
-				"videoDeprecated": "ویڈیو اشتہار روکݨ والا فیچر ہُن دستیاب نہیں۔ ہیٹھ دتیاں ایکسٹینشناں استعمال کرن دی سفارش کیتی جاندی اے:",
-				"uBlockOrigin": "ویڈیو اشتہاراں سمیت عام اشتہار روکݨ والی ایکسٹینشن",
-				"sponsorBlock": "ویڈیو وچ شامل سپانسر شدہ مارکیٹنگ مواد نوں روکی اے"
-			}
+				"enable": "تجرباتی فیچر۔ کجھ اشتہار ہن وی نظر آ سکدے نیں۔",
+				"uBlockOrigin": "ویب اشتہار فلٹر کرو",
+				"sponsorBlock": "تخلیق کار دے شامل کیتے سپانسر حصے چھڈو"
+			},
+			"preview": {
+				"sponsored": "سپانسر شدہ",
+				"visit": "سائٹ ویکھو",
+				"shirt": "ٹی شرٹ",
+				"mug": "مگ",
+				"cap": "ٹوپی"
+			},
+			"extensions": "ویڈیو اشتہار تے سپانسر · بیرونی ایکسٹینشن"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "ہوم پیج اُتے Shorts روکੋ",
+				"enableIndex": "ہوم پیج تے تلاش دے نتیجیاں وچ Shorts لُکاؤ",
 				"enableWatch": "ویڈیو صفحے اُتے Shorts روکো",
 				"enableMenu": "سائڈبار/مینو وچ Shorts روکो"
 			}
 		},
 		"comment": {
 			"title": "تبصرہ",
+			"addAccount": "اکاؤنٹ شامل کرو",
+			"blockedHint": "ہر سطر وچ {at} نال شروع ہون والا اک ہینڈل لکھو۔ وڈے تے چھوٹے حروف دا فرق نہیں۔",
 			"blockedUsers": "ایہناں ورتن والیاں دے تبصرے لُکاؤ",
 			"checkbox": {
 				"showNickname": "تبصرہ کرن والے دا چینل ناں وکھاؤ"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "رول بیک",
 			"checkbox": {
-				"playerUI": "پرانا پلیئر لے آؤٹ بحال کرو"
+				"description": "ویڈیو دی پرانی تفصیل واپس لیاؤ",
+				"compactList": "پرانیاں سفارشاں دی فہرست واپس لیاؤ (چھوٹے تھمب نیل)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Premium لوگو دے روپ وچ دکھاؤ"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "لوگو دا ملک کوڈ بدلو"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -294,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "کی بورڈ شارٹ کٹس",
+			"title": "شارٹ کٹس",
+			"tableTitle": "کی بورڈ شارٹ کٹس",
 			"checkbox": {
 				"enable": "اپنے مرضی دے کی بورڈ شارٹ کٹس فعال کرو"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "YouTube دے اصل شارٹ کٹ ({native}) نال رلدی اے تے فعال ہون تے اوہدی تھاں لوے گی۔"
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "شارٹ کٹ چالو یا بند کرو",
 				"edit": "ترمیم",
 				"editKey": "کی بدلن لئی کلک کرو",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "YouTube اُتے واپس جاؤ، «میں سمجھ گیا آں تے اگے ودھنا چاہنا آں» اُتے کلک کرو، فیر بصیرت نوں دوبارہ کھولو۔",
 				"watchPageRequired": "پہلے YouTube ویڈیو دیکھنے کا صفحہ کھولیں۔"
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "تاریخ:",
 				"likeCount": "پسند گنتی:",
 				"viewCount": "ویکھن دی گنتی:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "ویڈیو کوالٹیاں",
 				"audioFormats": "آڈیو فارمیٹ",
 				"subtitles": "سب ٹائٹل",
@@ -596,7 +754,10 @@
 				"complete": "ساریاں زباناں لوڈ ہو گئیاں",
 				"thumbnails": "تھمب نیل",
 				"textVersions": "عنوان تے تفصیلاں",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "شامل زباناں",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "کوئی تفصیل نہیں",
 				"cooldown": "اگے ودھن توں پہلاں {seconds} سیکنڈ اُڈیکو",
 				"failed": "{language} چیک نہیں ہو سکی۔ ایہہ گروپ روک دتا گیا اے؛ بعد وچ دوبارہ کوشش کر سکدے او۔",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "اپ ڈیٹس",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "پکے او ساریاں سیٹنگز ری سیٹ کرنیاں؟",
 				"importSuccess": "سیٹنگز کامیابی نال امپورٹ ہوئیاں!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "سیٹنگز امپورٹ ناکام، مہربانی کر کے فارمیٹ چیک کرو۔",
 				"copySuccess": "سیٹنگز کامیابی نال کاپی ہوئیاں!",
 				"copyError": "سیٹنگز کاپی ناکام، دوبارہ کوشش کرو یا Ctrl+C استعمال کرو۔"
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "ترجمہ ترتیبات"
+			"title": "ترتیبات",
+			"preferences": "زبان دی پسند",
+			"content": "مواد",
+			"video": "ویڈیو دی معلومات",
+			"search": "زبان یا کوڈ لبھو",
+			"empty": "کوئی زبان نئیں لبھی",
+			"skipNote": "ایہہ ہر زبان دیاں ساریاں علاقائی قسماں تے لاگو اے۔"
 		},
 		"subtitle": {
-			"title": "سب ٹائٹل ترجمہ",
+			"title": "سب ٹائٹل",
 			"checkbox": {
 				"timedtext": "سب ٹائٹل ترجمہ چالو کرو"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "تبصرہ ترجمہ"
+			"title": "تبصرے"
 		},
 		"global": {
-			"title": "ہر تھاں",
+			"title": "ویڈیو دی فہرست",
 			"checkbox": {
 				"videoListTitle": "ویڈیو لسٹاں وچ عنوان ترجمہ کرو"
 			}
 		},
 		"watch": {
-			"title": "ویڈیو ویکھن والا صفحہ",
+			"subscribe": "سبسکرائب کرو",
+			"subscribers": "{count} سبسکرائبر",
+			"views": "{count} ویکھن وارے",
+			"more": "ہور",
+			"less": "گھٹ وکھاؤ",
+			"summary": "ویڈیو دا خلاصہ",
+			"title": "ویڈیو دا صفحہ",
 			"checkbox": {
 				"videoTitle": "ویڈیو دا عنوان ترجمہ کرو",
 				"videoDescription": "ویڈیو دی تفصیل ترجمہ کرو",

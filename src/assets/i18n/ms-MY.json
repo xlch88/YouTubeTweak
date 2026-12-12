@@ -16,6 +16,8 @@
 		"currentPage": "Muat semula halaman ini",
 		"allYouTubePages": "Muat semula semua halaman YouTube"
 	},
+	"openWindow": "Buka dalam tetingkap baharu",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "Pemain"
@@ -36,12 +38,21 @@
 			"title": "Wawasan"
 		}
 	},
+	"preview": {
+		"title": "Pratonton",
+		"expand": "Kembangkan",
+		"collapse": "Runtuhkan",
+		"click": "Klik butang untuk menukar tetapan",
+		"drag": "Seret untuk mengubah kedudukan"
+	},
 	"common": {
 		"getHelp": "Dapatkan bantuan"
 	},
 	"player": {
+		"playbackOptions": "Pilihan main balik",
 		"lockQuality": {
-			"title": "Kunci kualiti",
+			"title": "Kualiti video",
+			"preferred": "Kualiti pilihan",
 			"checkbox": {
 				"enable": "Tukar automatik ke kualiti ini apabila main bermula"
 			},
@@ -50,11 +61,12 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "Peluncur kelajuan",
 			"title": "Kelajuan main balik",
 			"checkbox": {
 				"save": "Ingat kelajuan main balik",
 				"saveByChannel": "Ingat kelajuan main balik mengikut saluran",
-				"keepMusicVideosAtNormalSpeed": "Mulakan video muzik pada kelajuan 1×",
+				"keepMusicVideosAtNormalSpeed": "Mulakan video muzik pada kelajuan {speed}",
 				"enable": "Tunjukkan butang/peluncur kelajuan",
 				"collapse": "Lipat butang kelajuan",
 				"enableSlider": "Dayakan peluncur kelajuan"
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "Kelantangan maksimum",
 			"title": "Penguat volum",
 			"checkbox": {
-				"showControl": "Tunjukkan kawalan penguat di sebelah jalur kelajuan",
+				"showControl": "Penguat volum",
 				"enableByDefault": "Dayakan penguat secara lalai",
 				"maxVolume": "Nyahaktif penyama pada volum maksimum (100% sebenar)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
+			"extension": "Ciri sambungan",
 			"title": "Butang Fungsi",
 			"checkbox": {
-				"enableRotateButton": "Aktifkan butang putar video",
-				"enableMirrorButton": "Aktifkan butang cermin video",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "Putar video",
+				"enableMirrorButton": "Cerminkan video",
+				"enableScreenshotButton": "Tangkapan skrin",
 				"collapse": "Lipat butang fungsi",
-				"inPageFullscreen": "Tunjukkan butang skrin penuh dalam halaman"
+				"inPageFullscreen": "Skrin penuh dalam halaman"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "Sembunyikan butang",
+			"title": "Butang terbina dalam",
 			"checkbox": {
-				"autoplay": "Sembunyikan butang main automatik",
-				"subtitles": "Sembunyikan butang sarikata",
-				"settings": "Sembunyikan butang tetapan",
-				"miniPlayer": "Sembunyikan butang pemain mini",
-				"pip": "Sembunyikan butang gambar dalam gambar",
-				"size": "Sembunyikan butang mod teater",
-				"remote": "Sembunyikan butang cast ke TV",
-				"fullscreen": "Sembunyikan butang skrin penuh"
+				"autoplay": "Automain",
+				"subtitles": "Sari kata",
+				"settings": "Tetapan",
+				"miniPlayer": "Pemain mini",
+				"pip": "Gambar dalam gambar",
+				"size": "Mod teater",
+				"remote": "Hantar ke TV",
+				"fullscreen": "Skrin penuh"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "Lalai",
+				"hide": "Sentiasa sembunyikan",
+				"show": "Sentiasa paparkan"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "Pemain mini semasa menatal",
+			"layoutTitle": "Saiz dan kedudukan",
+			"title": "Pemain mini",
 			"checkbox": {
-				"enable": "Kekalkan main balik dalam pemain mini terapung semasa menatal"
+				"enable": "Tunjukkan pemain mini semasa menatal"
 			},
 			"select": {
 				"size": "Saiz",
 				"position": "Kedudukan",
 				"offset": "Jidar skrin (px)",
 				"triggerOffset": "Aktifkan selepas menatal melepasi pemain (px)"
-			},
-			"tips": {
-				"enable": "Apungkan video semasa ketika anda menatal. Tutupnya daripada pemain pada bila-bila masa."
 			}
 		},
 		"ui": {
-			"title": "Antara muka",
+			"groupTitle": "Antara muka",
+			"title": "Paparan video",
+			"tabs": {
+				"progress": "Kemajuan",
+				"time": "Masa video",
+				"network": "Kelajuan rangkaian",
+				"ending": "Skrin akhir"
+			},
 			"checkbox": {
 				"hideCeElement": "Jadikan video/penulis cadangan di hujung video separa telus",
 				"progressEnable": "Tunjukkan bar kemajuan di bawah video",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "Kelajuan rangkaian masa nyata",
-				"label": "Kedudukan kelajuan rangkaian masa nyata",
+				"label": "Kedudukan",
 				"option": {
 					"off": "Mati",
 					"controls": "Bar kawalan sahaja",
-					"both": "Bahagian bawah kanan video dan bar kawalan"
+					"both": "Bar kawalan + kanan bawah"
 				},
 				"unit": {
 					"label": "Unit kelajuan",
 					"option": {
 						"mb": "MB/s tetap",
-						"auto": "KB/s | MB/s automatik"
+						"auto": "KB/s ↔ MB/s automatik"
 					}
 				},
 				"trackPageTraffic": "Kira penggunaan data halaman"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "Lain-lain",
 			"checkbox": {
-				"nonStop": "Lumpuhkan jeda video automatik (gesaan: \"Video dijeda. Teruskan menonton?\")"
+				"nonStop": "Lumpuhkan jeda video automatik"
+			},
+			"tips": {
+				"nonStop": "gesaan: \"Video dijeda. Teruskan menonton?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "Ikut bahasa YouTube"
 				},
-				"neverTranslate": "Jangan sekali-kali terjemah bahasa ini (tekan Ctrl untuk pilih berbilang)"
+				"neverTranslate": "Jangan terjemah secara automatik"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "Laman utama",
+			"title": "Video setiap baris",
 			"checkbox": {
 				"videoPerRow": "Kunci bilangan video per baris"
 			}
@@ -245,35 +267,81 @@
 			"title": "Blok Iklan",
 			"checkbox": {
 				"enable": "Blok iklan asli imej+teks",
-				"enableVideo": "Blok iklan video",
 				"enableMerch": "Blok barangan saluran"
 			},
 			"tips": {
-				"enable": "Ciri eksperimen (tidak stabil). Dalam beberapa kes anda masih perlu klik \"Skip\" pada pemain, dan mungkin dikesan oleh YouTube.",
-				"videoDeprecated": "Ciri sekatan iklan video tidak lagi tersedia. Kami mengesyorkan sambungan berikut:",
-				"uBlockOrigin": "Sambungan sekatan iklan umum yang turut menyekat iklan video",
-				"sponsorBlock": "Menyekat kandungan pemasaran tajaan yang disisipkan dalam video"
-			}
+				"enable": "Ciri percubaan. Sesetengah iklan mungkin masih muncul.",
+				"uBlockOrigin": "Menapis iklan web",
+				"sponsorBlock": "Melangkau segmen tajaan pencipta"
+			},
+			"preview": {
+				"sponsored": "Ditaja",
+				"visit": "Lawati laman",
+				"shirt": "Kemeja-T",
+				"mug": "Mug",
+				"cap": "Topi"
+			},
+			"extensions": "Iklan video dan tajaan · Sambungan pihak ketiga"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "Blok Shorts di halaman utama",
+				"enableIndex": "Sembunyikan Shorts di laman utama dan hasil carian",
 				"enableWatch": "Blok Shorts di halaman tontonan",
 				"enableMenu": "Blok Shorts di bar sisi/menu"
 			}
 		},
 		"comment": {
 			"title": "Komen",
+			"addAccount": "Tambah akaun",
+			"blockedHint": "Satu nama pengguna bermula dengan {at} setiap baris. Huruf besar dan kecil diabaikan.",
 			"blockedUsers": "Sembunyikan komen pengguna ini",
 			"checkbox": {
 				"showNickname": "Tunjukkan nama saluran pengulas"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "Gulung balik",
 			"checkbox": {
-				"playerUI": "Pulihkan susun atur pemain lama"
+				"description": "Pulihkan perihalan video lama",
+				"compactList": "Pulihkan senarai cadangan padat (lakaran kecil)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Samarkan sebagai logo Premium"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "Ubah kod negara logo"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -294,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "Pintasan papan kekunci",
+			"title": "Pintasan",
+			"tableTitle": "Pintasan papan kekunci",
 			"checkbox": {
 				"enable": "Aktifkan pintasan papan kekunci tersuai"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "Bertindih dengan pintasan asal YouTube ({native}) dan akan mengatasinya apabila aktif."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "Togol pintasan",
 				"edit": "Edit",
 				"editKey": "Klik untuk tukar kekunci",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "Kembali ke YouTube, klik “Saya faham dan ingin meneruskan”, kemudian buka semula Wawasan.",
 				"watchPageRequired": "Buka halaman tontonan video YouTube terlebih dahulu."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "Tarikh:",
 				"likeCount": "Bilangan suka:",
 				"viewCount": "Bilangan tontonan:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "Kualiti video",
 				"audioFormats": "Format audio",
 				"subtitles": "Sari kata",
@@ -596,7 +754,10 @@
 				"complete": "Semua bahasa telah dimuatkan",
 				"thumbnails": "Lakaran kecil",
 				"textVersions": "Tajuk dan penerangan",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "Bahasa yang disertakan",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "Tiada penerangan",
 				"cooldown": "Tunggu {seconds} saat sebelum meneruskan",
 				"failed": "Tidak dapat menyemak {language}. Kumpulan ini dihentikan; anda boleh mencuba lagi kemudian.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "Kemas kini",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "Adakah anda pasti mahu menetapkan semula semua tetapan?",
 				"importSuccess": "Tetapan berjaya diimport!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "Gagal mengimport tetapan, sila semak format.",
 				"copySuccess": "Tetapan berjaya disalin!",
 				"copyError": "Gagal menyalin tetapan, cuba lagi atau guna Ctrl+C."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "Tetapan terjemahan"
+			"title": "Tetapan",
+			"preferences": "Pilihan bahasa",
+			"content": "Kandungan",
+			"video": "Maklumat video",
+			"search": "Cari bahasa atau kod",
+			"empty": "Bahasa tidak dijumpai",
+			"skipNote": "Merangkumi semua variasi wilayah bagi setiap bahasa."
 		},
 		"subtitle": {
-			"title": "Terjemahan sari kata",
+			"title": "Sari kata",
 			"checkbox": {
 				"timedtext": "Hidupkan terjemahan sari kata"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "Terjemahan komen"
+			"title": "Komen"
 		},
 		"global": {
-			"title": "Global",
+			"title": "Senarai video",
 			"checkbox": {
 				"videoListTitle": "Terjemahkan tajuk dalam senarai video"
 			}
 		},
 		"watch": {
-			"title": "Halaman tontonan video",
+			"subscribe": "Langgan",
+			"subscribers": "{count} pelanggan",
+			"views": "{count} tontonan",
+			"more": "lagi",
+			"less": "Tunjukkan kurang",
+			"summary": "Ringkasan video",
+			"title": "Halaman video",
 			"checkbox": {
 				"videoTitle": "Terjemahkan tajuk video",
 				"videoDescription": "Terjemahkan perihalan video",

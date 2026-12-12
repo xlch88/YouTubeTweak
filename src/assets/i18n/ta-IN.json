@@ -16,6 +16,8 @@
 		"currentPage": "இந்தப் பக்கத்தை மீண்டும் ஏற்றவும்",
 		"allYouTubePages": "அனைத்து YouTube பக்கங்களையும் மீண்டும் ஏற்றவும்"
 	},
+	"openWindow": "புதிய சாளரத்தில் திற",
+	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
 	"tabs": {
 		"player": {
 			"title": "ப்ளேயர்"
@@ -24,7 +26,7 @@
 			"title": "கருத்து"
 		},
 		"translate": {
-			"title": "மொழி"
+			"title": "மொழிபெயர்ப்பு"
 		},
 		"other": {
 			"title": "மற்றவை"
@@ -36,12 +38,21 @@
 			"title": "உள்ளறிவு"
 		}
 	},
+	"preview": {
+		"title": "முன்னோட்டம்",
+		"expand": "விரிவாக்கு",
+		"collapse": "சுருக்கு",
+		"click": "அமைப்புகளை மாற்ற பொத்தானைக் கிளிக் செய்யவும்",
+		"drag": "இடத்தை மாற்ற இழுக்கவும்"
+	},
 	"common": {
 		"getHelp": "உதவி பெறுங்கள்"
 	},
 	"player": {
+		"playbackOptions": "இயக்க விருப்பங்கள்",
 		"lockQuality": {
-			"title": "தரத்தை பூட்டு",
+			"title": "வீடியோ தரம்",
+			"preferred": "விருப்பமான தரம்",
 			"checkbox": {
 				"enable": "பிளே ஆகும் போது தானாக இந்த தரத்துக்கு மாறவும்"
 			},
@@ -50,18 +61,19 @@
 			}
 		},
 		"playbackSpeed": {
+			"sliderTitle": "வேகச் சறுக்கி",
 			"title": "பிளேபேக் வேகம்",
 			"checkbox": {
 				"save": "பிளேபேக் வேகத்தை நினைவில் வை",
 				"saveByChannel": "ஒவ்வொரு சேனலுக்கும் பிளேபேக் வேகத்தை நினைவில் வை",
-				"keepMusicVideosAtNormalSpeed": "இசை வீடியோக்களை 1× வேகத்தில் தொடங்கு",
+				"keepMusicVideosAtNormalSpeed": "இசை வீடியோக்களை {speed} வேகத்தில் தொடங்கு",
 				"enable": "வேக பொத்தான்கள்/வேக ஸ்லைடரை காட்டு",
 				"collapse": "வேக பொத்தான்களைச் சுருக்கு",
 				"enableSlider": "வேக ஸ்லைடரை இயக்கு"
 			},
 			"tips": {
 				"save": "பிளேபேக் நடத்தை",
-				"controls": "வேகக் கட்டுப்பாடுகள்",
+				"controls": "வேகக் கட்டுப்பாடு",
 				"enabledButtons": "இயக்கப்பட்ட பொத்தான்கள்:",
 				"slider": "இயக்கப்பட்ட பிறகு வேகத்தை தொடர்ச்சியாக மாற்ற இடது அல்லது வலது பக்கம் இழுக்கவும்; மவுஸ் வீல் தேர்ந்தெடுத்த படிநிலையைப் பயன்படுத்தும்."
 			},
@@ -73,9 +85,10 @@
 			}
 		},
 		"volumeBooster": {
+			"maxVolumeTitle": "அதிகபட்ச ஒலி அளவு",
 			"title": "ஒலி பெருக்கி",
 			"checkbox": {
-				"showControl": "வேகப் பட்டையின் அருகில் பெருக்கி கட்டுப்பாட்டைக் காட்டு",
+				"showControl": "ஒலி பெருக்கி",
 				"enableByDefault": "பெருக்கியை இயல்பாக இயக்கு",
 				"maxVolume": "அதிகபட்ச ஒலியில் ஈக்வலைசரை முடக்கு (உண்மையான 100%)"
 			},
@@ -104,13 +117,14 @@
 			}
 		},
 		"functionButtons": {
-			"title": "செயல்பாட்டு பொத்தான்கள்",
+			"extension": "நீட்டிப்பு அம்சங்கள்",
+			"title": "பொத்தான்கள்",
 			"checkbox": {
-				"enableRotateButton": "வீடியோ சுழற்சி பொத்தானை இயக்கு",
-				"enableMirrorButton": "வீடியோ கண்ணாடி பொத்தானை இயக்கு",
-				"enableScreenshotButton": "Enable video screenshot button",
+				"enableRotateButton": "வீடியோ சுழற்சி",
+				"enableMirrorButton": "கண்ணாடிப் பிரதிபலிப்பு",
+				"enableScreenshotButton": "திரைப்பிடிப்பு",
 				"collapse": "செயல்பாட்டு பொத்தான்களைச் சுருக்கு",
-				"inPageFullscreen": "பக்கத்திற்குள் முழுத்திரை பொத்தானைக் காட்டு"
+				"inPageFullscreen": "பக்கத்திற்குள் முழுத்திரை"
 			}
 		},
 		"buttonCollapse": {
@@ -121,21 +135,21 @@
 			}
 		},
 		"hidePlayerButtons": {
-			"title": "பொத்தான்களை மறை",
+			"title": "உள்ளமைந்த பொத்தான்கள்",
 			"checkbox": {
-				"autoplay": "ஆட்டோப்ளே பொத்தானை மறை",
-				"subtitles": "உபதலை பொத்தானை மறை",
-				"settings": "அமைப்புகள் பொத்தானை மறை",
-				"miniPlayer": "மினி ப்ளேயர் பொத்தானை மறை",
-				"pip": "படத்தில் படம் பொத்தானை மறை",
-				"size": "தியேட்டர் முறை பொத்தானை மறை",
-				"remote": "டிவிக்கு காஸ்ட் பொத்தானை மறை",
-				"fullscreen": "முழுத்திரை பொத்தானை மறை"
+				"autoplay": "தானியக்கம்",
+				"subtitles": "வசனங்கள்",
+				"settings": "அமைப்புகள்",
+				"miniPlayer": "மினி பிளேயர்",
+				"pip": "படத்தில் படம்",
+				"size": "திரையரங்க பயன்முறை",
+				"remote": "டிவிக்கு அனுப்பு",
+				"fullscreen": "முழுத்திரை"
 			},
 			"option": {
-				"auto": "Auto",
-				"hide": "Hide",
-				"show": "Force enable"
+				"auto": "இயல்புநிலை",
+				"hide": "எப்போதும் மறை",
+				"show": "எப்போதும் காட்டு"
 			}
 		},
 		"videoZoom": {
@@ -148,22 +162,27 @@
 			}
 		},
 		"miniPlayer": {
-			"title": "ஸ்க்ரோல் மினி பிளேயர்",
+			"layoutTitle": "அளவும் இடமும்",
+			"title": "மினி பிளேயர்",
 			"checkbox": {
-				"enable": "ஸ்க்ரோல் செய்யும் போது மிதக்கும் மினி பிளேயரில் தொடர்ந்து இயக்கவும்"
+				"enable": "ஸ்க்ரோல் செய்யும்போது மினி பிளேயரைக் காட்டு"
 			},
 			"select": {
 				"size": "அளவு",
 				"position": "நிலை",
 				"offset": "திரை ஓரம் (px)",
 				"triggerOffset": "பிளேயரைத் தாண்டி ஸ்க்ரோல் செய்த பிறகு இயக்கு (px)"
-			},
-			"tips": {
-				"enable": "ஸ்க்ரோல் செய்யும் போது தற்போதைய வீடியோவை மிதக்க விடு. எந்த நேரமும் பிளேயரில் இருந்து மூடலாம்."
 			}
 		},
 		"ui": {
-			"title": "இணைமுகம்",
+			"groupTitle": "இணைமுகம்",
+			"title": "வீடியோ காட்சி",
+			"tabs": {
+				"progress": "முன்னேற்றம்",
+				"time": "வீடியோ நேரம்",
+				"network": "இணைய வேகம்",
+				"ending": "இறுதித் திரை"
+			},
 			"checkbox": {
 				"hideCeElement": "வீடியோக்களின் இறுதியில் பரிந்துரைக்கப்பட்ட வீடியோ/ஆசிரியரை அரைத்தெளிவாக்கு",
 				"progressEnable": "வீடியோவின் கீழ் முன்னேற்ற பட்டையை காட்டு",
@@ -187,17 +206,17 @@
 			},
 			"networkSpeed": {
 				"title": "நிகழ்நேர நெட்வொர்க் வேகம்",
-				"label": "நிகழ்நேர நெட்வொர்க் வேகத்தின் இடம்",
+				"label": "இடம்",
 				"option": {
 					"off": "முடக்கு",
 					"controls": "கட்டுப்பாட்டுப் பட்டியில் மட்டும்",
-					"both": "வீடியோவின் கீழ் வலது மூலையிலும் கட்டுப்பாட்டுப் பட்டியிலும்"
+					"both": "கட்டுப்பாட்டுப் பட்டி + கீழ் வலது மூலை"
 				},
 				"unit": {
 					"label": "வேக அலகு",
 					"option": {
 						"mb": "நிலையான MB/s",
-						"auto": "தானியங்கு KB/s | MB/s"
+						"auto": "தானியங்கு KB/s ↔ MB/s"
 					}
 				},
 				"trackPageTraffic": "பக்கத்தின் தரவுப் பயன்பாட்டைக் கணக்கிடு"
@@ -206,7 +225,10 @@
 		"other": {
 			"title": "மற்றவை",
 			"checkbox": {
-				"nonStop": "வீடியோ தானாக இடைநிறுத்தப்படுவதை முடக்கு (குறிப்பு: \"வீடியோ இடைநிறுத்தப்பட்டது, தொடர்ந்து பார்க்கவா?\")"
+				"nonStop": "வீடியோ தானாக இடைநிறுத்தப்படுவதை முடக்கு"
+			},
+			"tips": {
+				"nonStop": "குறிப்பு: \"வீடியோ இடைநிறுத்தப்பட்டது, தொடர்ந்து பார்க்கவா?\""
 			}
 		}
 	},
@@ -230,13 +252,13 @@
 				"option": {
 					"auto": "YouTube மொழியைப் பின்பற்று"
 				},
-				"neverTranslate": "இந்த மொழிகளை ஒருபோதும் மொழிபெயர்க்க வேண்டாம் (பல தேர்வுக்கு Ctrl அழுத்தவும்)"
+				"neverTranslate": "தானாக மொழிபெயர்க்க வேண்டாம்"
 			}
 		}
 	},
 	"other": {
 		"index": {
-			"title": "முகப்பு",
+			"title": "வரிசைக்கு வீடியோக்கள்",
 			"checkbox": {
 				"videoPerRow": "ஒரு வரிசையில் உள்ள வீடியோக்களின் எண்ணிக்கையை பூட்டு"
 			}
@@ -245,35 +267,81 @@
 			"title": "விளம்பரத் தடுப்பு",
 			"checkbox": {
 				"enable": "பட+உரை இயல்புநிலை விளம்பரங்களைத் தடுக்கு",
-				"enableVideo": "வீடியோ விளம்பரங்களைத் தடுக்கு",
 				"enableMerch": "சேனல் பொருட்களைத் தடுக்கு"
 			},
 			"tips": {
-				"enable": "சோதனை அம்சம் (நிலையற்றது). சில சமயங்களில் பிளேயரில் \"Skip\" ஐ இன்னும் கிளிக் செய்ய வேண்டியிருக்கும் மற்றும் YouTube கண்டறியக்கூடும்.",
-				"videoDeprecated": "வீடியோ விளம்பரத் தடுப்பு அம்சம் இனி கிடைக்காது. பின்வரும் நீட்டிப்புகளைப் பயன்படுத்த பரிந்துரைக்கிறோம்:",
-				"uBlockOrigin": "வீடியோ விளம்பரங்கள் உட்பட பொதுவான விளம்பரங்களைத் தடுக்கும் நீட்டிப்பு",
-				"sponsorBlock": "வீடியோக்களில் இடம்பெறும் விளம்பரச் சந்தைப்படுத்தல் உள்ளடக்கத்தைத் தடுக்கும்"
-			}
+				"enable": "சோதனை அம்சம். சில விளம்பரங்கள் இன்னும் தோன்றலாம்.",
+				"uBlockOrigin": "இணைய விளம்பரங்களை வடிகட்டும்",
+				"sponsorBlock": "படைப்பாளர் சேர்த்த விளம்பரப் பகுதிகளைத் தவிர்க்கும்"
+			},
+			"preview": {
+				"sponsored": "விளம்பரம்",
+				"visit": "தளம் செல்க",
+				"shirt": "டி-ஷர்ட்",
+				"mug": "கோப்பை",
+				"cap": "தொப்பி"
+			},
+			"extensions": "வீடியோ விளம்பரங்கள் மற்றும் ஆதரவு · வெளி நீட்டிப்புகள்"
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
 			"checkbox": {
-				"enableIndex": "முகப்பில் Shorts ஐத் தடுக்கு",
+				"enableIndex": "முகப்பிலும் தேடல் முடிவுகளிலும் Shortsஐ மறை",
 				"enableWatch": "காணும் பக்கத்தில் Shorts ஐத் தடுக்கு",
 				"enableMenu": "பக்கப்பட்டி/மெனுவில் Shorts ஐத் தடுக்கு"
 			}
 		},
 		"comment": {
 			"title": "கருத்து",
+			"addAccount": "கணக்கைச் சேர்",
+			"blockedHint": "ஒவ்வொரு வரியிலும் {at} இல் தொடங்கும் ஒரு பெயரை உள்ளிடவும். பெரிய, சிறிய எழுத்துகளுக்கு வேறுபாடு இல்லை.",
 			"blockedUsers": "இந்தப் பயனர்களின் கருத்துகளை மறை",
 			"checkbox": {
 				"showNickname": "கருத்துரைப்பவரின் சேனல் பெயரை காட்டு"
 			}
 		},
+		"experiments": {
+			"name": "__NEED_TRANSLATE__: 开关名称",
+			"original": "__NEED_TRANSLATE__: 原始值",
+			"override": "__NEED_TRANSLATE__: 覆盖",
+			"updated": "__NEED_TRANSLATE__: 匿名配置更新于 {time}",
+			"changed": "__NEED_TRANSLATE__: 已修改",
+			"pending": "__NEED_TRANSLATE__: 未应用",
+			"copy": "__NEED_TRANSLATE__: 复制开关名称",
+			"copied": "__NEED_TRANSLATE__: 已复制",
+			"copyFailed": "__NEED_TRANSLATE__: 复制失败",
+			"previous": "__NEED_TRANSLATE__: 上一页",
+			"next": "__NEED_TRANSLATE__: 下一页",
+			"suspected": "__NEED_TRANSLATE__: 疑似灰度测试",
+			"anonymousOnly": "__NEED_TRANSLATE__: 匿名访客独有",
+			"differences": "__NEED_TRANSLATE__: 所有差异",
+			"everything": "__NEED_TRANSLATE__: 全部开关",
+			"refresh": "__NEED_TRANSLATE__: 刷新对比",
+			"compareError": "__NEED_TRANSLATE__: 匿名对比失败，请重试或查看全部开关。",
+			"compared": "__NEED_TRANSLATE__: 匿名配置更新于 {time}，缓存 30 分钟。登录状态、会员权益等也可能造成差异。",
+			"empty": "__NEED_TRANSLATE__: 没有符合条件的开关",
+			"guest": "__NEED_TRANSLATE__: 匿名",
+			"unavailable": "__NEED_TRANSLATE__: 当前页未提供",
+			"title": "__NEED_TRANSLATE__: 灰度测试开关",
+			"hint": "__NEED_TRANSLATE__: 仅列出当前页面提供的布尔开关。修改保存在当前站点，应用后刷新当前标签页，其他页面下次加载时生效。部分实验仍由服务器控制。",
+			"error": "__NEED_TRANSLATE__: 请在 YouTube 页面打开此面板。如果扩展刚更新，请先刷新页面。",
+			"retry": "__NEED_TRANSLATE__: 重试",
+			"search": "__NEED_TRANSLATE__: 搜索开关名称",
+			"all": "__NEED_TRANSLATE__: 全部来源",
+			"web": "__NEED_TRANSLATE__: 网页",
+			"player": "__NEED_TRANSLATE__: 播放器",
+			"client": "__NEED_TRANSLATE__: 播放器客户端",
+			"modified": "__NEED_TRANSLATE__: 只看已修改",
+			"reset": "__NEED_TRANSLATE__: 全部恢复默认",
+			"apply": "__NEED_TRANSLATE__: 应用并刷新",
+			"missing": "__NEED_TRANSLATE__: 有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"default": "__NEED_TRANSLATE__: 默认"
+		},
 		"rollback": {
 			"title": "மீளமைப்பு",
 			"checkbox": {
-				"playerUI": "பழைய பிளேயர் அமைப்பை மீட்டமை"
+				"description": "பழைய வீடியோ விளக்கத்தை மீட்டமை",
+				"compactList": "பழைய பரிந்துரைப் பட்டியலை மீட்டமை (சிறிய படங்கள்)"
 			}
 		},
 		"appearance": {
@@ -281,9 +349,13 @@
 			"checkbox": {
 				"premiumLogo": "Premium லோகோவாகக் காட்டவும்"
 			},
+			"hint": "__NEED_TRANSLATE__: 仅改变 Logo 外观，不会开通会员或更改所在地区。地区标识留空时使用 YouTube 默认值。",
 			"logoCountryCode": "லோகோ நாட்டுக் குறியீட்டை மாற்றவும்"
 		},
 		"customCss": {
+			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
+			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
+			"discard": "__NEED_TRANSLATE__: 放弃草稿",
 			"title": "Custom CSS",
 			"checkbox": {
 				"enable": "Inject custom CSS on YouTube"
@@ -294,7 +366,8 @@
 			}
 		},
 		"shortcuts": {
-			"title": "விசைப்பலகை குறுக்குவழிகள்",
+			"title": "குறுக்கு விசைகள்",
+			"tableTitle": "விசைப்பலகை குறுக்குவழிகள்",
 			"checkbox": {
 				"enable": "தனிப்பயன் விசைப்பலகை குறுக்குவழிகளை இயக்கு"
 			},
@@ -334,6 +407,8 @@
 				"nativeOverlap": "YouTube இயல்புநிலை குறுக்குவழியுடன் ({native}) பொருந்துகிறது; இயங்கும்போது அதை மாற்றிச் செயல்படும்."
 			},
 			"list": {
+				"enabled": "__NEED_TRANSLATE__: 启用",
+				"manage": "__NEED_TRANSLATE__: 操作",
 				"toggle": "குறுக்குவழியை இயக்கு அல்லது முடக்கு",
 				"edit": "திருத்து",
 				"editKey": "விசையை மாற்ற கிளிக் செய்யவும்",
@@ -462,7 +537,88 @@
 				"ageGateDescription": "YouTube-க்குத் திரும்பி, “நான் புரிந்துகொண்டேன், தொடர விரும்புகிறேன்” என்பதைக் கிளிக் செய்து, பின்னர் உள்ளறிவை மீண்டும் திறக்கவும்.",
 				"watchPageRequired": "முதலில் YouTube வீடியோ பார்க்கும் பக்கத்தைத் திறக்கவும்."
 			},
+			"raw": {
+				"page": "__NEED_TRANSLATE__: 当前页面",
+				"anonymous": "__NEED_TRANSLATE__: 匿名访问",
+				"find": "__NEED_TRANSLATE__: 查找 JSON",
+				"previous": "__NEED_TRANSLATE__: 上一个",
+				"next": "__NEED_TRANSLATE__: 下一个",
+				"close": "__NEED_TRANSLATE__: 关闭查找",
+				"copy": "__NEED_TRANSLATE__: 复制 JSON",
+				"download": "__NEED_TRANSLATE__: 下载 JSON",
+				"privacy": "__NEED_TRANSLATE__: 数据可能包含个人信息和临时链接，分享前请检查。",
+				"loading": "__NEED_TRANSLATE__: 正在读取…",
+				"source": "__NEED_TRANSLATE__: 数据来源"
+			},
+			"formatFields": {
+				"languageCode": "__NEED_TRANSLATE__: 语言代码",
+				"vssId": "__NEED_TRANSLATE__: 字幕轨道 ID",
+				"trackName": "__NEED_TRANSLATE__: 字幕轨道名称",
+				"kind": "__NEED_TRANSLATE__: 字幕类型",
+				"isTranslatable": "__NEED_TRANSLATE__: 允许翻译",
+				"isDefault": "__NEED_TRANSLATE__: 默认字幕",
+				"isForced": "__NEED_TRANSLATE__: 强制字幕",
+				"audioIsDefault": "__NEED_TRANSLATE__: 默认音轨",
+				"audioTrackId": "__NEED_TRANSLATE__: 音轨 ID",
+				"captionTrackIndices": "__NEED_TRANSLATE__: 关联字幕及索引",
+				"defaultCaptionTrackIndex": "__NEED_TRANSLATE__: 默认字幕索引",
+				"captionsInitialState": "__NEED_TRANSLATE__: 字幕初始状态",
+				"hasDefaultTrack": "__NEED_TRANSLATE__: 有默认字幕",
+				"itag": "__NEED_TRANSLATE__: 格式编号",
+				"mimeType": "__NEED_TRANSLATE__: 媒体类型与编码",
+				"bitrate": "__NEED_TRANSLATE__: 码率",
+				"averageBitrate": "__NEED_TRANSLATE__: 平均码率",
+				"contentLength": "__NEED_TRANSLATE__: 文件大小",
+				"approxDurationMs": "__NEED_TRANSLATE__: 估计时长",
+				"audioSampleRate": "__NEED_TRANSLATE__: 音频采样率",
+				"loudnessDb": "__NEED_TRANSLATE__: 响度",
+				"trackAbsoluteLoudnessLkfs": "__NEED_TRANSLATE__: 音轨绝对响度",
+				"quality": "__NEED_TRANSLATE__: 质量等级",
+				"projectionType": "__NEED_TRANSLATE__: 投影方式",
+				"audioQuality": "__NEED_TRANSLATE__: 音质等级",
+				"audioChannels": "__NEED_TRANSLATE__: 声道数",
+				"isDrc": "__NEED_TRANSLATE__: 动态范围压缩",
+				"highReplication": "__NEED_TRANSLATE__: 高复制标记",
+				"primaries": "__NEED_TRANSLATE__: 色彩原色",
+				"transferCharacteristics": "__NEED_TRANSLATE__: 传递特性",
+				"matrixCoefficients": "__NEED_TRANSLATE__: 矩阵系数",
+				"initRange": "__NEED_TRANSLATE__: 初始化段字节范围",
+				"indexRange": "__NEED_TRANSLATE__: 索引段字节范围",
+				"audioTrack": "__NEED_TRANSLATE__: 音轨 ID",
+				"lastModified": "__NEED_TRANSLATE__: 最后修改时间"
+			},
+			"dashboard": {
+				"audioQuality": "__NEED_TRANSLATE__: 音质",
+				"basic": "__NEED_TRANSLATE__: 基本信息",
+				"features": "__NEED_TRANSLATE__: 功能与限制",
+				"unavailable": "__NEED_TRANSLATE__: 暂时无法读取视频信息，请刷新视频页面后重试。",
+				"copy": "__NEED_TRANSLATE__: 点击复制",
+				"copied": "__NEED_TRANSLATE__: 已复制",
+				"failed": "__NEED_TRANSLATE__: 复制失败",
+				"resolution": "__NEED_TRANSLATE__: 分辨率",
+				"codec": "__NEED_TRANSLATE__: 编码",
+				"rate": "__NEED_TRANSLATE__: 码率",
+				"size": "__NEED_TRANSLATE__: 大小",
+				"sample": "__NEED_TRANSLATE__: 采样率",
+				"channels": "__NEED_TRANSLATE__: 声道",
+				"quality": "__NEED_TRANSLATE__: 画质",
+				"language": "__NEED_TRANSLATE__: 语言",
+				"code": "__NEED_TRANSLATE__: 代码",
+				"formats": "__NEED_TRANSLATE__: 格式数",
+				"search": "__NEED_TRANSLATE__: 搜索国家、地区或代码",
+				"empty": "__NEED_TRANSLATE__: 暂无数据",
+				"targets": "__NEED_TRANSLATE__: 可翻译成的语言",
+				"searchLanguage": "__NEED_TRANSLATE__: 搜索语言或代码"
+			},
 			"metadata": {
+				"resolution": "__NEED_TRANSLATE__: 最高分辨率",
+				"audioRate": "__NEED_TRANSLATE__: 最高音频码率",
+				"audioCodecs": "__NEED_TRANSLATE__: 音频编码",
+				"sampleRate": "__NEED_TRANSLATE__: 采样率",
+				"uploadDate": "__NEED_TRANSLATE__: 上传时间",
+				"publishDate": "__NEED_TRANSLATE__: 发布时间",
+				"description": "__NEED_TRANSLATE__: 视频简介",
+				"videoId": "__NEED_TRANSLATE__: 视频 ID",
 				"date": "தேதி:",
 				"likeCount": "விருப்பங்கள்:",
 				"viewCount": "காட்சிகள்:",
@@ -561,6 +717,8 @@
 				}
 			},
 			"lists": {
+				"rawData": "__NEED_TRANSLATE__: 原始数据",
+				"overview": "__NEED_TRANSLATE__: 概览",
 				"videoFormats": "வீடியோ தரங்கள்",
 				"audioFormats": "ஆடியோ வடிவங்கள்",
 				"subtitles": "வசன வரிகள்",
@@ -596,7 +754,10 @@
 				"complete": "அனைத்து மொழிகளும் ஏற்றப்பட்டன",
 				"thumbnails": "சிறுபடங்கள்",
 				"textVersions": "தலைப்புகள் மற்றும் விளக்கங்கள்",
+				"detection": "__NEED_TRANSLATE__: 根据标题和描述推测语言，无法确定时显示版本编号。",
 				"languages": "சேர்க்கப்பட்ட மொழிகள்",
+				"sameThumbnail": "__NEED_TRANSLATE__: 共用封面",
+				"sameText": "__NEED_TRANSLATE__: 共用标题与描述",
 				"noDescription": "விளக்கம் இல்லை",
 				"cooldown": "தொடரும் முன் {seconds} வினாடிகள் காத்திருக்கவும்",
 				"failed": "{language} மொழியைச் சரிபார்க்க முடியவில்லை. இந்தத் தொகுதி நிறுத்தப்பட்டது; பின்னர் மீண்டும் முயற்சிக்கலாம்.",
@@ -606,6 +767,14 @@
 		}
 	},
 	"general": {
+		"preferences": "__NEED_TRANSLATE__: 偏好设置",
+		"interfaceLanguage": "__NEED_TRANSLATE__: 界面语言",
+		"check": "__NEED_TRANSLATE__: 检查更新",
+		"current": "__NEED_TRANSLATE__: 当前版本",
+		"manage": "__NEED_TRANSLATE__: 配置管理",
+		"choose": "__NEED_TRANSLATE__: 选择 JSON 文件",
+		"download": "__NEED_TRANSLATE__: 下载 JSON",
+		"changes": "__NEED_TRANSLATE__: 将更改 {count} 项设置",
 		"update": {
 			"title": "புதுப்பிப்புகள்",
 			"checkbox": {
@@ -658,6 +827,7 @@
 			"alert": {
 				"resetConfig": "அனைத்து அமைப்புகளையும் மீட்டமைக்க உறுதியாக உள்ளீர்களா?",
 				"importSuccess": "அமைப்புகள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன!",
+				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
 				"importError": "அமைப்புகளை இறக்குமதி செய்வதில் தோல்வி, வடிவத்தைச் சரிபார்க்கவும்.",
 				"copySuccess": "அமைப்புகள் நகலெடுக்கப்பட்டன!",
 				"copyError": "அமைப்புகளை நகலெடுக்க முடியவில்லை, மீண்டும் முயற்சிக்கவும் அல்லது Ctrl+C பயன்படுத்து."
@@ -708,10 +878,16 @@
 	},
 	"translate": {
 		"common": {
-			"title": "மொழிபெயர்ப்பு அமைப்புகள்"
+			"title": "அமைப்புகள்",
+			"preferences": "மொழி விருப்பங்கள்",
+			"content": "உள்ளடக்கம்",
+			"video": "வீடியோ தகவல்",
+			"search": "மொழி அல்லது குறியீட்டைத் தேடு",
+			"empty": "மொழி கிடைக்கவில்லை",
+			"skipNote": "ஒவ்வொரு மொழியின் எல்லா வட்டார வகைகளுக்கும் பொருந்தும்."
 		},
 		"subtitle": {
-			"title": "துணை உரை மொழிபெயர்ப்பு",
+			"title": "வசன வரிகள்",
 			"checkbox": {
 				"timedtext": "துணை உரை மொழிபெயர்ப்பை இயக்கு"
 			},
@@ -724,16 +900,22 @@
 			}
 		},
 		"comment": {
-			"title": "கருத்து மொழிபெயர்ப்பு"
+			"title": "கருத்துகள்"
 		},
 		"global": {
-			"title": "உலகளாவிய",
+			"title": "வீடியோ பட்டியல்",
 			"checkbox": {
 				"videoListTitle": "வீடியோ பட்டியல்களில் உள்ள தலைப்புகளை மொழிபெயர்"
 			}
 		},
 		"watch": {
-			"title": "வீடியோ பார்க்கும் பக்கம்",
+			"subscribe": "சந்தா சேர்",
+			"subscribers": "{count} சந்தாதாரர்கள்",
+			"views": "{count} பார்வைகள்",
+			"more": "மேலும்",
+			"less": "குறைவாகக் காட்டு",
+			"summary": "வீடியோ சுருக்கம்",
+			"title": "வீடியோ பக்கம்",
 			"checkbox": {
 				"videoTitle": "வீடியோ தலைப்பை மொழிபெயர்",
 				"videoDescription": "வீடியோ விளக்கத்தை மொழிபெயர்",
