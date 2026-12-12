@@ -17,7 +17,7 @@
 		"allYouTubePages": "すべての YouTube ページを再読み込み"
 	},
 	"openWindow": "新しいウィンドウで開く",
-	"openWindowFailed": "__NEED_TRANSLATE__: 无法打开设置窗口，请重试。",
+	"openWindowFailed": "設定ウィンドウを開けませんでした。もう一度お試しください。",
 	"tabs": {
 		"player": {
 			"title": "プレイヤー"
@@ -350,9 +350,9 @@
 			"logoCountryCode": "ロゴの地域表示"
 		},
 		"customCss": {
-			"conflict": "__NEED_TRANSLATE__: 已保存的 CSS 有变化，自动保存已暂停。手动保存会覆盖新内容。",
-			"failed": "__NEED_TRANSLATE__: 草稿已保留，请手动保存重试。",
-			"discard": "__NEED_TRANSLATE__: 放弃草稿",
+			"conflict": "保存済みの CSS が変更されました。保存して上書きするか、下書きを破棄してください。",
+			"failed": "下書きは保持されています。もう一度保存してください。",
+			"discard": "下書きを破棄",
 			"title": "カスタム CSS",
 			"checkbox": {
 				"enable": "YouTube にカスタム CSS を注入"
@@ -824,7 +824,7 @@
 			"alert": {
 				"resetConfig": "すべての設定をリセットしますか？",
 				"importSuccess": "設定のインポートに成功しました！",
-				"partialImport": "__NEED_TRANSLATE__: 同步数据已导入，本地记忆保存失败。重试时只会导入本地记忆。",
+				"partialImport": "同期データはインポートされましたが、ローカル履歴を保存できませんでした。再試行するとローカル履歴のみをインポートします。",
 				"importError": "設定のインポートに失敗しました。フォーマットを確認してください。",
 				"copySuccess": "設定のコピーに成功しました！",
 				"copyError": "設定のコピーに失敗しました。再試行するか、Ctrl+Cを使ってください。"

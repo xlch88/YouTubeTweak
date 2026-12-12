@@ -533,6 +533,9 @@ async function save() {
 		&:nth-child(3) {
 			width: 62px;
 		}
+		&:nth-child(3):lang(ta) {
+			width: 8em;
+		}
 		&:last-child {
 			width: 158px;
 		}
