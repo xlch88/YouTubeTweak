@@ -330,9 +330,13 @@
 			"player": "Reproductor",
 			"client": "Cliente del reproductor",
 			"modified": "Solo modificados",
-			"reset": "Restablecer todo",
+			"reset": "Restablecer esta página",
+			"recover": "Restablecer experimentos",
+			"confirmReset": "¿Borrar todas las opciones experimentales guardadas en {site} y recargar esta pestaña? Los demás ajustes se conservarán.",
+			"restored": "Experimentos restablecidos",
+			"warning": "Los cambios pueden afectar a la página o a la reproducción. Para restaurar los valores predeterminados, ve a «{path}».",
 			"apply": "Aplicar y recargar",
-			"missing": "Se omiten {count} ajustes guardados que ya no están disponibles. Se eliminarán al aplicar los cambios.",
+			"missing": "Se conservan {count} opciones no disponibles en esta página.",
 			"default": "Por defecto"
 		},
 		"rollback": {

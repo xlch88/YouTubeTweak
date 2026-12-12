@@ -330,9 +330,13 @@
 			"player": "Oynatıcı",
 			"client": "Oynatıcı istemcisi",
 			"modified": "Sadece değişenler",
-			"reset": "Tümünü sıfırla",
+			"reset": "Sayfayı sıfırla",
+			"recover": "Deney bayraklarını sıfırla",
+			"confirmReset": "{site} için kaydedilen tüm bayraklar silinip bu sekme yenilensin mi? Diğer ayarlar korunacak.",
+			"restored": "Deney bayrakları sıfırlandı",
+			"warning": "Bayrakları değiştirmek sayfayı veya oynatmayı bozabilir. Varsayılanlara dönmek için “{path}” yolunu izleyin.",
 			"apply": "Uygula ve yenile",
-			"missing": "Kullanılamayan {count} kayıtlı bayrak atlandı. Uyguladığınızda bu kayıtlar silinecek.",
+			"missing": "Bu sayfada kullanılamayan {count} kayıtlı bayrak korundu.",
 			"default": "Varsayılan"
 		},
 		"rollback": {

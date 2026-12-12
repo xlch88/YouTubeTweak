@@ -94,7 +94,17 @@ export default function isolatedWorld() {
 		},
 	});
 	if (window === window.top) {
-		browser.runtime.onMessage.addListener((message) => {
+		browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+			// Recovery must also work if the page's experiment bootstrap failed.
+			if (message?.action === "resetExperimentFlags" && message.origin === location.origin) {
+				try {
+					localStorage.removeItem("YTTweak-ExperimentFlags");
+					sendResponse(true);
+				} catch {
+					sendResponse(false);
+				}
+				return;
+			}
 			if (
 				![
 					"getExperimentFlags",
@@ -109,27 +119,26 @@ export default function isolatedWorld() {
 			)
 				return;
 
-			return new Promise((resolve) => {
-				const timeout = window.setTimeout(
-					() => {
-						if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
-						resolve({ error: "main-world-timeout" });
-					},
-					message.action === "getExperimentFlags" || message.action === "saveExperimentFlags" ? 2000 : 15000,
-				);
-				const callbackId = wirelessRedstone.send(
-					message.action,
-					message.action === "saveExperimentFlags" || message.action === "getAnonymousExperimentFlags"
-						? message.payload
-						: message.action === "getInsightsLanguageVersion"
-							? { videoId: message.payload?.videoId, language: message.payload?.language }
-							: null,
-					(data) => {
-						window.clearTimeout(timeout);
-						resolve(data);
-					},
-				);
-			});
+			const timeout = window.setTimeout(
+				() => {
+					if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
+					sendResponse({ error: "main-world-timeout" });
+				},
+				message.action === "getExperimentFlags" || message.action === "saveExperimentFlags" ? 2000 : 15000,
+			);
+			const callbackId = wirelessRedstone.send(
+				message.action,
+				message.action === "saveExperimentFlags" || message.action === "getAnonymousExperimentFlags"
+					? message.payload
+					: message.action === "getInsightsLanguageVersion"
+						? { videoId: message.payload?.videoId, language: message.payload?.language }
+						: null,
+				(data) => {
+					window.clearTimeout(timeout);
+					sendResponse(data);
+				},
+			);
+			return true;
 		});
 	}
 

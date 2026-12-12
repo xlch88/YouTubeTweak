@@ -9,6 +9,8 @@ export const branding = {
 };
 export const params = new URLSearchParams(location.search);
 export const sourceRevision = ref(0);
+// Unapplied edits live only for this settings window and never cross YouTube origins.
+export const experimentEdits = new Map<string, Record<string, boolean | null>>();
 
 export function watchVideoId(url?: string) {
 	if (!url || !/^https:\/\/(www|m)\.youtube\.com\/watch\?/.test(url)) return "";

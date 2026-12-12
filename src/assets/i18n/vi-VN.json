@@ -330,9 +330,13 @@
 			"player": "Trình phát",
 			"client": "Ứng dụng phát",
 			"modified": "Chỉ cờ đã sửa",
-			"reset": "Đặt lại tất cả",
+			"reset": "Đặt lại trang này",
+			"recover": "Đặt lại cờ thử nghiệm",
+			"confirmReset": "Xóa mọi cờ đã lưu cho {site} và tải lại thẻ này? Các cài đặt khác sẽ được giữ nguyên.",
+			"restored": "Đã đặt lại cờ thử nghiệm",
+			"warning": "Việc đổi cờ có thể làm trang hoặc video gặp lỗi. Để khôi phục mặc định, hãy vào “{path}”.",
 			"apply": "Áp dụng và tải lại",
-			"missing": "Đã bỏ qua {count} cờ đã lưu nhưng hiện không dùng được. Khi áp dụng, các mục này sẽ bị xóa.",
+			"missing": "Đã giữ lại {count} cờ không có trên trang này.",
 			"default": "Mặc định"
 		},
 		"rollback": {

@@ -330,9 +330,13 @@
 			"player": "Pemutar",
 			"client": "Klien pemutar",
 			"modified": "Hanya yang diubah",
-			"reset": "Reset semua",
+			"reset": "Reset halaman ini",
+			"recover": "Reset flag eksperimen",
+			"confirmReset": "Hapus semua flag yang disimpan untuk {site} dan muat ulang tab ini? Setelan lain tidak berubah.",
+			"restored": "Flag eksperimen direset",
+			"warning": "Mengubah flag dapat mengganggu halaman atau pemutaran. Buka “{path}” untuk memulihkan setelan bawaan.",
 			"apply": "Terapkan dan muat ulang",
-			"missing": "{count} flag tersimpan yang tidak tersedia dilewati. Entri ini akan dihapus saat perubahan diterapkan.",
+			"missing": "{count} flag tersimpan yang tidak tersedia di halaman ini tetap disimpan.",
 			"default": "Default"
 		},
 		"rollback": {

@@ -1043,7 +1043,9 @@ Open **Other → Experiment flags** on YouTube to search the boolean flags suppl
 
 **Default** follows the original YouTube value shown in parentheses. Choose **ON** or **OFF** to override it. **Apply and reload** saves your choices for this site and reloads the current tab. Other tabs pick up the changes on their next load. Choices do not sync across devices.
 
-Change a few flags at a time. If playback or the page breaks, use **Modified only** to revert individual changes or **Reset all**, then apply. Missing flags and flags whose types have changed are ignored and removed from saved choices on the next apply. Server-controlled experiments may be unaffected.
+Change a few flags at a time. Use **Modified only** to revert individual changes or **Reset this page** to reset flags available here, then apply. Saved flags missing from the page or no longer boolean are skipped and kept. Some experiments are controlled by the server.
+
+If the panel fails to load, keep the affected YouTube tab active. Open **General → Manage settings → Reset experiment flags** and confirm the site. This clears all saved flags on that site, including unavailable ones, and reloads the tab. Other settings stay intact.
 
 <a name="other-appearance"></a>
 

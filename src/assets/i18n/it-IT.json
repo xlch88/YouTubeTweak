@@ -330,9 +330,13 @@
 			"player": "Player",
 			"client": "Client del player",
 			"modified": "Solo modificate",
-			"reset": "Ripristina tutto",
+			"reset": "Ripristina pagina",
+			"recover": "Ripristina esperimenti",
+			"confirmReset": "Eliminare tutte le opzioni sperimentali salvate su {site} e ricaricare la scheda? Le altre impostazioni resteranno invariate.",
+			"restored": "Esperimenti ripristinati",
+			"warning": "Le modifiche possono causare problemi alla pagina o alla riproduzione. Per ripristinare i valori predefiniti, vai a «{path}».",
 			"apply": "Applica e ricarica",
-			"missing": "Opzioni salvate non disponibili e ignorate ({count}). Verranno eliminate quando applichi le modifiche.",
+			"missing": "Conservate {count} opzioni salvate non disponibili in questa pagina.",
 			"default": "Predefinito"
 		},
 		"rollback": {

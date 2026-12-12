@@ -330,9 +330,13 @@
 			"player": "Pemain",
 			"client": "Klien pemain",
 			"modified": "Yang diubah sahaja",
-			"reset": "Tetap semula",
+			"reset": "Tetapkan semula halaman",
+			"recover": "Tetapkan semula bendera eksperimen",
+			"confirmReset": "Padam semua bendera yang disimpan untuk {site} dan muat semula tab ini? Tetapan lain dikekalkan.",
+			"restored": "Bendera eksperimen ditetapkan semula",
+			"warning": "Perubahan boleh mengganggu halaman atau main balik. Pergi ke “{path}” untuk memulihkan tetapan lalai.",
 			"apply": "Guna dan muat semula",
-			"missing": "{count} bendera tersimpan yang tidak tersedia telah dilangkau. Entri ini akan dipadam apabila perubahan digunakan.",
+			"missing": "{count} bendera tersimpan yang tiada pada halaman ini dikekalkan.",
 			"default": "Lalai"
 		},
 		"rollback": {

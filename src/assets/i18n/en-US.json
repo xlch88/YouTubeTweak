@@ -330,9 +330,13 @@
 			"player": "Player",
 			"client": "Player client",
 			"modified": "Modified only",
-			"reset": "Reset all",
+			"reset": "Reset this page",
+			"recover": "Reset experiment flags",
+			"confirmReset": "Clear all saved flags for {site} and reload this tab? Other settings will stay the same.",
+			"restored": "Experiment flags reset",
+			"warning": "Changing flags may break the page or playback. To restore defaults, go to {path}.",
 			"apply": "Apply and reload",
-			"missing": "Skipping {count} unavailable saved flags. Applying will remove these entries.",
+			"missing": "Kept {count} saved flags unavailable on this page.",
 			"default": "Default"
 		},
 		"rollback": {

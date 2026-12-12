@@ -11,6 +11,10 @@
 				<svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2" /></svg
 				>{{ $t("general.config.button.resetConfig") }}
 			</button>
+			<button type="button" class="reset" @click="requestExperimentReset">
+				<svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 9a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2l-6-9V3M8 14h8" /></svg>
+				{{ $t("other.experiments.recover") }}
+			</button>
 		</div>
 		<Modal
 			:open="!!configModalType"
@@ -86,6 +90,14 @@
 			</template>
 		</Modal>
 		<Confirm
+			:open="!!resetTarget"
+			danger
+			:title="$t('other.experiments.recover')"
+			@close="resetTarget = null"
+			@confirm="resetExperiments"
+			>{{ $t("other.experiments.confirmReset", { site: resetTarget?.origin }) }}</Confirm
+		>
+		<Confirm
 			:open="resetConfirmVisible"
 			danger
 			:title="$t('general.config.button.resetConfig')"
@@ -99,6 +111,7 @@
 import Confirm from "../../components/Confirm.vue";
 import Modal from "../../components/Modal.vue";
 import { toastKey, copyText, downloadJson, useFeedback } from "../../util/feedback";
+import { experimentEdits, getActiveTab } from "../../util/popup";
 import defaultConfig from "@/defaultConfig";
 import { parseSettings } from "@/util/settings";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
@@ -112,6 +125,28 @@ const { t } = useI18n();
 const config = useConfigStore();
 const toast = inject(toastKey)!;
 const resetConfirmVisible = ref(false);
+const resetTarget = ref<{ id: number; url: string; origin: string } | null>(null);
+
+async function requestExperimentReset() {
+	const tab = await getActiveTab().catch(() => undefined);
+	if (!tab?.id || !tab.url || !/^https:\/\/(www|m)\.youtube\.com\//.test(tab.url)) return toast(t("other.experiments.error"));
+	resetTarget.value = { id: tab.id, url: tab.url, origin: new URL(tab.url).origin };
+}
+
+async function resetExperiments() {
+	if (!resetTarget.value) return;
+	const { id, url, origin } = resetTarget.value;
+	resetTarget.value = null;
+	try {
+		const result = await browser.tabs.sendMessage(id, { action: "resetExperimentFlags", origin });
+		if (result !== true) throw new Error();
+		experimentEdits.delete(origin);
+		if ((await browser.tabs.get(id)).url === url) await browser.tabs.reload(id);
+		toast(t("other.experiments.restored"));
+	} catch {
+		toast(t("other.experiments.error"));
+	}
+}
 
 async function confirmResetConfig() {
 	resetConfirmVisible.value = false;

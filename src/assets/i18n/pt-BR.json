@@ -330,9 +330,13 @@
 			"player": "Reprodutor",
 			"client": "Cliente do player",
 			"modified": "Só alteradas",
-			"reset": "Restaurar tudo",
+			"reset": "Redefinir esta página",
+			"recover": "Redefinir experimentos",
+			"confirmReset": "Limpar todas as opções experimentais salvas em {site} e recarregar esta guia? As outras configurações serão mantidas.",
+			"restored": "Experimentos redefinidos",
+			"warning": "Alterar as opções pode causar problemas na página ou na reprodução. Para restaurar os padrões, acesse “{path}”.",
 			"apply": "Aplicar e recarregar",
-			"missing": "Opções salvas indisponíveis ignoradas ({count}). Elas serão removidas ao aplicar as alterações.",
+			"missing": "Mantidas {count} opções salvas indisponíveis nesta página.",
 			"default": "Padrão"
 		},
 		"rollback": {

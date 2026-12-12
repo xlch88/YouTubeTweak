@@ -330,9 +330,13 @@
 			"player": "Lecteur",
 			"client": "Client du lecteur",
 			"modified": "Modifiées seules",
-			"reset": "Tout réinitialiser",
+			"reset": "Réinitialiser cette page",
+			"recover": "Réinitialiser les tests",
+			"confirmReset": "Effacer toutes les options expérimentales enregistrées sur {site} et actualiser cet onglet ? Les autres réglages seront conservés.",
+			"restored": "Tests réinitialisés",
+			"warning": "Ces changements peuvent perturber la page ou la lecture. Pour rétablir les valeurs par défaut, allez dans « {path} ».",
 			"apply": "Appliquer et recharger",
-			"missing": "Options enregistrées indisponibles et ignorées ({count}). Elles seront supprimées à l’application des changements.",
+			"missing": "Les {count} options enregistrées absentes de cette page sont conservées.",
 			"default": "Par défaut"
 		},
 		"rollback": {

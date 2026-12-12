@@ -88,7 +88,7 @@
 						>
 							<th scope="row">
 								<span
-									v-if="saved[row.key] !== draft[row.key]"
+									v-if="row.key in flags && saved[row.key] !== draft[row.key]"
 									class="pending"
 									:title="$t('other.experiments.pending')"
 									:aria-label="$t('other.experiments.pending')"
@@ -166,22 +166,24 @@
 					{{ $t("other.experiments.changed") }} {{ modifiedCount }}
 				</button>
 				<button type="button" :disabled="busy || !modifiedCount" @click="reset">{{ $t("other.experiments.reset") }}</button>
-				<button type="button" class="apply primary" :disabled="busy || !dirty" @click="save">
+				<button type="button" class="apply primary" :disabled="busy || !dirty" @click="save()">
 					{{ $t("other.experiments.apply") }}
 				</button>
 			</div>
 		</template>
+		<Confirm :open="confirmApply" :title="$t('other.experiments.apply')" @close="confirmApply = false" @confirm="save(true)">{{
+			$t("other.experiments.warning", {
+				path: [$t("tabs.general.title"), $t("general.manage"), $t("other.experiments.recover")].join(" → "),
+			})
+		}}</Confirm>
 	</div>
 </template>
-<script lang="ts">
-// Unapplied edits live only for this settings window and never cross YouTube origins.
-const editsBySite = new Map<string, Record<string, boolean | null>>();
-</script>
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { toastKey, copyText } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
-import { getActiveTab, sourceRevision } from "../../util/popup";
+import Confirm from "../../components/Confirm.vue";
+import { experimentEdits, getActiveTab, sourceRevision } from "../../util/popup";
 import { useScrollPosition } from "../../util/navigation";
 import { computed, onActivated, onDeactivated, onMounted, onBeforeUnmount, inject, ref, watch } from "vue";
 import type { ExperimentFlags } from "@/inject/experimentFlags";
@@ -229,6 +231,7 @@ watch(
 	{ flush: "post" },
 );
 const busy = ref(false);
+const confirmApply = ref(false);
 const loaded = ref(false);
 const error = ref(false);
 let target: { id: number; url: string; pageId: string };
@@ -247,7 +250,7 @@ const comparable = computed(() => {
 	);
 });
 const missing = computed(() => Object.keys(saved.value).filter((key) => !(key in flags.value)).length);
-const dirty = computed(() => missing.value > 0 || keys.value.some((key) => saved.value[key] !== draft.value[key]));
+const dirty = computed(() => Object.keys(flags.value).some((key) => saved.value[key] !== draft.value[key]));
 const filtered = computed(() => {
 	const search = query.value.toLowerCase();
 	return keys.value.filter((key) => {
@@ -301,6 +304,7 @@ watch(sourceRevision, () => {
 
 async function load(refresh = false) {
 	const request = ++revision;
+	confirmApply.value = false;
 	busy.value = true;
 	comparing.value = false;
 	compareError.value = false;
@@ -321,8 +325,8 @@ async function load(refresh = false) {
 			throw new Error();
 		target = { id: tab.id, url: tab.url, pageId: result.pageId };
 		const origin = new URL(tab.url).origin;
-		edits = editsBySite.get(origin) ?? {};
-		editsBySite.set(origin, edits);
+		edits = experimentEdits.get(origin) ?? {};
+		experimentEdits.set(origin, edits);
 		flags.value = result.flags;
 		saved.value = result.overrides;
 		draft.value = Object.fromEntries(Object.entries(saved.value).filter(([key]) => key in flags.value));
@@ -380,8 +384,13 @@ function reset() {
 	for (const key of Object.keys(draft.value)) change(key, "auto");
 }
 
-async function save() {
-	if (busy.value) return;
+async function save(confirmed = false) {
+	if (busy.value || !dirty.value) return;
+	if (!confirmed && modifiedCount.value && !localStorage.getItem("experimentWarningAccepted")) {
+		confirmApply.value = true;
+		return;
+	}
+	confirmApply.value = false;
 	const request = ++revision;
 	comparing.value = false;
 	error.value = false;
@@ -391,11 +400,9 @@ async function save() {
 		if (request !== revision) return;
 		if (tab?.id !== target.id || tab.url !== target.url) return load();
 		const changes = Object.fromEntries(Object.entries(edits).filter(([key]) => key in flags.value));
-		for (const key of Object.keys(saved.value)) {
-			if (!(key in flags.value)) changes[key] = null;
-		}
 		const result = await browser.tabs.sendMessage(target.id, { action: "saveExperimentFlags", payload: { ...target, changes } });
 		if (result !== true) throw new Error();
+		if (confirmed) localStorage.setItem("experimentWarningAccepted", "1");
 		if (request !== revision) return;
 		for (const key of Object.keys(changes)) delete edits[key];
 		if ((await browser.tabs.get(tab.id)).url !== tab.url || request !== revision) return;
@@ -447,6 +454,17 @@ async function save() {
 		grid-template-columns: minmax(0, 1fr) 24% 31%;
 		align-items: center;
 		gap: 8px;
+		@media (max-width: 620px) {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			.search {
+				grid-column: 1 / -1;
+			}
+			select {
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				overflow: hidden;
+			}
+		}
 		select,
 		input {
 			width: 100%;
@@ -470,6 +488,7 @@ async function save() {
 	}
 	.status {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
 		margin-top: 7px;
@@ -518,6 +537,56 @@ async function save() {
 	overflow-anchor: none;
 	scroll-padding-top: 34px;
 
+	@container (max-width: 460px) {
+		// Keep the virtual row height. Put the name above the three values on narrow screens.
+		table,
+		thead,
+		tbody {
+			display: block;
+		}
+		thead {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			th:first-child {
+				display: none;
+			}
+			tr th:nth-child(n) {
+				width: auto;
+				height: auto;
+				overflow-wrap: anywhere;
+			}
+		}
+		thead tr,
+		tbody tr[aria-rowindex] {
+			display: grid;
+			grid-template-columns: 1fr 1fr max(146px, 48%);
+		}
+		tbody tr[aria-rowindex] {
+			grid-template-rows: 24px 1fr;
+			th {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				grid-column: 1 / -1;
+				border: none;
+				button.name {
+					display: block;
+					white-space: nowrap;
+					text-overflow: ellipsis;
+				}
+				small {
+					flex: none;
+					margin: 0;
+				}
+			}
+			td {
+				align-content: center;
+				padding-block: 2px;
+				min-width: 0;
+			}
+		}
+	}
 	th,
 	td {
 		padding: 6px 4px;
@@ -662,6 +731,12 @@ async function save() {
 .bottom {
 	gap: 6px;
 	padding: 10px 12px;
+	flex-wrap: wrap;
+	@container (max-width: 510px) {
+		display: grid;
+		grid-template-columns: minmax(132px, 1fr) minmax(0, 1fr);
+		align-items: stretch;
+	}
 
 	.pagination {
 		display: grid;
@@ -674,6 +749,10 @@ async function save() {
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+		@container (max-width: 510px) {
+			grid-template-columns: 28px 1fr 28px;
+			font-size: 11px;
+		}
 		button {
 			font-size: 20px;
 			line-height: 1;

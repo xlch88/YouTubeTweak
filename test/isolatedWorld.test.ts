@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import wirelessRedstone from "../src/inject/wirelessRedstone";
+
+test("the isolated bridge sends complete settings, replies asynchronously and can recover without ytcfg", async (t) => {
+	const page = { top: {}, setTimeout, clearTimeout };
+	page.top = page;
+	const removed: string[] = [];
+	let receive!: (message: object, sender: object, send: (result: unknown) => void) => true | undefined;
+	let change!: (changes: object, area: string) => void;
+	const css = "other.customCss.value";
+	const origin = "https://www.youtube.com";
+	const globals = {
+		__IS_DEV__: false,
+		__APP_BRANDING__: { compactName: "Test" },
+		location: new URL(origin),
+		window: page,
+		localStorage: { removeItem: (key: string) => removed.push(key) },
+		browser: {
+			runtime: { onMessage: { addListener: (cb: typeof receive) => (receive = cb) } },
+			i18n: { getMessage: () => "" },
+			storage: {
+				onChanged: { addListener: (cb: typeof change) => (change = cb) },
+				sync: {
+					get: async () => ({
+						settings: { "comment.nickname": true },
+						[css]: { id: "x", count: 2 },
+						[css + ".0"]: ["x", "body"],
+						[css + ".1"]: ["x", "{}"],
+						memory_1: "not-page-settings",
+					}),
+				},
+			},
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+		wirelessRedstone.handlers = {};
+	});
+	t.mock.method(wirelessRedstone, "init", () => {});
+	const sent = t.mock.method(wirelessRedstone, "send", (action: string, _data: unknown, reply?: (result: unknown) => void) => {
+		if (action === "getExperimentFlags") queueMicrotask(() => reply?.({ flags: {} }));
+	});
+	const { default: init } = await import("../src/inject/isolatedWorld");
+	init();
+	const settings = { "comment.nickname": true, [css]: "body{}" };
+	await wirelessRedstone.handlers.getConfig(["settings"], (result) => assert.deepEqual(result, { settings }));
+	change({ [css]: { newValue: "p{}" } }, "sync");
+	const changed = { settings: { newValue: { ...settings, [css]: "p{}" } } };
+	assert.deepEqual(sent.mock.calls[0].arguments, ["configUpdate", changed]);
+	await wirelessRedstone.handlers.getConfig(["settings"], (result) => assert.deepEqual(result.settings, changed.settings.newValue));
+
+	let response: unknown;
+	const send = (value: unknown) => (response = value);
+	assert.equal(receive({ action: "getExperimentFlags" }, {}, send), true);
+	assert.equal(response, undefined);
+	await Promise.resolve();
+	assert.deepEqual(response, { flags: {} });
+	receive({ action: "resetExperimentFlags", origin: "https://m.youtube.com" }, {}, send);
+	assert.deepEqual(removed, []);
+	receive({ action: "resetExperimentFlags", origin }, {}, send);
+	assert.deepEqual(removed, ["YTTweak-ExperimentFlags"]);
+	assert.equal(response, true);
+	assert.equal(sent.mock.callCount(), 2);
+});

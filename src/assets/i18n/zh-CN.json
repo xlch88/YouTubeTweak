@@ -330,9 +330,13 @@
 			"player": "播放器",
 			"client": "播放器客户端",
 			"modified": "只看已修改",
-			"reset": "全部恢复默认",
+			"reset": "恢复本页默认",
+			"recover": "重置灰度测试开关",
+			"confirmReset": "清除 {site} 上保存的所有灰度开关并刷新当前标签页？其他设置不受影响。",
+			"restored": "灰度测试开关已重置",
+			"warning": "修改实验开关可能导致页面或播放异常。可前往「{path}」恢复默认值。",
 			"apply": "应用并刷新",
-			"missing": "有 {count} 个已保存的开关当前不可用，已跳过。应用时将清除这些记录。",
+			"missing": "已保留当前页面未提供的 {count} 个开关。",
 			"default": "默认"
 		},
 		"rollback": {

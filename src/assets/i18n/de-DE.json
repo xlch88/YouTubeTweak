@@ -330,9 +330,13 @@
 			"player": "Player",
 			"client": "Player-Client",
 			"modified": "Nur geänderte",
-			"reset": "Alle zurücksetzen",
+			"reset": "Diese Seite zurücksetzen",
+			"recover": "Experimente zurücksetzen",
+			"confirmReset": "Alle gespeicherten Optionen für Experimente auf {site} löschen und diesen Tab neu laden? Andere Einstellungen bleiben erhalten.",
+			"restored": "Experimente zurückgesetzt",
+			"warning": "Änderungen können die Seite oder die Wiedergabe stören. Unter „{path}“ kannst du die Standardwerte wiederherstellen.",
 			"apply": "Anwenden und neu laden",
-			"missing": "Nicht verfügbare gespeicherte Schalter werden übersprungen ({count}). Beim Anwenden werden diese Einträge entfernt.",
+			"missing": "Gespeicherte, hier nicht verfügbare Optionen bleiben erhalten ({count}).",
 			"default": "Standard"
 		},
 		"rollback": {
