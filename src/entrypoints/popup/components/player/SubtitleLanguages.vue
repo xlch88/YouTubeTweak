@@ -1,27 +1,24 @@
 <template>
 	<div class="subtitle-languages">
-		<ol v-if="config['player.settings.subtitleLanguages'].length" @dragend="clearDrag">
+		<ol v-if="config['player.settings.subtitleLanguages'].length">
 			<li
 				class="form-item"
 				v-for="(code, index) in config['player.settings.subtitleLanguages'] as string[]"
 				:key="code"
-				:class="{
-					dragging: draggingCode === code,
-					'drop-before': dropTarget?.code === code && !dropTarget?.after,
-					'drop-after': dropTarget?.code === code && dropTarget?.after,
-				}"
-				@dragover="dragOver($event, code)"
-				@drop.prevent="dropLanguage"
+				:data-code="code"
 			>
 				<button
 					type="button"
 					class="language-action drag-handle"
-					draggable="true"
 					:title="$t('player.subtitles.priority.drag')"
 					:aria-label="$t('player.subtitles.priority.drag')"
-					@dragstart="startDrag($event, code)"
-					@keydown.up.prevent="moveLanguage(index, -1)"
-					@keydown.down.prevent="moveLanguage(index, 1)"
+					@pointerdown="startDrag"
+					@pointermove="moveDrag"
+					@pointerup="dropLanguage"
+					@lostpointercapture="clearDrag"
+					@keydown.esc="clearDrag"
+					@keydown.up.prevent="moveLanguage(index, index - 1)"
+					@keydown.down.prevent="moveLanguage(index, index + 1)"
 				>
 					⠿
 				</button>
@@ -39,7 +36,7 @@
 					:disabled="index === 0"
 					:title="$t('player.subtitles.priority.up')"
 					:aria-label="$t('player.subtitles.priority.up')"
-					@click="moveLanguage(index, -1)"
+					@click="moveLanguage(index, index - 1)"
 				>
 					↑
 				</button>
@@ -49,7 +46,7 @@
 					:disabled="index === config['player.settings.subtitleLanguages'].length - 1"
 					:title="$t('player.subtitles.priority.down')"
 					:aria-label="$t('player.subtitles.priority.down')"
-					@click="moveLanguage(index, 1)"
+					@click="moveLanguage(index, index + 1)"
 				>
 					↓
 				</button>
@@ -94,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type FunctionalComponent } from "vue";
+import { computed, onDeactivated, ref, type FunctionalComponent } from "vue";
 import AddIcon from "../AddIcon.vue";
 import RemoveItem from "../RemoveItem.vue";
 import { useI18n } from "vue-i18n";
@@ -108,8 +105,6 @@ const Ungrouped: FunctionalComponent = (_, { slots }) => slots.default?.();
 const config = useConfigStore();
 const { locale, t } = useI18n();
 const languageToAdd = ref("");
-const draggingCode = ref("");
-const dropTarget = ref<{ code: string; after: boolean } | null>(null);
 const subtitleLanguages: Record<string, string> = {
 	zh: "中文",
 	ja: "日本語",
@@ -159,44 +154,78 @@ const availableLanguageGroups = computed(() => {
 	})).filter((group) => group.languages.length);
 });
 
-function startDrag(event: DragEvent, code: string) {
-	if (!event.dataTransfer) return;
-	draggingCode.value = code;
-	event.dataTransfer.effectAllowed = "move";
-	event.dataTransfer.setData("text/plain", code);
-	event.dataTransfer.setDragImage((event.currentTarget as HTMLElement).closest("li")!, 30, 20);
+// Keep pointer feedback out of Vue's render cycle, especially the large language picker.
+let drag: { handle: HTMLElement; source: HTMLLIElement; target?: HTMLLIElement; event: PointerEvent; frame: number } | undefined;
+
+function startDrag(event: PointerEvent) {
+	if (drag || !event.isPrimary || event.button !== 0) return;
+	const handle = event.currentTarget as HTMLElement;
+	handle.setPointerCapture(event.pointerId);
+	drag = { handle, source: handle.closest("li")!, event, frame: 0 };
+	drag.source.classList.add("dragging");
+	window.addEventListener("blur", clearDrag);
 }
 
-function dragOver(event: DragEvent, code: string) {
-	if (!draggingCode.value) return;
-	event.preventDefault();
-	if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-	if (draggingCode.value === code) {
-		dropTarget.value = null;
-		return;
-	}
-	const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-	dropTarget.value = { code, after: event.clientY > bounds.top + bounds.height / 2 };
+function moveDrag(event: PointerEvent) {
+	if (!drag || event.pointerId !== drag.event.pointerId) return;
+	drag.event = event;
+	if (!drag.frame) drag.frame = requestAnimationFrame(updateDropTarget);
 }
 
-function dropLanguage() {
-	if (draggingCode.value && dropTarget.value) {
-		const reordered: string[] = config["player.settings.subtitleLanguages"].filter((code: string) => code !== draggingCode.value);
-		const index = reordered.indexOf(dropTarget.value.code);
-		if (index !== -1 && config["player.settings.subtitleLanguages"].includes(draggingCode.value)) {
-			reordered.splice(index + Number(dropTarget.value.after), 0, draggingCode.value);
-			if (reordered.some((code, position) => code !== config["player.settings.subtitleLanguages"][position])) {
-				config["player.settings.subtitleLanguages"] = reordered;
-			}
-		}
+function rowAtPointer({ clientX, clientY }: PointerEvent) {
+	const row = document.elementFromPoint(clientX, clientY)?.closest("li");
+	if (!row || row.parentElement !== drag?.source.parentElement) return;
+	const { top, height } = row.getBoundingClientRect();
+	return { row, after: clientY > top + height / 2 };
+}
+
+function updateDropTarget() {
+	if (!drag) return;
+	drag.frame = 0;
+	const hit = rowAtPointer(drag.event);
+	const target = hit?.row === drag.source ? undefined : hit?.row;
+	if (drag.target !== target) {
+		drag.target?.removeAttribute("data-drop");
+		drag.target = target;
 	}
+	if (!hit) return;
+	const side = hit.after ? "after" : "before";
+	if (target && target.dataset.drop !== side) target.dataset.drop = side;
+
+	// Keep scrolling long lists even when the pointer stops at the edge.
+	const { clientY } = drag.event;
+	const main = hit.row.closest("main")!;
+	const viewport = main.getBoundingClientRect();
+	const step = clientY < viewport.top + 28 ? -8 : clientY > viewport.bottom - 28 ? 8 : 0;
+	if (step && (step < 0 ? main.scrollTop > 0 : main.scrollTop + main.clientHeight < main.scrollHeight - 1)) {
+		main.scrollTop += step;
+		drag.frame = requestAnimationFrame(updateDropTarget);
+	}
+}
+
+function dropLanguage(event: PointerEvent) {
+	if (!drag || event.pointerId !== drag.event.pointerId) return;
+	// The release can arrive before the next animation frame.
+	const hit = rowAtPointer(event);
+	const { source } = drag;
 	clearDrag();
+	if (!hit || hit.row === source) return;
+	const order = config["player.settings.subtitleLanguages"];
+	const from = order.indexOf(source.dataset.code!);
+	const to = order.indexOf(hit.row.dataset.code!);
+	if (from !== -1 && to !== -1) moveLanguage(from, to + Number(hit.after) - Number(from < to));
 }
 
 function clearDrag() {
-	draggingCode.value = "";
-	dropTarget.value = null;
+	if (!drag) return;
+	cancelAnimationFrame(drag.frame);
+	window.removeEventListener("blur", clearDrag);
+	drag.source.classList.remove("dragging");
+	drag.target?.removeAttribute("data-drop");
+	if (drag.handle.hasPointerCapture(drag.event.pointerId)) drag.handle.releasePointerCapture(drag.event.pointerId);
+	drag = undefined;
 }
+onDeactivated(clearDrag);
 
 function addLanguage() {
 	if (!languageToAdd.value || config["player.settings.subtitleLanguages"].includes(languageToAdd.value)) return;
@@ -204,11 +233,10 @@ function addLanguage() {
 	languageToAdd.value = "";
 }
 
-function moveLanguage(index: number, direction: number) {
-	const reordered: string[] = [...config["player.settings.subtitleLanguages"]];
-	const target = index + direction;
-	if (target < 0 || target >= reordered.length) return;
-	[reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+function moveLanguage(index: number, target: number) {
+	if (target === index || target < 0 || target >= config["player.settings.subtitleLanguages"].length) return;
+	const reordered = [...config["player.settings.subtitleLanguages"]];
+	reordered.splice(target, 0, ...reordered.splice(index, 1));
 	config["player.settings.subtitleLanguages"] = reordered;
 }
 </script>
@@ -297,8 +325,7 @@ function moveLanguage(index: number, direction: number) {
 		&.dragging {
 			opacity: 0.4;
 		}
-		&.drop-before,
-		&.drop-after {
+		&[data-drop] {
 			background: var(--settings-accent-soft);
 			&::after {
 				content: "";
@@ -309,7 +336,7 @@ function moveLanguage(index: number, direction: number) {
 				pointer-events: none;
 			}
 		}
-		&.drop-after::after {
+		&[data-drop="after"]::after {
 			top: auto;
 			bottom: -1px;
 		}
@@ -378,6 +405,7 @@ function moveLanguage(index: number, direction: number) {
 			&.drag-handle {
 				width: 20px;
 				font-size: 21px;
+				touch-action: none;
 				cursor: grab;
 			}
 			&.drag-handle:active {
