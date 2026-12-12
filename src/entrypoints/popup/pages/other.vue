@@ -115,10 +115,14 @@
 				<DocsHelpLink anchor="other-rollback" />
 			</template>
 			<div class="card-body">
-				<label class="form-item">
-					<input type="checkbox" v-model="config['rollback.playerUI']" />
+				<label class="form-item form-item-select">
 					<span>{{ $t("other.rollback.checkbox.playerUI") }}</span>
 					<DocsHelpLink anchor="other-rollback-player-layout" />
+					<select class="w-100" v-model="config['rollback.playerUI']">
+						<option value="off">{{ $t("player.ui.networkSpeed.option.off") }}</option>
+						<option value="2026-12-12">2026-12-12</option>
+						<option value="2026-06-12">2026-06-12</option>
+					</select>
 				</label>
 			</div>
 		</SettingsCard>

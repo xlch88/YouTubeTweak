@@ -1,4 +1,9 @@
 body.yttweak-rollback-player-ui-2026-06-12 {
+	// A compact sidebar leaves more width for the player, up to the viewport height.
+	ytd-watch-flexy[default-two-column-layout][is-two-columns_] {
+		--ytd-watch-flexy-space-below-player: 0px !important;
+	}
+
 	/* YouTube watch page: force old compact right-column layout */
 	ytd-watch-flexy[is-two-columns_] {
 		--ytd-watch-flexy-sidebar-width: 402px !important;
@@ -52,5 +57,29 @@ body.yttweak-rollback-player-ui-2026-06-12 {
 	ytd-watch-flexy[is-two-columns_][respect-aspect-ratio]:not([full-bleed-player]):not([is-vertical-video_]) #player.ytd-watch-flexy {
 		max-width: var(--ytd-watch-flexy-max-player-width) !important;
 		min-width: var(--ytd-watch-flexy-min-player-width) !important;
+	}
+}
+
+body.yttweak-rollback-player-ui-2026-12-12 ytd-watch-flexy {
+	&[default-two-column-layout] {
+		--ytd-watch-flexy-space-below-player: 48px !important;
+	}
+
+	#fixed-side-menu,
+	#secondary-split-scroll-spacer {
+		display: none !important;
+	}
+
+	ytd-watch-metadata {
+		#title-row > #ytd-watch-info-text {
+			display: none !important;
+		}
+
+		#bottom-row {
+			> #description,
+			ytd-watch-info-text {
+				display: block !important;
+			}
+		}
 	}
 }
