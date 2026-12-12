@@ -96,7 +96,6 @@ export default function isolatedWorld() {
 					"getExperimentFlags",
 					"getAnonymousExperimentFlags",
 					"saveExperimentFlags",
-					"getChangelog",
 					"getInsightsData",
 					"getInsightsVerificationData",
 					"getInsightsRegionsData",

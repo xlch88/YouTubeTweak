@@ -172,7 +172,7 @@ import { branding, params } from "../../util/popup";
 import { usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
-import { READ_CHANGELOG_VERSION_STORAGE_KEY, compareVersions, markChangelogVersionRead } from "@/util/versionNotice";
+import { CHANGELOG_URL, READ_CHANGELOG_VERSION_STORAGE_KEY, compareVersions, markChangelogVersionRead } from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
 const page = usePanel("general", ["", "preferences", "manage"] as const);
 const container = ref<HTMLElement>();
@@ -275,21 +275,16 @@ async function loadChangelog() {
 	loading.value = true;
 	loadError.value = "";
 	try {
-		const tabs = await browser.tabs.query({ url: ["*://www.youtube.com/*", "*://m.youtube.com/*"], discarded: false });
-		for (const tab of tabs.sort((a, b) => Number(b.active) - Number(a.active))) {
-			if (tab.id == null) continue;
-			const data = await browser.tabs.sendMessage(tab.id, { action: "getChangelog" }).catch(() => null);
-			if (!data || data.error === "main-world-timeout") continue;
-			if (
-				!Array.isArray(data.releases) ||
-				!data.releases.length ||
-				!data.releases.every((release: ChangelogRelease) => typeof release?.version === "string" && release.changes)
-			)
-				throw new Error("Invalid changelog");
-			remoteReleases.value = data.releases;
-			return;
-		}
-		loadError.value = "other.experiments.error";
+		const response = await fetch(CHANGELOG_URL, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout?.(15_000) });
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		const { releases } = await response.json();
+		if (
+			!Array.isArray(releases) ||
+			!releases.length ||
+			!releases.every((release: ChangelogRelease) => typeof release?.version === "string" && release.changes)
+		)
+			throw new Error("Invalid changelog");
+		remoteReleases.value = releases;
 	} catch {
 		loadError.value = "general.changelog.error";
 	} finally {
@@ -337,7 +332,7 @@ watch([changelogModalVisible, loading], ([open, pending]) => {
 		if (pending || loadError.value || !releases.value.length) return;
 		if (!recent.value) changelogMode.value = "manual";
 	} else if (!noticePending) return;
-	// Closing the automatic notice dismisses this version even without an available YouTube tab.
+	// Closing the automatic notice also dismisses it while the request is pending.
 	noticePending = false;
 	markChangelogVersionRead().catch((error) => console.warn("Failed to dismiss the changelog notice:", error));
 });
