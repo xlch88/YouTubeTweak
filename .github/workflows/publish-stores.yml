@@ -54,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run tests
+        run: npm test
+
       - name: Typecheck and build store packages
         env:
           CHROME_PRIVATE_KEY_PEM: ${{ secrets.CHROME_PRIVATE_KEY_PEM }}
