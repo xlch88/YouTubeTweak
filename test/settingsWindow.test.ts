@@ -1,7 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import { initSettingsWindows } from "../src/util/settingsWindow";
+import { canOpenSettingsWindow, initSettingsWindows } from "../src/util/settingsWindow";
+
+test("missing or partial window APIs leave the toolbar popup usable", async (t) => {
+	const toolbar: string[] = [];
+	const api = {
+		runtime: { getURL: () => "moz-extension://test/popup.html", getManifest: () => ({ version: "2.1.0" }) },
+		storage: {
+			local: { get: async () => ({ readChangelogVersion: "2.1.0" }) },
+			sync: { get: async () => ({}) },
+			onChanged: { addListener() {} },
+		},
+		action: {
+			setBadgeText: async () => {},
+			setPopup: async ({ popup }: { popup: string }) => toolbar.push(popup),
+		},
+	};
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	for (const windows of [undefined, {}, { get() {}, getAll() {}, create() {}, update() {} }]) {
+		Object.assign(globalThis, { browser: { ...api, windows } });
+		assert.equal(canOpenSettingsWindow(), false);
+		initSettingsWindows(true);
+		await setImmediate();
+		assert.equal(toolbar.pop(), "popup.html");
+	}
+});
 
 test("one settings window per browsing mode, with toolbar and changelog restoration", async (t) => {
 	const page = "moz-extension://test/popup.html";

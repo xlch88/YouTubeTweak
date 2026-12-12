@@ -148,6 +148,9 @@ async function saveCustomCss() {
 				monospace;
 			white-space: nowrap;
 			direction: ltr;
+			@media (max-width: 620px) {
+				margin-inline-end: auto;
+			}
 		}
 		.save {
 			padding-inline: 12px;
@@ -172,7 +175,7 @@ async function saveCustomCss() {
 	.custom-css-editor {
 		background: var(--settings-surface);
 		flex: 1;
-		min-height: 0;
+		min-height: 96px;
 		margin: 0;
 		padding: 14px 16px;
 		direction: ltr;

@@ -4,6 +4,9 @@
 	height: 100%;
 	width: 100%;
 	max-width: 100vw;
+	@media (max-width: 560px) {
+		--sidebar-width: 50px;
+	}
 }
 
 :root {
@@ -60,6 +63,10 @@ body {
 	width: 800px;
 	height: 600px;
 	font-family: system-ui, Roboto, Arial, sans-serif;
+
+	&:has(#app > header) {
+		overflow: hidden;
+	}
 
 	.loading {
 		position: fixed;

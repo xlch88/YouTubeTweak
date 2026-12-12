@@ -1,8 +1,16 @@
 import { READ_CHANGELOG_VERSION_STORAGE_KEY, syncVersionNoticeBadge } from "./versionNotice";
 import type { Config } from "../defaultConfig";
 
+export function canOpenSettingsWindow() {
+	const api = browser.windows;
+	return (
+		!!api && [api.get, api.getAll, api.create, api.update, api.onRemoved?.addListener].every((method) => typeof method === "function")
+	);
+}
+
 export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 	const action = browser.action || browser.browserAction;
+	const supported = canOpenSettingsWindow();
 	const page = browser.runtime.getURL("/popup.html");
 	const windows = new Map<boolean, number>();
 	let defaultPopup = "popup.html";
@@ -19,7 +27,9 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 	}
 
 	async function updateToolbar() {
-		if (firefox) {
+		if (!action?.setPopup) return;
+		if (typeof action.onClicked?.addListener !== "function") return action.setPopup({ popup: defaultPopup });
+		if (firefox && supported) {
 			// Firefox shares a background between private and regular windows.
 			await action.setPopup({ popup: defaultPopup });
 			const sources = await browser.windows.getAll({ windowTypes: ["normal"] });
@@ -90,7 +100,7 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 
 	// Rediscover windows after an MV3 worker restart instead of persisting browser session IDs.
 	void enqueue(async () => {
-		if (browser.windows) await findWindows();
+		if (supported) await findWindows().catch((error) => console.warn("Settings window lookup failed:", error));
 		await syncToolbar();
 	});
 	browser.storage.onChanged.addListener((changes, area) => {
@@ -102,7 +112,8 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 			void enqueue(syncToolbar);
 		}
 	});
-	browser.windows?.onRemoved.addListener((id) => {
+	if (!supported) return;
+	browser.windows.onRemoved.addListener((id) => {
 		void enqueue(async () => {
 			for (const [incognito, current] of windows) {
 				if (current !== id) continue;
@@ -112,11 +123,11 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 		});
 	});
 	if (firefox) {
-		browser.windows.onCreated.addListener((win) => {
+		browser.windows.onCreated?.addListener?.((win) => {
 			if (win.type === "normal") void enqueue(updateToolbar);
 		});
 	}
-	action.onClicked.addListener((tab) => {
+	action?.onClicked?.addListener?.((tab) => {
 		void enqueue(() => openSettings(tab.windowId, true));
 	});
 	browser.runtime.onMessage.addListener((message, sender, sendResponse) => {

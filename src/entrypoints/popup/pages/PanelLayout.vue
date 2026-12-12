@@ -5,6 +5,8 @@
 				<h2 v-if="panel.groupTitle">{{ $t(panel.groupTitle) }}</h2>
 				<button
 					:data-panel="panel.title"
+					:title="$t(panel.title)"
+					:aria-label="$t(panel.title)"
 					type="button"
 					:aria-current="panel.title === current?.title ? 'page' : undefined"
 					@click="selectPanel(panel.title)"
@@ -130,6 +132,18 @@ function selectPanel(title: string) {
 			&[aria-current] {
 				@include selection.menu;
 				font-weight: 600;
+			}
+		}
+		@media (max-width: 560px) {
+			padding-inline: 5px;
+			button {
+				justify-content: center;
+				padding-inline: 0;
+			}
+			h2,
+			button span,
+			button small {
+				display: none;
 			}
 		}
 	}

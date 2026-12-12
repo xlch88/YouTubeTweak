@@ -419,10 +419,10 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 				width: 33%;
 			}
 			&:nth-child(3) {
-				width: 13%;
+				width: max(13%, 44px);
 			}
 			&:last-child {
-				width: 15%;
+				width: max(15%, 72px);
 			}
 		}
 		tbody {
@@ -461,7 +461,11 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 			}
 			.action {
 				gap: 8px;
+				flex-wrap: wrap;
 				svg {
+					@container (max-width: 420px) {
+						display: none;
+					}
 					margin-left: 10px;
 					color: var(--settings-accent-ink);
 					width: 18px;
@@ -554,6 +558,9 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 	}
 	.bottom {
 		justify-content: space-between;
+		@media (max-width: 620px) {
+			flex-wrap: wrap;
+		}
 		min-height: 50px;
 		color: var(--settings-muted);
 		font-size: 12px;

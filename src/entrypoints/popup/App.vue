@@ -2,7 +2,13 @@
 	<template v-if="action === 'popup' && ready">
 		<header>
 			<div class="brand">
-				<a class="item logo" dir="ltr" target="_blank" href="https://github.com/xlch88/YouTubeTweak">
+				<a
+					class="item logo"
+					dir="ltr"
+					:aria-label="branding.displayName"
+					target="_blank"
+					href="https://github.com/xlch88/YouTubeTweak"
+				>
 					<img :src="branding.logo" alt="logo" />
 					<span
 						><small>{{ branding.isSafari ? "You" : "YouTube" }}</small
@@ -36,7 +42,7 @@
 			</div>
 			<div class="actions">
 				<button
-					v-if="!params.has('sourceWindow')"
+					v-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
 					:disabled="opening"
 					class="item open-window"
 					:title="$t('openWindow')"
@@ -65,6 +71,7 @@ import { useFeedback, toastKey } from "./util/feedback";
 import useConfigStore, { initConfig, saveErrorKey } from "./util/config";
 import { useI18n } from "vue-i18n";
 import { branding, getActiveTab, params, sourceRevision, watchVideoId } from "./util/popup";
+import { canOpenSettingsWindow } from "@/util/settingsWindow";
 import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
 import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
@@ -124,7 +131,7 @@ function tabClick(key: Tab) {
 }
 const action = params.get("action") || "popup";
 
-const isPopup = !params.has("sourceWindow") && window === window.top && browser?.extension?.getViews({ type: "popup" })?.includes(window);
+const isPopup = !params.has("sourceWindow") && window === window.top && browser.extension?.getViews?.({ type: "popup" })?.includes(window);
 
 const opening = ref(false);
 async function openWindow() {
@@ -148,20 +155,22 @@ async function openWindow() {
 	}
 }
 
-if (params.has("sourceWindow")) {
-	const current = browser.windows.getCurrent();
+if (params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.getCurrent) {
+	const current = browser.windows.getCurrent().catch(() => null);
 	let lastSource = activeTab;
 	void current.then((win) => {
-		if (win.type !== "popup" || win.id == null || !win.width || !win.height) return;
-		return browser.windows.update(win.id, {
-			width: win.width + 800 - window.innerWidth,
-			height: win.height + 600 - window.innerHeight,
-		});
+		if (win?.type !== "popup" || win.id == null || !win.width || !win.height) return;
+		return browser.windows
+			.update(win.id, {
+				width: win.width + 800 - window.innerWidth,
+				height: win.height + 600 - window.innerHeight,
+			})
+			.catch(() => {});
 	});
 	function onSource(message: { type: string; id: number; sourceWindow: number }) {
 		if (message?.type !== "settingsSource") return;
 		void current.then(async (win) => {
-			if (message.id !== win.id) return;
+			if (!win || message.id !== win.id) return;
 			params.set("sourceWindow", String(message.sourceWindow));
 			const previous = lastSource;
 			const next = getActiveTab();
@@ -185,7 +194,7 @@ if (action === "popup") {
 	const config = useConfigStore();
 	// A toolbar click can race window creation or a background restart.
 	void (async () => {
-		if (isPopup) {
+		if (isPopup && canOpenSettingsWindow()) {
 			const source = await activeTab.catch(() => undefined);
 			if (
 				source &&
@@ -295,6 +304,9 @@ header {
 			margin-inline-start: 16px;
 			gap: 2px;
 			overflow-x: auto;
+			@media (max-width: 560px) {
+				margin-inline-start: 6px;
+			}
 		}
 
 		&.actions {
@@ -335,6 +347,19 @@ header {
 			padding: 4px 10px;
 			border-radius: 6px;
 			@include selection.menu-transition;
+			@media (max-width: 725px) {
+				padding-inline: 8px;
+			}
+		}
+		@media (max-width: 725px) {
+			&:is(button):not(.active) > span > span {
+				display: none;
+			}
+		}
+		@media (max-width: 480px) {
+			&:is(button).active > span > span {
+				display: none;
+			}
 		}
 
 		.tab-icon {
@@ -399,6 +424,14 @@ header {
 					font-size: 7px;
 					line-height: 7px;
 					color: var(--settings-muted);
+				}
+			}
+			@media (max-width: 560px) {
+				img {
+					margin: 0;
+				}
+				span {
+					display: none;
 				}
 			}
 		}

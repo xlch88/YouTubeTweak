@@ -358,9 +358,17 @@ main:has(> .grouped-settings) {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
+	container-type: inline-size;
 	> .toolbar,
 	> .bottom {
 		padding: 10px 14px;
+		flex-shrink: 0;
+		overflow-wrap: anywhere;
+
+		> button {
+			max-width: 100%;
+			white-space: normal;
+		}
 
 		> .primary {
 			min-height: 30px;
@@ -383,6 +391,7 @@ main:has(> .grouped-settings) {
 	> .toolbar {
 		&:has(> .form-item) {
 			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
 			gap: 8px;
 		}
@@ -391,6 +400,10 @@ main:has(> .grouped-settings) {
 			padding: 0;
 			margin-inline-end: auto;
 			cursor: pointer;
+			min-width: 0;
+			@media (max-width: 620px) {
+				flex-basis: 100%;
+			}
 			span {
 				flex: auto;
 			}
@@ -408,7 +421,7 @@ main:has(> .grouped-settings) {
 	}
 	> .list {
 		flex: 1;
-		min-height: 0;
+		min-height: min(100%, 108px);
 		overflow: auto;
 		overscroll-behavior: contain;
 		table {
