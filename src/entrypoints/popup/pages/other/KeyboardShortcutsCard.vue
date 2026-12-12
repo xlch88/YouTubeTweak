@@ -404,8 +404,11 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 
 		th,
 		td {
-			padding: 5px 4px;
+			padding-block: 5px;
 			overflow-wrap: anywhere;
+			&:not(:first-child) {
+				padding-inline: 4px;
+			}
 		}
 
 		thead th {
@@ -419,10 +422,10 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 				width: 33%;
 			}
 			&:nth-child(3) {
-				width: max(13%, 44px);
+				width: max(13cqi, 44px);
 			}
 			&:last-child {
-				width: max(15%, 72px);
+				width: max(15cqi, 72px);
 			}
 		}
 		tbody {
@@ -461,17 +464,17 @@ onBeforeUnmount(() => clearTimeout(clearConfirmTimer));
 			}
 			.action {
 				gap: 8px;
-				flex-wrap: wrap;
 				svg {
 					@container (max-width: 420px) {
 						display: none;
 					}
-					margin-left: 10px;
 					color: var(--settings-accent-ink);
 					width: 18px;
 					height: 18px;
 				}
 				small {
+					flex: none;
+					white-space: nowrap;
 					background: var(--settings-badge-bg);
 					color: var(--settings-badge);
 					padding: 2px 5px;
