@@ -930,24 +930,6 @@ YouTube Tweak 是一个用于增强 YouTube 网页版体验的浏览器扩展，
 - 这是实验功能，不保证能屏蔽所有广告。
 - YouTube 页面结构变化后，部分广告可能重新出现。
 
-<a name="other-anti-ad-video"></a>
-
-### 视频广告屏蔽（已停用）
-
-默认: `不可用` | 版本：`v1.0.0 (2025-05-19)`
-
-YouTube Tweak 已停用内置的视频广告屏蔽功能。设置面板提供了两个第三方扩展的链接。
-
-可选方案：
-
-- [uBlock Origin](https://ublockorigin.com/) 用于过滤网页广告。
-- [SponsorBlock](https://sponsor.ajay.app/) 用于跳过创作者植入的赞助或推广片段。
-
-注意事项：
-
-- 上述方案是独立的浏览器扩展，不属于 YouTube Tweak，是否可用取决于浏览器和对应扩展的支持情况。
-- “屏蔽图文广告”和“屏蔽频道主商品推荐”仍是可以单独使用的功能。
-
 <a name="other-anti-ad-merch"></a>
 
 ### 屏蔽频道主商品推荐

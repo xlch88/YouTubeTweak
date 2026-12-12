@@ -270,9 +270,7 @@
 				"enableMerch": "Bloquear merchandising del canal"
 			},
 			"tips": {
-				"enable": "Función experimental. Algunos anuncios pueden seguir apareciendo.",
-				"uBlockOrigin": "Filtra anuncios web",
-				"sponsorBlock": "Omite patrocinios insertados por los creadores"
+				"enable": "Función experimental. Algunos anuncios pueden seguir apareciendo."
 			},
 			"preview": {
 				"sponsored": "Patrocinado",
@@ -280,8 +278,7 @@
 				"shirt": "Camiseta",
 				"mug": "Taza",
 				"cap": "Gorra"
-			},
-			"extensions": "Anuncios de vídeo y patrocinios · Extensiones externas"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

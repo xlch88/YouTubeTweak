@@ -73,36 +73,6 @@
 			</div>
 			<p>{{ $t("other.antiAD.tips.enable") }}</p>
 		</section>
-		<section>
-			<h2>{{ $t("other.antiAD.extensions") }}</h2>
-			<div class="card">
-				<a
-					class="form-item extension"
-					v-for="ext in extensions"
-					:key="ext.key"
-					:href="ext.url"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					<span
-						>{{ ext.name }}<small>{{ $t("other.antiAD.tips." + ext.key) }}</small></span
-					>
-					<svg
-						width="17"
-						height="17"
-						viewBox="0 0 20 20"
-						stroke="currentColor"
-						stroke-width="1.6"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						fill="none"
-						aria-hidden="true"
-					>
-						<path d="M8 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4M11 3h6v6M17 3l-8 8" />
-					</svg>
-				</a>
-			</div>
-		</section>
 	</div>
 </template>
 <script setup lang="ts">
@@ -118,10 +88,6 @@ const controls = [
 	{ key: "enable", anchor: "other-anti-ad-image" },
 	{ key: "enableMerch", anchor: "other-anti-ad-merch" },
 ] as const;
-const extensions = [
-	{ name: "uBlock Origin", key: "uBlockOrigin", url: "https://ublockorigin.com/" },
-	{ name: "SponsorBlock", key: "sponsorBlock", url: "https://sponsor.ajay.app/" },
-];
 </script>
 <style scoped lang="scss">
 #other-anti-ad {
@@ -239,21 +205,6 @@ const extensions = [
 				max-height: 0;
 				opacity: 0;
 			}
-		}
-	}
-	.extension {
-		text-decoration: none;
-		span {
-			font-weight: 500;
-		}
-		small {
-			display: block;
-			font-weight: 400;
-			color: var(--settings-muted);
-			font-size: 12px;
-		}
-		svg {
-			color: var(--settings-muted);
 		}
 	}
 }

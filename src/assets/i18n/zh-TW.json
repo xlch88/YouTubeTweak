@@ -270,9 +270,7 @@
 				"enableMerch": "刪除頻道商品推薦"
 			},
 			"tips": {
-				"enable": "實驗功能，部分廣告可能仍會顯示。",
-				"uBlockOrigin": "過濾網頁廣告",
-				"sponsorBlock": "跳過創作者置入的贊助片段"
+				"enable": "實驗功能，部分廣告可能仍會顯示。"
 			},
 			"preview": {
 				"sponsored": "贊助廣告",
@@ -280,8 +278,7 @@
 				"shirt": "T 恤",
 				"mug": "馬克杯",
 				"cap": "棒球帽"
-			},
-			"extensions": "影片廣告與贊助片段 · 第三方擴充功能"
+			}
 		},
 		"shorts": {
 			"title": "Shorts (短影音)",

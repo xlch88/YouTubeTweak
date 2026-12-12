@@ -270,9 +270,7 @@
 				"enableMerch": "Bloquer les prospections des auteurs du canal"
 			},
 			"tips": {
-				"enable": "Fonction expérimentale. Certaines annonces peuvent rester visibles.",
-				"uBlockOrigin": "Filtre les publicités web",
-				"sponsorBlock": "Ignore les segments sponsorisés des créateurs"
+				"enable": "Fonction expérimentale. Certaines annonces peuvent rester visibles."
 			},
 			"preview": {
 				"sponsored": "Sponsorisé",
@@ -280,8 +278,7 @@
 				"shirt": "T-shirt",
 				"mug": "Mug",
 				"cap": "Casquette"
-			},
-			"extensions": "Publicités vidéo et sponsors · Extensions tierces"
+			}
 		},
 		"shorts": {
 			"title": "Shorts",

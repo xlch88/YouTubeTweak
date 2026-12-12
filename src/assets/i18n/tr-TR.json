@@ -270,9 +270,7 @@
 				"enableMerch": "Kanal ürünlerini engelle"
 			},
 			"tips": {
-				"enable": "Deneysel özellik. Bazı reklamlar görünmeye devam edebilir.",
-				"uBlockOrigin": "Web reklamlarını filtreler",
-				"sponsorBlock": "İçerik oluşturucunun eklediği sponsor bölümlerini atlar"
+				"enable": "Deneysel özellik. Bazı reklamlar görünmeye devam edebilir."
 			},
 			"preview": {
 				"sponsored": "Sponsorlu",
@@ -280,8 +278,7 @@
 				"shirt": "Tişört",
 				"mug": "Kupa",
 				"cap": "Şapka"
-			},
-			"extensions": "Video reklamları ve sponsorlar · Üçüncü taraf uzantılar"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

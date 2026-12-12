@@ -930,24 +930,6 @@ Notes:
 - This is an experimental feature and is not guaranteed to block all ads.
 - After YouTube's page structure changes, some ads may reappear.
 
-<a name="other-anti-ad-video"></a>
-
-### Video Ad Blocking (Discontinued)
-
-Default: `Unavailable` | Version: `v1.0.0 (2025-05-19)`
-
-YouTube Tweak no longer blocks video ads. The settings panel links to two third-party extensions.
-
-Alternatives:
-
-- [uBlock Origin](https://ublockorigin.com/) filters web ads.
-- [SponsorBlock](https://sponsor.ajay.app/) skips sponsor or promotional segments added by creators.
-
-Notes:
-
-- The alternatives above are independent browser extensions and are not part of YouTube Tweak. Their availability depends on the browser and the corresponding extension's support.
-- "Block Image and Text Ads" and "Block Creator Product Recommendations" remain features that can be used independently.
-
 <a name="other-anti-ad-merch"></a>
 
 ### Block Creator Product Recommendations

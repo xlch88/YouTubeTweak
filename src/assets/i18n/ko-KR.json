@@ -270,9 +270,7 @@
 				"enableMerch": "채널 상점 노출 차단"
 			},
 			"tips": {
-				"enable": "실험 기능으로 일부 광고가 표시될 수 있습니다.",
-				"uBlockOrigin": "웹 광고 차단",
-				"sponsorBlock": "크리에이터의 협찬 구간 건너뛰기"
+				"enable": "실험 기능으로 일부 광고가 표시될 수 있습니다."
 			},
 			"preview": {
 				"sponsored": "스폰서",
@@ -280,8 +278,7 @@
 				"shirt": "티셔츠",
 				"mug": "머그컵",
 				"cap": "모자"
-			},
-			"extensions": "동영상 광고 및 협찬 구간 · 외부 확장 프로그램"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

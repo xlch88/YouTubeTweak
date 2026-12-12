@@ -270,9 +270,7 @@
 				"enableMerch": "Blok barangan saluran"
 			},
 			"tips": {
-				"enable": "Ciri percubaan. Sesetengah iklan mungkin masih muncul.",
-				"uBlockOrigin": "Menapis iklan web",
-				"sponsorBlock": "Melangkau segmen tajaan pencipta"
+				"enable": "Ciri percubaan. Sesetengah iklan mungkin masih muncul."
 			},
 			"preview": {
 				"sponsored": "Ditaja",
@@ -280,8 +278,7 @@
 				"shirt": "Kemeja-T",
 				"mug": "Mug",
 				"cap": "Topi"
-			},
-			"extensions": "Iklan video dan tajaan · Sambungan pihak ketiga"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

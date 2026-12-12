@@ -270,9 +270,7 @@
 				"enableMerch": "Kanal-Merchandising blockieren"
 			},
 			"tips": {
-				"enable": "Experimentell. Manche Anzeigen bleiben sichtbar.",
-				"uBlockOrigin": "Webwerbung filtern",
-				"sponsorBlock": "Sponsorenabschnitte von Creatorn überspringen"
+				"enable": "Experimentell. Manche Anzeigen bleiben sichtbar."
 			},
 			"preview": {
 				"sponsored": "Gesponsert",
@@ -280,8 +278,7 @@
 				"shirt": "T-Shirt",
 				"mug": "Tasse",
 				"cap": "Kappe"
-			},
-			"extensions": "Videowerbung und Sponsoring · Externe Erweiterungen"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

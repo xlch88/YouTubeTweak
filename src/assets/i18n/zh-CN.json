@@ -270,9 +270,7 @@
 				"enableMerch": "屏蔽频道主商品推荐"
 			},
 			"tips": {
-				"enable": "实验功能，部分广告可能仍会显示。",
-				"uBlockOrigin": "过滤网页广告",
-				"sponsorBlock": "跳过创作者植入的赞助片段"
+				"enable": "实验功能，部分广告可能仍会显示。"
 			},
 			"preview": {
 				"sponsored": "赞助商广告",
@@ -280,8 +278,7 @@
 				"shirt": "T 恤",
 				"mug": "马克杯",
 				"cap": "棒球帽"
-			},
-			"extensions": "视频广告与赞助片段 · 第三方扩展"
+			}
 		},
 		"shorts": {
 			"title": "Shorts (短视频)",

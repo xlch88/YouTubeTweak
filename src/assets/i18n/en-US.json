@@ -270,9 +270,7 @@
 				"enableMerch": "Block channel merchandise"
 			},
 			"tips": {
-				"enable": "Experimental. Some ads may still appear.",
-				"uBlockOrigin": "Filter web ads",
-				"sponsorBlock": "Skip creator-added sponsor segments"
+				"enable": "Experimental. Some ads may still appear."
 			},
 			"preview": {
 				"sponsored": "Sponsored",
@@ -280,8 +278,7 @@
 				"shirt": "T-shirt",
 				"mug": "Mug",
 				"cap": "Cap"
-			},
-			"extensions": "Video ads and sponsorships · Third-party extensions"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

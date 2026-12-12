@@ -270,9 +270,7 @@
 				"enableMerch": "Chặn hàng hóa kênh"
 			},
 			"tips": {
-				"enable": "Tính năng thử nghiệm. Một số quảng cáo vẫn có thể xuất hiện.",
-				"uBlockOrigin": "Lọc quảng cáo trên web",
-				"sponsorBlock": "Bỏ qua đoạn tài trợ do nhà sáng tạo chèn"
+				"enable": "Tính năng thử nghiệm. Một số quảng cáo vẫn có thể xuất hiện."
 			},
 			"preview": {
 				"sponsored": "Được tài trợ",
@@ -280,8 +278,7 @@
 				"shirt": "Áo thun",
 				"mug": "Cốc",
 				"cap": "Mũ"
-			},
-			"extensions": "Quảng cáo video và tài trợ · Tiện ích bên thứ ba"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",

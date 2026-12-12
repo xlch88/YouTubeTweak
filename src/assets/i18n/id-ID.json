@@ -270,9 +270,7 @@
 				"enableMerch": "Blokir merchandise kanal"
 			},
 			"tips": {
-				"enable": "Fitur eksperimental. Beberapa iklan mungkin tetap muncul.",
-				"uBlockOrigin": "Memfilter iklan web",
-				"sponsorBlock": "Melewati segmen sponsor dari kreator"
+				"enable": "Fitur eksperimental. Beberapa iklan mungkin tetap muncul."
 			},
 			"preview": {
 				"sponsored": "Bersponsor",
@@ -280,8 +278,7 @@
 				"shirt": "Kaus",
 				"mug": "Mug",
 				"cap": "Topi"
-			},
-			"extensions": "Iklan video dan sponsor · Ekstensi pihak ketiga"
+			}
 		},
 		"shorts": {
 			"title": "YouTube Shorts",
