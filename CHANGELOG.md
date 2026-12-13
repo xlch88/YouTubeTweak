@@ -6,6 +6,19 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
 
+## [3.1.0] - 2026-12-14
+
+### Added
+
+- **Shorts:** Use speed controls, screenshots, rotation, mirroring, volume boost and shortcuts on desktop Shorts with your existing player settings. Move captions to the bottom or inspect the current Short in Insights.
+- **Content filters:** Hide comments by handle or keyword and videos by channel or title keyword. Toggle individual rules or click a hidden comment notice to reveal it.
+- **Subtitle export:** Copy or download subtitles in Insights. Export original, translated or bilingual subtitles as SRT, VTT or TXT, or save styled ASS or raw JSON3 files.
+- **Volume control:** Enable volume reduction and scroll over the volume boost button to lower the gain to 0.25×.
+
+### Fixed
+
+- **Dialogs:** Selecting text and releasing the mouse outside a dialog no longer closes it. Short forms now fit their contents.
+
 ## [3.0.0] - 2026-12-13
 
 ### Updated
