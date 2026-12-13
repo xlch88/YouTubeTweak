@@ -1,7 +1,8 @@
-import { createHash, sign } from "node:crypto";
+import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import { appleClient, app } from "./apple-api.mjs";
 import sharp from "sharp";
 
 const { values: options } = parseArgs({
@@ -15,40 +16,10 @@ const { values: options } = parseArgs({
 		notes: { type: "string" },
 	},
 });
-const app = "/apps/6788401713";
+
 const root = ".output/web-store-info/apple";
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
-const { issuer, keyId } = JSON.parse(await readFile(".secret/apple.json", "utf8"));
-if (!/^[A-Z0-9]{10}$/.test(keyId) || !issuer) throw Error("Invalid team key");
-const key = await readFile(".secret/AuthKey_" + keyId + ".p8");
-const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-async function api(path, method = "GET", data) {
-	if (method !== "GET" && !options.apply) throw Error("Read-only mode");
-	const now = Math.floor(Date.now() / 1000);
-	const token =
-		encode({ alg: "ES256", kid: keyId, typ: "JWT" }) +
-		"." +
-		encode({ iss: issuer, iat: now - 5, exp: now + 600, aud: "appstoreconnect-v1" });
-	const signature = sign("sha256", Buffer.from(token), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-	const response = await fetch("https://api.appstoreconnect.apple.com/v1" + path, {
-		method,
-		redirect: "error",
-		signal: AbortSignal.timeout(45000),
-		headers: { Authorization: "Bearer " + token + "." + signature, "Content-Type": "application/json" },
-		body: data && JSON.stringify({ data }),
-	});
-	if (response.status === 204) return;
-	const result = await response.json();
-	if (!response.ok)
-		throw Error(method + " " + path.split("?")[0] + " " + response.status + " " + result.errors?.map((e) => e.detail).join("; "));
-	if (result.links?.next) {
-		const next = new URL(result.links.next);
-		if (method !== "GET" || next.origin !== "https://api.appstoreconnect.apple.com" || next.pathname !== "/v1" + path.split("?")[0])
-			throw Error("Unexpected next page");
-		result.data.push(...(await api(next.pathname.slice(3) + next.search)).data);
-	}
-	return result;
-}
+const api = await appleClient(JSON.parse(await readFile(".secret/apple.json", "utf8")), options.apply);
 
 async function upload(library, category, { bytes, referenceName }, image) {
 	if (!image) {
