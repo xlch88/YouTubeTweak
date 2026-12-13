@@ -503,6 +503,14 @@ Notes:
 - Some browsers may require the user to interact with the page before volume boosting can actually start working.
 - If the in-player button is hidden, the default enabled state can still take effect, but you need to return to the extension settings to adjust the switch and boost level.
 
+<a name="player-volume-reduction"></a>
+
+### Allow volume reduction
+
+Default: `Off` | Version: `v3.1.0 (2026-12-14)`
+
+Turn this on under Player → Extension features. The inactive boost button shows 1.0×. Scroll down over the button to reduce the volume below its original level, down to 0.25×.
+
 <a name="player-other-max-volume"></a>
 
 ### Use True 100% Volume at Maximum Volume
@@ -923,22 +931,27 @@ Notes:
 - This feature mainly affects the comment area.
 - After enabling this, long comments are expanded by default, and the manual collapse entry is hidden.
 
+<a name="other-filters"></a>
+
+## Content filters
+
 <a name="other-comment-blocked-users"></a>
 
 ### Hide Comments from Selected Users
 
 Default: `Empty list` | Version: `v2.0.3 (2026-10-14)`
 
-Enter accounts you do not want to see in the "Hidden commenters" text box to hide their comments in YouTube comment sections. This is useful for reducing disruptions from particular accounts.
+Under Other → Content filters, add a comment author rule and enter one handle starting with @ per line. Existing blocked handles are converted to rules automatically.
 
-Usage and limitations:
+<a name="other-filter-rules"></a>
 
-- Expand “Hidden commenters”, click “Add account”, and enter a handle. Press Enter to confirm or Esc to cancel. You can also paste multiple lines at once. Click the remove button next to an account to unblock it.
-- Enter one account handle starting with @ per line, such as @example. Use the handle, not a display name or channel URL.
-- Matching is case-insensitive. Leading and trailing spaces and blank lines are ignored; entries without a leading @ or containing whitespace have no effect.
-- Hiding a top-level comment also hides its replies. Hiding a reply's author hides only the corresponding reply.
-- Both existing and subsequently loaded comments are processed. Removing an account from the list also restores its affected comments that are already loaded.
-- This only affects YouTube comments whose authors can be identified in the current browser. It does not block accounts, report users, or delete comments on your YouTube account, and does not filter video recommendations or live chat.
+### Filter by keyword and channel
+
+Default: `On, no rules` | Version: `v3.1.0 (2026-12-14)`
+
+Choose a comment keyword, video title keyword or video channel and enter one rule per line. Keywords match the original text regardless of case. Use a full channel name or @handle when the page provides it.
+
+Pause, edit or delete rules individually. Click the hidden comment notice to reveal a comment temporarily. This does not delete comments or block accounts.
 
 <a name="other-anti-ad"></a>
 
@@ -985,6 +998,14 @@ Notes:
 ## Shorts
 
 The three Shorts blocking options work independently.
+
+<a name="other-shorts-controls"></a>
+
+### Shorts controls and caption placement
+
+Default: `Shared player settings, captions at the bottom` | Version: `v3.1.0 (2026-12-14)`
+
+On desktop Shorts, hover over the speed button to see your presets. Rotation, mirroring, screenshots, volume boost and shortcuts use the regular player settings. Turn off bottom captions in Other → Shorts to restore the original position.
 
 <a name="other-shorts-home-search"></a>
 
@@ -1219,7 +1240,7 @@ Notes:
 
 # Insights
 
-These features show the current video's information, media formats, viewing restrictions, and the thumbnails, titles, and descriptions displayed in different languages. Open a YouTube video watch page before opening the extension's Insights page; on other pages, you will be prompted to open a video watch page first.
+Open a video or a desktop Short, then open Insights to check its details, formats, viewing restrictions and language versions.
 
 <a name="insights-info"></a>
 
@@ -1330,6 +1351,16 @@ Default: `List available subtitles, translation target list collapsed` | Version
 Click a column heading to sort or expand a subtitle row for details. Expand the translation targets below the table to search by language name or code. The table lists subtitle languages, their codes, whether they were generated from speech, and whether YouTube can translate them automatically.
 
 "Translatable" means the subtitles can be translated into other languages; it does not mean the video already provides separate subtitles for every target language. This section shows subtitle information; enabling subtitles and selecting their language are still done in the player.
+
+<a name="insights-subtitles-export"></a>
+
+### Export subtitles
+
+Default: `Manual export, SRT` | Version: `v3.1.0 (2026-12-14)`
+
+Click the download button in the subtitle list. Choose original, translated or bilingual text, then copy it or download a file. The list retries automatically while the video loads. Target languages are available only for translatable tracks.
+
+SRT and VTT include timing. TXT contains just the text. For a single language, ASS preserves some colors, positions and timed effects, while JSON3 saves the raw data. Try again later if the player returns no captions.
 
 <a name="insights-audio-tracks"></a>
 
