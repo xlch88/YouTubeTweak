@@ -1,0 +1,14 @@
+// Local Xcode defaults. build/apple.ts passes the package version on the command line.
+MARKETING_VERSION = 3.0.0
+CURRENT_PROJECT_VERSION = 3000
+CODE_SIGN_IDENTITY = Apple Development
+
+BUILD_DIR = $(SRCROOT)/Build/Products
+BUILD_ROOT = $(SRCROOT)/Build
+CLANG_MODULE_CACHE_PATH = $(SRCROOT)/Build/ModuleCache.noindex
+CONFIGURATION_BUILD_DIR = $(SRCROOT)/Build/Products/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)
+DSTROOT = $(SRCROOT)/Build/Install
+OBJROOT = $(SRCROOT)/Build/Intermediates
+PROJECT_TEMP_DIR = $(SRCROOT)/Build/Intermediates/$(PROJECT_NAME).build
+SHARED_PRECOMPS_DIR = $(SRCROOT)/Build/Intermediates/PrecompiledHeaders
+SYMROOT = $(SRCROOT)/Build/Products

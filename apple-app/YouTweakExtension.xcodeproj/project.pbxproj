@@ -40,6 +40,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BB0000000000000000000091 /* Build.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Build.xcconfig; sourceTree = "<group>"; };
 		19DEA3F62FFA96CC00A2435B /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = .gitignore; sourceTree = "<group>"; };
 		AA0000000000000000000010 /* YouTweak.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YouTweak.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000011 /* YouTweakExtensionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTweakExtensionApp.swift; sourceTree = "<group>"; };
@@ -77,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				19DEA3F62FFA96CC00A2435B /* .gitignore */,
+				BB0000000000000000000091 /* Build.xcconfig */,
 				AA0000000000000000000032 /* YouTweak */,
 				AA0000000000000000000033 /* YouTweakExtension */,
 				AA0000000000000000000034 /* Products */,
@@ -223,8 +225,6 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"$(SRCROOT)/../.output/safari-mv2",
-				"$(SRCROOT)/../.output/safari-mv2-dev",
 			);
 			name = "Copy Web Extension Dist";
 			outputFileListPaths = (
@@ -233,7 +233,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nexport PATH=\"/opt/homebrew/bin:/opt/brew/bin:/usr/local/bin:$PATH\"\nOUTPUT_NAME=\"safari-mv2\"\nif [ \"${CONFIGURATION:-}\" = \"Debug\" ] && { [ \"${PLATFORM_NAME:-}\" = \"macosx\" ] || [ \"${PLATFORM_NAME:-}\" = \"iphoneos\" ]; }; then\n    OUTPUT_NAME=\"safari-mv2-dev\"\nelse\n    echo \"Running npm run build:safari before copying Safari extension output...\"\n    (cd \"${SRCROOT}/..\" && npm run build:safari)\nfi\nDIST_DIR=\"${SRCROOT}/../.output/${OUTPUT_NAME}\"\nRESOURCE_DIR=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nif [ ! -d \"$DIST_DIR\" ]; then\n    echo \"error: Missing Safari extension output: $DIST_DIR\"\n    echo \"Run npm run build:safari, or npm run dev:safari for Debug hot reload.\"\n    exit 1\nfi\nmkdir -p \"$RESOURCE_DIR\"\nfor item in manifest.json popup.html background.js chunks content-scripts icons _locales assets; do\n    rm -rf \"$RESOURCE_DIR/$item\"\ndone\n/usr/bin/rsync -a --exclude='.DS_Store' \"$DIST_DIR/\" \"$RESOURCE_DIR/\"\n";
+			shellScript = "set -euo pipefail\nexport PATH=\"/opt/homebrew/bin:/opt/brew/bin:/usr/local/bin:$PATH\"\nOUTPUT_NAME=\"safari-mv2\"\nif [ \"${YTTWEAK_CLOUD:-}\" = \"YES\" ]; then\n    echo \"Using validated Safari output from ci_post_clone\"\nelif [ \"${CONFIGURATION:-}\" = \"Debug\" ] && { [ \"${PLATFORM_NAME:-}\" = \"macosx\" ] || [ \"${PLATFORM_NAME:-}\" = \"iphoneos\" ]; }; then\n    OUTPUT_NAME=\"safari-mv2-dev\"\nelse\n    echo \"Running npm run build:safari before copying Safari extension output...\"\n    (cd \"${SRCROOT}/..\" && npm run build:safari)\nfi\nDIST_DIR=\"${SRCROOT}/../.output/${OUTPUT_NAME}\"\nRESOURCE_DIR=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nif [ ! -s \"$DIST_DIR/manifest.json\" ]; then\n    echo \"error: Missing Safari extension output: $DIST_DIR\"\n    echo \"Run npm run build:safari, or npm run dev:safari for Debug hot reload.\"\n    exit 1\nfi\nmkdir -p \"$RESOURCE_DIR\"\nfor item in manifest.json popup.html background.js chunks content-scripts icons _locales assets; do\n    rm -rf \"$RESOURCE_DIR/$item\"\ndone\n/usr/bin/rsync -a --exclude='.DS_Store' \"$DIST_DIR/\" \"$RESOURCE_DIR/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -271,10 +271,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconDebug;
 				CODE_SIGN_ENTITLEMENTS = "";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = YouTweak/YouTweak.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1109;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3XVDQP2MS6;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
@@ -289,7 +287,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 1.1.9;
 				OTHER_SWIFT_FLAGS = "$(inherited) -parse-as-library";
 				PRODUCT_BUNDLE_IDENTIFIER = com.yttweak.appleapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -308,10 +305,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = YouTweak/YouTweak.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1109;
 				DEVELOPMENT_TEAM = 3XVDQP2MS6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = YouTweak/Info.plist;
@@ -324,7 +319,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 1.1.9;
 				OTHER_SWIFT_FLAGS = "$(inherited) -parse-as-library";
 				PRODUCT_BUNDLE_IDENTIFIER = com.yttweak.appleapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -342,9 +336,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = YouTweakExtension/YouTweakExtension.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1109;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 3XVDQP2MS6;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -358,7 +350,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yttweak.appleapp.Extension;
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -376,9 +367,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "";
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = YouTweakExtension/YouTweakExtension.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1109;
 				DEVELOPMENT_TEAM = 3XVDQP2MS6;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -390,7 +379,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.4;
-				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yttweak.appleapp.Extension;
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -405,17 +393,15 @@
 		};
 		AA0000000000000000000081 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BB0000000000000000000091 /* Build.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				BUILD_DIR = "$(SRCROOT)/Build/Products";
-				BUILD_ROOT = "$(SRCROOT)/Build";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_MODULE_CACHE_PATH = "$(SRCROOT)/Build/ModuleCache.noindex";
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -438,10 +424,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CONFIGURATION_BUILD_DIR = "$(SRCROOT)/Build/Products/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DSTROOT = "$(SRCROOT)/Build/Install";
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -463,30 +447,24 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				OBJROOT = "$(SRCROOT)/Build/Intermediates";
 				ONLY_ACTIVE_ARCH = YES;
-				PROJECT_TEMP_DIR = "$(SRCROOT)/Build/Intermediates/$(PROJECT_NAME).build";
 				SDKROOT = macosx;
-				SHARED_PRECOMPS_DIR = "$(SRCROOT)/Build/Intermediates/PrecompiledHeaders";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SYMROOT = "$(SRCROOT)/Build/Products";
 			};
 			name = Debug;
 		};
 		AA0000000000000000000082 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BB0000000000000000000091 /* Build.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				BUILD_DIR = "$(SRCROOT)/Build/Products";
-				BUILD_ROOT = "$(SRCROOT)/Build";
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_MODULE_CACHE_PATH = "$(SRCROOT)/Build/ModuleCache.noindex";
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -509,10 +487,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CONFIGURATION_BUILD_DIR = "$(SRCROOT)/Build/Products/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)";
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DSTROOT = "$(SRCROOT)/Build/Install";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -527,12 +503,8 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OBJROOT = "$(SRCROOT)/Build/Intermediates";
-				PROJECT_TEMP_DIR = "$(SRCROOT)/Build/Intermediates/$(PROJECT_NAME).build";
 				SDKROOT = macosx;
-				SHARED_PRECOMPS_DIR = "$(SRCROOT)/Build/Intermediates/PrecompiledHeaders";
 				SWIFT_COMPILATION_MODE = wholemodule;
-				SYMROOT = "$(SRCROOT)/Build/Products";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;

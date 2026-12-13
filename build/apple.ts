@@ -1,12 +1,14 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
-import sharp from "sharp";
+import { appleLogoPath, runIcons } from "./apple-icons";
+import { version as packageVersion } from "../package.json";
+import { appleMetadata } from "./apple-metadata";
 
-if (process.platform !== "darwin") {
+if (process.platform !== "darwin" && process.argv[2] !== "icons") {
 	console.error(`build/apple.ts only supports macOS (darwin); current platform is ${process.platform}. Refusing to run.`);
 	process.exit(1);
 }
@@ -36,26 +38,6 @@ const env = {
 	...process.env,
 	DEVELOPER_DIR: process.env.DEVELOPER_DIR || "/Applications/Xcode.app/Contents/Developer",
 };
-
-const packageVersion = (() => {
-	try {
-		return (JSON.parse(readFileSync(abs("package.json"), "utf8")) as { version?: string }).version || "0.0.0";
-	} catch {
-		return "0.0.0";
-	}
-})();
-const packageVersionMatch = packageVersion.match(/^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?/);
-const packageMarketingVersion = packageVersionMatch
-	? `${packageVersionMatch[1]}.${packageVersionMatch[2]}.${packageVersionMatch[3]}${packageVersionMatch[4] || ""}`
-	: packageVersion;
-const packageBuildNumber = packageVersionMatch
-	? String(
-			Number(packageVersionMatch[1]) * 1000 +
-				Number(packageVersionMatch[2]) * 100 +
-				Number(packageVersionMatch[3]) * 10 +
-				Number(packageVersionMatch[4] || 0),
-		)
-	: packageVersion.replace(/\D/g, "") || "1";
 
 function abs(relativePath: string) {
 	return path.join(root, relativePath);
@@ -136,22 +118,7 @@ function normalizeGitRemoteUrl(remoteUrl: string) {
 function xcodeBuildMetadataArgs() {
 	const commitId = readOutput("git", ["rev-parse", "--short=7", "HEAD"]) || "unknown";
 	const repositoryUrl = normalizeGitRemoteUrl(readOutput("git", ["config", "--get", "remote.origin.url"])) || githubRepositoryUrl;
-	return [
-		`MARKETING_VERSION=${packageMarketingVersion}`,
-		`CURRENT_PROJECT_VERSION=${packageBuildNumber}`,
-		`YTTWEAK_BUILD_DATE=${new Intl.DateTimeFormat("sv-SE", {
-			timeZone: "Asia/Shanghai",
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit",
-			second: "2-digit",
-			hour12: false,
-		}).format(new Date())} +08:00`,
-		`YTTWEAK_COMMIT_ID=${commitId}`,
-		`YTTWEAK_COMMIT_URL=${commitId === "unknown" ? repositoryUrl : `${repositoryUrl}/commit/${commitId}`}`,
-	];
+	return Object.entries(appleMetadata(commitId, repositoryUrl)).map(([key, value]) => key + "=" + value);
 }
 
 function relaunchInGuiSession(platform: "ios" | "mac", args: string[]) {
@@ -387,167 +354,6 @@ function syncBuildServer() {
 	}
 }
 
-const canvasSize = 1024;
-const bodySize = 824;
-const bodyOffset = Math.round((canvasSize - bodySize) / 2);
-const macLogoSize = 620;
-const iosLogoSize = Math.round((canvasSize * macLogoSize) / bodySize);
-const appleLogoPath = "src/assets/img/logo_apple.svg";
-const outputSizes = [16, 32, 64, 128, 256, 512, 1024];
-const macAppIconEntries = [
-	{ filename: "mac-16.png", idiom: "mac", size: "16x16", scale: "1x", pixels: 16 },
-	{ filename: "mac-32.png", idiom: "mac", size: "16x16", scale: "2x", pixels: 32 },
-	{ filename: "mac-32.png", idiom: "mac", size: "32x32", scale: "1x", pixels: 32 },
-	{ filename: "mac-64.png", idiom: "mac", size: "32x32", scale: "2x", pixels: 64 },
-	{ filename: "mac-128.png", idiom: "mac", size: "128x128", scale: "1x", pixels: 128 },
-	{ filename: "mac-256.png", idiom: "mac", size: "128x128", scale: "2x", pixels: 256 },
-	{ filename: "mac-256.png", idiom: "mac", size: "256x256", scale: "1x", pixels: 256 },
-	{ filename: "mac-512.png", idiom: "mac", size: "256x256", scale: "2x", pixels: 512 },
-	{ filename: "mac-512.png", idiom: "mac", size: "512x512", scale: "1x", pixels: 512 },
-	{ filename: "mac-1024.png", idiom: "mac", size: "512x512", scale: "2x", pixels: 1024 },
-];
-const iosAppIconEntries = [
-	{ filename: "ios-20@2x.png", idiom: "iphone", size: "20x20", scale: "2x", pixels: 40 },
-	{ filename: "ios-20@3x.png", idiom: "iphone", size: "20x20", scale: "3x", pixels: 60 },
-	{ filename: "ios-29@2x.png", idiom: "iphone", size: "29x29", scale: "2x", pixels: 58 },
-	{ filename: "ios-29@3x.png", idiom: "iphone", size: "29x29", scale: "3x", pixels: 87 },
-	{ filename: "ios-40@2x.png", idiom: "iphone", size: "40x40", scale: "2x", pixels: 80 },
-	{ filename: "ios-40@3x.png", idiom: "iphone", size: "40x40", scale: "3x", pixels: 120 },
-	{ filename: "ios-60@2x.png", idiom: "iphone", size: "60x60", scale: "2x", pixels: 120 },
-	{ filename: "ios-60@3x.png", idiom: "iphone", size: "60x60", scale: "3x", pixels: 180 },
-	{ filename: "ipad-20@1x.png", idiom: "ipad", size: "20x20", scale: "1x", pixels: 20 },
-	{ filename: "ipad-20@2x.png", idiom: "ipad", size: "20x20", scale: "2x", pixels: 40 },
-	{ filename: "ipad-29@1x.png", idiom: "ipad", size: "29x29", scale: "1x", pixels: 29 },
-	{ filename: "ipad-29@2x.png", idiom: "ipad", size: "29x29", scale: "2x", pixels: 58 },
-	{ filename: "ipad-40@1x.png", idiom: "ipad", size: "40x40", scale: "1x", pixels: 40 },
-	{ filename: "ipad-40@2x.png", idiom: "ipad", size: "40x40", scale: "2x", pixels: 80 },
-	{ filename: "ipad-76@1x.png", idiom: "ipad", size: "76x76", scale: "1x", pixels: 76 },
-	{ filename: "ipad-76@2x.png", idiom: "ipad", size: "76x76", scale: "2x", pixels: 152 },
-	{ filename: "ipad-83.5@2x.png", idiom: "ipad", size: "83.5x83.5", scale: "2x", pixels: 167 },
-	{ filename: "ios-marketing-1024.png", idiom: "ios-marketing", size: "1024x1024", scale: "1x", pixels: 1024 },
-];
-const iconVariants = [
-	{
-		outputDir: ".output/apple-app-icons/safari-mv2/icons",
-		appIconSetDir: "apple-app/YouTweak/Assets.xcassets/AppIcon.appiconset",
-	},
-	{
-		outputDir: ".output/apple-app-icons/safari-mv2-dev/icons",
-		appIconSetDir: "apple-app/YouTweak/Assets.xcassets/AppIconDebug.appiconset",
-	},
-];
-
-function iconBackgroundSvg() {
-	return Buffer.from(`
-<svg width="${canvasSize}" height="${canvasSize}" viewBox="0 0 ${canvasSize} ${canvasSize}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="155%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="22" stdDeviation="19" flood-color="#000000" flood-opacity="0.20"/>
-    </filter>
-  </defs>
-  <rect x="${bodyOffset}" y="${bodyOffset}" width="${bodySize}" height="${bodySize}" rx="184" ry="184" fill="#ffffff" filter="url(#shadow)"/>
-</svg>`);
-}
-
-async function loadCenteredLogo(sourcePath: string, size: number) {
-	const buffer = await sharp(sourcePath)
-		.ensureAlpha()
-		.trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 8 })
-		.resize({ width: size, height: size, fit: "inside", withoutEnlargement: false })
-		.png()
-		.toBuffer();
-	const metadata = await sharp(buffer).metadata();
-	const width = metadata.width || size;
-	const height = metadata.height || size;
-	return {
-		buffer,
-		left: Math.round((canvasSize - width) / 2),
-		top: Math.round((canvasSize - height) / 2),
-	};
-}
-
-async function makeMasterIcon(
-	sourcePath: string,
-	background: { r: number; g: number; b: number; alpha: number },
-	size: number,
-	transparentBackground = false,
-) {
-	const logo = await loadCenteredLogo(sourcePath, size);
-	return sharp({
-		create: {
-			width: canvasSize,
-			height: canvasSize,
-			channels: 4,
-			background,
-		},
-	})
-		.composite(
-			transparentBackground
-				? [
-						{ input: iconBackgroundSvg(), left: 0, top: 0 },
-						{ input: logo.buffer, left: logo.left, top: logo.top },
-					]
-				: [{ input: logo.buffer, left: logo.left, top: logo.top }],
-		)
-		.png()
-		.toBuffer();
-}
-
-async function writeAppIconSet(variant: (typeof iconVariants)[number], macMaster: Buffer, iosMaster: Buffer) {
-	const appIconSetDir = abs(variant.appIconSetDir);
-	await mkdir(appIconSetDir, { recursive: true });
-
-	await Promise.all([
-		...macAppIconEntries.map((entry) =>
-			sharp(macMaster)
-				.resize(entry.pixels, entry.pixels, { fit: "contain", kernel: sharp.kernel.lanczos3 })
-				.png()
-				.toFile(path.join(appIconSetDir, entry.filename)),
-		),
-		...iosAppIconEntries.map((entry) =>
-			sharp(iosMaster)
-				.resize(entry.pixels, entry.pixels, { fit: "cover", kernel: sharp.kernel.lanczos3 })
-				.png()
-				.toFile(path.join(appIconSetDir, entry.filename)),
-		),
-	]);
-
-	await writeFile(
-		path.join(appIconSetDir, "Contents.json"),
-		`${JSON.stringify(
-			{
-				images: [...macAppIconEntries, ...iosAppIconEntries].map(({ pixels, ...entry }) => entry),
-				info: { author: "xcode", version: 1 },
-			},
-			null,
-			"\t",
-		)}\n`,
-	);
-}
-
-async function writeIconVariant(variant: (typeof iconVariants)[number]) {
-	const outputDir = abs(variant.outputDir);
-	const macMaster = await makeMasterIcon(abs(appleLogoPath), { r: 0, g: 0, b: 0, alpha: 0 }, macLogoSize, true);
-	const iosMaster = await makeMasterIcon(abs(appleLogoPath), { r: 255, g: 255, b: 255, alpha: 1 }, iosLogoSize);
-	await mkdir(outputDir, { recursive: true });
-	await Promise.all(
-		outputSizes.map((size) =>
-			sharp(macMaster)
-				.resize(size, size, { fit: "contain", kernel: sharp.kernel.lanczos3 })
-				.png()
-				.toFile(path.join(outputDir, `${size}.png`)),
-		),
-	);
-	await writeAppIconSet(variant, macMaster, iosMaster);
-	console.log(
-		`generated ${variant.outputDir} from ${appleLogoPath} (body ${bodySize}/${canvasSize}, mac logo ${macLogoSize}/${canvasSize}, ios logo ${iosLogoSize}/${canvasSize})`,
-	);
-}
-
-async function runIcons() {
-	await Promise.all(iconVariants.map(writeIconVariant));
-}
-
 function readCachedDeviceId() {
 	return existsSync(deviceIdCachePath) ? readFileSync(deviceIdCachePath, "utf8").trim() : "";
 }
@@ -709,7 +515,7 @@ async function buildIOS(configuration: Configuration) {
 		}
 		run("/usr/bin/ditto", [sourcePath, path.join(archiveDSYMsPath, dSYMName)]);
 	}
-	verifyIOSArchiveDSYMs(archivePath);
+	verifyArchive(archivePath);
 	console.log(`Created Xcode archive: ${archivePath}`);
 	run("/usr/bin/open", ["-a", "Xcode", archivePath]);
 }
@@ -788,17 +594,28 @@ function readMachOUUIDs(filePath: string) {
 	return uuids;
 }
 
-function verifyIOSArchiveDSYMs(archivePath: string) {
+function verifyArchive(archivePath: string, checkVersion = false) {
 	const appPath = path.join(archivePath, "Products/Applications/YouTweak.app");
-	for (const [executablePath, dSYMPath] of [
-		[path.join(appPath, "YouTweak"), path.join(archivePath, "dSYMs/YouTweak.app.dSYM")],
-		[
-			path.join(appPath, "PlugIns/YouTweakExtension.appex/YouTweakExtension"),
-			path.join(archivePath, "dSYMs/YouTweakExtension.appex.dSYM"),
-		],
-	]) {
+	const mac = existsSync(path.join(appPath, "Contents/Info.plist"));
+	const extension = path.join(appPath, mac ? "Contents/PlugIns" : "PlugIns", "YouTweakExtension.appex");
+	if (checkVersion) {
+		const resources = path.join(extension, mac ? "Contents/Resources" : "");
+		const manifest = JSON.parse(readFileSync(path.join(resources, "manifest.json"), "utf8"));
+		const expected = appleMetadata("unknown", githubRepositoryUrl, process.env.CI_BUILD_NUMBER);
+		if (manifest.short_name !== "YouTweak" || manifest.version !== packageVersion) throw Error("Wrong Safari extension in archive");
+		for (const bundle of [appPath, extension]) {
+			const plist = path.join(bundle, mac ? "Contents/Info.plist" : "Info.plist");
+			const version = readOutput("/usr/libexec/PlistBuddy", ["-c", "Print :CFBundleShortVersionString", plist]);
+			const build = readOutput("/usr/libexec/PlistBuddy", ["-c", "Print :CFBundleVersion", plist]);
+			if (version !== expected.MARKETING_VERSION || (process.env.CI_BUILD_NUMBER && build !== expected.CURRENT_PROJECT_VERSION))
+				throw Error(`Unexpected version in ${plist}: ${version} (${build})`);
+		}
+	}
+	for (const bundle of [appPath, extension]) {
+		const executablePath = path.join(bundle, mac ? "Contents/MacOS" : "", path.parse(bundle).name);
+		const dSYMPath = path.join(archivePath, "dSYMs", path.basename(bundle) + ".dSYM");
 		if (!existsSync(dSYMPath)) {
-			throw new Error(`Missing dSYM after iOS archive: ${dSYMPath}`);
+			throw new Error(`Missing archive dSYM: ${dSYMPath}`);
 		}
 
 		const executableUUIDs = readMachOUUIDs(executablePath);
@@ -807,7 +624,7 @@ function verifyIOSArchiveDSYMs(archivePath: string) {
 		if (missingUUIDs.length > 0) {
 			throw new Error(`dSYM UUID mismatch for ${executablePath}: missing ${missingUUIDs.join(", ")}`);
 		}
-		console.log(`Verified iOS archive dSYM: ${dSYMPath}`);
+		console.log(`Verified archive dSYM: ${dSYMPath}`);
 	}
 }
 
@@ -986,6 +803,9 @@ function watchPaths() {
 	return [
 		"package.json",
 		"build/apple.ts",
+		"build/apple-icons.ts",
+		"build/apple-metadata.ts",
+		"apple-app/Build.xcconfig",
 		appleLogoPath,
 		"apple-app/YouTweak/YouTweakExtensionApp.swift",
 		"apple-app/YouTweak/Info.plist",
@@ -1125,6 +945,7 @@ function usage() {
 	console.error("Commands:");
 	for (const name of [
 		"icons",
+		"verify:archive <path>",
 		"dev:ios",
 		"dev:ios:watch",
 		"dev:mac",
@@ -1141,6 +962,10 @@ function usage() {
 }
 
 switch (command) {
+	case "verify:archive":
+		if (!process.argv[3]) usage();
+		verifyArchive(process.argv[3], true);
+		break;
 	case "icons":
 		await runIcons();
 		break;
