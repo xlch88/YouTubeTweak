@@ -14,6 +14,16 @@
 2. 将更新说明翻译成 [Apple 副标题配置](../../build/store/apple-subtitles.json) 中的全部 24 种语言，覆盖 [apple-notes.json](../../build/store/apple-notes.json) 中的 `notes`，同时写入不带 v 的 `version`。简繁中文分别本地化，pa-IN 使用古木基文。逐条核对本次内容，禁止复制旧版、用英文填充其他语言或保留占位符。已准备好的当前版本只需核对。
 3. 运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check`（替换实际版本）。校验失败先修复。确认 package.json、更新说明和发布源码已在远端 main 的目标提交中，再创建标签。若需要提交，仅提交本次说明，勿夹带其他改动。没有推送权限时停止。已有标签内容不符时停止，不移动标签。
 
+## 可选的云端只读演练
+
+在 main 的版本号仍对应最新正式 Release、Apple 双端已绑定同一次 Xcode Cloud 构建时运行。先征得临时开放环境权限的明确授权。不要推送标签。
+
+1. 从已核对的远端 main 提交创建唯一的 `ci/rehearsal-<编号>` 分支。仅在 crx-signing、chrome-release、edge-release、firefox-release、apple-release 五个环境添加这一个精确分支名，保留原有标签规则，记录新增规则 ID。
+2. 执行 `gh workflow run rehearsal.yml --ref ci/rehearsal-<编号>`，核对运行的 SHA。检查打包、选择商店、三家商店和 Apple 共六个任务，跳过的任务不能算通过。
+3. 无论成功、失败或取消，运行结束后按 ID 删除本次新增的规则，核对所有环境已恢复原状，删除本次临时分支。
+
+演练与正式发布共用打包和签名步骤。新包只在运行器中验签和检查，商店任务下载同版本已发布附件核对摘要并只读查询。Apple 使用 `--replay` 回查已关联的构建。演练不验证新标签触发、实际上传、送审权限和审核结果。Edge 探测返回 404 仅说明没有收到明确的认证错误。
+
 ## 发布
 
 在仓库根目录运行。将示例版本替换为实际版本，逐条检查退出码，遇到错误立即停止。确认准备好的版本提交已经合入远端 main，并核对即将发布的版本、提交哈希和文件名。不要另行运行 gh release create 或 npm run pushstore。
