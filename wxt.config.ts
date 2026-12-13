@@ -151,8 +151,14 @@ export default defineConfig({
 	},
 	vite: (env) => ({
 		build: {
-			sourcemap: "inline",
-			minify: false,
+			sourcemap: env.mode === "production" ? true : "inline",
+			cssMinify: env.mode === "production",
+			rolldownOptions: {
+				output: {
+					// Syntax compression increases the combined archive size of JS and source maps.
+					minify: env.mode === "production" ? { mangle: true, compress: false } : false,
+				},
+			},
 		},
 		server: {
 			cors: {
