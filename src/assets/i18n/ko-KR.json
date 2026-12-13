@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "볼륨 부스터",
 				"enableByDefault": "기본적으로 부스터 활성화",
+				"allowReduction": "마우스 휠로 음량을 0.25배까지 낮추기",
 				"maxVolume": "최대 음량에서 이퀄라이저 끄기 (실제 100%)"
 			},
 			"select": {

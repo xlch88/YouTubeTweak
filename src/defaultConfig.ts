@@ -61,6 +61,7 @@ export type Config = {
 	"player.settings.subtitleLanguages": string[];
 	"player.settings.nonStop": boolean;
 	"player.settings.volumeBooster": boolean;
+	"player.settings.allowVolumeReduction": boolean;
 	"player.settings.volumeBoosterMultiplier": number;
 	"player.ui.functionButtons.enableRotateButton": boolean;
 	"player.ui.functionButtons.enableMirrorButton": boolean;
@@ -149,6 +150,7 @@ const config: Config = {
 	"player.settings.subtitleLanguages": [],
 	"player.settings.nonStop": true,
 	"player.settings.volumeBooster": false,
+	"player.settings.allowVolumeReduction": false,
 	"player.settings.volumeBoosterMultiplier": 2,
 	"player.ui.functionButtons.enableRotateButton": false,
 	"player.ui.functionButtons.enableMirrorButton": false,

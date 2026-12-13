@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "音量增强",
 				"enableByDefault": "默认开启",
+				"allowReduction": "允许滚轮将音量降低至 0.25×",
 				"maxVolume": "最大音量时关闭音量均衡(真正100%音量)"
 			},
 			"select": {

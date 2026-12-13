@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "Bộ tăng âm lượng",
 				"enableByDefault": "Bật bộ tăng âm theo mặc định",
+				"allowReduction": "Cho phép giảm âm lượng xuống 0,25× bằng con lăn chuột",
 				"maxVolume": "Tắt bộ cân bằng ở âm lượng tối đa (đúng 100%)"
 			},
 			"select": {

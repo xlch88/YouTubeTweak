@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "音量增強器",
 				"enableByDefault": "預設啟用音量增強",
+				"allowReduction": "允許使用滾輪將音量降低至 0.25×",
 				"maxVolume": "最大音量時關閉統一音量 (真·100%音量)"
 			},
 			"select": {

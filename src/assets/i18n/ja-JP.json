@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "音量ブースター",
 				"enableByDefault": "デフォルトでブースターを有効化",
+				"allowReduction": "マウスホイールで音量を0.25倍まで下げられるようにする",
 				"maxVolume": "音量最大時に音量均衡を無効化（真の100％音量）"
 			},
 			"select": {

@@ -1,21 +1,14 @@
+import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
 import { videoPlayer } from "../mainWorld";
 import { createLogger } from "../../logger";
-import {
-	createBox,
-	updateFunctionButtonCollapseAnchor,
-	updateFuncBtnStatus,
-	yttBtnBox,
-} from "./player-function-buttons";
+import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";
 
 import type { Plugin } from "../types";
 
 const logger = createLogger("player-volumeBooster");
 const DEFAULT_MULTIPLIER = 2;
-const MIN_MULTIPLIER = 1.25;
-const MAX_MULTIPLIER = 5;
-const MULTIPLIER_STEP = 0.25;
 const BODY_CONTROL_CLASS = "yttweak-player-enable-volume-booster";
 
 type AudioContextConstructor = typeof AudioContext;
@@ -35,24 +28,18 @@ let resumeListenersBound = false;
 let boosterButton: HTMLSpanElement | null = null;
 let boosterControlVisible = false;
 
-function clampMultiplier(value: number) {
-	if (!Number.isFinite(value)) {
-		return DEFAULT_MULTIPLIER;
-	}
-
-	const steppedValue = Math.round(value / MULTIPLIER_STEP) * MULTIPLIER_STEP;
-	return Math.min(Math.max(steppedValue, MIN_MULTIPLIER), MAX_MULTIPLIER);
-}
-
-function formatMultiplier(value: number) {
-	return clampMultiplier(value)
-		.toFixed(2)
-		.replace(/\.00$/, "")
-		.replace(/(\.\d)0$/, "$1");
-}
-
 function getConfiguredMultiplier() {
-	return clampMultiplier(Number(config.get("player.settings.volumeBoosterMultiplier", DEFAULT_MULTIPLIER)));
+	const value = config.get("player.settings.volumeBoosterMultiplier");
+	if (!volumeMultipliers.includes(value)) return DEFAULT_MULTIPLIER;
+	return value < 1 && !config.get("player.settings.allowVolumeReduction") ? 1.25 : value;
+}
+
+export function getBoosterLabel() {
+	return volumeMultiplierLabel(
+		config.get("player.settings.volumeBooster"),
+		getConfiguredMultiplier(),
+		config.get("player.settings.allowVolumeReduction"),
+	);
 }
 
 function setBoosterControlVisible(visible: boolean) {
@@ -72,11 +59,11 @@ function updateButtonState() {
 	}
 
 	const isEnabled = config.get("player.settings.volumeBooster");
-	const multiplier = getConfiguredMultiplier();
-	const buttonText = `Volume booster ${isEnabled ? "on" : "off"} (${formatMultiplier(multiplier)}x)\n\n🖱Use the mouse wheel to control:\n - Increase by 0.25x upwards\n - Decrease by 0.25x downwards`;
+	const multiplier = getBoosterLabel();
+	const buttonText = `Volume booster ${isEnabled ? "on" : "off"} (${multiplier}x)\n\n🖱Use the mouse wheel to control:\n - Increase by 0.25x upwards\n - Decrease by 0.25x downwards`;
 
 	boosterButton.classList.toggle("yttweak-volume-booster-active", isEnabled);
-	boosterButton.setAttribute("text", `${formatMultiplier(multiplier)}x`);
+	boosterButton.setAttribute("text", `${multiplier}x`);
 	boosterButton.setAttribute("aria-pressed", String(isEnabled));
 	boosterButton.title = buttonText;
 }
@@ -208,7 +195,7 @@ async function ensureAudioChain() {
 	}
 }
 
-async function syncBoosterState() {
+export async function syncBoosterState() {
 	updateButtonState();
 
 	if (!config.get("player.settings.volumeBooster")) {
@@ -219,7 +206,7 @@ async function syncBoosterState() {
 	}
 
 	const chain = await ensureAudioChain();
-	if (!chain) {
+	if (!chain || chain !== activeAudioChain || !config.get("player.settings.volumeBooster")) {
 		return;
 	}
 
@@ -227,56 +214,26 @@ async function syncBoosterState() {
 	chain.gain.gain.setValueAtTime(multiplier, chain.context.currentTime);
 }
 
-function setBoosterMultiplier(multiplier: number) {
-	config.set("player.settings.volumeBoosterMultiplier", clampMultiplier(multiplier));
-	updateButtonState();
-	void syncBoosterState();
-}
-
-async function setBoosterEnabled(nextState: boolean) {
-	config.set("player.settings.volumeBooster", nextState);
-	updateButtonState();
-
-	if (!nextState) {
-		if (activeAudioChain) {
-			resetAudioChainGain(activeAudioChain);
-		}
-		return;
-	}
-
-	await syncBoosterState();
-}
-
 function stepBoosterMultiplier(direction: 1 | -1) {
-	const isEnabled = config.get("player.settings.volumeBooster");
-
-	if (direction > 0) {
-		if (!isEnabled) {
-			config.set("player.settings.volumeBoosterMultiplier", MIN_MULTIPLIER);
-			void setBoosterEnabled(true);
-			return;
-		}
-
-		setBoosterMultiplier(getConfiguredMultiplier() + MULTIPLIER_STEP);
-		return;
-	}
-
-	if (!isEnabled) {
-		return;
-	}
-
-	const currentMultiplier = getConfiguredMultiplier();
-	if (currentMultiplier <= MIN_MULTIPLIER) {
-		void setBoosterEnabled(false);
-		return;
-	}
-
-	setBoosterMultiplier(currentMultiplier - MULTIPLIER_STEP);
+	const current = config.get("player.settings.volumeBooster") ? getConfiguredMultiplier() : 1;
+	const next = stepVolumeMultiplier(current, direction, config.get("player.settings.allowVolumeReduction"));
+	if (next === current) return;
+	// Keep the last preset for clicking the button back on.
+	config.setMany(
+		next === 1
+			? { "player.settings.volumeBooster": false }
+			: {
+					"player.settings.volumeBooster": true,
+					"player.settings.volumeBoosterMultiplier": next,
+				},
+	);
+	void syncBoosterState();
 }
 
 export async function toggleVolumeBooster() {
 	const nextState = !config.get("player.settings.volumeBooster");
-	await setBoosterEnabled(nextState);
+	config.set("player.settings.volumeBooster", nextState);
+	await syncBoosterState();
 	return { enabled: nextState, multiplier: getConfiguredMultiplier() };
 }
 
@@ -305,8 +262,7 @@ function mountBoosterButton() {
 			event.stopPropagation();
 			touchPlayer();
 
-			const nextState = !config.get("player.settings.volumeBooster");
-			void setBoosterEnabled(nextState);
+			void toggleVolumeBooster();
 		};
 		boosterButton.onwheel = (event) => {
 			event.preventDefault();
@@ -366,7 +322,12 @@ export default {
 			const multiplierChanged =
 				oldConfig["player.settings.volumeBoosterMultiplier"] !== newConfig["player.settings.volumeBoosterMultiplier"];
 
-			if (uiChanged || enabledChanged || multiplierChanged) {
+			if (
+				uiChanged ||
+				enabledChanged ||
+				multiplierChanged ||
+				oldConfig["player.settings.allowVolumeReduction"] !== newConfig["player.settings.allowVolumeReduction"]
+			) {
 				refreshVolumeBoosterUi();
 			}
 

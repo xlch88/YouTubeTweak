@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "Potenciador de volumen",
 				"enableByDefault": "Activar por defecto",
+				"allowReduction": "Permitir bajar el volumen hasta 0,25× con la rueda del ratón",
 				"maxVolume": "Desactivar el ecualizador al volumen máximo (100% real)"
 			},
 			"select": {

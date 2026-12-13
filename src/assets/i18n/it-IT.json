@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "Amplificatore volume",
 				"enableByDefault": "Abilita il booster per impostazione predefinita",
+				"allowReduction": "Consenti di abbassare il volume fino a 0,25× con la rotellina",
 				"maxVolume": "Disattiva equalizzatore al volume massimo (vero 100%)"
 			},
 			"select": {

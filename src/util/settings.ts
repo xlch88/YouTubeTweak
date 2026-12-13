@@ -1,3 +1,4 @@
+import { volumeMultipliers } from "./volumeBooster";
 import defaults, { normalizeConfig, speedOptions, VideoQuality, type Config } from "../defaultConfig";
 
 function integerInRange(value: unknown, min: number, max: number) {
@@ -52,7 +53,7 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 			return Array.isArray(value) && value.every((code) => languages.has(code));
 		}
 		case "player.settings.volumeBoosterMultiplier":
-			return typeof value === "number" && value >= 1.25 && value <= 5 && Number.isInteger(value * 4);
+			return typeof value === "number" && volumeMultipliers.includes(value);
 		case "comment.targetLanguage":
 			return typeof value === "string" && (value === "auto" || /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value));
 		case "comment.neverTranslateLanguages":

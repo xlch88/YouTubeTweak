@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "Penguat volume",
 				"enableByDefault": "Aktifkan penguat secara default",
+				"allowReduction": "Izinkan roda mouse menurunkan volume hingga 0,25×",
 				"maxVolume": "Nonaktifkan equalizer di volume maksimum (benar 100%)"
 			},
 			"select": {

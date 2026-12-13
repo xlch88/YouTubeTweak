@@ -57,6 +57,11 @@
 					v-model="config['player.settings.volumeBooster']"
 					label-key="player.volumeBooster.checkbox.enableByDefault"
 				/>
+				<SettingSwitch
+					:model-value="config['player.settings.allowVolumeReduction']"
+					label-key="player.volumeBooster.checkbox.allowReduction"
+					@update:model-value="setVolumeReduction"
+				/>
 				<label class="form-item value-select">
 					<span>{{ $t("player.volumeBooster.select.multiplier") }}</span>
 					<select v-model.number="config['player.settings.volumeBoosterMultiplier']">
@@ -75,6 +80,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+import { volumeMultipliers } from "@/util/volumeBooster";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
 import PlayerButtonGrid from "../../components/PlayerButtonGrid.vue";
@@ -86,7 +93,18 @@ import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
 const { highlighted, highlightEvents } = useButtonHighlight();
-const multiplierOptions = Array.from({ length: 16 }, (_, index) => 1.25 + index * 0.25);
+const multiplierOptions = computed(() => volumeMultipliers.filter((value) => config["player.settings.allowVolumeReduction"] || value > 1));
+
+function setVolumeReduction(enabled: boolean) {
+	if (!enabled && config["player.settings.volumeBoosterMultiplier"] < 1) {
+		config.$patch({
+			"player.settings.allowVolumeReduction": false,
+			"player.settings.volumeBooster": false,
+			"player.settings.volumeBoosterMultiplier": 1.25,
+		});
+	} else config["player.settings.allowVolumeReduction"] = enabled;
+}
+
 const groups = {
 	left: [
 		{

@@ -91,6 +91,7 @@
 			"checkbox": {
 				"showControl": "Penguat volum",
 				"enableByDefault": "Dayakan penguat secara lalai",
+				"allowReduction": "Benarkan roda tetikus mengurangkan kelantangan hingga 0.25×",
 				"maxVolume": "Nyahaktif penyama pada volum maksimum (100% sebenar)"
 			},
 			"select": {
