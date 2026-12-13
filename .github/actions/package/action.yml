@@ -7,7 +7,7 @@ inputs:
 runs:
     using: composite
     steps:
-        - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
           with:
               node-version: "24"
               cache: npm
