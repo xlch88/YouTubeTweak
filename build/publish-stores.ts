@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import { chromeClient } from "./store/chrome.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { amoClient } from "./store/amo.ts";
@@ -23,12 +23,6 @@ interface StoresConfigFile {
 		jwtIssuer?: string;
 		jwtSecret?: string;
 	};
-}
-
-interface ServiceAccountJson {
-	client_email: string;
-	private_key: string;
-	token_uri?: string;
 }
 
 interface ChangelogEntry {
@@ -177,10 +171,6 @@ function sleep(ms: number) {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function base64url(input: string | Buffer): string {
-	return Buffer.from(input).toString("base64url");
-}
-
 async function readResponseBody(res: Response): Promise<{ text: string; json: Record<string, unknown> | null }> {
 	const text = await res.text();
 	if (!text) return { text: "", json: null };
@@ -192,63 +182,11 @@ async function readResponseBody(res: Response): Promise<{ text: string; json: Re
 }
 
 async function publishChrome(opts: { config: StoresConfigFile; version: string; dryRun: boolean; draft: boolean }) {
-	const publisherId = process.env.CHROME_PUBLISHER_ID || opts.config.chrome?.publisherId;
-	const extensionId = process.env.CHROME_EXTENSION_ID || opts.config.chrome?.extensionId || "malfbchbmmlhkjjbepjodfkmnbngckoi";
-	const saInput = process.env.CHROME_SERVICE_ACCOUNT_JSON || opts.config.chrome?.serviceAccountFile;
-
-	if (!publisherId || !saInput) {
-		throw new Error("Missing Chrome credentials (publisherId / serviceAccountFile or CHROME_* env vars)");
-	}
-
-	const sa = (saInput.trim().startsWith("{") ? JSON.parse(saInput) : JSON.parse(fs.readFileSync(saInput, "utf8"))) as ServiceAccountJson;
-	if (!sa.client_email || !sa.private_key) {
-		throw new Error("Invalid Google Service Account JSON: missing client_email or private_key");
-	}
-
 	const crxPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-chrome.crx`);
 	const crxBuf = requireFile(crxPath);
 	console.log(`[chrome] Package: ${crxPath} (${crxBuf.length} bytes)`);
 
-	const tokenUri = sa.token_uri || "https://oauth2.googleapis.com/token";
-	const now = Math.floor(Date.now() / 1000);
-	const unsigned = `${base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }))}.${base64url(
-		JSON.stringify({
-			iss: sa.client_email,
-			scope: "https://www.googleapis.com/auth/chromewebstore",
-			aud: tokenUri,
-			iat: now,
-			exp: now + 3600,
-		}),
-	)}`;
-	const signature = crypto.sign("RSA-SHA256", Buffer.from(unsigned), sa.private_key).toString("base64url");
-
-	const tokenRes = await fetch(tokenUri, {
-		method: "POST",
-		headers: { "Content-Type": "application/x-www-form-urlencoded" },
-		body: new URLSearchParams({
-			grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-			assertion: `${unsigned}.${signature}`,
-		}),
-	});
-	const tokenBody = await readResponseBody(tokenRes);
-	const accessToken = typeof tokenBody.json?.access_token === "string" ? tokenBody.json.access_token : "";
-	if (!tokenRes.ok || !accessToken) {
-		throw new Error(`Chrome OAuth token exchange failed (${tokenRes.status}): ${tokenBody.text}`);
-	}
-
-	const itemBase = `publishers/${publisherId}/items/${extensionId}`;
-	const statusUrl = `https://chromewebstore.googleapis.com/v2/${itemBase}:fetchStatus`;
-	const fetchStatus = async () => {
-		const res = await fetch(statusUrl, {
-			headers: { Authorization: `Bearer ${accessToken}` },
-		});
-		const body = await readResponseBody(res);
-		if (!res.ok) {
-			throw new Error(`Chrome fetchStatus failed (${res.status}): ${body.text}`);
-		}
-		return body.json || {};
-	};
-
+	const { itemBase, accessToken, fetchStatus } = await chromeClient(opts.config.chrome);
 	const currentStatus = await fetchStatus();
 	const publishedChannels = (
 		currentStatus.publishedItemRevisionStatus as { distributionChannels?: Array<{ crxVersion?: string }> } | undefined
@@ -475,7 +413,8 @@ async function publishFirefox(opts: {
 	releaseNotes: Record<string, string>;
 	approvalNotes: string;
 }) {
-	const { extensionId, request } = amoClient(opts.config.firefox);
+	const amo = amoClient(opts.config.firefox);
+	const { extensionId, request } = amo;
 
 	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-firefox.zip`);
 	const sourcesZipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-sources.zip`);
@@ -500,9 +439,7 @@ async function publishFirefox(opts: {
 	const currentVer = (addonBody.json?.current_version as { version?: string } | undefined)?.version ?? "none";
 	console.log(`[firefox] Current AMO version: ${currentVer} (slug=${String(addonBody.json?.slug || extensionId)})`);
 
-	const versions = await request(`addons/addon/${encodedId}/versions/?filter=all_without_unlisted&page_size=50`);
-	if (!versions.ok) throw Error("AMO version lookup failed: " + versions.status);
-	const { results } = (await versions.json()) as { results: { version: string }[] };
+	const results = await amo.listedVersions();
 	if (
 		results.some((v) => v.version === opts.version) ||
 		(currentVer !== "none" && currentVer.localeCompare(opts.version, "en", { numeric: true }) >= 0)

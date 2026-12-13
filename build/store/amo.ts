@@ -17,5 +17,16 @@ export function amoClient(config?: { extensionId?: string; jwtIssuer?: string; j
 			headers.set("Authorization", "JWT " + unsigned + "." + signature);
 			return fetch("https://addons.mozilla.org/api/v5/" + path, { ...init, headers, redirect: "error" });
 		},
+		async listedVersions() {
+			const response = await this.request(
+				`addons/addon/${encodeURIComponent(extensionId)}/versions/?filter=all_without_unlisted&page_size=50`,
+				{ signal: AbortSignal.timeout(20000) },
+			);
+			if (!response.ok) throw Error("AMO version lookup failed: " + response.status);
+			const { results } = (await response.json()) as {
+				results: { version: string; channel: string; is_disabled: boolean; file: { status: string } }[];
+			};
+			return results;
+		},
 	};
 }
