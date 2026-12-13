@@ -65,7 +65,7 @@
 					type="button"
 					class="action"
 					:disabled="configModalBusy || !!configModalError"
-					@click="downloadJson('ytt-settings-' + new Date().toISOString().slice(0, 10) + '.json', configModalValue)"
+					@click="downloadText('ytt-settings-' + new Date().toISOString().slice(0, 10) + '.json', configModalValue)"
 				>
 					{{ $t("general.download") }}
 				</button>
@@ -111,7 +111,7 @@
 <script setup lang="ts">
 import Confirm from "../../components/Confirm.vue";
 import Modal from "../../components/Modal.vue";
-import { toastKey, copyText, downloadJson, useFeedback } from "../../util/feedback";
+import { toastKey, copyText, downloadText, useFeedback } from "../../util/feedback";
 import { experimentEdits, getActiveTab } from "../../util/popup";
 import defaultConfig from "@/defaultConfig";
 import { parseSettings } from "@/util/settings";

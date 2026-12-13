@@ -17,7 +17,7 @@
 					{{ $t("insights.label.raw.find") }}
 				</button>
 				<button type="button" :disabled="!response" @click="copy">{{ $t("insights.label.raw.copy") }}</button>
-				<button type="button" :disabled="!response" @click="downloadJson([videoId, source, kind, 'json'].join('.'), exportJson())">
+				<button type="button" :disabled="!response" @click="downloadText([videoId, source, kind, 'json'].join('.'), exportJson())">
 					{{ $t("insights.label.raw.download") }}
 				</button>
 			</div>
@@ -70,7 +70,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue";
 import { previewJson, RAW_PREVIEW_LIMIT } from "./rawJson";
-import { copyText, downloadJson, useFeedback } from "../../util/feedback";
+import { copyText, downloadText, useFeedback } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 const props = defineProps<{

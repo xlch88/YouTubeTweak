@@ -23,9 +23,9 @@ export async function copyText(value: string) {
 	}
 }
 
-export function downloadJson(filename: string, content: string) {
+export function downloadText(filename: string, content: string, type = "application/json") {
 	const link = document.createElement("a");
-	link.href = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+	link.href = URL.createObjectURL(new Blob([content], { type }));
 	link.download = filename;
 	link.click();
 	window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
