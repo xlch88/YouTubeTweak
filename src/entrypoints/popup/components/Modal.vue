@@ -6,7 +6,9 @@
 			:class="{ compact }"
 			:aria-label="title"
 			@cancel.prevent="!busy && (back ? $emit('back') : $emit('close'))"
-			@click.self="!busy && $emit('close')"
+			@pointerdown.capture="backdropPress = $event.target === $event.currentTarget"
+			@pointerup.capture="backdropPress = backdropPress && $event.target === $event.currentTarget"
+			@click.self="backdropPress && !busy && $emit('close')"
 		>
 			<div class="shell">
 				<div class="heading">
@@ -28,9 +30,14 @@
 	</Transition>
 </template>
 <script setup lang="ts">
+import { ref } from "vue";
+
 defineOptions({ inheritAttrs: false });
 defineProps<{ open: boolean; title: string; back?: string; compact?: boolean; busy?: boolean }>();
 defineEmits<{ back: []; close: [] }>();
+
+// A selection dragged out of the dialog also fires a click on the dialog itself.
+const backdropPress = ref(false);
 
 async function leave(element: Element, done: () => void) {
 	const dialog = element as HTMLDialogElement;
@@ -43,9 +50,9 @@ async function leave(element: Element, done: () => void) {
 <style scoped lang="scss">
 dialog {
 	width: min(92vw, 860px);
-	height: var(--modal-height, min(90vh, 720px));
+	height: fit-content;
 	margin: auto;
-	max-height: 95vh;
+	max-height: min(95vh, 720px);
 	max-width: 96vw;
 	padding: 0;
 	border: 0;
@@ -84,16 +91,16 @@ dialog {
 	}
 	&.compact {
 		width: min(90vw, 390px);
-		height: auto;
 	}
 	.shell {
-		height: 100%;
+		height: var(--modal-height, auto);
 		display: flex;
 		flex-direction: column;
-		max-height: 95vh;
+		max-height: inherit;
 	}
 	.heading,
 	.actions {
+		flex-shrink: 0;
 		display: flex;
 		align-items: center;
 		gap: 10px;

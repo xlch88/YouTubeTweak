@@ -3,6 +3,7 @@
 		:open="open"
 		:busy="busy"
 		class="shortcut-dialog editor"
+		:class="{ picking: view === 'picker' }"
 		:title="title"
 		:back="view === 'picker' ? $t('other.shortcuts.editor.back') : undefined"
 		@back="view = 'main'"
@@ -420,8 +421,11 @@ onBeforeUnmount(stopRecording);
 		color: var(--settings-danger);
 		background: var(--settings-danger-soft);
 	}
+	&.picking {
+		--modal-height: 464px;
+	}
 	.sc-modal-body {
-		flex: 1 1 0;
+		flex: 1 1 auto;
 		overflow-y: auto;
 		padding: 14px;
 		display: flex;

@@ -104,7 +104,7 @@ button {
 }
 .picker {
 	width: 388px;
-	height: min(420px, 80vh);
+	--modal-height: min(420px, 80vh);
 
 	.results {
 		overflow: auto;

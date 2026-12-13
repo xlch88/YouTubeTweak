@@ -17,6 +17,7 @@
 			</button>
 		</div>
 		<Modal
+			class="config-dialog"
 			:open="!!configModalType"
 			:title="$t(configModalType === 'import' ? 'general.config.button.importConfig' : 'general.config.button.exportConfig')"
 			:busy="configModalBusy && configModalType === 'import'"
@@ -345,6 +346,9 @@ async function configModalSubmit() {
 			}
 		}
 	}
+}
+.config-dialog {
+	--modal-height: min(90vh, 720px);
 }
 textarea {
 	flex: 1;
