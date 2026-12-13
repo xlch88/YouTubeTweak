@@ -1,3 +1,4 @@
+import { watchVideoId } from "@/util/watchVideoId";
 import { youtubeiAPIv1 } from "./youtubei";
 
 let requestPending = false;
@@ -63,9 +64,9 @@ export async function getInsightsLanguageVersion(data: unknown) {
 		return { error: "invalid-request" };
 	}
 
-	const page = new URL(location.href);
-	if (page.pathname !== "/watch") return { error: "not-watch-page" };
-	if (page.searchParams.get("v") !== videoId) return { error: "video-changed" };
+	const pageId = watchVideoId(location.href);
+	if (!pageId) return { error: "not-watch-page" };
+	if (pageId !== videoId) return { error: "video-changed" };
 	if (requestPending) return { error: "request-busy" };
 	if (Date.now() < cooldownUntil) return { error: cooldownReason, retryAfterMs: cooldownUntil - Date.now() };
 
@@ -88,8 +89,7 @@ export async function getInsightsLanguageVersion(data: unknown) {
 			true,
 			controller.signal,
 		);
-		const currentPage = new URL(location.href);
-		if (currentPage.pathname !== "/watch" || currentPage.searchParams.get("v") !== videoId) {
+		if (watchVideoId(location.href) !== videoId) {
 			return { error: "video-changed" };
 		}
 
@@ -130,8 +130,7 @@ export async function getInsightsLanguageVersion(data: unknown) {
 				// CORS or an image timeout must not discard the localized text already received.
 			}
 		}
-		const completedPage = new URL(location.href);
-		if (completedPage.pathname !== "/watch" || completedPage.searchParams.get("v") !== videoId) {
+		if (watchVideoId(location.href) !== videoId) {
 			return { error: "video-changed" };
 		}
 		return { ...version, ...(thumbnailHash && { thumbnailHash }) };

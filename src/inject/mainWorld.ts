@@ -1,3 +1,4 @@
+import { watchVideoId } from "@/util/watchVideoId";
 import config from "./config";
 import logger from "../logger";
 import { youtubeiAPIv1 } from "./util/youtubei";
@@ -349,7 +350,7 @@ export default async function mainWorld() {
 
 		wirelessRedstone.init("main");
 		wirelessRedstone.handlers.getInsightsData = (_data, reply) => {
-			const videoId = new URL(location.href).searchParams.get("v");
+			const videoId = watchVideoId(location.href);
 			if (!videoId) {
 				reply({
 					video: null,
@@ -362,6 +363,19 @@ export default async function mainWorld() {
 				return;
 			}
 
+			if (location.pathname.startsWith("/shorts/")) {
+				const video = shortsPlayer.player?.getPlayerResponse?.();
+				const matches = video?.videoDetails?.videoId === videoId;
+				reply({
+					video: matches ? video : null,
+					videoNext: null,
+					anonymousVideo: null,
+					anonymousVideoNext: null,
+					regions: [],
+					error: matches ? null : "video-changed",
+				});
+				return;
+			}
 			metadata.video = videoPlayer.player?.getPlayerResponse?.() || metadata.video;
 			metadata.videoNext = videoPlayer.player?.getWatchNextResponse?.() || metadata.videoNext;
 
@@ -375,7 +389,7 @@ export default async function mainWorld() {
 			});
 		};
 		wirelessRedstone.handlers.getInsightsVerificationData = async (_data, reply) => {
-			const videoId = new URL(location.href).searchParams.get("v");
+			const videoId = watchVideoId(location.href);
 			if (!videoId) {
 				reply({ anonymousVideo: null, anonymousVideoNext: null, error: "not-watch-page" });
 				return;
@@ -429,7 +443,7 @@ export default async function mainWorld() {
 			reply(await getInsightsLanguageVersion(data));
 		};
 		wirelessRedstone.handlers.getInsightsFormats = async (_data, reply) => {
-			const videoId = new URL(location.href).searchParams.get("v");
+			const videoId = watchVideoId(location.href);
 			if (!videoId) {
 				reply({ formats: [], error: "not-watch-page" });
 				return;

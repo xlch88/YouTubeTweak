@@ -12,11 +12,7 @@ export const sourceRevision = ref(0);
 // Unapplied edits live only for this settings window and never cross YouTube origins.
 export const experimentEdits = new Map<string, Record<string, boolean | null>>();
 
-export function watchVideoId(url?: string) {
-	if (!url || !/^https:\/\/(www|m)\.youtube\.com\/watch\?/.test(url)) return "";
-	const id = new URL(url).searchParams.get("v") || "";
-	return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
-}
+export { watchVideoId } from "@/util/watchVideoId";
 
 export async function getActiveTab() {
 	const sourceWindow = params.get("sourceWindow");
