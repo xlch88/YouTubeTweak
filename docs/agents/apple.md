@@ -16,11 +16,15 @@ npm run apple:prepare
 
 版本来自 `package.json`。本地 `build/apple.ts` 沿用原构建号算法并通过 xcodebuild 参数传值，直接用 Xcode 打开工程时使用 `apple-app/Build.xcconfig` 的本地默认值。云端使用 `CI_BUILD_NUMBER` 和 `CI_COMMIT`。如需在 Windows 模拟云端，给单次进程传入正整数构建号和完整 Git 提交哈希。不要在日常检出中直接执行云端钩子。
 
-## 首次接入 Xcode Cloud
+## Xcode Cloud 正式构建
 
-1. 在 Mac 用 Xcode 打开工程，先检查已有工作流和 GitHub 授权。确认 Apple 开发团队和两个 Bundle ID 都正确。已有可用工作流时可以从 App Store Connect 管理。
-2. 首轮手动选择包含本次改动的提交。使用 Release、共享 Scheme 和两项 Archive，分别选择 iOS 和 macOS，Deployment Preparation 选择 TestFlight and App Store。先确认云端下一个构建号高于 App Store Connect 对应平台已使用的构建号。
-3. 检查两个归档的构建日志、主应用和扩展版本、符号校验及 App Store Connect 处理结果。分别在 iPad 与 Mac 安装测试并启用 Safari 扩展。验证通过后再按需配置版本标签触发，避免普通提交反复构建。
+现有的 `Default` 工作流在推送以 `v` 开头的 Git 标签时启动，也可以在 App Store Connect 的 Xcode Cloud 页面手动选 `main` 构建。普通分支推送不会触发。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
+
+iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测试员。宿主的 `Info.plist` 按当前加密声明设置了 `ITSAppUsesNonExemptEncryption=false`，变更加密实现或相关依赖时重新核对声明。
+
+1. 检查 GitHub 授权、Apple 开发团队、工程路径、共享 Scheme 和两个 Bundle ID。
+2. 确认云端下一个构建号高于对应平台已使用的构建号。自动和手动触发二选一。
+3. 检查两个归档的构建日志、主应用和扩展版本、符号校验及 App Store Connect 处理结果。
 4. 选择对应平台的构建版本，核对商店资料、截图和更新说明。提交审核及正式发布需要单独授权。
 
 ## 云端执行顺序
