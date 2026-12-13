@@ -68,6 +68,8 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 			return value === "off" || value === "controls" || value === "both";
 		case "other.playerNetworkSpeed.unit":
 			return value === "auto" || value === "mb";
+		case "other.filters.items":
+			return Array.isArray(value) && value.length === normalized[key]?.length;
 		case "other.shortcuts.items":
 			return (
 				Array.isArray(value) &&

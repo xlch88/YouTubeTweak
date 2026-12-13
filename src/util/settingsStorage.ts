@@ -5,6 +5,7 @@ export const separateSettings = [
 	"other.customCss.value",
 	"comment.blockedUsers",
 	"other.logoCountryCode",
+	"other.filters.items",
 	"other.shortcuts.items",
 	"player.settings.subtitleLanguages",
 	"comment.neverTranslateLanguages",

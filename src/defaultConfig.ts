@@ -1,3 +1,4 @@
+import { normalizeFilters, type FilterRule } from "./util/filters";
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
 
 export enum VideoQuality {
@@ -103,6 +104,8 @@ export type Config = {
 	"rollback.titleFont": boolean;
 	"other.customCss.enable": boolean;
 	"other.customCss.value": string;
+	"other.filters.enable": boolean;
+	"other.filters.items": FilterRule[];
 	"other.shortcuts.enable": boolean;
 	"other.shortcuts.items": KeyboardShortcutItem[];
 
@@ -193,6 +196,8 @@ const config: Config = {
 	"rollback.titleFont": false,
 	"other.customCss.enable": false,
 	"other.customCss.value": "",
+	"other.filters.enable": true,
+	"other.filters.items": [],
 	"other.shortcuts.enable": true,
 	"other.shortcuts.items": [],
 
@@ -257,6 +262,7 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	if ("other.shortcuts.enable" in normalizedConfig && typeof normalizedConfig["other.shortcuts.enable"] !== "boolean") {
 		normalizedConfig["other.shortcuts.enable"] = true;
 	}
+	if ("other.filters.items" in normalizedConfig) normalizedConfig["other.filters.items"] = normalizeFilters(normalizedConfig["other.filters.items"]);
 	if ("other.shortcuts.items" in normalizedConfig) {
 		normalizedConfig["other.shortcuts.items"] = normalizeShortcutItems(normalizedConfig["other.shortcuts.items"]);
 	}

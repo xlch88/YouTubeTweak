@@ -176,6 +176,13 @@ test("popup windows merge concurrent changes, tolerate late notifications and re
 	for (const [key, value] of Object.entries(items)) {
 		assert.ok(Buffer.byteLength(key) + Buffer.byteLength(JSON.stringify(value)) <= 8192);
 	}
+	const rules = Array.from({ length: 260 }, (_, i) => ({ type: "comment" as const, value: "广告🎨" + i, enabled: true }));
+	await saveSettings({ "other.filters.items": rules, "comment.blockedUsers": "" });
+	assert.ok(items["other.filters.items.0"]);
+	assert.deepEqual(b["other.filters.items"], rules);
+	assert.equal(readSettings(items)["comment.blockedUsers"], "");
+	await saveSettings({ "other.filters.items": [], "comment.blockedUsers": users });
+	assert.ok(!Object.hasOwn(items, "other.filters.items.0"));
 	const before = structuredClone(items);
 	await assert.rejects(saveSettings({ "other.customCss.value": "a".repeat(96000), "comment.nickname": true }), /quota/i);
 	assert.deepEqual(items, before);
