@@ -2,6 +2,7 @@ export type Hook = {
 	match: ((method: string, url: string, body: any, xhr: XMLHttpRequest) => boolean) | string;
 	handler: (result: any, url: string, xhr: XMLHttpRequest) => any | Promise<any>;
 	mutator?: boolean;
+	rewriteUrl?: (url: string) => string;
 };
 
 type Listener = {
@@ -144,6 +145,11 @@ const xmlHttpRequestHooker = {
 			open(method: string, url: string, async: boolean = true, username?: string | null, password?: string | null) {
 				this._method = method.toUpperCase();
 				this._url = String(url);
+				for (const hook of Object.values(hooksRef)) {
+					if (hook.rewriteUrl && typeof hook.match === "string" && this._url.includes(hook.match)) {
+						this._url = hook.rewriteUrl(this._url);
+					}
+				}
 				this._readyState = 1;
 				this._fire("readystatechange");
 

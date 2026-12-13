@@ -7,6 +7,7 @@ import xmlHttpRequestHooker from "../xmlHttpRequestHooker";
 import {
 	escapeTextForTranslate,
 	getTargetLanguage,
+	isTargetLanguage,
 	googleTranslate,
 	shouldSkipAutoTranslation,
 	translatedHtmlToText,
@@ -14,7 +15,7 @@ import {
 
 import config from "../config";
 
-import { videoPlayer } from "../mainWorld";
+import { activePlayer } from "../mainWorld";
 
 const logger = createLogger("Translate-timedtext");
 const TIMEDTEXT_TRANSLATE_MAX_TEXT_LENGTH = 30000;
@@ -89,10 +90,13 @@ async function translateTimedtextItems(texts: string[], srcLang: string, targetL
 }
 
 function refreshSubtitles() {
-	if (!videoPlayer.player?.isSubtitlesOn()) return;
-
-	videoPlayer.player.toggleSubtitles();
-	setTimeout(() => videoPlayer.player?.toggleSubtitlesOn(), 100);
+	const player = activePlayer.player;
+	if (!player?.isSubtitlesOn()) return;
+	const id = player.getVideoData?.()?.video_id;
+	player.toggleSubtitles();
+	setTimeout(() => {
+		if (activePlayer.player === player && player.getVideoData?.()?.video_id === id) player.toggleSubtitlesOn();
+	}, 100);
 }
 
 export default {
@@ -105,14 +109,40 @@ export default {
 			xmlHttpRequestHooker.addHook("translateTimedtext", {
 				match: "/api/timedtext",
 				mutator: true,
+				// Shorts may request an already translated track. Bilingual output needs the source cues.
+				rewriteUrl(url) {
+					if (
+						location.hostname !== "www.youtube.com" ||
+						!location.pathname.startsWith("/shorts/") ||
+						!url.includes("tlang=") ||
+						config.get("translate.timedtext.mode") === "translationOnly"
+					)
+						return url;
+					const request = new URL(url, location.origin);
+					const params = request.searchParams;
+					const target = getTargetLanguage();
+					if (
+						request.origin !== location.origin ||
+						request.pathname !== "/api/timedtext" ||
+						!params.has("v") ||
+						!isTargetLanguage(params.get("tlang") || "", target) ||
+						shouldSkipAutoTranslation(params.get("lang") || "", target)
+					)
+						return url;
+					return url.replace(/([?&])tlang=[^&]*(&|$)/, (_, prefix, next) => (next ? prefix : ""));
+				},
 
 				async handler(data: TimedtextResponse, url) {
 					if (!data || typeof data !== "object") {
 						return data;
 					}
 
-					const urlObj = new URL(url);
-					const srcLang = urlObj.searchParams.get("lang") || "auto";
+					const urlObj = new URL(url, location.origin);
+					const translatedTrack =
+						location.hostname === "www.youtube.com" &&
+						location.pathname.startsWith("/shorts/") &&
+						urlObj.searchParams.get("tlang");
+					const srcLang = translatedTrack || urlObj.searchParams.get("lang") || "auto";
 					const targetLanguage = getTargetLanguage();
 
 					if (shouldSkipAutoTranslation(srcLang, targetLanguage)) {
