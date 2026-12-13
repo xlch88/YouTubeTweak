@@ -97,6 +97,8 @@ async function checkRun(api, latest, tag, version) {
 	if (platforms.every((p) => builds[p]?.attributes.processingState === "VALID")) return builds;
 }
 
+const reviewing = new Set(["WAITING_FOR_REVIEW", "IN_REVIEW"]);
+
 export async function plansFor(api, version) {
 	const versions = await api(app + "/appStoreVersions?include=build&limit=100");
 	const plans = [];
@@ -111,22 +113,48 @@ export async function plansFor(api, version) {
 		if (current && !["PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW"].includes(state))
 			throw Error(platform + " requires manual review: " + state);
 		const live = rows.find((v) => v.attributes.appVersionState === "READY_FOR_DISTRIBUTION");
+		const other = rows.filter(
+			(v) => v !== current && !["READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION"].includes(v.attributes.appVersionState),
+		);
+		const previous = other[0];
 		if (
 			!live ||
 			version.localeCompare(live.attributes.versionString, "en", { numeric: true }) <= 0 ||
-			rows.some(
-				(v) => v !== current && !["READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION"].includes(v.attributes.appVersionState),
-			)
+			other.length > 1 ||
+			(previous &&
+				(current ||
+					!reviewing.has(previous.attributes.appVersionState) ||
+					!previous.relationships?.build?.data?.id ||
+					!/^\d+\.\d+\.\d+$/.test(previous.attributes.versionString) ||
+					version.localeCompare(previous.attributes.versionString, "en", { numeric: true }) <= 0))
 		)
 			throw Error(platform + " has a conflicting version");
-		plans.push({ platform, current, copyright: live.attributes.copyright });
+		plans.push({ platform, current, previous, copyright: live.attributes.copyright });
 	}
 	if (!plans.length) return plans;
 	const reviews = await api(app + "/reviewSubmissions?include=items,appStoreVersionForReview&limit=100");
 	for (const plan of plans) {
 		const active = reviews.data.filter((r) => r.attributes.platform === plan.platform && r.attributes.state !== "COMPLETE");
-		if (!active.length) continue;
+		if (!active.length && !plan.previous) continue;
 		const [draft] = active;
+		if (plan.previous) {
+			if (
+				active.length !== 1 ||
+				!reviewing.has(draft.attributes.state) ||
+				draft.relationships.items.data.length !== 1 ||
+				draft.relationships.appStoreVersionForReview.data?.id !== plan.previous.id
+			)
+				throw Error(plan.platform + " cannot safely replace the previous review");
+			console.log(
+				plan.platform,
+				"will replace",
+				plan.previous.attributes.versionString,
+				draft.attributes.state,
+				"after both builds are valid",
+			);
+			plan.review = draft;
+			continue;
+		}
 		const count = draft.relationships.items.data.length;
 		if (
 			active.length !== 1 ||
@@ -140,18 +168,60 @@ export async function plansFor(api, version) {
 	return plans;
 }
 
+async function listingFor(api, id, notes, platform) {
+	const listing = await api("/appStoreVersions/" + id + "/appStoreVersionLocalizations?limit=100");
+	const locales = new Set(listing.data.map((l) => l.attributes.locale));
+	if (
+		locales.size !== Object.keys(notes).length ||
+		!locales.has("en-US") ||
+		listing.data.some(
+			(l) => !Object.hasOwn(notes, l.attributes.locale) || !l.attributes.description?.trim() || !l.attributes.supportUrl,
+		)
+	)
+		throw Error(platform + " check inherited localizations");
+	return listing.data;
+}
+
 export async function submit(api, plans, builds, { version, notes }, wait = delay) {
 	// Check both platforms before changing either one.
-	for (const { platform, current } of plans) {
+	for (const { platform, current, previous } of plans) {
 		const bound = current?.relationships.build.data?.id;
 		if (bound && bound !== builds[platform].id) throw Error(platform + " already has a different build");
+		if (previous) {
+			if (!platforms.every((p) => builds[p]?.id && builds[p].attributes.processingState === "VALID"))
+				throw Error("Both builds must be valid before withdrawal");
+			await listingFor(api, previous.id, notes, platform);
+		}
+	}
+	for (const plan of plans) {
+		const { platform, previous, review } = plan;
+		if (!previous) continue;
+		const path = "/reviewSubmissions/" + review.id;
+		const { data: items } = await api(path + "/items?include=appStoreVersion");
+		if (items.length !== 1 || items[0].relationships.appStoreVersion?.data?.id !== previous.id)
+			throw Error(platform + " review contents changed");
+		console.log(platform, "withdrawing", previous.attributes.versionString, "for", version);
+		await api(path, "PATCH", { type: "reviewSubmissions", id: review.id, attributes: { canceled: true } });
+		for (let attempt = 0; ; attempt++) {
+			const { data: old } = await api("/appStoreVersions/" + previous.id + "?include=build");
+			if (
+				old.attributes.platform !== platform ||
+				old.attributes.versionString !== previous.attributes.versionString ||
+				(old.relationships.build.data && old.relationships.build.data.id !== previous.relationships.build.data.id)
+			)
+				throw Error(platform + " previous version changed during withdrawal");
+			if (old.attributes.appVersionState === "DEVELOPER_REJECTED" && (await api(path)).data.attributes.state === "COMPLETE") break;
+			if (attempt >= 60) throw Error(platform + " withdrawal not confirmed, check App Store Connect");
+			await wait(5000);
+		}
 	}
 	for (const plan of plans) {
 		const { platform, current, copyright } = plan;
 		const build = { type: "builds", id: builds[platform].id };
 		const relationships = { build: { data: build } };
 		const attributes = { releaseType: "AFTER_APPROVAL" };
-		let target = current;
+		// Apple keeps the editable version and its localized screenshots after withdrawal.
+		let target = current ?? plan.previous;
 		if (!target) {
 			target = (
 				await api("/appStoreVersions", "POST", {
@@ -160,20 +230,12 @@ export async function submit(api, plans, builds, { version, notes }, wait = dela
 					relationships: { ...relationships, app: { data: { type: "apps", id: appId } } },
 				})
 			).data;
-		} else if (!current.relationships.build.data || current.attributes.releaseType !== attributes.releaseType) {
-			await api("/appStoreVersions/" + current.id, "PATCH", { type: "appStoreVersions", id: current.id, attributes, relationships });
+		} else if (plan.previous || !target.relationships.build.data || target.attributes.releaseType !== attributes.releaseType) {
+			if (plan.previous) attributes.versionString = version;
+			await api("/appStoreVersions/" + target.id, "PATCH", { type: "appStoreVersions", id: target.id, attributes, relationships });
 		}
 		const path = "/appStoreVersions/" + target.id;
-		const listing = await api(path + "/appStoreVersionLocalizations?limit=100");
-		if (
-			listing.data.length !== Object.keys(notes).length ||
-			!listing.data.some((l) => l.attributes.locale === "en-US") ||
-			listing.data.some(
-				(l) => !Object.hasOwn(notes, l.attributes.locale) || !l.attributes.description?.trim() || !l.attributes.supportUrl,
-			)
-		)
-			throw Error(platform + " check inherited localizations");
-		for (const loc of listing.data) {
+		for (const loc of await listingFor(api, target.id, notes, platform)) {
 			const whatsNew = notes[loc.attributes.locale];
 			if (loc.attributes.whatsNew === whatsNew) continue;
 			const saved = await api("/appStoreVersionLocalizations/" + loc.id, "PATCH", {
@@ -296,9 +358,11 @@ async function main() {
 	const plans = await plansFor(api, version);
 	if (replay) {
 		const versions = await api(app + "/appStoreVersions?include=build&limit=100");
-		const ids = platforms.map((platform) => versions.data.find(
-			(v) => v.attributes.platform === platform && v.attributes.versionString === version,
-		)?.relationships.build.data?.id);
+		const ids = platforms.map(
+			(platform) =>
+				versions.data.find((v) => v.attributes.platform === platform && v.attributes.versionString === version)?.relationships.build
+					.data?.id,
+		);
 		const runs = await api(workflow + "/buildRuns?include=sourceBranchOrTag&sort=-number&limit=100");
 		const build = versions.included?.find((b) => b.id === ids[0]);
 		const run = runs.data.find((r) => String(r.attributes.number) === build?.attributes.version);

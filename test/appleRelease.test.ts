@@ -180,3 +180,66 @@ test("Both drafts verified before submission, only whatsNew changes on listings"
 	);
 	assert.deepEqual(submitted, ["IOS", "MAC_OS", "IOS"]);
 });
+
+test("Replace only an older, single-version review after both builds and listings are ready", async () => {
+	const { plansFor, submit } = await import(script);
+	const old = {
+		id: "older",
+		attributes: { platform: "IOS", versionString: "3.0.0", appVersionState: "IN_REVIEW" },
+		relationships: { build: { data: { id: "old-build" } } },
+	};
+	const live = platforms.map((platform) => ({
+		attributes: { platform, versionString: "2.1.0", appVersionState: "READY_FOR_DISTRIBUTION" },
+	}));
+	const review = {
+		id: "queue",
+		attributes: { platform: "IOS", state: "IN_REVIEW" },
+		relationships: { items: { data: [{}] }, appStoreVersionForReview: { data: { id: old.id } } },
+	};
+	const builds = Object.fromEntries(platforms.map((p) => [p, { id: p, attributes: { processingState: "VALID" } }]));
+	const writes: string[] = [];
+	let delayed = true;
+	const api = async (path: string, method = "GET", data?: any) => {
+		if (method !== "GET") writes.push(path);
+		if (path.includes("/appStoreVersions?")) return { data: [old, ...live] };
+		if (path.includes("/reviewSubmissions?")) return { data: [review] };
+		if (path.includes("/appStoreVersionLocalizations?"))
+			return {
+				data: Object.keys(release.notes).map((locale) => ({
+					attributes: { locale, description: "desc", supportUrl: "https://example.com" },
+				})),
+			};
+		if (path.includes("/items?")) return { data: [{ relationships: { appStoreVersion: { data: { id: old.id } } } }] };
+		if (path === "/reviewSubmissions/queue") {
+			if (method === "PATCH") assert.deepEqual(data.attributes, { canceled: true });
+			return { data: { attributes: { state: "COMPLETE" } } };
+		}
+		if (path.endsWith("?include=build")) {
+			if (delayed) {
+				delayed = false;
+				return { data: old };
+			}
+			return { data: { ...old, attributes: { ...old.attributes, appVersionState: "DEVELOPER_REJECTED" } } };
+		}
+		if (path === "/appStoreVersions/older" && method === "PATCH") {
+			assert.equal(data.attributes.versionString, version);
+			assert.equal(data.relationships.build.data.id, "IOS");
+			assert.equal(data.attributes.releaseType, "AFTER_APPROVAL");
+			throw Error("rebound");
+		}
+		throw Error("Unexpected request " + path);
+	};
+	await assert.rejects(plansFor(api, "2.9.0"), /conflicting/);
+	review.relationships.items.data.push({});
+	await assert.rejects(plansFor(api, version), /cannot safely/);
+	review.relationships.items.data.pop();
+	const plans = await plansFor(api, version);
+	await assert.rejects(submit(api, plans, { IOS: builds.IOS }, release), /Both builds/);
+	await assert.rejects(submit(api, plans, builds, { version, notes: { ja: "test" } }), /localizations/);
+	assert.deepEqual(writes, []);
+	await assert.rejects(
+		submit(api, plans, builds, release, async () => {}),
+		/rebound/,
+	);
+	assert.deepEqual(writes, ["/reviewSubmissions/queue", "/appStoreVersions/older"]);
+});
