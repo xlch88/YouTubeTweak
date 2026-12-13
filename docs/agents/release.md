@@ -151,3 +151,24 @@ gh workflow run publish-stores.yml --ref vX.Y.Z -f stores=edge -f dry_run=false
 | apple-release | ASC_ISSUER_ID、ASC_KEY_ID、ASC_PRIVATE_KEY_BASE64 |
 
 更换 CRX 签名密钥会影响本地签名身份，需同时核对 build/store/artifact.ts 中固定的签名公钥指纹。Google 服务账号密钥只用于商店接口认证。
+
+## 商店审核通知（可选）
+
+`.github/workflows/store-monitor.yml` 在正式 Release 创建后由发布工作流触发，随后每 10 分钟检查一次 GitHub 最新正式 Release，计划在每小时第 7、17、27、37、47、57 分钟运行。只跟踪这一个版本，发布下一个正式版本后停止跟踪旧版。
+
+- Chrome 使用服务账号调用 fetchStatus，匹配 crxVersion 后区分 STAGED（通过待发布）和 PUBLISHED（公开上架）。
+- Firefox 使用 JWT 查询 AMO 最近 50 个 listed 版本，仅在目标版本未禁用且 file.status 为 public 时通知通过。
+- Edge 的 [发布 API](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/api/addons-api-reference) 返回的是操作状态，Succeeded 可能仍在审核。仅当美国商店详情中的扩展 ID 和公开版本均匹配时通知已上架。详情接口可能变化，无法据此判断审核中或拒审。
+- iOS 和 macOS 按版本号和平台分别查 App Store Connect，待发布、正在分发或可供分发时通知审核通过。
+
+Chrome 和 Edge 从对应标签和提交上首次成功的正式送审任务结束时计时，重跑不重置起点。Edge 在送审成功且商店仍为旧版时显示 Pending，仅表示等待新版上架。Apple 取各平台该版本最近一次提交审核的时间。Firefox 使用 AMO 的文件创建和审核时间。
+
+正式监控首次确认 Chrome、Edge 或 Apple 通过或上架时，在该提交上记录 `store-approved/vX.Y.Z/平台`，用创建时间固定耗时。这个时间包含轮询延迟，首次启用时可能晚于实际通过时间。只读预览不创建记录。时间缺失或不足 10 分钟不显示，满 10 分钟按 `10m`、`3h1m`、`1d3h1m` 显示。
+
+1. 创建仅允许 main 分支的 `store-monitor` 环境。设置 `TG_TOKEN`、公告频道 `TG_CHANNEL_ID`、逐平台通知频道 `TG_ALERT_CHAT_ID`、`CHROME_PUBLISHER_ID`、`CHROME_SERVICE_ACCOUNT_JSON`、`FIREFOX_JWT_ISSUER`、`FIREFOX_JWT_SECRET` 和 Apple 营销密钥对应的 `ASC_ISSUER_ID`、`ASC_KEY_ID`、`ASC_PRIVATE_KEY_BASE64`。脚本只查询商店，Chrome 和 Firefox 的凭据本身可能有发布权限。无需 Edge 或 CRX 签名密钥。
+2. 设置仓库级 Actions 变量 `STORE_MONITOR_ENABLED=true` 开启。手动运行默认仅检查，勾选 notify 才正式发消息。定时运行自动发消息。首次运行也会通知最新版本已通过的平台。
+3. 在版本提交的 GitHub 状态中，`store-channel/vX.Y.Z` 保存公告编号和 active 或 final，`store-notified/vX.Y.Z/平台` 保存通知编号。首次发送前写入 sending。若发送结果不明，后续运行停止重发该条，需核对频道记录并补齐回执。商店查询暂时失败时保留原公告，其他平台照常通知。
+
+两个频道都要允许 Bot 发布，公告频道还要允许编辑。主频道按版本发布一条三语公告，后续用原消息编号更新状态和耗时。通知频道每个平台审核通过时各发一条，最多五条。全部上架且五条通知均确认后，停止该版本的商店查询。
+
+本地执行 `node build/store/monitor.mjs` 只读检查，使用 `.secret/stores.json`、Chrome 服务账号文件、`.secret/apple.json` 和对应的 p8。加 `--test` 会读取 `.secret/telegram.json` 的 token、chatId，发送一条五端汇总测试消息，不写 GitHub 状态。不要提交密钥或在日志中输出 Bot URL。

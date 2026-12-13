@@ -34,6 +34,18 @@ jobs:
                   gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file .output/release.md \
                     "$base-chrome.crx" "$base-edge.zip" "$base-firefox.zip" "$base-sources.zip"
 
+    announce:
+        needs: release
+        if: vars.STORE_MONITOR_ENABLED == 'true'
+        permissions:
+            actions: write
+        runs-on: ubuntu-latest
+        steps:
+            - name: Start the store monitor on main
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh workflow run store-monitor.yml --repo "$GITHUB_REPOSITORY" --ref main -f notify=true
+
     browsers:
         needs: release
         permissions:

@@ -1,0 +1,55 @@
+name: Store review monitor
+
+on:
+    schedule:
+        - cron: "7,17,27,37,47,57 * * * *"
+    workflow_dispatch:
+        inputs:
+            notify:
+                description: Send Telegram notifications and record successful deliveries
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+    checks: read
+    statuses: write
+
+concurrency:
+    group: store-review-monitor
+    cancel-in-progress: false
+
+jobs:
+    check:
+        if: github.repository == 'xlch88/YouTubeTweak' && github.ref == 'refs/heads/main' && vars.STORE_MONITOR_ENABLED == 'true'
+        environment: store-monitor
+        runs-on: ubuntu-latest
+        timeout-minutes: 6
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+              with:
+                  node-version: "24"
+                  package-manager-cache: false
+            - name: Check latest stable release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+                  CHROME_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_SERVICE_ACCOUNT_JSON }}
+                  FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+                  FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+                  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+                  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+                  ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+                  TG_TOKEN: ${{ secrets.TG_TOKEN }}
+                  TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
+                  TG_ALERT_CHAT_ID: ${{ secrets.TG_ALERT_CHAT_ID }}
+                  NOTIFY: ${{ github.event_name == 'schedule' || inputs.notify }}
+              run: |
+                  if [[ "$NOTIFY" == true ]]; then
+                    node build/store/monitor.mjs --notify
+                  else
+                    node build/store/monitor.mjs
+                  fi

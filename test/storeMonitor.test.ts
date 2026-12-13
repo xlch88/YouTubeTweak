@@ -1,0 +1,210 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const { monitor, reviewTime, deliverRelease } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
+
+test("Review duration starts at ten minutes and stops with a confirmed review", () => {
+	const pending = { state: "WAITING_FOR_REVIEW", submittedAt: new Date(0).toISOString() };
+	assert.equal(reviewTime(pending, 599999), "");
+	assert.equal(reviewTime(pending, 600000), "10m");
+	assert.equal(reviewTime(pending, 181 * 60000), "3h1m");
+	assert.equal(reviewTime(pending, 1621 * 60000), "1d3h1m");
+	assert.equal(reviewTime({ ...pending, state: "public", reviewedAt: new Date(600000).toISOString() }, 86400000), "10m");
+	assert.equal(reviewTime({ ...pending, state: "PUBLISHED" }, 86400000), "");
+	assert.equal(reviewTime({ state: "IN_REVIEW" }), "");
+});
+const browsers = ["Chrome", "Edge", "Firefox"];
+const apple = {
+	data: [
+		{ attributes: { platform: "IOS", versionString: "3.0.0", appVersionState: "READY_FOR_DISTRIBUTION" } },
+		{ attributes: { platform: "IOS", versionString: "3.1.0", appVersionState: "IN_REVIEW" } },
+		{ attributes: { platform: "MAC_OS", versionString: "3.1.0", appVersionState: "PROCESSING_FOR_DISTRIBUTION" } },
+	],
+};
+
+test("Apple checks the exact version and platform and skips prior notifications", async () => {
+	const sent: string[] = [];
+	const done = new Set(browsers);
+	for (let i = 0; i < 2; i++)
+		await monitor("3.1.0", done, { apple: async () => apple }, (p: string) => {
+			sent.push(p);
+			done.add(p);
+		});
+	assert.deepEqual(sent, ["macOS"]);
+});
+
+test("A failed store and an older listing do not block other public versions", async (t) => {
+	const sent: string[] = [];
+	t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+	const clients = {
+		chrome: async () => ({ publishedItemRevisionStatus: { state: "PUBLISHED", distributionChannels: [{ crxVersion: "3.1.0" }] } }),
+		firefox: async () => [{ version: "3.0.0", channel: "listed", file: { status: "public" } }],
+		apple: async () => apple,
+	};
+	await assert.rejects(
+		monitor("3.1.0", new Set(), clients, (p: string) => sent.push(p)),
+		/failed for Edge/,
+	);
+	assert.deepEqual(sent, ["Chrome", "macOS"]);
+});
+
+test("Delivery failures can be retried without repeating successful platforms", async () => {
+	const done = new Set(browsers);
+	await assert.rejects(
+		monitor("3.1.0", done, { apple: async () => apple }, async () => {
+			throw Error("delivery failed");
+		}),
+		/failed for macOS/,
+	);
+	await monitor("3.1.0", done, { apple: async () => apple }, (p: string) => done.add(p));
+	assert.ok(done.has("macOS"));
+});
+
+test("Only matching approved Chrome revisions and enabled listed Firefox versions notify", async () => {
+	const sent: string[] = [];
+	const done = new Set(["Edge", "iOS", "macOS"]);
+	for (const state of ["PENDING_REVIEW", "PUBLISHED_TO_TESTERS", "REJECTED", "STAGED"]) {
+		await monitor(
+			"3.1.0",
+			done,
+			{
+				chrome: async () => ({
+					publishedItemRevisionStatus: { state: "PUBLISHED", distributionChannels: [{ crxVersion: "3.0.0" }] },
+					submittedItemRevisionStatus: { state, distributionChannels: [{ crxVersion: "3.1.0" }] },
+				}),
+				firefox: async () => [
+					{ version: "3.1.0", channel: "unlisted", file: { status: "public" } },
+					{
+						version: "3.1.0",
+						channel: "listed",
+						is_disabled: state === "REJECTED",
+						file: { status: state === "STAGED" || state === "REJECTED" ? "public" : "awaiting-review" },
+					},
+				],
+			},
+			(p: string) => sent.push(state + " " + p),
+		);
+	}
+	assert.deepEqual(sent, ["STAGED Chrome", "STAGED Firefox"]);
+});
+test("Edge only notifies for the matching public package", async (t) => {
+	const sent: string[] = [];
+	for (const version of ["3.0.0", "3.1.0"]) {
+		const mock = t.mock.method(globalThis, "fetch", async () => Response.json({ crxId: "eebgfpfoggpnfolkknkdkbjkbejdoedg", version }));
+		await monitor("3.1.0", new Set(["Chrome", "Firefox", "iOS", "macOS"]), {}, (p: string) => sent.push(version + " " + p));
+		mock.mock.restore();
+	}
+	assert.deepEqual(sent, ["3.1.0 Edge"]);
+});
+
+test("Edge starts only at the first successful submission for this exact tag", async (t) => {
+	const done = new Set(["Chrome", "Firefox", "iOS", "macOS"]);
+	const submission = {
+		app: { slug: "github-actions" },
+		name: "browsers / edge v3.1.0 submission",
+		conclusion: "success",
+		completed_at: "2026-12-13T17:55:06Z",
+	};
+	const checks = [
+		{ ...submission, conclusion: "failure" },
+		{ ...submission, name: "browsers / edge v3.1.0 draft" },
+		{ ...submission, name: "browsers / edge v3.0.0 submission" },
+		{ ...submission, app: { slug: "other" } },
+	];
+	let version = "3.0.0";
+	t.mock.method(globalThis, "fetch", async () => Response.json({ crxId: "eebgfpfoggpnfolkknkdkbjkbejdoedg", version }));
+	const sent: string[] = [];
+	const run = () =>
+		monitor("3.1.0", done, { checks, firstSeen: async () => "2026-12-14T20:56:06Z" }, (_p: string, _r: string, time: string) =>
+			sent.push(time),
+		);
+	assert.equal((await run()).Edge.state, "NOT_LIVE");
+	checks.push({ ...submission, completed_at: "2026-12-13T18:00:00Z" }, submission);
+	const pending = (await run()).Edge;
+	assert.equal(pending.state, "PENDING_REVIEW");
+	assert.equal(pending.submittedAt, submission.completed_at);
+	assert.deepEqual(sent, []);
+	version = "3.1.0";
+	const live = (await run()).Edge;
+	assert.equal(live.state, "PUBLISHED");
+	assert.deepEqual(sent, ["1d3h1m"]);
+	assert.equal(reviewTime(live, Date.parse("2026-12-20T12:00:00Z")), "1d3h1m");
+});
+
+test("Apple uses the latest submission of this version even after the review completes", async () => {
+	const states = await monitor(
+		"3.1.0",
+		new Set([...browsers, "macOS"]),
+		{
+			apple: async (path: string) =>
+				path.includes("reviewSubmissions")
+					? {
+							data: [
+								["ios", "2026-12-10T00:00:00Z"],
+								["ios", "2026-12-12T00:00:00Z"],
+								["mac", "2026-12-12T00:55:00Z"],
+							].map(([id, submittedDate]) => ({
+								relationships: { appStoreVersionForReview: { data: { id } } },
+								attributes: { state: "COMPLETE", submittedDate },
+							})),
+						}
+					: {
+							data: [
+								{
+									id: "ios",
+									attributes: { platform: "IOS", versionString: "3.1.0", appVersionState: "READY_FOR_DISTRIBUTION" },
+								},
+							],
+						},
+			firstSeen: async () => "2026-12-12T01:01:00Z",
+		},
+		() => {},
+	);
+	assert.equal(reviewTime(states.iOS), "1h1m");
+});
+
+test("One announcement per version, edit the same post and send each approval once", async () => {
+	const changes = { added: [{ scope: "Test", text: "Notes" }] };
+	const release = { version: "3.1.0", date: "2026-12-14", changes: { en: changes, ja: changes, "zh-CN": changes } };
+	const records = new Map<string, { description: string }>();
+	const alerts = new Map([
+		["Chrome", "chrome"],
+		["Firefox", "firefox"],
+	]);
+	const states = Object.fromEntries(
+		[...browsers, "iOS", "macOS"].map((p) => [p, { state: alerts.has(p) ? "PUBLISHED" : "WAITING_FOR_REVIEW" }]),
+	);
+	const posts: string[] = [];
+	const run = () =>
+		deliverRelease({
+			release,
+			states,
+			alerts,
+			records,
+			save: async (key: string, description: string) => records.set(key, { description }),
+			post: async (text: string, rich: boolean, id?: number) => {
+				if (rich) {
+					assert.match(text, /<details open><summary>\*\*English/);
+					assert.equal(text.match(/<details/g)?.length, 3);
+					posts.push(id ? "edit " + id : "new");
+					return id ?? 99;
+				}
+				posts.push(text);
+				return posts.length;
+			},
+		});
+	await run();
+	assert.deepEqual(posts, ["new", "chrome", "firefox"]);
+	for (const p of ["Edge", "iOS", "macOS"]) {
+		states[p].state = "READY_FOR_DISTRIBUTION";
+		alerts.set(p, p);
+	}
+	await run();
+	await run();
+	assert.deepEqual(posts, ["new", "chrome", "firefox", "edit 99", "Edge", "iOS", "macOS", "edit 99"]);
+	assert.equal(records.get("store-channel/v3.1.0")?.description, "99 final");
+	records.set("store-channel/v3.1.0", { description: "sending" });
+	records.set("store-notified/v3.1.0/Chrome", { description: "sending" });
+	await assert.rejects(run(), /needs attention/);
+	assert.equal(posts.length, 8);
+});
