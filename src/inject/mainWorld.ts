@@ -3,6 +3,7 @@ import logger from "../logger";
 import { youtubeiAPIv1 } from "./util/youtubei";
 import wirelessRedstone from "./wirelessRedstone";
 import "./style.scss";
+import { syncShorts } from "./util/shorts";
 import fetchHooker from "./fetchHooker";
 import type { Plugin } from "./types";
 import xmlHttpRequestHooker from "./xmlHttpRequestHooker";
@@ -56,6 +57,17 @@ export const videoPlayer = {
 	videoStream: null as null | HTMLVideoElement,
 	playerApi: null as null,
 };
+// Long-form plugins keep their own controls. Shared actions follow the visible player.
+export const shortsPlayer: Pick<typeof videoPlayer, "player" | "videoStream"> = { player: null, videoStream: null };
+export const activePlayer = {
+	get player() {
+		return shortsPlayer.player ?? videoPlayer.player;
+	},
+	get videoStream() {
+		return shortsPlayer.videoStream ?? videoPlayer.videoStream;
+	},
+};
+
 export const metadata = {
 	video: null as null | Record<string, any>,
 	videoNext: null as null | Record<string, any>,
@@ -176,7 +188,9 @@ const YouTubeTweakApp = {
 		setInterval(() => {
 			// catch video player
 			let player: typeof videoPlayer.player, controls: typeof videoPlayer.controls, videoStream: typeof videoPlayer.videoStream;
-			if ((player = document.querySelector("ytd-player #movie_player")) && player.getAttribute("yttweak") !== "hooked") {
+			const shorts = location.hostname === "www.youtube.com" && location.pathname.startsWith("/shorts/");
+			if (shorts || shortsPlayer.player) syncShorts(shorts);
+			if (!shorts && (player = document.querySelector("ytd-player #movie_player")) && player.getAttribute("yttweak") !== "hooked") {
 				if ((controls = player.querySelector(".ytp-left-controls"))) {
 					controls = controls.parentElement as HTMLDivElement;
 
@@ -189,6 +203,7 @@ const YouTubeTweakApp = {
 						videoPlayer.videoStream = videoStream;
 
 						function onVideoSrcChange(oldValue: string | null, newValue: string) {
+							if (shortsPlayer.player || videoStream !== videoPlayer.videoStream) return;
 							metadata.video = null;
 							metadata.videoNext = null;
 							if (new URL(window.location.href).pathname === "/watch") {

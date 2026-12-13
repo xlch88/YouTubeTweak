@@ -1,6 +1,6 @@
 import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
-import { videoPlayer } from "../mainWorld";
+import { activePlayer, videoPlayer } from "../mainWorld";
 import { createLogger } from "../../logger";
 import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";
@@ -113,6 +113,8 @@ function disposeAudioChain(chain: AudioChain | null) {
 	}
 
 	resetAudioChainGain(chain);
+	// A cached YouTube player may return. Reconnecting a second source to it is forbidden.
+	if (chain.video.isConnected) return;
 	audioChains.delete(chain.video);
 
 	if (activeAudioChain === chain) {
@@ -142,7 +144,7 @@ function disposeAudioChain(chain: AudioChain | null) {
 }
 
 async function ensureAudioChain() {
-	const video = videoPlayer.videoStream;
+	const video = activePlayer.videoStream;
 	if (!video) {
 		return null;
 	}

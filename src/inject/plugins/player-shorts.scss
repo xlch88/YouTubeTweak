@@ -1,0 +1,241 @@
+@use "../../assets/player-icons" as icons;
+
+.yttweak-shorts {
+	position: fixed;
+	z-index: 60;
+	transform: translateY(-50%);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	.actions {
+		display: grid;
+		gap: 8px;
+		grid-auto-rows: 40px;
+	}
+
+	&.collapsed {
+		.actions {
+			flex-shrink: 0;
+			max-height: 184px;
+			overflow: hidden;
+			transition: max-height 150ms;
+
+			&:not(:hover):not(:focus-within) {
+				max-height: 40px;
+			}
+		}
+	}
+
+	button {
+		position: relative;
+		display: none;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--yt-spec-badge-chip-background, #eee);
+		color: var(--yt-spec-text-primary, #111);
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background-color 150ms;
+
+		&:hover,
+		&:focus-visible,
+		&[aria-pressed="true"] {
+			background: var(--yt-spec-button-chip-background-hover, #ddd);
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+		}
+	}
+
+	.speeds {
+		position: relative;
+		width: 40px;
+		height: 40px;
+		flex-shrink: 0;
+		direction: ltr;
+		font:
+			600 12px Roboto,
+			sans-serif;
+		font-variant-numeric: tabular-nums;
+
+		&::before {
+			content: attr(data-rate) "×";
+			display: block;
+			text-align: center;
+			line-height: 40px;
+			border-radius: 50%;
+			background: var(--yt-spec-badge-chip-background, #eee);
+			color: var(--yt-spec-text-primary, #111);
+		}
+
+		.rates {
+			position: absolute;
+			top: 0;
+			left: calc(-1 * var(--speed-offset));
+			display: flex;
+			width: max-content;
+			max-width: calc(100vw - 8px);
+			border-radius: 20px;
+			background: var(--yt-spec-base-background, white);
+			overflow-x: auto;
+			overscroll-behavior: contain;
+			scrollbar-width: none;
+			clip-path: inset(0 calc(100% - var(--speed-offset) - 40px) 0 var(--speed-offset) round 20px);
+			opacity: 0;
+			pointer-events: none;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition:
+					clip-path 160ms ease,
+					opacity 120ms;
+			}
+		}
+
+		&:hover,
+		&:has(:focus-visible) {
+			.rates {
+				clip-path: inset(0 round 20px);
+				opacity: 1;
+				pointer-events: auto;
+			}
+		}
+
+		button {
+			display: flex;
+			flex: 0 0 40px;
+			border-radius: 0;
+			outline-offset: -3px;
+			font: inherit;
+
+			& + button::after {
+				content: "";
+				position: absolute;
+				inset: 9px auto 9px 0;
+				width: 1px;
+				background: currentColor;
+				opacity: 0.1;
+			}
+
+			&[aria-pressed="true"] {
+				&::after,
+				& + button::after {
+					display: none;
+				}
+			}
+		}
+	}
+
+	@each $name, $image in icons.$function-buttons {
+		$toggle: #{$name}-button;
+		@if $name == volume-booster {
+			$toggle: $name;
+		}
+		body.yttweak-player-enable-#{$toggle} & button.#{$name} {
+			display: flex;
+			&::before {
+				content: "";
+				width: 20px;
+				height: 20px;
+				background: currentColor;
+				mask: $image center / contain no-repeat;
+			}
+		}
+	}
+
+	.actions button {
+		&[data-value],
+		&.mirror {
+			&::before {
+				translate: 0 2px;
+			}
+
+			&::after {
+				content: attr(data-value);
+				position: absolute;
+				top: 1px;
+				right: 0;
+				min-width: 16px;
+				white-space: nowrap;
+				pointer-events: none;
+				font:
+					600 10px/10px Roboto,
+					sans-serif;
+				font-variant-numeric: tabular-nums;
+			}
+		}
+
+		&.mirror {
+			&::after {
+				content: "➡";
+			}
+
+			&[aria-pressed="true"] {
+				&::before {
+					transform: scaleX(-1);
+				}
+
+				&::after {
+					content: "⬅";
+				}
+			}
+		}
+
+		&.volume-booster {
+			&[aria-pressed="false"]::after {
+				opacity: 0.65;
+			}
+
+			&[aria-pressed="true"]::after {
+				color: red;
+			}
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			&::before {
+				transition:
+					transform 220ms ease,
+					scale 120ms ease;
+			}
+
+			&:active::before {
+				scale: 0.8;
+			}
+		}
+	}
+
+	@media (max-width: 560px) {
+		.speeds::before,
+		button {
+			background: rgba(0, 0, 0, 0.55);
+			color: white;
+			&:hover,
+			&:focus-visible,
+			&[aria-pressed="true"] {
+				background: rgba(0, 0, 0, 0.8);
+			}
+		}
+	}
+}
+
+#shorts-player {
+	.yttweak-player-network-speed-overlay {
+		position: absolute;
+		bottom: 16px;
+		right: 10px;
+		z-index: 99;
+		opacity: 1;
+		font-size: 12px;
+		pointer-events: none;
+	}
+
+	&.yttweak-time-right .yttweak-player-network-speed-overlay {
+		right: auto;
+		left: 10px;
+	}
+}

@@ -1,7 +1,7 @@
 import config from "../config";
 import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
-import { videoPlayer } from "../mainWorld";
+import { activePlayer, videoPlayer } from "../mainWorld";
 import { touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
 
@@ -16,8 +16,8 @@ let yttBtnMirror: HTMLSpanElement | null = null;
 let yttBtnScreenshot: HTMLSpanElement | null = null;
 let functionButtonResizeObserver: ResizeObserver | null = null;
 
-let rotation = 0;
-let isMirror = false;
+export let rotation = 0;
+export let isMirror = false;
 
 function ensurePlayerTransformStyle() {
 	if (playerTransformStyle) return;
@@ -34,7 +34,7 @@ function updatePlayerTransformStyle() {
 		playerTransformStyle.textContent = "";
 		return;
 	}
-	if (!videoPlayer.videoStream || !videoPlayer.player) return;
+	if (!activePlayer.videoStream || !activePlayer.player) return;
 
 	let transformStr = `rotate(${rotation}deg)`;
 
@@ -43,15 +43,15 @@ function updatePlayerTransformStyle() {
 	}
 
 	if (rotation == 90 || rotation == 270) {
-		if (videoPlayer.videoStream.videoHeight > videoPlayer.videoStream.videoWidth) {
-			transformStr += ` scale(${videoPlayer.player.clientWidth / videoPlayer.player.clientHeight})`;
+		if (activePlayer.videoStream.videoHeight > activePlayer.videoStream.videoWidth) {
+			transformStr += ` scale(${activePlayer.player.clientWidth / activePlayer.player.clientHeight})`;
 		} else {
-			transformStr += ` scale(${videoPlayer.player.clientHeight / videoPlayer.player.clientWidth})`;
+			transformStr += ` scale(${activePlayer.player.clientHeight / activePlayer.player.clientWidth})`;
 		}
 	}
 
 	playerTransformStyle.textContent = `
-		.html5-video-player video {
+		#${activePlayer.player.id} video {
 			transform: ${transformStr} !important;
 		}
 	`;
@@ -80,8 +80,8 @@ function formatTimestamp(seconds: number) {
 
 function getScreenshotFileName(video: HTMLVideoElement) {
 	const title =
-		videoPlayer.player?.getVideoData?.()?.title ||
-		videoPlayer.player?.getPlayerResponse?.()?.videoDetails?.title ||
+		activePlayer.player?.getVideoData?.()?.title ||
+		activePlayer.player?.getPlayerResponse?.()?.videoDetails?.title ||
 		document.title.replace(/\s+-\s+YouTube$/, "");
 
 	return `${sanitizeFileName(title)}-${formatTimestamp(video.currentTime)}.png`;
@@ -145,8 +145,8 @@ function showScreenshotWindowMessage(screenshotWindow: Window | null, message: s
 }
 
 function openScreenshotWindow() {
-	const popupWidth = Math.min(Math.max(videoPlayer.videoStream?.videoWidth ?? 1280, 640), 1600);
-	const popupHeight = Math.min(Math.max(videoPlayer.videoStream?.videoHeight ?? 720, 420), 1000);
+	const popupWidth = Math.min(Math.max(activePlayer.videoStream?.videoWidth ?? 1280, 640), 1600);
+	const popupHeight = Math.min(Math.max(activePlayer.videoStream?.videoHeight ?? 720, 420), 1000);
 	const screenshotWindow = window.open("about:blank", "_blank", `popup=yes,width=${popupWidth},height=${popupHeight}`);
 
 	if (!screenshotWindow) {
@@ -206,7 +206,7 @@ function showScreenshotBlob(screenshotWindow: Window | null, blob: Blob, fileNam
 function downloadCurrentVideoFrame() {
 	touchPlayer();
 
-	const video = videoPlayer.videoStream;
+	const video = activePlayer.videoStream;
 	if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
 		logger.warn("Video frame is not ready for screenshot.");
 		return false;

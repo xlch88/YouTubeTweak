@@ -1,0 +1,194 @@
+import { watchVideoId } from "@/util/watchVideoId";
+import { mountNetworkSpeed } from "../plugins/player-network-speed";
+import config from "../config";
+import { shortsPlayer } from "../mainWorld";
+import {
+	isMirror,
+	rotation,
+	captureVideoScreenshot,
+	resetVideoRotationAndMirror,
+	rotateVideo,
+	toggleMirrorVideo,
+} from "../plugins/player-function-buttons";
+import { applyPlaybackSpeed, getEnabledSpeeds, handleSpeedWheel, setMemorySpeed } from "../plugins/player-speedButton";
+import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBooster } from "../plugins/player-volumeBooster";
+import { setQuality } from "../plugins/player-lockQuality";
+
+let toolbar: HTMLDivElement | undefined;
+let videoId = "";
+let originalVolume: number | undefined;
+
+function animateIcon(button: HTMLButtonElement, frames: PropertyIndexedKeyframes) {
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+		button.animate(frames, { pseudoElement: "::before", duration: 220, easing: "ease-out" });
+}
+
+function syncActionButtons(bar: HTMLElement) {
+	const rotate = bar.querySelector<HTMLButtonElement>(".rotate")!;
+	const angle = rotation + "°";
+	if (rotate.dataset.value !== angle) {
+		if (rotate.dataset.value) animateIcon(rotate, { transform: ["rotate(-90deg)", "rotate(0deg)"] });
+		rotate.dataset.value = angle;
+		rotate.title = "Rotate Video · " + angle;
+	}
+	const mirror = bar.querySelector<HTMLButtonElement>(".mirror")!;
+	if (mirror.getAttribute("aria-pressed") !== String(isMirror)) mirror.setAttribute("aria-pressed", String(isMirror));
+	const boost = bar.querySelector<HTMLButtonElement>(".volume-booster")!;
+	const enabled = String(config.get("player.settings.volumeBooster"));
+	const value = getBoosterLabel() + "×";
+	if (boost.getAttribute("aria-pressed") !== enabled || boost.dataset.value !== value) {
+		if (boost.dataset.value) animateIcon(boost, { transform: ["scale(1)", "scale(1.22)", "scale(1)"] });
+		boost.setAttribute("aria-pressed", enabled);
+		boost.dataset.value = value;
+		boost.title = "Volume booster · " + value;
+		boost.setAttribute("aria-label", boost.title);
+	}
+}
+
+function createToolbar() {
+	const bar = document.createElement("div");
+	bar.className = "yttweak-shorts";
+	const speed = document.createElement("div");
+	speed.className = "speeds";
+	const rates = document.createElement("div");
+	rates.className = "rates";
+	speed.append(rates);
+	speed.addEventListener(
+		"wheel",
+		(event) => {
+			if (rates.scrollWidth > rates.clientWidth) {
+				event.preventDefault();
+				event.stopPropagation();
+				rates.scrollLeft += event.deltaX || event.deltaY;
+			} else handleSpeedWheel(event);
+		},
+		{ passive: false },
+	);
+	const actions = document.createElement("div");
+	actions.className = "actions";
+	bar.append(speed, actions);
+
+	for (const [name, title, action] of [
+		["rotate", "Rotate Video", () => rotateVideo()],
+		["mirror", "Mirror Video", toggleMirrorVideo],
+		["screenshot", "Download current video frame", captureVideoScreenshot],
+		["volume-booster", "Toggle volume booster", toggleVolumeBooster],
+	] as const) {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = name;
+		button.title = title;
+		button.setAttribute("aria-label", title);
+		button.onclick = () => {
+			void action();
+			syncActionButtons(bar);
+			if (name === "screenshot") animateIcon(button, { opacity: [1, 0.2, 1] });
+		};
+		if (name === "volume-booster") {
+			button.addEventListener(
+				"wheel",
+				(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					if (event.deltaY) adjustVolumeBooster(event.deltaY < 0 ? 1 : -1);
+					syncActionButtons(bar);
+				},
+				{ passive: false },
+			);
+		}
+		actions.append(button);
+	}
+	document.body.append(bar);
+	return bar;
+}
+
+// The same player and video can survive several Shorts. The URL may update after loadedmetadata.
+export function syncShorts(enabled: boolean) {
+	const player = enabled ? document.querySelector<NonNullable<typeof shortsPlayer.player>>("ytd-shorts #shorts-player") : null;
+	const video = player?.querySelector("video");
+	const rect = player?.getBoundingClientRect();
+	if (
+		originalVolume !== undefined &&
+		(video !== shortsPlayer.videoStream || !rect?.width || !rect.height || !config.get("player.settings.maxVolume"))
+	) {
+		if (shortsPlayer.videoStream?.volume === 1) shortsPlayer.videoStream.volume = originalVolume;
+		originalVolume = undefined;
+	}
+	if (!player || !video || !rect?.width || !rect.height) {
+		if (shortsPlayer.player) {
+			toolbar?.remove();
+			toolbar = undefined;
+			videoId = "";
+			shortsPlayer.player = shortsPlayer.videoStream = null;
+			mountNetworkSpeed();
+			resetVideoRotationAndMirror();
+			void syncBoosterState();
+		}
+		return;
+	}
+
+	const id = player.getVideoData?.()?.video_id;
+	if (shortsPlayer.player !== player || shortsPlayer.videoStream !== video || (videoId && videoId !== id)) {
+		shortsPlayer.player = player;
+		shortsPlayer.videoStream = video;
+		mountNetworkSpeed();
+		videoId = "";
+		resetVideoRotationAndMirror();
+	}
+	if (config.get("player.settings.maxVolume") && player.getVolume?.() === 100) {
+		if (video.volume !== 1) {
+			originalVolume = video.volume;
+			video.volume = 1;
+		}
+	} else originalVolume = undefined;
+
+	if (!videoId && id && id === watchVideoId(location.href) && video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+		videoId = id;
+		setQuality();
+		void setMemorySpeed();
+		void syncBoosterState();
+	}
+
+	player.classList.toggle(
+		"yttweak-time-right",
+		config.get("player.ui.progress.enableTag") && config.get("player.ui.progress.tagPosition") === "bottom-right",
+	);
+
+	toolbar ??= createToolbar();
+	const mode = config.get("player.ui.functionButtons.collapseButtons");
+	toolbar.classList.toggle("collapsed", mode === "always" || (mode === "auto" && (rect.left < 56 || rect.height < 360)));
+	const left = rect.left >= 56 ? rect.left - 52 : rect.left + 10;
+	toolbar.style.left = left + "px";
+	toolbar.style.top = rect.top + rect.height / 2 + "px";
+	toolbar.style.maxHeight = Math.max(40, rect.height - 24) + "px";
+	const speed = toolbar.querySelector<HTMLElement>(".speeds")!;
+	const speeds = getEnabledSpeeds();
+	const hidden = !config.get("player.ui.enableSpeedButtons") || !speeds.length;
+	if (speed.hidden !== hidden) speed.hidden = hidden;
+	// Keep 1× under the pointer unless the strip would cross a viewport edge.
+	if (speeds.length && !speeds.includes(1)) {
+		speeds.push(1);
+		speeds.sort((a, b) => a - b);
+	}
+	const offset = Math.max(0, Math.min(left - 4, Math.max(speeds.indexOf(1) * 40, left + speeds.length * 40 - innerWidth + 4)));
+	speed.style.setProperty("--speed-offset", offset + "px");
+	const changed = speed.dataset.speeds !== speeds.join();
+	if (changed) {
+		speed.dataset.speeds = speeds.join();
+		const buttons = speeds.map((value) => {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.textContent = value + "×";
+			button.value = String(value);
+			button.onclick = () => void applyPlaybackSpeed(value, { persist: true });
+			return button;
+		});
+		speed.querySelector(".rates")!.replaceChildren(...buttons);
+	}
+	const rate = String(video.playbackRate);
+	if (changed || speed.dataset.rate !== rate) {
+		speed.dataset.rate = rate;
+		for (const button of speed.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.value === rate));
+	}
+	syncActionButtons(toolbar);
+}

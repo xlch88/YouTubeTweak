@@ -1,6 +1,7 @@
+import { watchVideoId } from "@/util/watchVideoId";
 import type { Config, PlayerNetworkSpeedMode, PlayerNetworkSpeedUnit } from "@/defaultConfig";
 import config from "../config";
-import { videoPlayer } from "../mainWorld";
+import { activePlayer, shortsPlayer, videoPlayer } from "../mainWorld";
 import type { Plugin } from "../types";
 
 const OVERLAY_WIDGET_ID = "yttweak-player-network-speed";
@@ -18,7 +19,7 @@ let trackPageTraffic = false;
 let videoId: string | null = null;
 
 function mountOverlay() {
-	const container = videoPlayer.player?.querySelector(".ytp-overlay-bottom-right .ytp-overlay-inline-container");
+	const container = shortsPlayer.player ?? videoPlayer.player?.querySelector(".ytp-overlay-bottom-right .ytp-overlay-inline-container");
 	if (!container) return;
 
 	if (!overlayElement) {
@@ -29,6 +30,10 @@ function mountOverlay() {
 		overlayElement.textContent = currentText;
 	}
 
+	if (container === shortsPlayer.player) {
+		if (overlayElement.parentElement !== container) container.append(overlayElement);
+		return;
+	}
 	const timelyActions = container.querySelector(":scope > .ytp-timely-actions-content");
 	if (timelyActions) {
 		if (timelyActions.nextElementSibling !== overlayElement) timelyActions.after(overlayElement);
@@ -54,14 +59,15 @@ function mountControls() {
 	if (controlsElement.nextElementSibling !== anchor) controls.insertBefore(controlsElement, anchor);
 }
 
-function mount() {
-	if (mode === "both") {
+export function mountNetworkSpeed() {
+	if (!isEnabled()) return;
+	if (mode === "both" || shortsPlayer.player) {
 		mountOverlay();
 	} else {
 		overlayElement?.remove();
 	}
 
-	if (mode === "controls" || mode === "both") {
+	if (!shortsPlayer.player) {
 		mountControls();
 	} else {
 		controlsElement?.remove();
@@ -80,7 +86,7 @@ function isEnabled() {
 }
 
 function readNetworkActivity() {
-	const player = videoPlayer.player;
+	const player = activePlayer.player;
 	if (typeof player?.getStatsForNerds !== "function") return { bytes: 0, latestBytes: 0 };
 
 	let stats: Record<string, unknown> | undefined;
@@ -110,7 +116,7 @@ function readNetworkActivity() {
 
 function resetNetworkStats() {
 	readNetworkActivity();
-	videoId = location.pathname === "/watch" ? new URLSearchParams(location.search).get("v") : null;
+	videoId = watchVideoId(location.href);
 	pageBytes = 0;
 	lastUpdatedAt = performance.now();
 	updateText(trackPageTraffic ? `${formatSpeed(0)} ${formatTraffic(0)}` : formatSpeed(0));
@@ -133,7 +139,7 @@ function update() {
 	if (!isEnabled()) return;
 
 	const now = performance.now();
-	const currentVideoId = location.pathname === "/watch" ? new URLSearchParams(location.search).get("v") : null;
+	const currentVideoId = watchVideoId(location.href);
 	if (currentVideoId !== videoId) {
 		resetNetworkStats();
 		return;
@@ -160,7 +166,7 @@ function setMode(value: PlayerNetworkSpeedMode) {
 		return;
 	}
 
-	mount();
+	mountNetworkSpeed();
 	if (interval !== undefined) return;
 	window.addEventListener("yt-navigate-start", resetNetworkStats);
 	resetNetworkStats();
@@ -181,7 +187,7 @@ export default {
 			if (window.top === window) syncSettings();
 		},
 		initPlayer() {
-			if (window.top === window && isEnabled()) mount();
+			if (window.top === window && isEnabled()) mountNetworkSpeed();
 		},
 		configUpdate(oldConfig: Partial<Config>, newConfig: Partial<Config>) {
 			if (

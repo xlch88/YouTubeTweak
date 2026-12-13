@@ -1,4 +1,4 @@
-import { videoPlayer } from "../mainWorld";
+import { activePlayer } from "../mainWorld";
 
 let touchPlayerMoveIndex = 0;
 
@@ -14,7 +14,7 @@ export function bodyClass(className: string) {
 }
 
 export function getChannelId() {
-	const rt = videoPlayer.player?.getPlayerResponse()?.microformat?.playerMicroformatRenderer?.ownerProfileUrl?.slice(23);
+	const rt = activePlayer.player?.getPlayerResponse()?.microformat?.playerMicroformatRenderer?.ownerProfileUrl?.slice(23);
 	return rt ? decodeURI(rt) : null;
 }
 
@@ -33,7 +33,7 @@ export function secToMMDD(time: number, forceShowHours = false): string {
 }
 
 export function touchPlayer() {
-	const player = videoPlayer.player;
+	const player = activePlayer.player;
 	if (!player) return false;
 
 	const rect = player.getBoundingClientRect();

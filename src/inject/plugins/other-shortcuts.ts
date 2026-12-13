@@ -1,5 +1,6 @@
+import { watchVideoId } from "@/util/watchVideoId";
 import config from "../config";
-import { metadata, videoPlayer } from "../mainWorld";
+import { metadata, activePlayer as videoPlayer } from "../mainWorld";
 import { createLogger } from "../../logger";
 import { secToMMDD, touchPlayer } from "../util/helper";
 import {
@@ -41,12 +42,7 @@ const REPEATABLE_ACTIONS = new Set<ShortcutAction>([
 	"view.zoomOut",
 ]);
 
-const PAGE_ACTIONS = new Set<ShortcutAction>([
-	"page.copyUrl",
-	"page.copyUrlWithTime",
-	"page.toggleComments",
-	"page.openThumbnail",
-]);
+const PAGE_ACTIONS = new Set<ShortcutAction>(["page.copyUrl", "page.copyUrlWithTime", "page.toggleComments", "page.openThumbnail"]);
 
 let listenersBound = false;
 let shortcutMap = new Map<string, KeyboardShortcutItem>();
@@ -269,8 +265,7 @@ function applyQuality(targetQuality: string) {
 
 	const startIndex = QUALITY_ORDER.indexOf(targetQuality as (typeof QUALITY_ORDER)[number]);
 	const resolved =
-		(startIndex >= 0 ? QUALITY_ORDER.slice(startIndex).find((q) => available.includes(q)) : null) ||
-		available[available.length - 1];
+		(startIndex >= 0 ? QUALITY_ORDER.slice(startIndex).find((q) => available.includes(q)) : null) || available[available.length - 1];
 
 	if (!resolved) return;
 	player.setPlaybackQuality?.(resolved);
@@ -288,8 +283,7 @@ function stepQuality(direction: 1 | -1) {
 
 	const current = String(player.getPlaybackQuality?.() || "");
 	const currentIndex = ordered.indexOf(current as (typeof QUALITY_ORDER)[number]);
-	const nextIndex =
-		currentIndex === -1 ? 0 : Math.min(Math.max(currentIndex - direction, 0), ordered.length - 1);
+	const nextIndex = currentIndex === -1 ? 0 : Math.min(Math.max(currentIndex - direction, 0), ordered.length - 1);
 	const target = ordered[nextIndex];
 	player.setPlaybackQuality?.(target);
 	player.setPlaybackQualityRange?.(target);
@@ -319,10 +313,11 @@ async function copyText(text: string) {
 
 async function copyCurrentVideoUrl(withTimestamp: boolean) {
 	const url = new URL(location.href);
-	const videoId = url.searchParams.get("v");
+	const videoId = url.pathname === "/watch" ? url.searchParams.get("v") : watchVideoId(location.href);
+	if (withTimestamp && videoPlayer.player?.id === "shorts-player" && videoPlayer.player.getVideoData?.()?.video_id !== videoId) return;
 	let targetUrl = location.href;
 
-	if (url.pathname === "/watch" && videoId) {
+	if (videoId && (url.pathname === "/watch" || withTimestamp)) {
 		const cleanUrl = new URL("https://www.youtube.com/watch");
 		cleanUrl.searchParams.set("v", videoId);
 		if (withTimestamp && videoPlayer.videoStream) {
@@ -343,6 +338,21 @@ async function copyCurrentVideoUrl(withTimestamp: boolean) {
 }
 
 function toggleCommentsScroll() {
+	if (videoPlayer.player?.id === "shorts-player") {
+		const close = document.querySelector<HTMLButtonElement>(
+			'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] #visibility-button button',
+		);
+		if (close?.offsetWidth) return close.click();
+		for (const model of document.querySelectorAll<HTMLElement & { data?: { iconName?: string } }>(
+			"ytd-shorts reel-action-bar-view-model button-view-model",
+		)) {
+			if (model.data?.iconName === "SHORTS_COMMENT" && model.offsetWidth) {
+				model.querySelector("button")?.click();
+				break;
+			}
+		}
+		return;
+	}
 	if (window.scrollY > 220) {
 		dismissScrollingMiniPlayer(true);
 		window.scrollTo({ top: 0, behavior: "smooth" });
@@ -367,8 +377,7 @@ function openVideoThumbnail() {
 	const response = [videoPlayer.player?.getPlayerResponse?.(), metadata.video].find(
 		(candidate) => candidate?.videoDetails?.videoId === videoId,
 	);
-	const thumbnails: Array<{ url?: string; width?: number; height?: number }> =
-		response?.videoDetails?.thumbnail?.thumbnails || [];
+	const thumbnails: Array<{ url?: string; width?: number; height?: number }> = response?.videoDetails?.thumbnail?.thumbnails || [];
 	const largest = [...thumbnails]
 		.filter((thumb) => typeof thumb?.url === "string")
 		.sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
@@ -498,6 +507,8 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		}
 		case "playback.prevVideo": {
 			if (!player) return;
+			if (player.id === "shorts-player")
+				return document.querySelector<HTMLButtonElement>("ytd-shorts #navigation-button-up button")?.click();
 			const prevBtn = player.querySelector<HTMLElement>(".ytp-prev-button");
 			if (prevBtn && getComputedStyle(prevBtn).display !== "none") prevBtn.click();
 			else player.previousVideo?.();
@@ -505,6 +516,8 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		}
 		case "playback.nextVideo": {
 			if (!player) return;
+			if (player.id === "shorts-player")
+				return document.querySelector<HTMLButtonElement>("ytd-shorts #navigation-button-down button")?.click();
 			const nextBtn = player.querySelector<HTMLElement>(".ytp-next-button");
 			if (nextBtn && getComputedStyle(nextBtn).display !== "none") nextBtn.click();
 			else player.nextVideo?.();

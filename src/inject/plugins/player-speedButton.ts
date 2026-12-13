@@ -1,5 +1,5 @@
 import config from "../config";
-import { metadata, videoPlayer } from "../mainWorld";
+import { activePlayer, metadata, videoPlayer } from "../mainWorld";
 import { createLogger } from "../../logger";
 import { getChannelId, touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
@@ -38,9 +38,15 @@ function nearlyEqual(a: number, b: number) {
 	return Math.abs(a - b) < 0.001;
 }
 
+function playbackVideoId() {
+	return activePlayer.player?.id === "shorts-player"
+		? activePlayer.player.getVideoData?.()?.video_id
+		: new URL(location.href).searchParams.get("v");
+}
+
 function isMusicVideo() {
-	const videoId = new URL(location.href).searchParams.get("v");
-	const response = [videoPlayer.player?.getPlayerResponse?.(), metadata.video].find(
+	const videoId = playbackVideoId();
+	const response = [activePlayer.player?.getPlayerResponse?.(), metadata.video].find(
 		(response) => response?.videoDetails?.videoId === videoId,
 	);
 	if (!response) return false;
@@ -73,7 +79,7 @@ function isMusicVideo() {
 	].includes(category);
 }
 
-function getEnabledSpeeds() {
+export function getEnabledSpeeds() {
 	return [...config.get("player.ui.speedButtons")].sort((a, b) => a - b);
 }
 
@@ -96,7 +102,7 @@ function clampSpeed(speed: number) {
 }
 
 export function getCurrentPlaybackSpeed() {
-	const speed = Number(videoPlayer.videoStream?.playbackRate ?? videoPlayer.player?.getPlaybackRate?.() ?? lastPlaybackSpeed);
+	const speed = Number(activePlayer.videoStream?.playbackRate ?? activePlayer.player?.getPlaybackRate?.() ?? lastPlaybackSpeed);
 	return Number.isFinite(speed) && speed > 0 ? speed : lastPlaybackSpeed;
 }
 
@@ -244,8 +250,8 @@ async function setPlaybackSpeed(
 	speedRevision++;
 	speed = Number(Math.min(Math.max(speed, 0.1), 16).toFixed(4));
 	lastPlaybackSpeed = speed;
-	videoPlayer.player?.setPlaybackRate(speed);
-	if (videoPlayer.videoStream) videoPlayer.videoStream.playbackRate = speed;
+	activePlayer.player?.setPlaybackRate(speed);
+	if (activePlayer.videoStream) activePlayer.videoStream.playbackRate = speed;
 	logger.info("Set playback rate:", speed);
 
 	updateSpeedButtonState(speed, options.preferredButton);
@@ -319,7 +325,7 @@ function getEventSpeedButton(target: EventTarget | null) {
 	return target instanceof Element ? (target.closest(".yttweak-speed-button") as HTMLSpanElement | null) : null;
 }
 
-function handleSpeedWheel(e: WheelEvent) {
+export function handleSpeedWheel(e: WheelEvent) {
 	if (!isSpeedSliderEnabled()) return;
 
 	e.preventDefault();
@@ -419,30 +425,25 @@ function handleDocumentPointerUp(e: PointerEvent) {
 	}
 }
 
-async function setMemorySpeed() {
+export async function setMemorySpeed() {
 	const revision = ++speedRevision;
 	if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo()) {
 		await setPlaybackSpeed(1);
 		return;
 	}
 
-	const videoId = new URL(location.href).searchParams.get("v");
+	const videoId = playbackVideoId();
 	if (!videoId) return;
 
 	let speed;
 	const channelId = getChannelId();
 
-	if (!channelId) {
-		return;
-	}
-
-	if (config.get("player.settings.saveSpeedByChannel")) {
-		if (channelId) {
-			const memorySpeed = await memory.get(channelId, "s");
-			if (memorySpeed) {
-				speed = memorySpeed;
-				logger.info(`Set playback rate(memory ${channelId}):`, speed);
-			}
+	if (!channelId && activePlayer.player?.id !== "shorts-player") return;
+	if (channelId && config.get("player.settings.saveSpeedByChannel")) {
+		const memorySpeed = await memory.get(channelId, "s");
+		if (memorySpeed) {
+			speed = memorySpeed;
+			logger.info(`Set playback rate(memory ${channelId}):`, speed);
 		}
 	}
 
@@ -454,7 +455,7 @@ async function setMemorySpeed() {
 		}
 	}
 	if (!speed) return;
-	if (revision !== speedRevision || new URL(location.href).searchParams.get("v") !== videoId) return;
+	if (revision !== speedRevision || playbackVideoId() !== videoId) return;
 	speed = Number(speed);
 	await setPlaybackSpeed(speed);
 }

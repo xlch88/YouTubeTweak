@@ -1,6 +1,6 @@
 import { bodyClass, secToMMDD } from "../util/helper";
 import type { Plugin } from "../types";
-import { videoPlayer } from "../mainWorld";
+import { activePlayer } from "../mainWorld";
 import config from "../config";
 import type { Config, PlayerHideButtonMode } from "@/defaultConfig";
 
@@ -30,10 +30,12 @@ const MAX_PROGRESS_HEIGHT = 20;
 let videoProgressTimer: number | null = null;
 
 function updateVideoProgress() {
-	const player = videoPlayer.player;
+	const player = activePlayer.player;
 	if (!player?.isConnected) return;
 
-	if (!progress) {
+	const shorts = player.id === "shorts-player";
+	if (shorts && !config.get("player.ui.progress.enableTag")) return;
+	if (!shorts && !progress) {
 		progress = document.createElement("div");
 		progress.className = "yttweak-player-progress";
 		progressPercent = document.createElement("div");
@@ -46,7 +48,7 @@ function updateVideoProgress() {
 		progressTag.className = "yttweak-player-progress-tag";
 		updateProgressTagStyle();
 	}
-	if (progress.parentElement !== player) player.appendChild(progress);
+	if (!shorts && progress.parentElement !== player) player.appendChild(progress);
 	if (progressTag.parentElement !== player) player.appendChild(progressTag);
 
 	// Playback controls use the player API; cached video elements can outlive the active stream.
@@ -67,7 +69,7 @@ function updateVideoProgress() {
 	}
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
-	progressPercent.style.width = `${duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0}%`;
+	if (!shorts) progressPercent.style.width = `${duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0}%`;
 	const text = player.querySelector(".ytp-live")
 		? secToMMDD(currentTime, currentTime > 3600)
 		: `${secToMMDD(currentTime, duration > 3600)}/${secToMMDD(duration)}`;

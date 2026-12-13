@@ -110,7 +110,8 @@ body.yttweak-player-progress-enable {
 	justify-content: center;
 }
 body.yttweak-player-progress-enable-tag {
-	#movie_player.ytp-autohide .yttweak-player-progress-tag {
+	#movie_player.ytp-autohide .yttweak-player-progress-tag,
+	#shorts-player .yttweak-player-progress-tag {
 		opacity: 1 !important;
 	}
 
