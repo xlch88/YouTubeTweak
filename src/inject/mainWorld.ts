@@ -354,6 +354,10 @@ export default async function mainWorld() {
 		wirelessRedstone.handlers.exportSubtitles = async (data, reply) => {
 			reply(await exportSubtitles(activePlayer.player, data));
 		};
+		wirelessRedstone.handlers.getInsightsCaptions = (_data, reply) => {
+			const video = activePlayer.player?.getPlayerResponse?.();
+			reply(video?.videoDetails?.videoId === watchVideoId(location.href) ? video?.captions || null : null);
+		};
 		wirelessRedstone.handlers.getInsightsData = (_data, reply) => {
 			const videoId = watchVideoId(location.href);
 			if (!videoId) {
@@ -384,9 +388,13 @@ export default async function mainWorld() {
 			metadata.video = videoPlayer.player?.getPlayerResponse?.() || metadata.video;
 			metadata.videoNext = videoPlayer.player?.getWatchNextResponse?.() || metadata.videoNext;
 
+			// During SPA navigation the player can still expose the previous video's responses.
+			const status = metadata.video?.playabilityStatus?.status;
+			const current = metadata.video?.videoDetails?.videoId === videoId || (!metadata.video?.videoDetails && status && status !== "OK");
+			const nextId = metadata.videoNext?.currentVideoEndpoint?.watchEndpoint?.videoId;
 			reply({
-				video: metadata.video,
-				videoNext: metadata.videoNext,
+				video: current ? metadata.video : null,
+				videoNext: current && (!nextId || nextId === videoId) ? metadata.videoNext : null,
 				anonymousVideo: null,
 				anonymousVideoNext: null,
 				regions: [],

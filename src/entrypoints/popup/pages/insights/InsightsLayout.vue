@@ -73,6 +73,7 @@
 						<SubtitlesPanel
 							v-else-if="section.key === 'subtitles'"
 							:section="section"
+							:loading="readingCaptions"
 							:languages="translationTargets"
 							:video-title="videoTitle"
 							:request="requestSubtitles"
@@ -302,13 +303,18 @@ function onTabUpdated(tabId: number, change: { url?: string }) {
 	if (tabId === activeTabId.value && change.url !== undefined && watchVideoId(change.url) !== activeVideoId.value)
 		videoChanged.value = true;
 }
-onBeforeUnmount(() => browser.tabs.onUpdated.removeListener(onTabUpdated));
+const readingCaptions = ref(true);
+let disposed = false;
+onBeforeUnmount(() => {
+	disposed = true;
+	browser.tabs.onUpdated.removeListener(onTabUpdated);
+});
 
 async function requestSubtitles(options: Omit<SubtitleRequest, "videoId">) {
 	return requestVideoData("exportSubtitles", { ...options, videoId: activeVideoId.value });
 }
 async function requestVideoData(
-	action: "getInsightsData" | "getInsightsVerificationData" | "getInsightsFormats" | "exportSubtitles",
+	action: "getInsightsData" | "getInsightsCaptions" | "getInsightsVerificationData" | "getInsightsFormats" | "exportSubtitles",
 	payload?: SubtitleRequest,
 ) {
 	const tabId = activeTabId.value;
@@ -349,8 +355,18 @@ onMounted(async () => {
 			thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
 		};
 		tabResolved.value = true;
-		insightsData.value = await requestVideoData("getInsightsData");
-		if (videoChanged.value) return;
+		// The popup can open before the content script or the current player is ready.
+		for (const delay of [0, 250, 500, 1000, 1500, 2500, 4000, 6000, 8000]) {
+			if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+			if (disposed || videoChanged.value) return;
+			try {
+				insightsData.value = await requestVideoData("getInsightsData");
+			} catch (error) {
+				if (!/receiving end does not exist|could not establish connection/i.test(String(error))) throw error;
+			}
+			if (disposed || videoChanged.value) return;
+			if (insightsData.value?.video || insightsData.value?.error === "main-world-timeout") break;
+		}
 		loadFailed.value = !insightsData.value?.video;
 		if (insightsData.value?.error) console.warn("Failed to load immediate insights data:", insightsData.value.error);
 
@@ -380,10 +396,23 @@ onMounted(async () => {
 				if (data?.error) console.warn("Failed to load YouTube regions:", data.error);
 			})
 			.catch((e) => console.error("Failed to load YouTube regions:", e));
+
+		// Only request the track list on retries, never the entire watch response.
+		for (const delay of [300, 700, 1500, 3000, 5000, 8000]) {
+			if (!insightsData.value?.video || captionTracks.value.length) break;
+			if (delay >= 3000) readingCaptions.value = false;
+			await new Promise((resolve) => setTimeout(resolve, delay));
+			if (disposed || videoChanged.value) return;
+			const captions = await requestVideoData("getInsightsCaptions");
+			if (disposed || videoChanged.value || captions?.error) return;
+			if (captions?.playerCaptionsTracklistRenderer?.captionTracks?.length)
+				insightsData.value = { ...insightsData.value, video: { ...insightsData.value.video, captions } };
+		}
 	} catch (e) {
 		loadFailed.value = true;
 		console.error("Failed to load insights data:", e);
 	} finally {
+		readingCaptions.value = false;
 		tabResolved.value = true;
 	}
 });

@@ -1,6 +1,7 @@
 <template>
 	<MediaPanel :section="section">
-		<MediaItems :section="section">
+		<p v-if="loading && !section.items.length" role="status">{{ $t("insights.label.raw.loading") }}</p>
+		<MediaItems v-else :section="section">
 			<template #action="{ item }">
 				<button
 					type="button"
@@ -57,6 +58,7 @@ import MediaItems from "./MediaItems.vue";
 import type { MediaSection, MediaListItem, RequestSubtitles } from "./types";
 const props = defineProps<{
 	section: MediaSection;
+	loading: boolean;
 	videoTitle: string;
 	request: RequestSubtitles;
 	languages: { code: string; name: string }[];
