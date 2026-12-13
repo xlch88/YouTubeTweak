@@ -1,18 +1,119 @@
 # 发布正式版本
 
-一次发布只推送一个新的稳定版标签。推送后 [release.yml](../../.github/workflows/release.yml) 自动构建并公开 GitHub Release，随后调用浏览器和 Apple 工作流，提交 Chrome、Edge、Firefox、iOS 和 macOS。Apple 审核通过后自动发布。执行前确认用户授权发布和送审。只做预检时不要推送标签。
+收到「发布 X.Y.Z」或「发布 vX.Y.Z」时，默认一次完成准备资料、本地验证、分组提交、推送 main 和标签、跟踪五个目标的送审结果。版本号已明确时无需逐步确认。缺少版本号先询问，不猜版本。若只要求准备、预检或演练，按指定范围执行，不推送发布标签。
 
-## 发布前
+## 1. 核对版本和范围
 
-- 核对 package.json、changelog.json 和 CHANGELOG.md、docs/zh-cn/CHANGELOG.md、docs/ja/CHANGELOG.md 的最新版本。必须一致，格式为 X.Y.Z。不要猜版本或擅改 changelog。
-- 用 `gh release view --json tagName` 检查最新正式版。目标版本必须更高。用 `git ls-remote --tags origin refs/tags/vX.Y.Z` 和 `git tag --list vX.Y.Z` 确认远端和本地均无此标签。查询失败、版本不符或已经发布时停止。不要覆盖、移动或删除已有标签和 Release。
-- 核对本次打包范围，不提交本地凭据、编辑器配置和生成目录。浏览器商店宣传资料按需另行更新，见 [商店资料](webstore_update.md)。
+在仓库根目录使用 PowerShell 7.4+ 和 Node.js 24，先替换 X.Y.Z。以下命令在同一会话中按顺序执行。每个代码块失败后停止，修复并重新验证，不能跳到推送步骤。
 
-## 打标签前准备 Apple 更新说明
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$version = 'X.Y.Z'
+if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'Invalid version' }
+$tag = "v$version"
+git fetch origin main --tags
+git status -sb
+$previous = gh api repos/xlch88/YouTubeTweak/releases/latest --jq .tag_name
+if ($previous -notmatch '^v\d+\.\d+\.\d+$' -or [version]$version -le [version]$previous.Substring(1)) { throw 'Expected a newer release' }
+if ((git tag --list $tag) -or (git ls-remote --tags origin "refs/tags/$tag")) { throw 'Tag already exists' }
+$base = git rev-parse "$previous^{commit}"
+git merge-base --is-ancestor $base HEAD
+git log --oneline "$base..HEAD"
+```
+
+核对当前分支、远端 main 和未提交的改动。确保待发布功能已提交，排除无关改动、凭据、编辑器配置、个人启动脚本和生成目录。不要覆盖、移动或删除已有标签和 Release。商店宣传资料按需另行更新，见 [商店资料](webstore_update.md)。
+
+## 2. 准备发布内容
+
+1. 按 [功能说明](functions.md) 核对本版功能，按 [界面翻译](translate_i18n.md) 补齐 `src/assets/i18n/*.json`。缺少整条 key 时先按中文母版补上，再翻译。
+2. 将 `package.json`、`package-lock.json` 顶层及其根包版本同步为指定版本，保留依赖锁定结果。此时不要创建标签。
+3. 将 `$base` 和 `$version` 传给 [更新日志流程](changelog.md)，整理中文更新日志和 `changelog.json`。按 [文档翻译](translate.md) 同步英文、日文及多语言 JSON。已有本版条目时就地核对，避免重复追加。
+4. 核对三份 CHANGELOG 最新章节和 `changelog.json` 首条记录的版本、日期和内容一致。
+
+### Apple 更新说明
 
 1. 根据本次 changelog 和 Safari 构建实际支持的功能，编写简短的用户可读更新说明。省略浏览器商店专属改动、内部实现、链接和 YouTube 品牌。不要改写 GitHub Release 使用的原始 changelog。
 2. 将更新说明翻译成 [Apple 副标题配置](../../build/store/apple-subtitles.json) 中的全部 24 种语言，覆盖 [apple-notes.json](../../build/store/apple-notes.json) 中的 `notes`，同时写入不带 v 的 `version`。简繁中文分别本地化，pa-IN 使用古木基文。逐条核对本次内容，禁止复制旧版、用英文填充其他语言或保留占位符。已准备好的当前版本只需核对。
-3. 运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check`（替换实际版本）。校验失败先修复。确认 package.json、更新说明和发布源码已在远端 main 的目标提交中，再创建标签。若需要提交，仅提交本次说明，勿夹带其他改动。没有推送权限时停止。已有标签内容不符时停止，不移动标签。
+
+## 3. 必做的本地预检
+
+按功能、翻译、发布资料分组检查差异并创建本地候选提交。先验证，再推送。推荐在项目内独立的干净检出中验证该提交，避免未跟踪文件掩盖漏提交，也避免 `npm ci` 清理正在使用的开发依赖。在检出根目录沿用上面的版本变量。
+
+先检查所有语言的 JSON、翻译标记、缺失字段和空译文，再检查版本、Apple 更新说明和 GitHub Release 正文。
+
+```powershell
+$verified = $null
+@'
+const fs = require("node:fs");
+const dir = "src/assets/i18n";
+const files = fs.readdirSync(dir).filter(name => name.endsWith(".json"));
+const source = require("./" + dir + "/zh-CN.json");
+function check(expected, actual, path) {
+    if (typeof expected === "string") {
+        if (typeof actual !== "string" || (expected.trim() && !actual.trim())) throw Error(path);
+    } else if (expected && typeof expected === "object") {
+        for (const [key, value] of Object.entries(expected)) check(value, actual?.[key], path + "." + key);
+    }
+}
+for (const file of files) {
+    const data = JSON.parse(fs.readFileSync(dir + "/" + file, "utf8"));
+    if (JSON.stringify(data).includes("NEED_TRANSLATE")) throw Error(file + " contains NEED_TRANSLATE");
+    check(source, data, file);
+}
+console.log(files.length, "locales checked");
+const version = require("./package.json").version;
+const lock = require("./package-lock.json");
+if ([lock.version, lock.packages[""].version, require("./changelog.json").releases[0].version]
+    .some(v => v !== version)) throw Error("Version mismatch");
+'@ | node --input-type=commonjs
+node build/store/apple-release.mjs --tag $tag --check
+node build/store/release.ts $tag
+```
+
+检查 `.output/release.md` 只含一个本版标题，依次包含英文、中文、日文正文和[固定尾部](../../build/store/release-footer.md)。
+
+按[云端打包步骤](../../.github/actions/package/action.yml)在本地安装锁定依赖、跑测试和类型检查，再实际构建四个浏览器目标。
+
+```powershell
+npm ci --include=dev --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+npm test
+npm run compile
+npx --no-install wxt build
+npx --no-install wxt zip -b edge
+npx --no-install wxt zip -b firefox
+npx --no-install wxt zip -b safari
+$verified = git rev-parse HEAD
+```
+
+确认四个目标均生成本次产物。Safari 在本地验证扩展部分，原生 iOS 和 macOS 由 Xcode Cloud 构建。正式 CRX 签名留给 GitHub 受限环境。缺翻译、测试失败、类型错误或任一目标构建失败时，修复并更新候选提交，重新跑完整预检。
+
+## 4. 推送已验证的提交和唯一正式标签
+
+回到原仓库，核对本地 main 与通过预检的 SHA 一致。不要另行执行 `gh release create`、`npm run pushstore` 或手动启动第二次云构建。
+
+```powershell
+if ((git branch --show-current) -ne 'main') { throw 'Expected main' }
+$sha = git rev-parse HEAD
+if (!$verified -or $sha -ne $verified) { throw 'Candidate changed, repeat preflight' }
+git -c push.followTags=false push origin HEAD:refs/heads/main
+git fetch origin main
+if ((git rev-parse origin/main) -ne $sha) { throw 'Remote main changed' }
+if ((git tag --list $tag) -or (git ls-remote --tags origin "refs/tags/$tag")) { throw 'Tag already exists' }
+git tag $tag $sha
+git -c push.followTags=false push origin "refs/tags/$tag"
+gh run list --workflow release.yml --event push --commit $sha
+```
+
+## 5. 云端执行与验证
+
+推送新标签后，[GitHub Actions](../../.github/workflows/release.yml) 与 Xcode Cloud 并行启动。按标签和 SHA 找到本次运行，若暂未出现先查询触发状态，不要重复推送。
+
+1. GitHub 在 Node 24 下按锁文件安装依赖，执行测试和类型检查，生成 Chrome、Edge、Firefox 扩展和 Firefox 源码包。源码归档完成后才将签名密钥临时写入运行器的临时目录，签名步骤结束即清理。
+2. 校验包内版本、ZIP 校验和、敏感文件、PEM 私钥、CRX3 签名、本地签名公钥指纹和商店扩展 ID，通过后才发布正式 Latest Release。附件名为 youtube-tweak-X.Y.Z-chrome.crx、youtube-tweak-X.Y.Z-edge.zip、youtube-tweak-X.Y.Z-firefox.zip、youtube-tweak-X.Y.Z-sources.zip。
+3. 工作流直接调用 [浏览器送审](../../.github/workflows/publish-stores.yml) 和 [Apple 送审](apple.md)。浏览器三家独立下载本次附件，核对 GitHub SHA-256 和大小。Chrome 查询线上及待审版本，Firefox 查询开发者可见版本。Edge 按同一提交和标签的成功任务去重，无法覆盖手动送审或接口已接受但任务超时的情形。
+4. Apple 工作流按标签和提交 SHA 等待匹配的 Xcode Cloud 构建成功，检查双端构建有效及出口合规状态，关联构建、填写更新说明、提交审核。审核通过后自动发布。
+5. 用 `gh run watch <运行编号> --exit-status` 观察结果，核对 Release 附件及五个目标的实际状态。报告 Release URL、运行链接和失败项。审核完成前不能声称已经上架。
 
 ## 可选的云端只读演练
 
@@ -23,29 +124,6 @@
 3. 无论成功、失败或取消，运行结束后按 ID 删除本次新增的规则，核对所有环境已恢复原状，删除本次临时分支。
 
 演练与正式发布共用打包和签名步骤。新包只在运行器中验签和检查，商店任务下载同版本已发布附件核对摘要并只读查询。Apple 使用 `--replay` 回查已关联的构建。演练不验证新标签触发、实际上传、送审权限和审核结果。Edge 探测返回 404 仅说明没有收到明确的认证错误。
-
-## 发布
-
-在仓库根目录运行。将示例版本替换为实际版本，逐条检查退出码，遇到错误立即停止。确认准备好的版本提交已经合入远端 main，并核对即将发布的版本、提交哈希和文件名。不要另行运行 gh release create 或 npm run pushstore。
-
-```powershell
-$tag = 'vX.Y.Z'
-node build/store/release.ts $tag
-git fetch origin main
-git log -1 --oneline origin/main
-git tag $tag origin/main
-git push origin "refs/tags/$tag"
-gh run list --workflow release.yml --event push
-```
-
-检查 .output/release.md。脚本保留英文最新章节的版本标题，依次追加中文、日文正文和 [固定尾部](../../build/store/release-footer.md)，使用水平线分隔。只允许出现一次版本标题。
-
-## 云端执行与验证
-
-1. GitHub 在 Node 24 下按锁文件安装依赖，执行测试和类型检查，生成 Chrome、Edge、Firefox 扩展和 Firefox 源码包。源码归档完成后才将签名密钥临时写入运行器的临时目录，签名步骤结束即清理。
-2. 校验包内版本、ZIP 校验和、敏感文件、PEM 私钥、CRX3 签名、本地签名公钥指纹和商店扩展 ID，通过后才发布正式 Latest Release。附件名为 youtube-tweak-X.Y.Z-chrome.crx、youtube-tweak-X.Y.Z-edge.zip、youtube-tweak-X.Y.Z-firefox.zip、youtube-tweak-X.Y.Z-sources.zip。
-3. 工作流直接调用 [浏览器送审](../../.github/workflows/publish-stores.yml) 和 [Apple 送审](apple.md)。浏览器三家独立下载本次附件，核对 GitHub SHA-256 和大小。Chrome 查询线上及待审版本，Firefox 查询开发者可见版本。Edge 按同一提交和标签的成功任务去重，无法覆盖手动送审或接口已接受但任务超时的情形。
-4. 用 `gh run watch <运行编号> --exit-status` 观察结果，核对 Release 附件及五个目标的实际状态。报告 Release URL、运行链接和失败项。审核完成前不能声称已经上架。
 
 ## 失败恢复
 
