@@ -1,3 +1,4 @@
+import { rememberSubtitles } from "../util/insightsSubtitles";
 import { createLogger } from "@/logger";
 
 import type { Plugin } from "../types";
@@ -138,6 +139,7 @@ export default {
 					}
 
 					const urlObj = new URL(url, location.origin);
+					rememberSubtitles(urlObj, data);
 					const translatedTrack =
 						location.hostname === "www.youtube.com" &&
 						location.pathname.startsWith("/shorts/") &&

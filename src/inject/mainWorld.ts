@@ -1,3 +1,4 @@
+import { clearSubtitleCache, exportSubtitles } from "./util/insightsSubtitles";
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "./config";
 import logger from "../logger";
@@ -349,6 +350,10 @@ export default async function mainWorld() {
 		}
 
 		wirelessRedstone.init("main");
+		document.addEventListener("yt-navigate-start", clearSubtitleCache);
+		wirelessRedstone.handlers.exportSubtitles = async (data, reply) => {
+			reply(await exportSubtitles(activePlayer.player, data));
+		};
 		wirelessRedstone.handlers.getInsightsData = (_data, reply) => {
 			const videoId = watchVideoId(location.href);
 			if (!videoId) {
