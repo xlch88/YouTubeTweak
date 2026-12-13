@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "记住字幕启用状态",
 				"saveByChannel": "为每个频道分别记住字幕启用状态",
-				"saveLanguageByVideo": "为每个视频记住手动选择的字幕语言"
+				"saveLanguageByVideo": "为每个视频记住手动选择的字幕语言",
+				"shortsBottom": "在 Shorts 底部显示字幕"
 			}
 		},
 		"functionButtons": {

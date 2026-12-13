@@ -58,6 +58,7 @@ export type Config = {
 	"player.settings.saveSubtitleStatus": boolean;
 	"player.settings.saveSubtitleStatusByChannel": boolean;
 	"player.settings.saveSubtitleLanguageByVideo": boolean;
+	"player.settings.shortsCaptionsBottom": boolean;
 	"player.settings.subtitleLanguages": string[];
 	"player.settings.nonStop": boolean;
 	"player.settings.volumeBooster": boolean;
@@ -147,6 +148,7 @@ const config: Config = {
 	"player.settings.saveSubtitleStatus": true,
 	"player.settings.saveSubtitleStatusByChannel": true,
 	"player.settings.saveSubtitleLanguageByVideo": false,
+	"player.settings.shortsCaptionsBottom": true,
 	"player.settings.subtitleLanguages": [],
 	"player.settings.nonStop": true,
 	"player.settings.volumeBooster": false,

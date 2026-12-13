@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Mémoriser l'état d'activation des sous-titres",
 				"saveByChannel": "Mémoriser l'état d'activation des sous-titres pour chaque chaîne",
-				"saveLanguageByVideo": "Mémoriser la langue des sous-titres choisie manuellement pour chaque vidéo"
+				"saveLanguageByVideo": "Mémoriser la langue des sous-titres choisie manuellement pour chaque vidéo",
+				"shortsBottom": "Afficher les sous-titres en bas des Shorts"
 			}
 		},
 		"functionButtons": {

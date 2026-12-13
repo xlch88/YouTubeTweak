@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Untertitel An/Aus merken",
 				"saveByChannel": "Untertitel-An/Aus pro Kanal merken",
-				"saveLanguageByVideo": "Manuell gewählte Untertitelsprache pro Video merken"
+				"saveLanguageByVideo": "Manuell gewählte Untertitelsprache pro Video merken",
+				"shortsBottom": "Untertitel in Shorts unten anzeigen"
 			}
 		},
 		"functionButtons": {

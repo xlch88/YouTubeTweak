@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "تذكر حالة تشغيل/إيقاف الترجمة",
 				"saveByChannel": "تذكر حالة تشغيل/إيقاف الترجمة لكل قناة",
-				"saveLanguageByVideo": "تذكر لغة الترجمة المحددة يدويًا لكل فيديو"
+				"saveLanguageByVideo": "تذكر لغة الترجمة المحددة يدويًا لكل فيديو",
+				"shortsBottom": "عرض الترجمة أسفل فيديوهات Shorts"
 			}
 		},
 		"functionButtons": {

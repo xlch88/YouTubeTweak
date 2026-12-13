@@ -1,4 +1,6 @@
 import { watchVideoId } from "@/util/watchVideoId";
+import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
+import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
 import config from "../config";
 import { shortsPlayer } from "../mainWorld";
@@ -144,6 +146,8 @@ export function syncShorts(enabled: boolean) {
 
 	if (!videoId && id && id === watchVideoId(location.href) && video.readyState >= HTMLMediaElement.HAVE_METADATA) {
 		videoId = id;
+		scheduleSubtitleRestore();
+		selectPreferredSubtitle(true);
 		setQuality();
 		void setMemorySpeed();
 		void syncBoosterState();
@@ -153,6 +157,16 @@ export function syncShorts(enabled: boolean) {
 		"yttweak-time-right",
 		config.get("player.ui.progress.enableTag") && config.get("player.ui.progress.tagPosition") === "bottom-right",
 	);
+	if (config.get("player.settings.shortsCaptionsBottom")) {
+		const info = player
+			.closest("ytd-reel-video-renderer-cow, ytd-reel-video-renderer")
+			?.querySelector(".ytReelPlayerOverlayViewModelMetadataContainer, #player-overlay #metadata")
+			?.getBoundingClientRect();
+		const bottom = info && info.right > rect.left + 1 && info.left < rect.right ? rect.bottom - info.top + 12 : 0;
+		const offset = Math.max(60, Math.min(bottom, rect.height / 2)) + "px";
+		if (player.style.getPropertyValue("--yttweak-shorts-caption-bottom") !== offset)
+			player.style.setProperty("--yttweak-shorts-caption-bottom", offset);
+	}
 
 	toolbar ??= createToolbar();
 	const mode = config.get("player.ui.functionButtons.collapseButtons");

@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Recordar estado de los subtítulos",
 				"saveByChannel": "Recordar el estado de los subtítulos por canal",
-				"saveLanguageByVideo": "Recordar el idioma de subtítulos elegido manualmente para cada vídeo"
+				"saveLanguageByVideo": "Recordar el idioma de subtítulos elegido manualmente para cada vídeo",
+				"shortsBottom": "Mostrar subtítulos en la parte inferior de Shorts"
 			}
 		},
 		"functionButtons": {

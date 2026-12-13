@@ -1,6 +1,7 @@
+import { watchVideoId } from "@/util/watchVideoId";
 import memory from "../memory";
 import config from "../config";
-import { videoPlayer } from "../mainWorld";
+import { activePlayer } from "../mainWorld";
 import type { Plugin } from "../types";
 
 type CaptionTrack = {
@@ -14,7 +15,7 @@ type CaptionTrack = {
 };
 
 export function cycleSubtitleTrack() {
-	const player = videoPlayer.player;
+	const player = activePlayer.player;
 	if (!player || typeof player.getOption !== "function" || typeof player.setOption !== "function") return null;
 
 	const tracks: CaptionTrack[] = player.getOption("captions", "tracklist", { includeAsr: true }) || [];
@@ -34,8 +35,8 @@ export function cycleSubtitleTrack() {
 	const nextTrack = tracks[(currentIndex + 1) % tracks.length];
 	player.setOption("captions", "track", nextTrack);
 
-	const videoId = new URL(location.href).searchParams.get("v");
-	if (videoId) {
+	const videoId = watchVideoId(location.href);
+	if (videoId && player.getVideoData?.().video_id === videoId) {
 		appliedVideoId = videoId;
 		if (config.get("player.settings.saveSubtitleLanguageByVideo")) {
 			const nextIdentity = captionIdentity(nextTrack);
@@ -72,22 +73,22 @@ function normalizeLanguage(language: string) {
 		.replace(/^iw(?=-|$)/, "he");
 }
 
-function selectPreferredSubtitle(reset = false) {
+export function selectPreferredSubtitle(reset = false) {
 	if (manualSelectionPending) return;
 	window.clearTimeout(retryTimer);
 	const revision = ++selectionRevision;
 	if (reset) appliedVideoId = "";
 	const languages = config.get("player.settings.subtitleLanguages", []);
 	if (!languages.length && !config.get("player.settings.saveSubtitleLanguageByVideo")) return;
-	const videoId = new URL(location.href).searchParams.get("v");
-	if (location.pathname !== "/watch" || !videoId || appliedVideoId === videoId) return;
+	const videoId = watchVideoId(location.href);
+	if (!videoId || appliedVideoId === videoId) return;
 	let attempts = 0;
 	const saved = config.get("player.settings.saveSubtitleLanguageByVideo") ? memory.get(`video_${videoId}`, "l", "local") : null;
 
 	const apply = async () => {
 		const savedValue = saved ? await saved : null;
-		if (revision !== selectionRevision || new URL(location.href).searchParams.get("v") !== videoId) return;
-		const player = videoPlayer.player;
+		if (revision !== selectionRevision || watchVideoId(location.href) !== videoId) return;
+		const player = activePlayer.player;
 		if (!player || typeof player.getOption !== "function" || typeof player.setOption !== "function") return;
 		if (!player.isSubtitlesOn()) return;
 		try {
@@ -144,6 +145,40 @@ function selectPreferredSubtitle(reset = false) {
 	retryTimer = window.setTimeout(apply, 450);
 }
 
+export function rememberSubtitleLanguage(translation?: string) {
+	const player = activePlayer.player;
+	const videoId = watchVideoId(location.href);
+	if (!player || !videoId || player.getVideoData?.().video_id !== videoId || player.classList.contains("ad-showing")) return;
+	const track = player.getOption("captions", "track") as CaptionTrack | undefined;
+	const before = captionIdentity(track);
+	const revision = ++selectionRevision;
+	manualSelectionPending = true;
+	window.clearTimeout(retryTimer);
+	window.setTimeout(() => {
+		if (revision !== selectionRevision) return;
+		manualSelectionPending = false;
+		if (activePlayer.player !== player || watchVideoId(location.href) !== videoId || player.getVideoData?.().video_id !== videoId)
+			return;
+		// Some Shorts menus turn captions off when selecting an automatic translation.
+		if (translation && !player.isSubtitlesOn()) {
+			const source = track?.languageCode ? track : player.getOption("captions", "tracklist", { includeAsr: true })?.[0];
+			const language = player
+				.getOption("captions", "translationLanguages")
+				?.find((item: CaptionTrack) => item.languageCode === translation);
+			if (source && language) {
+				player.toggleSubtitlesOn();
+				player.setOption("captions", "track", { ...source, translationLanguage: language });
+			}
+		}
+		const after = captionIdentity(player.getOption("captions", "track"));
+		if (after && after !== before && player.isSubtitlesOn()) {
+			appliedVideoId = videoId;
+			if (config.get("player.settings.saveSubtitleLanguageByVideo"))
+				void memory.setMany([{ channelId: `video_${videoId}`, key: "l", value: encodeURIComponent(after) }], "local");
+		} else if (player.id !== "shorts-player") selectPreferredSubtitle();
+	}, 0);
+}
+
 export default {
 	"player.settings.subtitleLanguages": {
 		setup() {
@@ -158,44 +193,17 @@ export default {
 				"click",
 				(event) => {
 					if (
-						!event.isTrusted ||
-						!(event.target instanceof Element) ||
-						!event.target.closest("#movie_player .ytp-settings-menu [role='menuitemradio']")
+						event.isTrusted &&
+						event.target instanceof Element &&
+						event.target.closest("#movie_player .ytp-settings-menu [role='menuitemradio']")
 					)
-						return;
-					const player = videoPlayer.player;
-					const videoId = new URL(location.href).searchParams.get("v");
-					if (!player || !videoId || player.getVideoData?.().video_id !== videoId || player.classList.contains("ad-showing"))
-						return;
-					const before = captionIdentity(player.getOption("captions", "track"));
-					const revision = ++selectionRevision;
-					manualSelectionPending = true;
-					window.clearTimeout(retryTimer);
-					window.setTimeout(() => {
-						if (revision !== selectionRevision) return;
-						manualSelectionPending = false;
-						if (
-							videoPlayer.player !== player ||
-							new URL(location.href).searchParams.get("v") !== videoId ||
-							player.getVideoData?.().video_id !== videoId
-						)
-							return;
-						const after = captionIdentity(player.getOption("captions", "track"));
-						if (after && after !== before && player.isSubtitlesOn()) {
-							appliedVideoId = videoId;
-							if (config.get("player.settings.saveSubtitleLanguageByVideo"))
-								void memory.setMany(
-									[{ channelId: `video_${videoId}`, key: "l", value: encodeURIComponent(after) }],
-									"local",
-								);
-						} else selectPreferredSubtitle();
-					}, 0);
+						rememberSubtitleLanguage();
 				},
 				true,
 			);
 		},
 		initPlayer() {
-			const player = videoPlayer.player;
+			const player = activePlayer.player;
 			if (!player) return;
 			player.addEventListener("onApiChange", () => selectPreferredSubtitle());
 			new MutationObserver(() => selectPreferredSubtitle()).observe(player, {

@@ -238,4 +238,9 @@
 		right: auto;
 		left: 10px;
 	}
+
+	body.yttweak-shorts-captions-bottom & .ytp-caption-window-container .caption-window {
+		top: auto !important;
+		bottom: var(--yttweak-shorts-caption-bottom, 60px) !important;
+	}
 }

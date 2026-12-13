@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Ghi nhớ trạng thái bật/tắt phụ đề",
 				"saveByChannel": "Ghi nhớ trạng thái phụ đề theo kênh",
-				"saveLanguageByVideo": "Ghi nhớ ngôn ngữ phụ đề được chọn thủ công cho từng video"
+				"saveLanguageByVideo": "Ghi nhớ ngôn ngữ phụ đề được chọn thủ công cho từng video",
+				"shortsBottom": "Hiện phụ đề ở cuối video Shorts"
 			}
 		},
 		"functionButtons": {

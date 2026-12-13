@@ -145,6 +145,15 @@
 				/>
 			</div>
 		</section>
+		<section>
+			<h2>{{ $t("player.subtitles.title") }}</h2>
+			<div class="card">
+				<SettingSwitch
+					v-model="config['player.settings.shortsCaptionsBottom']"
+					label-key="player.subtitles.checkbox.shortsBottom"
+				/>
+			</div>
+		</section>
 	</div>
 </template>
 <script setup lang="ts">

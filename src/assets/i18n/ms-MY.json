@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Ingat status sarikata hidup/mati",
 				"saveByChannel": "Ingat status sarikata mengikut saluran",
-				"saveLanguageByVideo": "Ingat bahasa sarikata yang dipilih secara manual untuk setiap video"
+				"saveLanguageByVideo": "Ingat bahasa sarikata yang dipilih secara manual untuk setiap video",
+				"shortsBottom": "Paparkan sari kata di bahagian bawah Shorts"
 			}
 		},
 		"functionButtons": {

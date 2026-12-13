@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Ingat status subtitle hidup/mati",
 				"saveByChannel": "Ingat status subtitle per kanal",
-				"saveLanguageByVideo": "Ingat bahasa subtitle yang dipilih secara manual untuk setiap video"
+				"saveLanguageByVideo": "Ingat bahasa subtitle yang dipilih secara manual untuk setiap video",
+				"shortsBottom": "Tampilkan subtitel di bagian bawah Shorts"
 			}
 		},
 		"functionButtons": {

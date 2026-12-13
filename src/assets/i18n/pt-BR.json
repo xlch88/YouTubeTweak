@@ -115,7 +115,8 @@
 			"checkbox": {
 				"save": "Lembrar status de ligado/desligado da legenda",
 				"saveByChannel": "Lembrar status de ligado/desligado da legenda por canal",
-				"saveLanguageByVideo": "Lembrar o idioma de legenda escolhido manualmente para cada vídeo"
+				"saveLanguageByVideo": "Lembrar o idioma de legenda escolhido manualmente para cada vídeo",
+				"shortsBottom": "Mostrar legendas na parte inferior dos Shorts"
 			}
 		},
 		"functionButtons": {
