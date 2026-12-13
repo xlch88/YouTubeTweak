@@ -1,95 +1,111 @@
-# Required GitHub Repository Secrets:
-# - CHROME_PUBLISHER_ID
-# - CHROME_SERVICE_ACCOUNT_JSON  (full JSON contents of the Google Cloud service account key)
-# - CHROME_PRIVATE_KEY_PEM       (contents of .secret/chrome-web-store.pem for signing the CRX)
-# - EDGE_PRODUCT_ID
-# - EDGE_CLIENT_ID
-# - EDGE_API_KEY                 (expires every 72 days; rotate in Microsoft Partner Center)
-# - FIREFOX_JWT_ISSUER
-# - FIREFOX_JWT_SECRET
-# Optional:
-# - CHROME_EXTENSION_ID          (defaults to malfbchbmmlhkjjbepjodfkmnbngckoi)
-# - FIREFOX_EXTENSION_ID         (defaults to youtubetweak@dark495.me)
-
 name: Publish to Browser Stores
 
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
-    inputs:
-      stores:
-        description: "Comma-separated stores to publish (chrome,edge,firefox)"
-        required: false
-        default: "chrome,edge,firefox"
-        type: string
-      draft:
-        description: "Upload packages as drafts without submitting for review"
-        required: false
-        default: false
-        type: boolean
-      dry_run:
-        description: "Validate credentials and artifacts only (no upload)"
-        required: false
-        default: false
-        type: boolean
+    workflow_call:
+    release:
+        types: [published]
+    workflow_dispatch:
+        inputs:
+            stores:
+                description: Comma-separated stores (chrome,edge,firefox)
+                type: string
+                default: chrome,edge,firefox
+            draft:
+                description: Upload without submitting
+                type: boolean
+                default: false
+            dry_run:
+                description: Only validate release artifacts and credentials
+                type: boolean
+                default: true
 
-concurrency:
-  group: publish-stores
-  cancel-in-progress: false
+permissions:
+    contents: read
+    checks: read
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    select:
+        if: github.repository == 'xlch88/YouTubeTweak' && startsWith(github.ref, 'refs/tags/v') && !github.event.release.prerelease
+        runs-on: ubuntu-latest
+        outputs:
+            stores: ${{ steps.select.outputs.stores }}
+        steps:
+            - id: select
+              env:
+                  STORES: ${{ inputs.stores || 'chrome,edge,firefox' }}
+              run: |
+                  set -euo pipefail
+                  [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+                  stores=$(jq -ecn --arg list "$STORES" '$list | split(",") | map(gsub(" "; "")) | unique | select(length > 0 and all(. == "chrome" or . == "edge" or . == "firefox"))')
+                  echo "stores=$stores" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run tests
-        run: npm test
-
-      - name: Typecheck and build store packages
-        env:
-          CHROME_PRIVATE_KEY_PEM: ${{ secrets.CHROME_PRIVATE_KEY_PEM }}
-        run: |
-          npx vue-tsc --noEmit
-          npx wxt build
-          mkdir -p .secret
-          printf '%s\n' "$CHROME_PRIVATE_KEY_PEM" > .secret/chrome-web-store.pem
-          npx tsx build/chrome-crx3.ts
-          rm -rf .secret
-          npx wxt zip -b edge
-          npx wxt zip -b firefox
-
-      - name: Publish to extension stores
-        env:
-          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
-          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
-          CHROME_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_SERVICE_ACCOUNT_JSON }}
-          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
-          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
-          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
-          FIREFOX_EXTENSION_ID: ${{ secrets.FIREFOX_EXTENSION_ID }}
-          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
-          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
-        run: |
-          args=()
-          if [ -n "${{ inputs.stores }}" ]; then
-            args+=("--only=${{ inputs.stores }}")
-          fi
-          if [ "${{ inputs.draft }}" = "true" ]; then
-            args+=("--draft")
-          fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            args+=("--dry-run")
-          fi
-          npm run pushstore -- "${args[@]}"
+    publish:
+        needs: select
+        name: ${{ matrix.store }} ${{ github.ref_name }} ${{ inputs.dry_run && 'check' || inputs.draft && 'draft' || 'submission' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                store: ${{ fromJSON(needs.select.outputs.stores) }}
+        environment: ${{ matrix.store }}-release
+        concurrency:
+            group: publish-${{ matrix.store }}
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+              with:
+                  node-version: "24"
+            - name: Download matching published assets
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  STORE: ${{ matrix.store }}
+              run: |
+                  set -euo pipefail
+                  git merge-base --is-ancestor HEAD origin/main
+                  mkdir -p .output
+                  gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > .output/release.json
+                  jq -e --arg tag "$GITHUB_REF_NAME" '.tag_name == $tag and .draft == false and .prerelease == false' .output/release.json
+                  base="youtube-tweak-${GITHUB_REF_NAME#v}"
+                  case "$STORE" in
+                    chrome) files=(-p "$base-chrome.crx");;
+                    edge) files=(-p "$base-edge.zip");;
+                    firefox) files=(-p "$base-firefox.zip" -p "$base-sources.zip");;
+                  esac
+                  gh release download "$GITHUB_REF_NAME" -D .output "${files[@]}"
+            - name: Check for an earlier successful Edge submission
+              if: matrix.store == 'edge' && !inputs.dry_run
+              id: edge
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?filter=all&per_page=100" \
+                    --jq '.check_runs[] | select(.app.slug=="github-actions" and .conclusion=="success") | .name' > "$RUNNER_TEMP/checks"
+                  if grep -Eq "(^| / )edge ${GITHUB_REF_NAME//./[.]} submission$" "$RUNNER_TEMP/checks"; then
+                    echo "Already submitted Edge for this tag and commit"
+                    echo "skip=true" >> "$GITHUB_OUTPUT"
+                  fi
+            - name: Validate and publish
+              if: steps.edge.outputs.skip != 'true'
+              env:
+                  STORE_RELEASE_JSON: .output/release.json
+                  STORE: ${{ matrix.store }}
+                  DRY_RUN: ${{ inputs.dry_run }}
+                  DRAFT: ${{ inputs.draft }}
+                  CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+                  CHROME_SERVICE_ACCOUNT_JSON: ${{ secrets.CHROME_SERVICE_ACCOUNT_JSON }}
+                  EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+                  EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+                  EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+                  FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+                  FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+              run: |
+                  args=("--only=$STORE")
+                  if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+                  if [[ "$DRAFT" == true ]]; then args+=(--draft); fi
+                  node build/publish-stores.ts "${args[@]}"

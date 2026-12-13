@@ -18,7 +18,7 @@ npm run apple:prepare
 
 ## Xcode Cloud 正式构建
 
-**准备 24 种更新说明 → 推送标签触发云端构建 → 发布正式 GitHub Release 触发送审工作流 → 双端审核通过后分别自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。
+**准备 24 种更新说明 → 推送新标签 → Xcode Cloud 和 GitHub Actions 并行构建 → GitHub Release 发布成功后自动送审 → 双端审核通过后分别自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。
 
 现有的 `Default` 工作流在推送以 `v` 开头的 Git 标签时启动，也可以在 App Store Connect 的 Xcode Cloud 页面手动选 `main` 构建。普通分支推送不会触发。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
 
@@ -32,9 +32,9 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 ## 日常自动送审
 
 1. 执行 [release.md](release.md) 时，先依据本次变更准备 `build/store/apple-notes.json`，再打标签。可运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check` 离线校验。工作流只读取标签内已有的译文，缺译、重复译文、版本不符会中止。直接在 GitHub 网页发布时也需提前将此文件合入 main。
-2. [apple-release.yml](../../.github/workflows/apple-release.yml) 接收正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 等待 Xcode Cloud 的 Default 工作流及双端构建处理，最长 90 分钟。构建号不唯一、构建失败、加密合规需要人工确认时停止。
+2. 标签工作流创建正式 Release 后直接调用 [apple-release.yml](../../.github/workflows/apple-release.yml)。它也支持人工发布正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 等待 Xcode Cloud 的 Default 工作流及双端构建处理，最长 90 分钟。构建号不唯一、构建失败、加密合规需要人工确认时停止。
 3. 脚本创建或复用对应版本，绑定构建，检查继承的本地化，逐语言写入并核对 `whatsNew`，设置 `AFTER_APPROVAL`。不修改截图、描述、关键词、推广文本、销售地区或审核联系人。双端草稿都核对后依次提交，已送审或已发布的平台会跳过。两次提交互相独立，一端成功后另一端仍可能失败。
-4. 用 `gh run list --workflow apple-release.yml` 和 `gh run view <运行编号> --log-failed` 定位失败。先到 App Store Connect 查看两端状态。对于处理延迟等可恢复问题，重新运行失败任务，或使用 `gh workflow run apple-release.yml --ref vX.Y.Z` 针对原正式标签重试。不要撤销已成功的审核。标签内说明有误时使用人工流程，重跑无法取得 main 的后续修改。
+4. 标签发布用 `gh run list --workflow release.yml`，单独送审用 `gh run list --workflow apple-release.yml`，再用 `gh run view <运行编号> --log-failed` 定位失败。先到 App Store Connect 查看两端状态。对于处理延迟等可恢复问题，重新运行失败任务，或使用 `gh workflow run apple-release.yml --ref vX.Y.Z` 针对原正式标签重试。不要撤销已成功的审核。标签内说明有误时使用人工流程，重跑无法取得 main 的后续修改。
 
 凭据分开管理。GitHub 的 `apple-release` 环境只允许 `v*` 标签，包含 `ASC_ISSUER_ID`、`ASC_KEY_ID`、`ASC_PRIVATE_KEY_BASE64`（PKCS#8 DER 的单行 Base64）。团队 App 管理密钥适用于团队全部 App，限制标签创建权限，轮换时同步更新环境。不要输出凭据。项目本地的 `.secret/apple-release.json` 和对应 `.p8` 用于只读查询，去掉 `--check` 即可查看双端计划。写操作只在受限标签工作流执行。
 

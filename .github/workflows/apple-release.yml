@@ -1,6 +1,7 @@
 name: Submit YouTweak to App Review
 
 on:
+    workflow_call:
     release:
         types: [published]
     workflow_dispatch:

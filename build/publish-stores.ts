@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { amoClient } from "./store/amo";
-import pkg from "../package.json";
+import { amoClient } from "./store/amo.ts";
+import { verifyArtifact } from "./store/artifact.ts";
+import pkg from "../package.json" with { type: "json" };
 
 type StoreName = "chrome" | "edge" | "firefox";
 
@@ -110,52 +111,22 @@ function loadConfigFile(configPath: string): StoresConfigFile {
 	return JSON.parse(fs.readFileSync(configPath, "utf8")) as StoresConfigFile;
 }
 
+const args = parseArgs(process.argv.slice(2));
+const release:
+	| { tag_name: string; prerelease: boolean; draft: boolean; assets: { name: string; digest: string; size: number; state: string }[] }
+	| undefined = process.env.STORE_RELEASE_JSON ? JSON.parse(fs.readFileSync(process.env.STORE_RELEASE_JSON, "utf8")) : undefined;
+
 function requireFile(filePath: string): Buffer {
 	if (!fs.existsSync(filePath)) {
 		throw new Error(`Artifact not found: ${filePath}`);
 	}
 	const buf = fs.readFileSync(filePath);
-	if (buf.length === 0) {
-		throw new Error(`Artifact is empty: ${filePath}`);
-	}
+	const kind = path.basename(filePath).split("-").pop()!.split(".")[0];
+	const asset = release?.assets.filter((a) => a.name === path.basename(filePath));
+	if (asset && asset.length !== 1) throw Error("Missing or ambiguous GitHub asset");
+	verifyArtifact(buf, kind, args.version, asset?.[0]);
+
 	return buf;
-}
-
-function listZipEntries(zipBuf: Buffer): string[] {
-	// Locate End of Central Directory (EOCD) signature 0x06054b50 from the tail
-	const minOffset = Math.max(0, zipBuf.length - 65557);
-	let eocdOffset = -1;
-	for (let i = zipBuf.length - 22; i >= minOffset; i--) {
-		if (zipBuf.readUInt32LE(i) === 0x06054b50) {
-			eocdOffset = i;
-			break;
-		}
-	}
-	if (eocdOffset < 0) throw new Error("Invalid ZIP archive: EOCD signature not found");
-
-	const entryCount = zipBuf.readUInt16LE(eocdOffset + 10);
-	let offset = zipBuf.readUInt32LE(eocdOffset + 16);
-	const names: string[] = [];
-
-	for (let i = 0; i < entryCount; i++) {
-		if (offset + 46 > zipBuf.length || zipBuf.readUInt32LE(offset) !== 0x02014b50) {
-			throw new Error("Invalid ZIP archive: corrupt central directory entry");
-		}
-		const nameLen = zipBuf.readUInt16LE(offset + 28);
-		const extraLen = zipBuf.readUInt16LE(offset + 30);
-		const commentLen = zipBuf.readUInt16LE(offset + 32);
-		names.push(zipBuf.subarray(offset + 46, offset + 46 + nameLen).toString("utf8"));
-		offset += 46 + nameLen + extraLen + commentLen;
-	}
-	return names;
-}
-
-function assertSourcesZipSafe(sourcesZipBuf: Buffer) {
-	const entries = listZipEntries(sourcesZipBuf);
-	const forbidden = entries.filter((name) => /(^|\/)(\.secret|\.env(\.|$)|stores\.json|chrome-web-store\.pem)/i.test(name));
-	if (forbidden.length > 0) {
-		throw new Error(`Refusing to upload sources.zip containing sensitive files: ${forbidden.join(", ")}`);
-	}
 }
 
 function formatChangelogLang(lang: ChangelogLang | undefined, headings: { added: string; updated: string; fixed: string }): string {
@@ -175,9 +146,7 @@ function buildStoreNotes(version: string, customNotes: string) {
 	if (fs.existsSync("changelog.json")) {
 		const changelog = JSON.parse(fs.readFileSync("changelog.json", "utf8")) as ChangelogFile;
 		const baseVersion = version.split(".").slice(0, 3).join(".");
-		release =
-			changelog.releases?.find((r) => r.version === version) ||
-			changelog.releases?.find((r) => r.version === baseVersion);
+		release = changelog.releases?.find((r) => r.version === version) || changelog.releases?.find((r) => r.version === baseVersion);
 	}
 
 	const firefoxReleaseNotes: Record<string, string> = {};
@@ -198,11 +167,7 @@ function buildStoreNotes(version: string, customNotes: string) {
 		...(customNotes ? ["", `Additional notes: ${customNotes}`] : []),
 	].join("\n");
 
-	const edgeParts = [
-		`Release v${version}`,
-		...(enText ? [enText] : []),
-		...(customNotes ? [`Additional notes: ${customNotes}`] : []),
-	];
+	const edgeParts = [`Release v${version}`, ...(enText ? [enText] : []), ...(customNotes ? [`Additional notes: ${customNotes}`] : [])];
 	const edgeNotes = edgeParts.join("\n\n").slice(0, 1000);
 
 	return { firefoxReleaseNotes, firefoxApprovalNotes, edgeNotes };
@@ -226,12 +191,7 @@ async function readResponseBody(res: Response): Promise<{ text: string; json: Re
 	}
 }
 
-async function publishChrome(opts: {
-	config: StoresConfigFile;
-	version: string;
-	dryRun: boolean;
-	draft: boolean;
-}) {
+async function publishChrome(opts: { config: StoresConfigFile; version: string; dryRun: boolean; draft: boolean }) {
 	const publisherId = process.env.CHROME_PUBLISHER_ID || opts.config.chrome?.publisherId;
 	const extensionId = process.env.CHROME_EXTENSION_ID || opts.config.chrome?.extensionId || "malfbchbmmlhkjjbepjodfkmnbngckoi";
 	const saInput = process.env.CHROME_SERVICE_ACCOUNT_JSON || opts.config.chrome?.serviceAccountFile;
@@ -240,14 +200,12 @@ async function publishChrome(opts: {
 		throw new Error("Missing Chrome credentials (publisherId / serviceAccountFile or CHROME_* env vars)");
 	}
 
-	const sa = (
-		saInput.trim().startsWith("{") ? JSON.parse(saInput) : JSON.parse(fs.readFileSync(saInput, "utf8"))
-	) as ServiceAccountJson;
+	const sa = (saInput.trim().startsWith("{") ? JSON.parse(saInput) : JSON.parse(fs.readFileSync(saInput, "utf8"))) as ServiceAccountJson;
 	if (!sa.client_email || !sa.private_key) {
 		throw new Error("Invalid Google Service Account JSON: missing client_email or private_key");
 	}
 
-	const crxPath = path.join(".output", `${pkg.name}-${opts.version}-chrome.crx`);
+	const crxPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-chrome.crx`);
 	const crxBuf = requireFile(crxPath);
 	console.log(`[chrome] Package: ${crxPath} (${crxBuf.length} bytes)`);
 
@@ -295,13 +253,23 @@ async function publishChrome(opts: {
 	const publishedChannels = (
 		currentStatus.publishedItemRevisionStatus as { distributionChannels?: Array<{ crxVersion?: string }> } | undefined
 	)?.distributionChannels;
-	const submittedChannels = (
-		currentStatus.submittedItemRevisionStatus as { state?: string; distributionChannels?: Array<{ crxVersion?: string }> } | undefined
-	);
+	const submittedChannels = currentStatus.submittedItemRevisionStatus as
+		{ state?: string; distributionChannels?: Array<{ crxVersion?: string }> } | undefined;
 	console.log(
 		`[chrome] Current store status: published=${publishedChannels?.[0]?.crxVersion ?? "none"}, submitted=${submittedChannels?.state ?? "none"}`,
 	);
 
+	if (!currentStatus.publishedItemRevisionStatus && !currentStatus.submittedItemRevisionStatus)
+		throw Error("Unable to verify Chrome item status");
+	if (
+		[...(publishedChannels ?? []), ...(submittedChannels?.distributionChannels ?? [])].some(
+			(c) => c.crxVersion && c.crxVersion.localeCompare(opts.version, "en", { numeric: true }) >= 0,
+		)
+	) {
+		console.log("[chrome] Matching or newer version already published or submitted, skipping.");
+		return;
+	}
+	if (submittedChannels?.state && !opts.dryRun) throw Error("Check existing Chrome submission before uploading");
 	if (opts.dryRun) {
 		console.log("[chrome] Dry-run check passed.");
 		return;
@@ -328,6 +296,7 @@ async function publishChrome(opts: {
 	const uploadedVersion = String(uploadBody.json?.crxVersion || "");
 	console.log(`[chrome] Upload response: crxVersion=${uploadedVersion || "(pending)"}, uploadState=${uploadState}`);
 
+	if (uploadedVersion && uploadedVersion !== opts.version) throw Error("Chrome returned a different package version");
 	if (uploadState === "IN_PROGRESS" || uploadState === "UPLOAD_IN_PROGRESS") {
 		for (let attempt = 1; attempt <= MAX_POLL_ATTEMPTS; attempt++) {
 			await sleep(POLL_INTERVAL_MS);
@@ -367,13 +336,7 @@ async function publishChrome(opts: {
 	console.log(`[chrome] Submitted successfully: state=${String(publishBody.json?.state || "OK")}`);
 }
 
-async function publishEdge(opts: {
-	config: StoresConfigFile;
-	version: string;
-	dryRun: boolean;
-	draft: boolean;
-	notes: string;
-}) {
+async function publishEdge(opts: { config: StoresConfigFile; version: string; dryRun: boolean; draft: boolean; notes: string }) {
 	const productId = process.env.EDGE_PRODUCT_ID || opts.config.edge?.productId;
 	const clientId = process.env.EDGE_CLIENT_ID || opts.config.edge?.clientId;
 	const apiKey = process.env.EDGE_API_KEY || opts.config.edge?.apiKey;
@@ -382,7 +345,7 @@ async function publishEdge(opts: {
 		throw new Error("Missing Edge credentials (productId / clientId / apiKey or EDGE_* env vars)");
 	}
 
-	const zipPath = path.join(".output", `${pkg.name}-${opts.version}-edge.zip`);
+	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-edge.zip`);
 	const zipBuf = requireFile(zipPath);
 	console.log(`[edge] Package: ${zipPath} (${zipBuf.length} bytes)`);
 
@@ -403,7 +366,7 @@ async function publishEdge(opts: {
 		const probeRes = await fetch(`${apiBase}/submissions/draft/package/operations/00000000-0000-0000-0000-000000000000`, {
 			headers: authHeaders,
 		});
-		if (probeRes.status === 401 || probeRes.status === 403) {
+		if (!probeRes.ok && probeRes.status !== 404) {
 			throw new Error(explainEdgeStatus("auth check", probeRes.status, await probeRes.text()));
 		}
 		console.log(`[edge] Dry-run auth check passed (probe status=${probeRes.status}).`);
@@ -514,11 +477,11 @@ async function publishFirefox(opts: {
 }) {
 	const { extensionId, request } = amoClient(opts.config.firefox);
 
-	const zipPath = path.join(".output", `${pkg.name}-${opts.version}-firefox.zip`);
-	const sourcesZipPath = path.join(".output", `${pkg.name}-${opts.version}-sources.zip`);
+	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-firefox.zip`);
+	const sourcesZipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-sources.zip`);
 	const zipBuf = requireFile(zipPath);
 	const sourcesZipBuf = requireFile(sourcesZipPath);
-	assertSourcesZipSafe(sourcesZipBuf);
+
 	console.log(`[firefox] Package: ${zipPath} (${zipBuf.length} bytes)`);
 	console.log(`[firefox] Sources: ${sourcesZipPath} (${sourcesZipBuf.length} bytes, audited clean)`);
 
@@ -537,6 +500,16 @@ async function publishFirefox(opts: {
 	const currentVer = (addonBody.json?.current_version as { version?: string } | undefined)?.version ?? "none";
 	console.log(`[firefox] Current AMO version: ${currentVer} (slug=${String(addonBody.json?.slug || extensionId)})`);
 
+	const versions = await request(`addons/addon/${encodedId}/versions/?filter=all_without_unlisted&page_size=50`);
+	if (!versions.ok) throw Error("AMO version lookup failed: " + versions.status);
+	const { results } = (await versions.json()) as { results: { version: string }[] };
+	if (
+		results.some((v) => v.version === opts.version) ||
+		(currentVer !== "none" && currentVer.localeCompare(opts.version, "en", { numeric: true }) >= 0)
+	) {
+		console.log("[firefox] Version already exists or has been superseded, skipping.");
+		return;
+	}
 	if (opts.dryRun) {
 		console.log("[firefox] Dry-run check passed.");
 		return;
@@ -624,11 +597,24 @@ async function publishFirefox(opts: {
 }
 
 async function main() {
-	const args = parseArgs(process.argv.slice(2));
+	if (process.env.GITHUB_ACTIONS === "true" && !release) throw Error("Missing GitHub Release metadata");
+	if (
+		release &&
+		(release.draft ||
+			release.prerelease ||
+			release.tag_name !== "v" + pkg.version ||
+			args.version !== pkg.version ||
+			!/^v\d+\.\d+\.\d+$/.test(release.tag_name))
+	)
+		throw Error("Not a matching stable release");
+	if (release && !args.dryRun && pkg.version.localeCompare("3.0.0", "en", { numeric: true }) <= 0)
+		throw Error("Historical releases through v3.0.0 are read-only");
 	const config = loadConfigFile(args.configPath);
 	const notes = buildStoreNotes(args.version, args.customNotes);
 
-	console.log(`Publishing ${pkg.name} v${args.version} -> [${args.only.join(", ")}]${args.dryRun ? " (DRY RUN)" : ""}${args.draft ? " (DRAFT)" : ""}`);
+	console.log(
+		`Publishing ${pkg.name} v${args.version} -> [${args.only.join(", ")}]${args.dryRun ? " (DRY RUN)" : ""}${args.draft ? " (DRAFT)" : ""}`,
+	);
 
 	const results: Array<{ store: StoreName; ok: boolean; error?: string }> = [];
 
