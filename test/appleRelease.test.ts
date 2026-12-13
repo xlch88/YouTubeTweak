@@ -1,5 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
+
+test("Apple GET retries transient failures with Retry-After but never repeats writes", async (t) => {
+	const { appleClient } = await import(new URL("../build/store/apple-api.mjs", import.meta.url).href);
+	const waits: number[] = [];
+	const api = await appleClient(
+		{ keyId: "1234567890", issuer: "test", key: generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey },
+		true,
+		async (ms: number) => waits.push(ms),
+	);
+	const queue = [502, 503, 429, 200];
+	const mocked = t.mock.method(globalThis, "fetch", async () => {
+		const status = queue.shift() ?? 503;
+		return new Response(status === 200 ? '{"data":[]}' : "try later", {
+			status,
+			headers: status === 429 ? { "Retry-After": "17" } : {},
+		});
+	});
+	assert.deepEqual(await api("/apps"), { data: [] });
+	assert.deepEqual(waits, [2000, 4000, 17000]);
+	await assert.rejects(api("/apps", "PATCH", {}), /503/);
+	assert.equal(mocked.mock.callCount(), 5);
+	queue.push(403);
+	await assert.rejects(api("/apps"), /403/);
+	assert.equal(mocked.mock.callCount(), 6);
+	await assert.rejects(api("/apps"), /503/);
+	assert.equal(mocked.mock.callCount(), 10);
+});
 
 const script = new URL("../build/store/apple-release.mjs", import.meta.url).href;
 
@@ -47,6 +75,25 @@ test("Cloud builds match the same tag, SHA, version and both platforms", async (
 	runs.data.pop();
 	run.attributes.completionStatus = "FAILED";
 	await assert.rejects(find(), /failed/);
+	Object.assign(run.attributes, { startReason: "MANUAL_REBUILD", completionStatus: "SUCCEEDED", createdDate: "2026-12-01T10:01:00Z" });
+	const previous = {
+		...run,
+		attributes: {
+			...run.attributes,
+			startReason: "GIT_REF_CHANGE",
+			number: 41,
+			completionStatus: "FAILED",
+			finishedDate: "2026-12-01T10:00:00Z",
+		},
+	};
+	runs.data.push(previous);
+	builds.data.push({ ...builds.data[0], id: "MAC_OS", relationships: { preReleaseVersion: { data: { id: "MAC_OS" } } } });
+	assert.deepEqual(Object.keys(await find()), platforms);
+	previous.attributes.completionStatus = "SUCCEEDED";
+	await assert.rejects(find(), /Ambiguous/);
+	previous.attributes.completionStatus = "CANCELED";
+	previous.attributes.finishedDate = "2026-12-01T10:02:00Z";
+	await assert.rejects(find(), /Ambiguous/);
 });
 
 test("Skip queued versions and block unrelated drafts", async () => {
@@ -70,6 +117,7 @@ test("Both drafts verified before submission, only whatsNew changes on listings"
 	const plans = () => platforms.map((platform) => ({ platform }));
 	const submitted: string[] = [];
 	let conflict = true;
+	let pending = 1;
 	const api = async (path: string, method = "GET", data?: any) => {
 		const [, type, id, relation] = path.split("/");
 		if (path === "/appStoreVersions" && method === "POST") {
@@ -96,7 +144,7 @@ test("Both drafts verified before submission, only whatsNew changes on listings"
 						versionString: version,
 						platform: id.split("?")[0],
 						releaseType: "AFTER_APPROVAL",
-						appVersionState: "WAITING_FOR_REVIEW",
+						appVersionState: !id.includes("?") && pending-- > 0 ? "READY_FOR_REVIEW" : "WAITING_FOR_REVIEW",
 					},
 					relationships: { build: { data: { id: id.split("?")[0] } } },
 				},
@@ -121,6 +169,14 @@ test("Both drafts verified before submission, only whatsNew changes on listings"
 	await assert.rejects(submit(api, plans(), builds, release), /submission items/);
 	assert.equal(submitted.length, 0);
 	conflict = false;
-	await submit(api, plans(), builds, release);
+	const waits: number[] = [];
+	await submit(api, plans(), builds, release, async (ms: number) => waits.push(ms));
+	assert.deepEqual(waits, [5000]);
 	assert.deepEqual(submitted, platforms);
+	pending = 100;
+	await assert.rejects(
+		submit(api, plans(), builds, release, async () => {}),
+		/review not confirmed/,
+	);
+	assert.deepEqual(submitted, ["IOS", "MAC_OS", "IOS"]);
 });

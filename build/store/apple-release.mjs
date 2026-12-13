@@ -40,12 +40,33 @@ export async function findBuilds(api, tag, sha, version) {
 				(ref) => ref.id === r.relationships.sourceBranchOrTag.data?.id && ref.attributes.canonicalName === "refs/tags/" + tag,
 			),
 	);
-	if (!matches.length) return;
-	if (matches.length !== 1) throw Error("Ambiguous Xcode Cloud runs for " + tag);
-	const run = matches[0].attributes;
+	if (!matches.length) {
+		console.log("Waiting for Xcode Cloud", tag, sha);
+		return;
+	}
+	// Apple marks rebuilds but doesn't identify their parent run.
+	matches.sort((a, b) => a.attributes.number - b.attributes.number);
+	const latest = matches.at(-1);
+	for (let i = 1; i < matches.length; i++) {
+		const prev = matches[i - 1].attributes;
+		const next = matches[i].attributes;
+		if (
+			matches[0].attributes.startReason !== "GIT_REF_CHANGE" ||
+			next.startReason !== "MANUAL_REBUILD" ||
+			!(next.number > prev.number) ||
+			prev.executionProgress !== "COMPLETE" ||
+			!["FAILED", "ERRORED", "CANCELED"].includes(prev.completionStatus) ||
+			!(Date.parse(next.createdDate) >= Date.parse(prev.finishedDate))
+		)
+			throw Error("Ambiguous Xcode Cloud runs for " + tag + ": " + matches.map((r) => r.attributes.number).join(", "));
+	}
+	const run = latest.attributes;
+	const link = latest.id ? "https://api.appstoreconnect.apple.com/v1/ciBuildRuns/" + latest.id : "";
+	if (latest.id) console.log("Browser link (run locally): node build/store/apple-release.mjs --build-url " + latest.id);
+	console.log("Xcode Cloud", tag, "#" + run.number, run.startReason, run.executionProgress, run.completionStatus ?? "", link);
 	if (run.executionProgress !== "COMPLETE") return;
 	if (run.completionStatus !== "SUCCEEDED" || !Number.isSafeInteger(run.number))
-		throw Error("Xcode Cloud failed: " + run.completionStatus);
+		throw Error("Xcode Cloud failed: #" + run.number + " " + run.completionStatus + " " + link);
 	const result = await api("/builds?filter[app]=" + appId + "&filter[version]=" + run.number + "&include=preReleaseVersion&limit=20");
 	const builds = {};
 	for (const build of result.data) {
@@ -59,12 +80,17 @@ export async function findBuilds(api, tag, sha, version) {
 			builds[info.platform]
 		)
 			throw Error("Ambiguous or mismatched Apple build");
-		if (a.processingState === "PROCESSING") return;
-		if (a.processingState !== "VALID" || a.expired || a.usesNonExemptEncryption !== false)
-			throw Error(info.platform + " build invalid or export compliance requires attention");
 		builds[info.platform] = build;
 	}
-	if (platforms.every((p) => builds[p])) return builds;
+	for (const platform of platforms)
+		console.log(platform, version, "#" + run.number, builds[platform]?.attributes.processingState ?? "waiting for upload");
+	for (const [platform, build] of Object.entries(builds)) {
+		const a = build.attributes;
+		if (a.processingState === "PROCESSING") continue;
+		if (a.processingState !== "VALID" || a.expired || a.usesNonExemptEncryption !== false)
+			throw Error(platform + " build invalid or export compliance requires attention " + link);
+	}
+	if (platforms.every((p) => builds[p]?.attributes.processingState === "VALID")) return builds;
 }
 
 export async function plansFor(api, version) {
@@ -110,7 +136,7 @@ export async function plansFor(api, version) {
 	return plans;
 }
 
-export async function submit(api, plans, builds, { version, notes }) {
+export async function submit(api, plans, builds, { version, notes }, wait = delay) {
 	// Check both platforms before changing either one.
 	for (const { platform, current } of plans) {
 		const bound = current?.relationships.build.data?.id;
@@ -195,19 +221,49 @@ export async function submit(api, plans, builds, { version, notes }) {
 	}
 	for (const { platform, path, target } of plans) {
 		await api(path, "PATCH", { type: "reviewSubmissions", id: path.split("/").pop(), attributes: { submitted: true } });
-		const result = (await api("/appStoreVersions/" + target.id)).data.attributes;
-		console.log(platform, version, builds[platform].attributes.version, result.appVersionState, result.releaseType);
-		if (!submitted.has(result.appVersionState) || result.releaseType !== "AFTER_APPROVAL")
-			throw Error("Review not confirmed, check App Store Connect before retrying");
+		for (let attempt = 0; ; attempt++) {
+			const result = (await api("/appStoreVersions/" + target.id)).data.attributes;
+			console.log(platform, version, builds[platform].attributes.version, result.appVersionState, result.releaseType);
+			if (result.releaseType !== "AFTER_APPROVAL") throw Error(platform + " release type changed");
+			if (submitted.has(result.appVersionState)) break;
+			if (attempt >= 12 || !["READY_FOR_REVIEW", "PREPARE_FOR_SUBMISSION"].includes(result.appVersionState))
+				throw Error(platform + " review not confirmed, check App Store Connect before retrying");
+			await wait(5000);
+		}
 	}
 }
 
 async function main() {
 	const {
-		values: { tag, sha, check, apply },
+		values: { tag, sha, check, apply, "build-url": buildId },
 	} = parseArgs({
-		options: { tag: { type: "string" }, sha: { type: "string" }, check: { type: "boolean" }, apply: { type: "boolean" } },
+		options: {
+			tag: { type: "string" },
+			sha: { type: "string" },
+			check: { type: "boolean" },
+			apply: { type: "boolean" },
+			"build-url": { type: "string" },
+		},
 	});
+	// The web URL contains the team issuer. Keep it out of public workflow logs.
+	if (buildId !== undefined) {
+		if (process.env.CI || process.env.GITHUB_ACTIONS || apply || !/^[a-f0-9-]{36}$/i.test(buildId))
+			throw Error("Expected local build UUID");
+		const credentials = JSON.parse(await readFile(".secret/apple-release.json", "utf8"));
+		const api = await appleClient(credentials);
+		const run = (await api("/ciBuildRuns/" + buildId + "?include=product,workflow")).data;
+		if ("/ciWorkflows/" + run.relationships.workflow.data.id !== workflow) throw Error("Unexpected workflow");
+		console.log(
+			"https://appstoreconnect.apple.com/teams/" +
+				credentials.issuer +
+				"/xcode-cloud/products/" +
+				run.relationships.product.data.id +
+				"/builds/" +
+				buildId +
+				"/summary",
+		);
+		return;
+	}
 	const { version } = JSON.parse(await readFile("package.json", "utf8"));
 	const release = JSON.parse(await readFile("build/store/apple-notes.json", "utf8"));
 	const locales = Object.keys(JSON.parse(await readFile("build/store/apple-subtitles.json", "utf8")));
@@ -242,8 +298,9 @@ async function main() {
 			await submit(api, await plansFor(api, version), builds, release);
 			break;
 		}
-		console.log("Waiting for Xcode Cloud and App Store processing", tag, sha);
-		await delay(60000);
+		const remaining = deadline - Date.now();
+		console.log("Build wait remaining:", Math.max(0, Math.ceil(remaining / 60000)), "min");
+		await delay(Math.min(60000, remaining));
 	}
 }
 

@@ -32,13 +32,20 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 ## 日常自动送审
 
 1. 执行 [release.md](release.md) 时，先依据本次变更准备 `build/store/apple-notes.json`，再打标签。可运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check` 离线校验。工作流只读取标签内已有的译文，缺译、重复译文、版本不符会中止。直接在 GitHub 网页发布时也需提前将此文件合入 main。
-2. 标签工作流创建正式 Release 后直接调用 [apple-release.yml](../../.github/workflows/apple-release.yml)。它也支持人工发布正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 等待 Xcode Cloud 的 Default 工作流及双端构建处理，最长 90 分钟。构建号不唯一、构建失败、加密合规需要人工确认时停止。
+2. 标签工作流创建正式 Release 后直接调用 [apple-release.yml](../../.github/workflows/apple-release.yml)。它也支持人工发布正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 轮询 Xcode Cloud 的 Default 工作流及双端构建处理，等待预算为 90 分钟。构建失败、重建关系不明确或加密合规需要人工确认时停止。
 3. 脚本创建或复用对应版本，绑定构建，检查继承的本地化，逐语言写入并核对 `whatsNew`，设置 `AFTER_APPROVAL`。不修改截图、描述、关键词、推广文本、销售地区或审核联系人。双端草稿都核对后依次提交，已送审或已发布的平台会跳过。两次提交互相独立，一端成功后另一端仍可能失败。
 4. 标签发布用 `gh run list --workflow release.yml`，单独送审用 `gh run list --workflow apple-release.yml`，再用 `gh run view <运行编号> --log-failed` 定位失败。先到 App Store Connect 查看两端状态。对于处理延迟等可恢复问题，重新运行失败任务，或使用 `gh workflow run apple-release.yml --ref vX.Y.Z` 针对原正式标签重试。不要撤销已成功的审核。标签内说明有误时使用人工流程，重跑无法取得 main 的后续修改。
 
 凭据分开管理。GitHub 的 `apple-release` 环境只允许 `v*` 标签，包含 `ASC_ISSUER_ID`、`ASC_KEY_ID`、`ASC_PRIVATE_KEY_BASE64`（PKCS#8 DER 的单行 Base64）。团队 App 管理密钥适用于团队全部 App，限制标签创建权限，轮换时同步更新环境。不要输出凭据。项目本地的 `.secret/apple-release.json` 和对应 `.p8` 用于只读查询，去掉 `--check` 即可查看双端计划。写操作只在受限标签工作流执行。
 
 首次发布、新增语言或改图时，先准备双端草稿和素材，完成后再发布 GitHub Release。以下流程也可在自动化中断时用于人工处理。
+
+### 自动送审日志与恢复
+
+- 日志按标签、构建号、阶段和平台显示进度。构建详情 API 链接需要认证。浏览器地址含团队标识，请在本地项目中执行日志里的 `node build/store/apple-release.mjs --build-url <构建 UUID>`，使用本地 App 管理凭据获得网页链接。
+- 同标签和提交有多条记录时，首条必须由 Git 触发。只有前一次已失败、出错或取消，且下一次明确标为 `MANUAL_REBUILD`、构建号更高、创建时间不早于前一次完成时间，才接受最后一次。多个成功记录、并发构建或信息缺失时停止。失败后先在 Xcode Cloud 重建，再重跑送审任务。
+- Apple API 读取遇到临时网络错误或 HTTP 408、429、500、502、503、504 时最多重试三次，分别至少等待 2、4、8 秒。遵守 Retry-After，单次要求超过 120 秒时停止，稍后重试。写请求不自动重发。
+- 送审后如果版本仍为待提交状态，每 5 秒回读一次，最多追加 12 次。确认超时或写请求结果不明时，先去后台核对状态，避免重复提交。
 
 ## 云端执行顺序
 
