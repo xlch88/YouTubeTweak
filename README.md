@@ -21,7 +21,7 @@ YouTube Tweak
 ## 🥰 About
 
 This browser extension is specifically designed for **YouTube** users, aiming to optimize the experience, fix inconveniences in the official design, and provide more customization features for advanced users.
-The project uses the **MIT open-source license**, with fully public and transparent source code that anyone can freely review, modify, or build upon.
+YouTube Tweak is licensed under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`).
 
 We make the following commitments:
 

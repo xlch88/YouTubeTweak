@@ -74,6 +74,12 @@ export default defineConfig({
 	},
 
 	hooks: {
+		"build:publicAssets": (wxt, files) => {
+			files.push({
+				relativeDest: "LICENSE",
+				contents: `Source code: ${getBuildInfo().commit.url}\n\n${fs.readFileSync(resolve(wxt.config.root, "LICENSE"), "utf8")}`,
+			});
+		},
 		"build:done": async (wxt) => {
 			if (!getBranding(wxt.config).isSafari) return;
 
