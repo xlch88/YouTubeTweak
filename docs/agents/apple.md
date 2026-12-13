@@ -18,6 +18,8 @@ npm run apple:prepare
 
 ## Xcode Cloud 正式构建
 
+**推送标签 → 云端构建并上传 → 更新双端商店资料 → 分别送审 → 审核通过后自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。当前 Xcode Cloud 工作流到上传归档为止，后续送审使用 App Store Connect 网页。
+
 现有的 `Default` 工作流在推送以 `v` 开头的 Git 标签时启动，也可以在 App Store Connect 的 Xcode Cloud 页面手动选 `main` 构建。普通分支推送不会触发。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
 
 iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测试员。宿主的 `Info.plist` 按当前加密声明设置了 `ITSAppUsesNonExemptEncryption=false`，变更加密实现或相关依赖时重新核对声明。
@@ -32,6 +34,56 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 - [ci_post_clone.sh](../../apple-app/ci_scripts/ci_post_clone.sh) 优先使用 Node 24，必要时通过 Homebrew 准备。使用 npm 官方源和锁文件安装依赖，再运行预检。在一次性云端检出中用生成的配置替换本地构建路径，将本地工作区设置移出工程，让 Xcode 管理归档目录和签名。
 - 扩展的 Copy Web Extension Dist 阶段识别 `YTTWEAK_CLOUD=YES`，直接复制预检完成的正式版资源。云端无需开发服务器、远程桌面、登录密码或个人钥匙串。无需另加重复的 pre-build 命令。
 - [ci_post_xcodebuild.sh](../../apple-app/ci_scripts/ci_post_xcodebuild.sh) 仅在 Archive 成功后检查归档，核对扩展清单、两个 Info.plist 的版本以及两个可执行文件与 dSYM 的 UUID。失败时先处理日志中的第一个错误。
+
+## 通过 API 更新商店素材
+
+在 [App Store Connect](https://appstoreconnect.apple.com/apps/6788401713/distribution) 分别创建与 package.json 同版本的 iOS 和 macOS 草稿。先核对英语（美国）的支持网址和营销网址，新建本地化会沿用这两个字段。使用营销角色团队密钥，凭据只放在 Git 忽略的 `.secret/apple.json`（字段为 `issuer`、`keyId`）和 `.secret/AuthKey_<keyId>.p8`。私钥只能下载一次，请妥善备份。脚本固定操作 YouTweak（6788401713），无需浏览器。
+
+按 [商店素材生成流程](webstore.md) 准备当前版本的 Safari 构建、文案和截图。生成截图时使用用户提供的 CDP 端口和已打开的视频，运行 `npm run store:images -- --port=$cdpPort --video=$videoId --platform=apple`。检查两套截图中的品牌、文字裁切和界面语言。生成目录不入库，换机器后需要重新准备。
+
+在 `.output/web-store-info/apple/` 下准备 `descriptions/en-US.txt` 和对应平台目录 `ipados/en-US/`、`macos/en-US/` 中的 1.png 至 5.png。iPad 横屏 2752 × 2064，Mac 2560 × 1600，均为不带透明通道的 PNG。可选的 notes-en-US.json 包含字符串字段 `whatsNew` 和 `promotionalText`。每次发布重新编写，省略 --notes 时不改这两个字段。
+
+```sh
+node build/store/apple.mjs --platform ipados --locale en-US --notes .output/web-store-info/apple/notes-en-US.json
+node build/store/apple.mjs --platform macos --locale en-US --notes .output/web-store-info/apple/notes-en-US.json
+```
+
+默认只读。检查图片、版本和语言后，在对应命令末尾添加 `--apply`。以上命令每次只处理一个平台的一种语言。notes 文件还支持 `keywords`（最多 100 字节）。新建本地化时加 `--create`，同时提供完整的更新说明和关键词。旁遮普语用 `pa-IN` 文案和 `pa-PK` 截图，跳过 Apple 暂不支持的 `fa-IR`。
+
+双端草稿的截图都就绪后，运行 `node build/store/apple.mjs --extras` 检查语言数量和页首图标识。加 `--apply` 同步 `build/store/apple-subtitles.json` 中的副标题和 `build/store/apple-creative.svg` 生成的品牌页首。搜索结果沿用已有截图。替换已有创意素材时，核对旧图后追加 `--replace-creative <旧图的 referenceName>`，遇到其他素材时脚本停止。
+
+脚本在 backups 中备份文字和截图引用，复用相同内容的图片，校验新图及文案后移除该规格的旧截图引用，保留素材库原图。失败时可能已写入部分内容，先核对状态再重跑。脚本不提交审核。
+
+## 批量更新与送审
+
+只改发布说明时也要先确认本地描述和截图是预期版本，脚本会同时同步这些素材。以下 PowerShell 示例按截图配置遍历语言，先只读检查。核对无误后将 `$write` 改为 `$true` 重新运行。只在需要创建缺失语言时使用 `--create`。
+
+```powershell
+$write = $false
+$locales = (Get-Content -Raw -Encoding utf8 build/store/screenshots.json | ConvertFrom-Json).locales.PSObject.Properties.Name
+foreach ($locale in $locales) {
+    if ($locale -eq 'fa-IR') { continue }
+    if ($locale -eq 'pa-PK') { $locale = 'pa-IN' }
+    foreach ($platform in 'ipados', 'macos') {
+        $flags = @('--platform', $platform, '--locale', $locale, '--notes', ".output/web-store-info/apple/notes-$locale.json", '--create')
+        if ($write) { $flags += '--apply' }
+        node build/store/apple.mjs @flags
+        if ($LASTEXITCODE -ne 0) { throw "Apple $platform $locale" }
+    }
+}
+```
+
+1. 完成上述同步后，按上一节单独运行 `--extras` 预检和写入。两端都要保持可编辑，先送审一端会阻止这一步。
+2. 在「标题和搜索结果」检查页首的 YouTweak 字标及安全区域。「搜索结果」应显示尚未添加素材，按 [Apple 展示规则](https://developer.apple.com/app-store/asset-best-practices/) 让商店使用已有截图。在「App 预览和截屏」核对每种语言的五张图。切换简繁中文不需要更改销售地区。
+3. 逐个平台确认版本、构建号、加密声明、审核联系信息、更新说明和发布方式。沿用本次策略时选择「自动发布此版本」，保留现有评分。若构建仍在处理或缺少合规信息，先解决再送审。
+4. 点击「添加以供审核」，检查新增本地化提示，在「草稿提交」内再次核对平台和构建号，再点击「提交以供审核」。确认进入「正在等待审核」后切换另一平台，必要时刷新页面重新打开草稿。「可供审核」仍需提交。
+5. 分别运行上面的两条英语命令（不加 `--apply`），核对输出的版本、审核状态和发布方式。刚送审时应为 `WAITING_FOR_REVIEW` 和 `AFTER_APPROVAL`。审核通过后再检查两端是否可分发。
+
+审核期间若截图被锁定，默认留到下一版。确需本版替换时，先取得撤回授权，确认受影响的平台回到可编辑状态后再同步并重新送审。`DEVELOPER_REJECTED` 表示开发者撤回，重新送审会重新排队。Apple 提供 [送审 API](https://developer.apple.com/documentation/appstoreconnectapi/review-submissions)，当前营销密钥只用于商店资料，网页送审需要[相应权限](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)。
+
+### 3.0.0 发布记录
+
+双端使用构建 3003，分别提交审核，设置为通过后自动发布。25 种项目语言中有 24 种可用于本次商店本地化，共 48 个页面、240 张截图。波斯语仅保留本地素材。旁遮普语文案用古木基文，扩展截图用沙木基文，后续更新时复核。构建号和语言数量仅作本次记录。
 
 ## 故障排查
 

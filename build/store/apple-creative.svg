@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="1646" viewBox="0 0 1920 823">
+ <defs>
+  <linearGradient id="paper" x1="0" x2="1" y1="1" y2=".25">
+   <stop stop-color="#ffcebc"/><stop offset=".38" stop-color="#fff0f1"/><stop offset=".7" stop-color="#f3eaff"/><stop offset="1" stop-color="#c3ccff"/>
+  </linearGradient>
+  <linearGradient id="ribbon" x2="1" y2="1">
+   <stop stop-color="#ff7349"/><stop offset=".27" stop-color="#ff518f"/><stop offset=".65" stop-color="#ac5cf7"/><stop offset="1" stop-color="#6255eb"/>
+  </linearGradient>
+  <linearGradient id="edge" x2="0" y2="1">
+   <stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+  </linearGradient>
+  <path id="spark" d="M0-30Q2-2 30 0Q2 2 0 30Q-2 2-30 0Q-2-2 0-30Z"/>
+ </defs>
+ <path fill="url(#paper)" d="M0 0h1920v823H0z"/>
+ <g fill="none" stroke="url(#ribbon)">
+  <path d="M-154 11C323 89 246 722 843 941M1130-170C1750 0 1541 655 2125 701" stroke-width="225" opacity=".14"/>
+  <path d="M-178 130C292 210 88 724 729 953M1360-98C1745-5 1609 540 2125 551" stroke-width="116" opacity=".28"/>
+  <path d="M-110 309C182 285 27 859 645 917M1510-120C1837 16 1610 353 2079 485" stroke-width="74" opacity=".48"/>
+ </g>
+ <g stroke="url(#edge)" stroke-width="3" fill="none">
+  <path d="M-10 76C304 172 205 737 775 850M1280-120C1721 70 1482 516 2060 725"/>
+  <path d="M-25 198C281 347 62 744 698 895M1420-90C1817 56 1549 496 2100 602"/>
+ </g>
+ <g fill="white">
+  <use href="#spark" transform="translate(345 173) scale(1.25)"/>
+  <use href="#spark" transform="translate(1560 579) scale(1.45)"/>
+  <circle cx="1500" cy="627" r="7"/><circle cx="412" cy="153" r="6"/>
+ </g>
+ <g fill="#a070ed"><use href="#spark" transform="translate(1490 245) scale(.69)"/></g>
+ <g fill="#ff6d93"><use href="#spark" transform="translate(450 561) scale(.8)"/></g>
+ <g transform="translate(134 59) scale(.84)"><g transform="translate(535 329) scale(7.6)"><!-- logo --></g>
+ <text x="801" y="459" font-family="Segoe UI,Arial,sans-serif" font-size="143" font-weight="700" letter-spacing="-6" fill="#211d39">YouTweak</text></g>
+</svg>

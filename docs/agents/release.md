@@ -1,5 +1,7 @@
 你需要使用 `gh` 命令发布 GitHub 最新 Release。
 
+推送 `v` 开头的新标签会触发 Xcode Cloud 构建。GitHub Release 完成后，Apple 商店资料同步和双端送审另见 [Apple 发布流程](apple.md)。
+
 请严格按以下流程执行，不要跳步，不要猜测，不要重复发布。
 
 ## 目标
