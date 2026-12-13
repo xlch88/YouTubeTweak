@@ -65,7 +65,7 @@ export default function isolatedWorld() {
 		},
 		async getConfig(keys: string[], reply: (result: Record<string, unknown>) => void) {
 			const { settings, memory } = await config;
-			reply(keys?.includes("memory") ? { settings, memory } : { settings });
+			reply(keys?.includes("memory") ? { settings, memory, filterReveal: browser.i18n.getMessage("filter_reveal") } : { settings });
 		},
 		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
 			try {

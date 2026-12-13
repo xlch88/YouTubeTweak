@@ -1,0 +1,39 @@
+.yttweak-video-blocked {
+	display: none !important;
+}
+
+.yttweak-comment-filtered {
+	> :not(.yttweak-reveal) {
+		display: none !important;
+	}
+	> .yttweak-reveal {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: fit-content;
+		max-width: 100%;
+		margin: -20px 0 -10px;
+		padding: 6px 0;
+		font:
+			400 12px Roboto,
+			Arial,
+			sans-serif;
+		color: #b8b8b8;
+		background: transparent;
+		border: 0;
+		cursor: pointer;
+
+		&::before,
+		&::after {
+			content: "";
+			width: 100px;
+			height: 1px;
+			background: currentColor;
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: #8e8e8e;
+		}
+	}
+}

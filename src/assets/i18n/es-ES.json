@@ -300,6 +300,20 @@
 				"showNickname": "Mostrar el nombre del canal del autor del comentario"
 			}
 		},
+		"filters": {
+			"name": "Filtros",
+			"enable": "Activar filtros",
+			"add": "Añadir regla",
+			"type": "Tipo de filtro",
+			"rule": "Regla",
+			"author": "Comentario · Autor",
+			"comment": "Comentario · Palabra clave",
+			"channel": "Vídeo · Canal",
+			"title": "Vídeo · Palabra del título",
+			"empty": "No hay reglas",
+			"hint": "Una por línea. Se busca en el original sin distinguir mayúsculas.",
+			"reveal": "1 comentario oculto"
+		},
 		"experiments": {
 			"name": "Nombre del ajuste",
 			"original": "Original",

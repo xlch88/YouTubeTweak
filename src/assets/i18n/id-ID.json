@@ -300,6 +300,20 @@
 				"showNickname": "Tampilkan nama kanal pengomentar"
 			}
 		},
+		"filters": {
+			"name": "Filter konten",
+			"enable": "Aktifkan filter",
+			"add": "Tambah aturan",
+			"type": "Jenis filter",
+			"rule": "Aturan",
+			"author": "Komentar · Penulis",
+			"comment": "Komentar · Kata kunci",
+			"channel": "Video · Channel",
+			"title": "Video · Kata pada judul",
+			"empty": "Belum ada aturan",
+			"hint": "Satu per baris. Pencarian di teks asli mengabaikan huruf besar dan kecil.",
+			"reveal": "1 komentar tersembunyi"
+		},
 		"experiments": {
 			"name": "Nama flag",
 			"original": "Asli",

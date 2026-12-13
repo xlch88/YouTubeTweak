@@ -300,6 +300,20 @@
 				"showNickname": "Kanalnamen des Kommentators anzeigen"
 			}
 		},
+		"filters": {
+			"name": "Inhaltsfilter",
+			"enable": "Inhaltsfilter aktivieren",
+			"add": "Regel hinzufügen",
+			"type": "Filtertyp",
+			"rule": "Regel",
+			"author": "Kommentar · Autor",
+			"comment": "Kommentar · Stichwort",
+			"channel": "Video · Kanal",
+			"title": "Video · Titelstichwort",
+			"empty": "Noch keine Regeln",
+			"hint": "Ein Eintrag pro Zeile. Groß- und Kleinschreibung im Originaltext wird ignoriert.",
+			"reveal": "1 ausgeblendeter Kommentar"
+		},
 		"experiments": {
 			"name": "Schaltername",
 			"original": "Original",

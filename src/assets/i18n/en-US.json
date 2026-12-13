@@ -300,6 +300,20 @@
 				"showNickname": "Show commenter nickname (channel name)"
 			}
 		},
+		"filters": {
+			"name": "Content filters",
+			"enable": "Enable content filters",
+			"add": "Add rule",
+			"type": "Filter type",
+			"rule": "Rule",
+			"author": "Comment · Author",
+			"comment": "Comment · Keyword",
+			"channel": "Video · Channel",
+			"title": "Video · Title keyword",
+			"empty": "No filters yet",
+			"hint": "One per line. Matches original text, ignoring case.",
+			"reveal": "1 hidden comment"
+		},
 		"experiments": {
 			"name": "Flag name",
 			"original": "Original",

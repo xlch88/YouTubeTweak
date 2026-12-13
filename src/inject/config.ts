@@ -8,6 +8,7 @@ const pending = new Map<keyof Config, Partial<Config>>();
 export default {
 	config: { ...DefaultConfig },
 	memory: {},
+	filterReveal: "",
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
@@ -51,7 +52,8 @@ export default {
 			wirelessRedstone.send(
 				"getConfig",
 				["settings", "memory"],
-				(result: { settings: Partial<Config>; memory: Record<string, any> }) => {
+				(result: { settings: Partial<Config>; memory: Record<string, any>; filterReveal: string }) => {
+					this.filterReveal = result.filterReveal;
 					this.config = { ...DefaultConfig, ...normalizeConfig(result.settings ?? {}) };
 					this.memory = result.memory ?? {};
 

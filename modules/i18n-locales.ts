@@ -59,6 +59,7 @@ export default defineWxtModule({
 								},
 							},
 						},
+						filter_reveal: { message: localeData.other.filters.reveal },
 						reload_notice_on_toggle: {
 							message: localeData.reloadNotice.onToggle,
 						},

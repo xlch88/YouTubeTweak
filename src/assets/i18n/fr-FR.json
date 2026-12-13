@@ -300,6 +300,20 @@
 				"showNickname": "Afficher le surnom de l'auteur de commentaire (channel name)"
 			}
 		},
+		"filters": {
+			"name": "Filtres",
+			"enable": "Activer les filtres",
+			"add": "Ajouter une règle",
+			"type": "Type de filtre",
+			"rule": "Règle",
+			"author": "Commentaire · Auteur",
+			"comment": "Commentaire · Mot-clé",
+			"channel": "Vidéo · Chaîne",
+			"title": "Vidéo · Mot du titre",
+			"empty": "Aucune règle",
+			"hint": "Une entrée par ligne. Recherche dans le texte original, sans tenir compte de la casse.",
+			"reveal": "1 commentaire masqué"
+		},
 		"experiments": {
 			"name": "Nom de l’option",
 			"original": "Origine",

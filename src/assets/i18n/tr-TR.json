@@ -300,6 +300,20 @@
 				"showNickname": "Yorum yapanın kanal adını göster"
 			}
 		},
+		"filters": {
+			"name": "Filtreler",
+			"enable": "Filtreleri etkinleştir",
+			"add": "Kural ekle",
+			"type": "Filtre türü",
+			"rule": "Kural",
+			"author": "Yorum · Yazar",
+			"comment": "Yorum · Anahtar kelime",
+			"channel": "Video · Kanal",
+			"title": "Video · Başlıktaki kelime",
+			"empty": "Henüz kural yok",
+			"hint": "Her satıra bir öğe girin. Özgün metinde büyük/küçük harf ayrımı yapılmaz.",
+			"reveal": "1 gizli yorum"
+		},
 		"experiments": {
 			"name": "Bayrak adı",
 			"original": "Özgün",

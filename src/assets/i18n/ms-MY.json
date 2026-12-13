@@ -300,6 +300,20 @@
 				"showNickname": "Tunjukkan nama saluran pengulas"
 			}
 		},
+		"filters": {
+			"name": "Penapis",
+			"enable": "Aktifkan penapis",
+			"add": "Tambah peraturan",
+			"type": "Jenis penapis",
+			"rule": "Peraturan",
+			"author": "Komen · Pengarang",
+			"comment": "Komen · Kata kunci",
+			"channel": "Video · Saluran",
+			"title": "Video · Kata dalam tajuk",
+			"empty": "Tiada peraturan",
+			"hint": "Satu setiap baris. Carian teks asal mengabaikan huruf besar dan kecil.",
+			"reveal": "1 komen tersembunyi"
+		},
 		"experiments": {
 			"name": "Nama bendera",
 			"original": "Asal",

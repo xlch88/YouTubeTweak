@@ -300,6 +300,20 @@
 				"showNickname": "Hiển thị tên kênh của người bình luận"
 			}
 		},
+		"filters": {
+			"name": "Bộ lọc",
+			"enable": "Bật bộ lọc",
+			"add": "Thêm quy tắc",
+			"type": "Loại bộ lọc",
+			"rule": "Quy tắc",
+			"author": "Bình luận · Tác giả",
+			"comment": "Bình luận · Từ khóa",
+			"channel": "Video · Kênh",
+			"title": "Video · Từ khóa tiêu đề",
+			"empty": "Chưa có quy tắc",
+			"hint": "Mỗi dòng một mục. Tìm trong bản gốc, không phân biệt hoa thường.",
+			"reveal": "1 bình luận bị ẩn"
+		},
 		"experiments": {
 			"name": "Tên cờ",
 			"original": "Giá trị gốc",

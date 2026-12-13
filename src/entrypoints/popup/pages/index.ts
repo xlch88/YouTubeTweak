@@ -82,6 +82,11 @@ export const panels = {
 			component: defineAsyncComponent(() => import("./other/CommentCard.vue")),
 		},
 		{
+			title: "other.filters.name",
+			icon: "M3 4h18l-7 8v6l-4 2v-8Z",
+			component: defineAsyncComponent(() => import("./other/FiltersCard.vue")),
+		},
+		{
 			title: "other.antiAD.title",
 			icon: "M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8.5 11.5h7",
 			component: defineAsyncComponent(() => import("./other/AntiAdCard.vue")),
