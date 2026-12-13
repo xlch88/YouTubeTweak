@@ -597,6 +597,8 @@ async function publishFirefox(opts: {
 }
 
 async function main() {
+	if (process.env.GITHUB_ACTIONS === "true" && !args.dryRun && process.env.GITHUB_REF !== "refs/tags/v" + pkg.version)
+		throw Error("Store writes require a matching release tag");
 	if (process.env.GITHUB_ACTIONS === "true" && !release) throw Error("Missing GitHub Release metadata");
 	if (
 		release &&

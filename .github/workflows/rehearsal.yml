@@ -1,0 +1,33 @@
+name: Rehearse release (read only)
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    checks: read
+
+jobs:
+    packages:
+        if: github.repository == 'xlch88/YouTubeTweak' && startsWith(github.ref, 'refs/heads/ci/rehearsal-')
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        environment: crx-signing
+        steps:
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: ./.github/actions/package
+              with:
+                  signing_key: ${{ secrets.CHROME_PRIVATE_KEY_PEM }}
+
+    browsers:
+        needs: packages
+        uses: ./.github/workflows/publish-stores.yml
+        with:
+            dry_run: true
+    apple:
+        needs: packages
+        uses: ./.github/workflows/apple-release.yml
+        with:
+            dry_run: true

@@ -2,6 +2,10 @@ name: Publish to Browser Stores
 
 on:
     workflow_call:
+        inputs:
+            dry_run:
+                type: boolean
+                default: false
     release:
         types: [published]
     workflow_dispatch:
@@ -25,7 +29,7 @@ permissions:
 
 jobs:
     select:
-        if: github.repository == 'xlch88/YouTubeTweak' && startsWith(github.ref, 'refs/tags/v') && !github.event.release.prerelease
+        if: github.repository == 'xlch88/YouTubeTweak' && (startsWith(github.ref, 'refs/tags/v') || (inputs.dry_run && startsWith(github.ref, 'refs/heads/ci/rehearsal-'))) && !github.event.release.prerelease
         runs-on: ubuntu-latest
         outputs:
             stores: ${{ steps.select.outputs.stores }}
@@ -35,7 +39,7 @@ jobs:
                   STORES: ${{ inputs.stores || 'chrome,edge,firefox' }}
               run: |
                   set -euo pipefail
-                  [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+                  if [[ "$GITHUB_REF_TYPE" == tag ]]; then [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; fi
                   stores=$(jq -ecn --arg list "$STORES" '$list | split(",") | map(gsub(" "; "")) | unique | select(length > 0 and all(. == "chrome" or . == "edge" or . == "firefox"))')
                   echo "stores=$stores" >> "$GITHUB_OUTPUT"
 
@@ -68,15 +72,17 @@ jobs:
                   set -euo pipefail
                   git merge-base --is-ancestor HEAD origin/main
                   mkdir -p .output
-                  gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" > .output/release.json
-                  jq -e --arg tag "$GITHUB_REF_NAME" '.tag_name == $tag and .draft == false and .prerelease == false' .output/release.json
-                  base="youtube-tweak-${GITHUB_REF_NAME#v}"
+                  tag="$GITHUB_REF_NAME"
+                  if [[ "$GITHUB_REF_TYPE" == branch ]]; then tag=$(node -p "'v'+require('./package.json').version"); fi
+                  gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > .output/release.json
+                  jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false' .output/release.json
+                  base="youtube-tweak-${tag#v}"
                   case "$STORE" in
                     chrome) files=(-p "$base-chrome.crx");;
                     edge) files=(-p "$base-edge.zip");;
                     firefox) files=(-p "$base-firefox.zip" -p "$base-sources.zip");;
                   esac
-                  gh release download "$GITHUB_REF_NAME" -D .output "${files[@]}"
+                  gh release download "$tag" -D .output "${files[@]}"
             - name: Check for an earlier successful Edge submission
               if: matrix.store == 'edge' && !inputs.dry_run
               id: edge

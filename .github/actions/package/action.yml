@@ -1,0 +1,54 @@
+name: Build and verify release packages
+description: Check release notes, build, sign and verify all four files
+inputs:
+    signing_key:
+        description: CRX signing key
+        required: true
+runs:
+    using: composite
+    steps:
+        - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+          with:
+              node-version: "24"
+              cache: npm
+        - name: Check tag, changelogs and translations
+          env:
+              GH_TOKEN: ${{ github.token }}
+          shell: bash
+          run: |
+              set -euo pipefail
+              TAG="$GITHUB_REF_NAME"
+              if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+                TAG=$(node -p "'v'+require('./package.json').version")
+              fi
+              echo "PACKAGE_TAG=$TAG" >> "$GITHUB_ENV"
+              [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+              git merge-base --is-ancestor HEAD origin/main
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then test "$latest" != "$TAG"; fi
+              printf '%s\n' "$latest" "$TAG" | sort -V -C
+              node build/store/apple-release.mjs --tag "$TAG" --check
+              node build/store/release.ts "$TAG"
+        - name: Build unsigned packages and Firefox sources
+          shell: bash
+          run: |
+              npm ci --include=dev --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+              npm test
+              npm run compile
+              npx --no-install wxt build
+              npx --no-install wxt zip -b edge
+              npx --no-install wxt zip -b firefox
+        - name: Sign Chrome archive and validate all packages
+          env:
+              CHROME_PRIVATE_KEY_PEM: ${{ inputs.signing_key }}
+          shell: bash
+          run: |
+              set -euo pipefail
+              test -n "$CHROME_PRIVATE_KEY_PEM"
+              umask 077
+              export CRX_SIGNING_PATH="$RUNNER_TEMP/chrome-web-store.pem"
+              trap 'rm -f "$CRX_SIGNING_PATH"' EXIT
+              printf '%s\n' "$CHROME_PRIVATE_KEY_PEM" > "$CRX_SIGNING_PATH"
+              unset CHROME_PRIVATE_KEY_PEM
+              npx --no-install tsx build/chrome-crx3.ts
+              node build/store/release.ts "$PACKAGE_TAG" --verify

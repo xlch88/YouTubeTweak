@@ -60,6 +60,10 @@ export async function findBuilds(api, tag, sha, version) {
 		)
 			throw Error("Ambiguous Xcode Cloud runs for " + tag + ": " + matches.map((r) => r.attributes.number).join(", "));
 	}
+	return checkRun(api, latest, tag, version);
+}
+
+async function checkRun(api, latest, tag, version) {
 	const run = latest.attributes;
 	const link = latest.id ? "https://api.appstoreconnect.apple.com/v1/ciBuildRuns/" + latest.id : "";
 	if (latest.id) console.log("Browser link (run locally): node build/store/apple-release.mjs --build-url " + latest.id);
@@ -235,12 +239,13 @@ export async function submit(api, plans, builds, { version, notes }, wait = dela
 
 async function main() {
 	const {
-		values: { tag, sha, check, apply, "build-url": buildId },
+		values: { tag, sha, check, apply, replay, "build-url": buildId },
 	} = parseArgs({
 		options: {
 			tag: { type: "string" },
 			sha: { type: "string" },
 			check: { type: "boolean" },
+			replay: { type: "boolean" },
 			apply: { type: "boolean" },
 			"build-url": { type: "string" },
 		},
@@ -289,6 +294,19 @@ async function main() {
 			: JSON.parse(await readFile(".secret/apple-release.json", "utf8"));
 	const api = await appleClient(credentials, apply);
 	const plans = await plansFor(api, version);
+	if (replay) {
+		const versions = await api(app + "/appStoreVersions?include=build&limit=100");
+		const ids = platforms.map((platform) => versions.data.find(
+			(v) => v.attributes.platform === platform && v.attributes.versionString === version,
+		)?.relationships.build.data?.id);
+		const runs = await api(workflow + "/buildRuns?include=sourceBranchOrTag&sort=-number&limit=100");
+		const build = versions.included?.find((b) => b.id === ids[0]);
+		const run = runs.data.find((r) => String(r.attributes.number) === build?.attributes.version);
+		if (!run || run.attributes.isPullRequestBuild) throw Error("No matching historical Xcode Cloud build");
+		const builds = await checkRun(api, run, "read-only replay", version);
+		if (!builds || platforms.some((p, i) => builds[p].id !== ids[i])) throw Error("Apple build linkage mismatch");
+		return;
+	}
 	if (!plans.length || !apply) return;
 	const deadline = Date.now() + 90 * 60 * 1000;
 	for (;;) {
