@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { amoClient } from "./store/amo";
 import pkg from "../package.json";
 
 type StoreName = "chrome" | "edge" | "firefox";
@@ -511,13 +512,7 @@ async function publishFirefox(opts: {
 	releaseNotes: Record<string, string>;
 	approvalNotes: string;
 }) {
-	const extensionId = process.env.FIREFOX_EXTENSION_ID || opts.config.firefox?.extensionId || "youtubetweak@dark495.me";
-	const jwtIssuer = process.env.FIREFOX_JWT_ISSUER || opts.config.firefox?.jwtIssuer;
-	const jwtSecret = process.env.FIREFOX_JWT_SECRET || opts.config.firefox?.jwtSecret;
-
-	if (!jwtIssuer || !jwtSecret) {
-		throw new Error("Missing Firefox AMO credentials (jwtIssuer / jwtSecret or FIREFOX_* env vars)");
-	}
+	const { extensionId, request } = amoClient(opts.config.firefox);
 
 	const zipPath = path.join(".output", `${pkg.name}-${opts.version}-firefox.zip`);
 	const sourcesZipPath = path.join(".output", `${pkg.name}-${opts.version}-sources.zip`);
@@ -527,32 +522,14 @@ async function publishFirefox(opts: {
 	console.log(`[firefox] Package: ${zipPath} (${zipBuf.length} bytes)`);
 	console.log(`[firefox] Sources: ${sourcesZipPath} (${sourcesZipBuf.length} bytes, audited clean)`);
 
-	const authHeader = () => {
-		const now = Math.floor(Date.now() / 1000);
-		const unsigned = `${base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }))}.${base64url(
-			JSON.stringify({
-				iss: jwtIssuer,
-				jti: crypto.randomUUID(),
-				iat: now,
-				exp: now + 120,
-			}),
-		)}`;
-		const sig = crypto.createHmac("sha256", jwtSecret).update(unsigned).digest("base64url");
-		return `JWT ${unsigned}.${sig}`;
-	};
-
-	const profileRes = await fetch("https://addons.mozilla.org/api/v5/accounts/profile/", {
-		headers: { Authorization: authHeader() },
-	});
+	const profileRes = await request("accounts/profile/");
 	const profileBody = await readResponseBody(profileRes);
 	if (!profileRes.ok) {
 		throw new Error(`Firefox AMO auth check failed (${profileRes.status}): ${profileBody.text}`);
 	}
 
 	const encodedId = encodeURIComponent(extensionId);
-	const addonRes = await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${encodedId}/`, {
-		headers: { Authorization: authHeader() },
-	});
+	const addonRes = await request(`addons/addon/${encodedId}/`);
 	const addonBody = await readResponseBody(addonRes);
 	if (!addonRes.ok) {
 		throw new Error(`Firefox AMO addon lookup failed (${addonRes.status}): ${addonBody.text}`);
@@ -569,9 +546,8 @@ async function publishFirefox(opts: {
 	const uploadForm = new FormData();
 	uploadForm.set("upload", new Blob([new Uint8Array(zipBuf)], { type: "application/zip" }), path.basename(zipPath));
 	uploadForm.set("channel", "listed");
-	const uploadRes = await fetch("https://addons.mozilla.org/api/v5/addons/upload/", {
+	const uploadRes = await request("addons/upload/", {
 		method: "POST",
-		headers: { Authorization: authHeader() },
 		body: uploadForm,
 	});
 	const uploadBody = await readResponseBody(uploadRes);
@@ -584,9 +560,7 @@ async function publishFirefox(opts: {
 	let validated = false;
 	for (let attempt = 1; attempt <= MAX_POLL_ATTEMPTS; attempt++) {
 		await sleep(POLL_INTERVAL_MS);
-		const pollRes = await fetch(`https://addons.mozilla.org/api/v5/addons/upload/${uploadUuid}/`, {
-			headers: { Authorization: authHeader() },
-		});
+		const pollRes = await request(`addons/upload/${uploadUuid}/`);
 		const pollBody = await readResponseBody(pollRes);
 		if (!pollRes.ok) {
 			throw new Error(`Firefox AMO validation poll failed (${pollRes.status}): ${pollBody.text}`);
@@ -614,16 +588,11 @@ async function publishFirefox(opts: {
 	console.log("[firefox] Creating version and uploading sources.zip...");
 	const versionForm = new FormData();
 	versionForm.set("upload", uploadUuid);
-	versionForm.set(
-		"source",
-		new Blob([new Uint8Array(sourcesZipBuf)], { type: "application/zip" }),
-		path.basename(sourcesZipPath),
-	);
+	versionForm.set("source", new Blob([new Uint8Array(sourcesZipBuf)], { type: "application/zip" }), path.basename(sourcesZipPath));
 	versionForm.set("approval_notes", opts.approvalNotes);
 
-	const createRes = await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${encodedId}/versions/`, {
+	const createRes = await request(`addons/addon/${encodedId}/versions/`, {
 		method: "POST",
-		headers: { Authorization: authHeader() },
 		body: versionForm,
 	});
 	const createBody = await readResponseBody(createRes);
@@ -637,10 +606,9 @@ async function publishFirefox(opts: {
 
 	if (versionId && Object.keys(opts.releaseNotes).length > 0) {
 		console.log(`[firefox] Updating localized release_notes (${Object.keys(opts.releaseNotes).join(", ")})...`);
-		const patchRes = await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${encodedId}/versions/${versionId}/`, {
+		const patchRes = await request(`addons/addon/${encodedId}/versions/${versionId}/`, {
 			method: "PATCH",
 			headers: {
-				Authorization: authHeader(),
 				"Content-Type": "application/json",
 			},
 			body: JSON.stringify({ release_notes: opts.releaseNotes }),
