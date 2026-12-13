@@ -1,0 +1,453 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+	* {
+		margin: 0;
+	}
+	body {
+		height: 100vh;
+		overflow: hidden;
+		text-align: center;
+		font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+		background: radial-gradient(ellipse at 50% -10%, #fff 5%, transparent 68%), linear-gradient(125deg, #fcd9eb, #e6daff 52%, #c5baff);
+	}
+	.promo::before,
+	.promo::after {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		border-radius: 50%;
+		width: 1700px;
+		height: 1040px;
+		top: 330px;
+		left: -680px;
+		transform: rotate(27deg);
+		background: linear-gradient(135deg, #ff638d 10%, #ffacd2 40%, #d88aff 60%);
+		box-shadow: inset 0 3px 12px #ffffff80;
+	}
+	.promo::after {
+		left: 240px;
+		top: 376px;
+		transform: rotate(-34deg);
+		background: linear-gradient(140deg, #ef9aff, #a581ff 45%, #7862ea);
+	}
+	h1,
+	p {
+		width: max-content;
+		margin-inline: auto;
+		white-space: nowrap;
+	}
+	h1 {
+		padding-top: 42px;
+		font-size: 56px;
+		line-height: 76px;
+		color: #241b3b;
+		letter-spacing: -1px;
+	}
+	p {
+		font-size: 25px;
+		color: #554669;
+		line-height: 46px;
+	}
+	iframe {
+		position: absolute;
+		top: 202px;
+		left: 240px;
+		transform-origin: top center;
+		transform: scale(1.2);
+		border: 0;
+		width: 800px;
+		height: 466px;
+		border-radius: 16px;
+		box-shadow:
+			0 24px 45px -8px #3a10534d,
+			0 2px 6px #3d0c4120;
+	}
+	body:not(.promo) {
+		background: radial-gradient(ellipse at 50% -5%, white 3%, transparent 70%), linear-gradient(120deg, var(--light), var(--shade));
+	}
+	.waves {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+		stroke: #ffffff66;
+		stroke-width: 2px;
+	}
+	.brand {
+		--light: #ffdaec;
+		--shade: #c6b6ff;
+		--warm: #ff719d;
+		--cool: #895bee;
+		--glow: #ffb3f3;
+	}
+	.speed {
+		--light: #ccf6ff;
+		--shade: #bdcaff;
+		--warm: #32c7ff;
+		--cool: #6061fa;
+		--glow: #95efff;
+	}
+	.sunset {
+		--light: #fff0c3;
+		--shade: #ffcec4;
+		--warm: #ffae42;
+		--cool: #ff6280;
+		--glow: #ffdda2;
+	}
+	.feed {
+		--light: #e1ffd8;
+		--shade: #afefec;
+		--warm: #83e178;
+		--cool: #04b7bf;
+		--glow: #aaffdc;
+	}
+	.analysis {
+		--light: #e9daff;
+		--shade: #c3caff;
+		--warm: #bc80ff;
+		--cool: #6354e8;
+		--glow: #afa8ff;
+	}
+	.waves > g {
+		display: none;
+	}
+	.brand #brand,
+	.speed #speed,
+	.sunset #sunset,
+	.feed #feed,
+	.analysis #analysis {
+		display: block;
+	}
+	.waves > g > path:first-child {
+		fill: url(#back);
+	}
+	.waves > g > path:nth-child(2) {
+		fill: url(#front);
+	}
+	.waves > g > path:nth-child(3) {
+		fill: url(#edge);
+	}
+	.promo {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.25em;
+		font-size: min(19vw, 34vh);
+		padding-bottom: 12vh;
+		box-sizing: border-box;
+		font-weight: 700;
+		line-height: 1;
+		color: #242232;
+	}
+	.promo::before {
+		top: 61vh;
+		left: -45vw;
+		width: 117vw;
+		height: 98vh;
+		transform: rotate(19deg);
+	}
+	.promo::after {
+		top: 66vh;
+		left: 32vw;
+		width: 127vw;
+		height: 107vh;
+		transform: rotate(-23deg);
+	}
+	.promo img {
+		width: 1.28em;
+		filter: drop-shadow(0 0.08em 0.1em #80285f24);
+	}
+	.promo span {
+		text-align: left;
+		letter-spacing: -0.05em;
+	}
+	.promo small {
+		display: block;
+		margin-left: 0.06em;
+		font-size: 0.45em;
+		color: #615977;
+		letter-spacing: -0.035em;
+	}
+	.promo b {
+		position: absolute;
+		top: 73vh;
+		font-size: min(5.6vw, 9vh);
+		letter-spacing: 0.015em;
+		color: #37264c;
+	}
+	.brand h1 strong {
+		background: linear-gradient(115deg, #cf1858, #862ccc);
+		background-clip: text;
+		color: transparent;
+		font-weight: 800;
+	}
+	body.firefox h1,
+	body.firefox p {
+		display: none;
+	}
+	body.firefox iframe {
+		top: 76px;
+		transform: scale(1.4);
+	}
+	body.firefox.analysis iframe {
+		transform: scale(1.16);
+		top: 80px;
+	}
+	body.ipados h1 {
+		padding-top: 66px;
+		font-size: 64px;
+		line-height: 88px;
+	}
+	body.ipados p {
+		font-size: 28px;
+		line-height: 60px;
+	}
+	body.ipados iframe {
+		left: 288px;
+		top: 275px;
+		transform: scale(1.5);
+		border-radius: 20px;
+	}
+	body.ipados.analysis iframe {
+		left: 208px;
+		transform: scale(1.25);
+	}
+	.analysis iframe {
+		width: 960px;
+		height: 550px;
+		left: 160px;
+		transform: none;
+	}
+
+	.waves > g > g {
+		fill: url(#glass);
+		stroke: url(#rim);
+		stroke-width: 3;
+		filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--cool) 28%, transparent))
+			drop-shadow(0 14px 13px color-mix(in srgb, var(--cool) 32%, transparent));
+	}
+	.waves > g > g > circle {
+		fill: url(#pearl);
+		stroke: none;
+	}
+</style>
+<svg class="waves" viewBox="0 0 1280 800" preserveAspectRatio="none">
+	<defs>
+		<linearGradient id="back" x2="95%" y2="50%">
+			<stop stop-color="var(--warm)" />
+			<stop offset=".5" stop-color="var(--glow)" />
+			<stop offset="1" stop-color="var(--cool)" />
+		</linearGradient>
+		<linearGradient id="front" x1="0%" y1="100%" x2="95%" y2="20%">
+			<stop stop-color="var(--warm)" />
+			<stop offset=".45" stop-color="var(--cool)" />
+			<stop offset="1" stop-color="var(--glow)" />
+		</linearGradient>
+		<linearGradient id="edge" x2="100%" y2="30%">
+			<stop stop-color="var(--glow)" />
+			<stop offset="1" stop-color="var(--cool)" />
+		</linearGradient>
+
+		<linearGradient id="glass" x1="20%" y1="0%" x2="72%" y2="100%">
+			<stop stop-color="#fff" stop-opacity=".96" />
+			<stop offset=".42" stop-color="#fff" stop-opacity=".55" />
+			<stop offset="1" stop-color="var(--glow)" stop-opacity=".77" />
+		</linearGradient>
+		<linearGradient id="rim" x2="20%" y2="100%">
+			<stop stop-color="white" />
+			<stop offset=".65" stop-color="#fff" stop-opacity=".3" />
+			<stop offset="1" stop-color="#fff" stop-opacity=".88" />
+		</linearGradient>
+		<radialGradient id="pearl" cx=".32" cy=".22" r=".8">
+			<stop stop-color="white" />
+			<stop offset=".37" stop-color="var(--glow)" />
+			<stop offset=".86" stop-color="var(--cool)" />
+			<stop offset="1" stop-color="var(--glow)" />
+		</radialGradient>
+		<g id="star">
+			<path
+				d="M-6-75Q0-95 6-75C14-24 26-16 70-7Q92 0 70 7C26 16 14 24 6 75Q0 95-6 75C-14 24-26 16-70 7Q-92 0-70-7C-26-16-14-24-6-75Z"
+			/>
+		</g>
+		<g id="fast"><path d="M-42-64Q-53-87-28-87H6Q18-87 25-74L66-9Q72 0 66 9L25 74Q18 87 6 87H-28Q-53 87-42 64L-6 0Z" /></g>
+		<g id="chat">
+			<path d="M-58-55H58Q86-55 86-26V22Q86 51 58 51H28L-7 78Q-16 85-14 72L-11 51H-58Q-86 51-86 22V-26Q-86-55-58-55Z" />
+			<g fill="var(--cool)" stroke="none" opacity=".8">
+				<circle cx="-34" r="10" />
+				<circle r="10" />
+				<circle cx="34" r="10" />
+			</g>
+		</g>
+		<g id="card">
+			<rect x="-67" y="-48" width="134" height="96" rx="17" />
+			<rect x="-55" y="-36" width="110" height="48" rx="9" fill="url(#back)" stroke="none" />
+			<path d="M-50 29H10M34 29H48" fill="none" stroke="var(--cool)" stroke-opacity=".65" stroke-width="9" stroke-linecap="round" />
+		</g>
+		<g id="sound">
+			<rect x="-99" y="-27" width="20" height="54" rx="10" />
+			<rect x="-63" y="-74" width="20" height="148" rx="10" />
+			<rect x="-27" y="-121" width="20" height="242" rx="10" />
+			<rect x="9" y="-54" width="20" height="108" rx="10" />
+			<rect x="45" y="-85" width="20" height="170" rx="10" />
+			<rect x="81" y="-29" width="20" height="58" rx="10" />
+		</g>
+	</defs>
+	<g id="brand">
+		<path d="M-5 172 C290 214 535 660 850 610 S1150 400 1290 300 V810 H-5Z" />
+		<path d="M-5 484 C350 355 614 956 1290 148 V810 H-5Z" />
+		<path d="M328 810 C740 702 967 780 1290 405 V810Z" />
+		<g>
+			<ellipse cx="112" cy="242" rx="266" ry="83" transform="translate(-54 38) rotate(-36 112 242)" fill="none" stroke-width="5" />
+			<use href="#star" transform="translate(112 188) rotate(12) scale(1.12)" />
+			<use href="#star" transform="translate(186 84) rotate(-12) scale(.45)" />
+			<circle cx="65" cy="384" r="28" />
+			<circle cx="1172" cy="170" r="47" />
+			<use href="#star" transform="translate(1220 432) rotate(-14)" />
+			<use href="#star" transform="translate(1167 534) scale(.38)" />
+			<circle cx="76" cy="681" r="20" />
+		</g>
+	</g>
+	<g id="speed">
+		<path d="M-5 615 C430 288 930 558 1290 46 V810 H-5Z" />
+		<path d="M-5 740 C260 464 1050 624 1290 210 V810 H-5Z" />
+		<path d="M540 810 Q1032 741 1290 465 V810Z" />
+		<g>
+			<path d="M-40 277L247 143M-40 362L102 296M995 746L1312 598M1160 676L1300 610" stroke-width="8" stroke-linecap="round" />
+			<use href="#fast" transform="translate(28 420) rotate(-22) scale(.86)" opacity=".7" />
+			<use href="#fast" transform="translate(112 386) rotate(-22) scale(.86)" />
+			<use href="#fast" transform="translate(1090 149) rotate(-22) scale(.76)" opacity=".72" />
+			<use href="#fast" transform="translate(1170 117) rotate(-22) scale(.76)" />
+			<use href="#fast" transform="translate(1224 445) rotate(-22) scale(1.55)" />
+		</g>
+	</g>
+	<g id="sunset">
+		<path d="M-5 438 Q635 -95 1290 438 V810 H-5Z" />
+		<path d="M-5 588 C254 162 996 206 1290 588 V810 H-5Z" />
+		<path d="M-5 750 C354 250 914 440 1290 674 V810 H-5Z" />
+		<g>
+			<use href="#chat" transform="translate(120 146) rotate(-14)" />
+			<use href="#chat" transform="translate(31 461) rotate(12) scale(1.25)" />
+			<use href="#chat" transform="translate(1194 330) rotate(14) scale(-.87 .87)" />
+			<use href="#chat" transform="translate(1254 587) rotate(-11) scale(1.28)" />
+			<circle cx="1174" cy="160" r="17" />
+			<circle cx="115" cy="629" r="25" />
+		</g>
+	</g>
+	<g id="feed">
+		<path d="M-5 66 C340 122 102 710 741 435 Q1136 207 1290 415 V810 H-5Z" />
+		<path d="M-5 276 C228 335 48 850 649 608 S1160 422 1290 542 V810 H-5Z" />
+		<path d="M-5 583 C202 878 830 498 1290 712 V810 H-5Z" />
+		<g>
+			<g transform="translate(91 206) rotate(-19)">
+				<use href="#card" x="-151" />
+				<use href="#card" />
+				<use href="#card" x="151" />
+				<use href="#card" y="114" />
+				<use href="#card" x="-151" y="114" />
+			</g>
+			<g transform="translate(1227 505) rotate(18)">
+				<use href="#card" y="-115" />
+				<use href="#card" />
+				<use href="#card" y="115" />
+			</g>
+			<use href="#card" transform="translate(57 646) rotate(10) scale(1.3)" />
+			<use href="#card" transform="translate(1168 123) rotate(12) scale(.8)" />
+		</g>
+	</g>
+	<g id="analysis">
+		<path d="M-5 314 C308 40 868 852 1290 112 V810 H-5Z" />
+		<path d="M-5 420 C258 97 1010 1090 1290 293 V810 H-5Z" />
+		<path d="M-5 565 C283 211 735 1068 1290 517 V810 H-5Z" />
+		<g>
+			<use href="#sound" transform="translate(66 372) rotate(-13) scale(.85 1.45)" />
+			<use href="#sound" transform="translate(1214 436) rotate(13) scale(.86 1.55)" />
+			<use href="#sound" transform="translate(1107 117) rotate(12) scale(.48)" />
+			<circle cx="104" cy="128" r="29" />
+			<circle cx="47" cy="183" r="12" />
+			<circle cx="1185" cy="671" r="21" />
+		</g>
+	</g>
+</svg>
+<h1></h1>
+<p></p>
+<script>
+	async function render([target, query, selector, title, subtitle, emphasis]) {
+		const apple = target === "macos" || target === "ipados";
+		if (apple && /youtube/i.test(title + subtitle)) throw Error("Check Safari copy for " + query);
+		const heading = document.querySelector("h1");
+		heading.textContent = title;
+		if (emphasis) {
+			const strong = document.createElement("strong");
+			strong.textContent = emphasis;
+			heading.replaceChildren(strong, title.slice(emphasis.length));
+		}
+		document.querySelector("p").textContent = subtitle;
+		const frame = document.createElement("iframe");
+		const tab = new URLSearchParams(query).get("tab");
+		document.body.className =
+			tab === "player"
+				? query.includes("playbackSpeed")
+					? "speed"
+					: "brand"
+				: { translate: "sunset", other: "feed", insights: "analysis" }[tab];
+		document.body.classList.add(target);
+		if (tab === "player") frame.style.height = "450px";
+		frame.src = "/popup.html?" + query;
+		await new Promise((resolve) => {
+			frame.onload = resolve;
+			document.body.append(frame);
+		});
+		const page = frame.contentDocument;
+		if (!page.querySelector(selector)) {
+			await new Promise((resolve, reject) => {
+				const observer = new MutationObserver(() => {
+					if (!page.querySelector(selector)) return;
+					observer.disconnect();
+					clearTimeout(timeout);
+					resolve();
+				});
+				const timeout = setTimeout(() => {
+					observer.disconnect();
+					reject(Error(query + " failed to render"));
+				}, 6000);
+				observer.observe(page, { childList: true, subtree: true });
+			});
+		}
+		document.documentElement.lang = page.documentElement.lang;
+		for (const line of document.querySelectorAll("h1, p")) {
+			line.dir = page.documentElement.dir;
+			const limit = innerWidth - (line === heading ? 440 : 260);
+			if (line.offsetWidth > limit)
+				line.style.fontSize = Math.floor((parseFloat(getComputedStyle(line).fontSize) * limit) / line.offsetWidth) + "px";
+		}
+		const textWidth = Math.max(heading.offsetWidth, document.querySelector("p").offsetWidth);
+		if (textWidth > innerWidth - 500) {
+			document.querySelector(".waves").style.maskImage =
+				`linear-gradient(to top, black calc(100% - ${frame.offsetTop}px), transparent calc(100% - ${frame.offsetTop - 42}px)), linear-gradient(to right, black, transparent ${(innerWidth - textWidth) / 2}px, transparent ${(innerWidth + textWidth) / 2}px, black)`;
+		}
+		await Promise.all([document.fonts.ready, page.fonts.ready, ...Array.from(page.images, (img) => img.decode())]);
+		if (page.querySelector(".empty, [role=alert]")) throw Error("Preview has an error");
+		if (target !== "ipados" && !page.querySelector(".open-window")) throw Error("Missing window button");
+		if (page.documentElement.classList.contains("apple-branding") !== apple) throw Error("Unexpected branding for " + target);
+		if (tab === "insights") {
+			// Let Vue finish expanding the first group before measuring the last visible row.
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			const bottom = [...page.querySelectorAll("#page-insights tbody tr")]
+				.map((row) => row.getBoundingClientRect().bottom)
+				.filter((y) => y > 0 && y <= 560)
+				.at(-1);
+			if (bottom) frame.style.height = Math.ceil(bottom) + "px";
+		}
+		return page.querySelector(".brand img").src;
+	}
+	async function brand(src) {
+		const logo = new Image();
+		logo.src = src;
+		document.body.className = "promo";
+		document.body.innerHTML = "<span><small>YouTube</small>Tweak</span><b>Free &amp; Open Source</b>";
+		document.body.prepend(logo);
+		await logo.decode();
+	}
+</script>

@@ -1,6 +1,6 @@
 <h1 align="center">
 
-![](/web-store/img/banner.png)
+![](/docs/img/banner.png)
 <br/>
 YouTube Tweak
 

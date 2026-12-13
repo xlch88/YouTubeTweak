@@ -1,0 +1,375 @@
+{
+	"pages": [
+		["player", "player.functionButtons.extension", "#player-function-buttons"],
+		["player", "player.playbackSpeed.tips.controls", ".speed-chip"],
+		["translate", "translate.subtitle.title", ".captions span + span"],
+		["other", "other.index.title", "#home-count"],
+		["insights", "videoFormats", "#page-insights tbody tr"]
+	],
+	"locales": {
+		"zh-CN": {
+			"copy": [
+				["免费开源的 YouTube 增强工具", "把截图、旋转、镜像和音量增强放进播放器", "免费开源"],
+				["一键切换常用倍速", "自定义倍速按钮，也能用滑块微调播放速度"],
+				["原文和译文，一起看", "对照双语字幕，还能翻译标题、简介和评论"],
+				["首页每行放几个？", "拖动滑块，找到适合你屏幕的排列方式"],
+				["看清每一档画质", "对比视频编码、帧率和码率，查看音轨与字幕"]
+			],
+			"appleIntro": ["免费开源的 Safari 视频助手", "把截图、旋转、镜像和音量增强放进播放器", "免费开源"]
+		},
+		"en-US": {
+			"copy": [
+				[
+					"Free and open source",
+					"Customize YouTube with screenshots, rotation, mirroring and volume boost",
+					"Free and open source"
+				],
+				["Your speeds, one click away", "Pick your favorite speeds and fine-tune playback with a slider"],
+				["Two languages, side by side", "Watch with bilingual subtitles and translate titles, descriptions and comments"],
+				["How many videos per row?", "Adjust the home feed to fit your screen"],
+				["Look closer at video quality", "Compare codecs, frame rates and bitrates, then explore audio tracks and captions"]
+			],
+			"appleIntro": [
+				"Free and open source",
+				"Capture frames, rotate or mirror videos and boost audio in Safari",
+				"Free and open source"
+			]
+		},
+		"zh-TW": {
+			"copy": [
+				["免費開源的 YouTube 增強工具", "在播放器中截圖、旋轉、鏡像翻轉或放大音量", "免費開源"],
+				["一鍵切換常用倍速", "自訂倍速按鈕，也能用滑桿微調播放速度"],
+				["原文與譯文一起看", "顯示雙語字幕，也能翻譯標題、說明和留言"],
+				["首頁每列放幾部影片？", "拖曳滑桿，找出適合螢幕的排列方式"],
+				["看清每一種畫質", "比較編碼、影格率與位元率，查看音軌和字幕"]
+			],
+			"appleIntro": ["免費開源的 Safari 影片助手", "在播放器中截圖、旋轉、鏡像翻轉或放大音量", "免費開源"]
+		},
+		"ja-JP": {
+			"copy": [
+				["無料でオープンソース", "YouTube でスクリーンショット、回転、左右反転、音量アップ", "無料でオープンソース"],
+				["ワンクリックで倍速切り替え", "よく使う速度をボタンに登録。スライダーで微調整も"],
+				["原文と訳文を同時に表示", "二言語字幕に加え、タイトルや説明、コメントも翻訳"],
+				["ホームの動画を横に何本並べる？", "スライダーで画面に合った表示本数に調整"],
+				["画質ごとの違いをチェック", "コーデック、フレームレート、ビットレートを比較。音声や字幕も確認"]
+			],
+			"appleIntro": ["無料でオープンソース", "Safari でスクリーンショット、回転、左右反転、音量アップ", "無料でオープンソース"]
+		},
+		"ko-KR": {
+			"copy": [
+				["무료 오픈 소스", "YouTube에서 화면 캡처, 회전, 좌우 반전, 음량 증폭까지", "무료 오픈 소스"],
+				["클릭 한 번으로 배속 변경", "자주 쓰는 배속을 버튼으로 만들고 슬라이더로 세밀하게 조절하세요"],
+				["원문과 번역을 한눈에", "이중 자막과 함께 제목, 설명, 댓글도 번역하세요"],
+				["홈에서 한 줄에 몇 개씩 볼까요?", "슬라이더로 화면에 맞게 동영상 수를 조절하세요"],
+				["화질별 차이를 한눈에", "코덱, 프레임 속도, 비트 전송률을 비교하고 오디오 트랙과 자막을 확인하세요"]
+			],
+			"appleIntro": ["무료 오픈 소스", "Safari에서 화면 캡처, 회전, 좌우 반전, 음량 증폭까지", "무료 오픈 소스"]
+		},
+		"de-DE": {
+			"copy": [
+				[
+					"Kostenlos und quelloffen",
+					"Standbilder, Drehung, Spiegelung und mehr Lautstärke für YouTube",
+					"Kostenlos und quelloffen"
+				],
+				["Dein Tempo mit einem Klick", "Lege eigene Tempotasten an und justiere die Geschwindigkeit per Regler"],
+				["Zwei Sprachen auf einen Blick", "Zweisprachige Untertitel und Übersetzungen für Titel, Beschreibungen und Kommentare"],
+				["Wie viele Videos pro Reihe?", "Passe die Startseite per Regler an deinen Bildschirm an"],
+				["Bildqualität im Detail", "Vergleiche Codecs, Bildraten und Bitraten und prüfe Tonspuren und Untertitel"]
+			],
+			"appleIntro": [
+				"Kostenlos und quelloffen",
+				"Standbilder, Drehung, Spiegelung und mehr Lautstärke für Safari",
+				"Kostenlos und quelloffen"
+			]
+		},
+		"es-ES": {
+			"copy": [
+				[
+					"Gratis y de código abierto",
+					"Haz capturas, gira o refleja vídeos y amplifica el sonido en YouTube",
+					"Gratis y de código abierto"
+				],
+				["Tu velocidad en un clic", "Crea botones de velocidad y ajusta el ritmo con el deslizador"],
+				["Dos idiomas a la vez", "Usa subtítulos bilingües y traduce títulos, descripciones y comentarios"],
+				["¿Cuántos vídeos por fila?", "Ajusta la página de inicio al tamaño de tu pantalla"],
+				["Cada calidad al detalle", "Compara códecs, FPS y tasas de bits y consulta las pistas de audio y los subtítulos"]
+			],
+			"appleIntro": [
+				"Gratis y de código abierto",
+				"Haz capturas, gira o refleja vídeos y amplifica el sonido en Safari",
+				"Gratis y de código abierto"
+			]
+		},
+		"fr-FR": {
+			"copy": [
+				[
+					"Gratuit et open source",
+					"Captures, rotation, effet miroir et amplification du son sur YouTube",
+					"Gratuit et open source"
+				],
+				["Changez de vitesse en un clic", "Créez vos boutons de vitesse et affinez le réglage avec le curseur"],
+				["Deux langues à la fois", "Affichez des sous-titres bilingues et traduisez titres, descriptions et commentaires"],
+				["Combien de vidéos par ligne ?", "Adaptez la page d’accueil à votre écran avec le curseur"],
+				[
+					"La qualité vidéo en détail",
+					"Comparez codecs, fréquences d’images et débits, puis consultez les pistes audio et les sous-titres"
+				]
+			],
+			"appleIntro": [
+				"Gratuit et open source",
+				"Captures, rotation, effet miroir et amplification du son sur Safari",
+				"Gratuit et open source"
+			]
+		},
+		"it-IT": {
+			"copy": [
+				[
+					"Gratis e open source",
+					"Cattura fotogrammi, ruota o rifletti i video e aumenta il volume su YouTube",
+					"Gratis e open source"
+				],
+				["La tua velocità in un clic", "Crea pulsanti per le tue velocità preferite e regola il ritmo con il cursore"],
+				["Due lingue insieme", "Guarda con sottotitoli bilingui e traduci titoli, descrizioni e commenti"],
+				["Quanti video per riga?", "Adatta la pagina iniziale allo schermo con il cursore"],
+				["La qualità video in dettaglio", "Confronta codec, frame rate e bitrate e consulta tracce audio e sottotitoli"]
+			],
+			"appleIntro": [
+				"Gratis e open source",
+				"Cattura fotogrammi, ruota o rifletti i video e aumenta il volume su Safari",
+				"Gratis e open source"
+			]
+		},
+		"pt-BR": {
+			"copy": [
+				[
+					"Grátis e de código aberto",
+					"Capture imagens, gire ou espelhe vídeos e aumente o volume no YouTube",
+					"Grátis e de código aberto"
+				],
+				["Sua velocidade em um clique", "Crie botões de velocidade e faça ajustes finos com o controle deslizante"],
+				["Dois idiomas ao mesmo tempo", "Use legendas bilíngues e traduza títulos, descrições e comentários"],
+				["Quantos vídeos por linha?", "Ajuste a página inicial ao tamanho da sua tela"],
+				["Qualidade de vídeo em detalhes", "Compare codecs, taxas de quadros e de bits e confira faixas de áudio e legendas"]
+			],
+			"appleIntro": [
+				"Grátis e de código aberto",
+				"Capture imagens, gire ou espelhe vídeos e aumente o volume no Safari",
+				"Grátis e de código aberto"
+			]
+		},
+		"ru-RU": {
+			"copy": [
+				[
+					"Бесплатно, с открытым кодом",
+					"Снимки кадров, поворот, отражение и усиление звука в YouTube",
+					"Бесплатно, с открытым кодом"
+				],
+				["Скорость в один клик", "Добавьте кнопки для любимых скоростей и настройте темп ползунком"],
+				["Два языка на одном экране", "Смотрите с двойными субтитрами и переводите названия, описания и комментарии"],
+				["Сколько видео в ряду?", "Настройте главную страницу под свой экран с помощью ползунка"],
+				["Качество видео в деталях", "Сравните кодеки, частоту кадров и битрейт, проверьте аудиодорожки и субтитры"]
+			],
+			"appleIntro": [
+				"Бесплатно, с открытым кодом",
+				"Снимки кадров, поворот, отражение и усиление звука в Safari",
+				"Бесплатно, с открытым кодом"
+			]
+		},
+		"uk-UA": {
+			"copy": [
+				[
+					"Безкоштовно, з відкритим кодом",
+					"Знімки кадрів, поворот, віддзеркалення та підсилення звуку в YouTube",
+					"Безкоштовно, з відкритим кодом"
+				],
+				["Зміна швидкості одним кліком", "Додайте кнопки швидкості й точно налаштуйте темп повзунком"],
+				["Дві мови на одному екрані", "Дивіться з подвійними субтитрами й перекладайте назви, описи та коментарі"],
+				["Скільки відео в ряду?", "Налаштуйте головну сторінку під свій екран за допомогою повзунка"],
+				["Якість відео в деталях", "Порівняйте кодеки, частоту кадрів і бітрейт, перегляньте аудіодоріжки й субтитри"]
+			],
+			"appleIntro": [
+				"Безкоштовно, з відкритим кодом",
+				"Знімки кадрів, поворот, віддзеркалення та підсилення звуку в Safari",
+				"Безкоштовно, з відкритим кодом"
+			]
+		},
+		"tr-TR": {
+			"copy": [
+				[
+					"Ücretsiz ve açık kaynaklı",
+					"YouTube için ekran görüntüsü, döndürme, yansıtma ve ses artırma",
+					"Ücretsiz ve açık kaynaklı"
+				],
+				["Tek tıkla hız değiştirin", "Hız düğmelerini özelleştirin ve kaydırıcıyla ince ayar yapın"],
+				["İki dil bir arada", "Çift dilde altyazıyla izleyin, başlıkları, açıklamaları ve yorumları çevirin"],
+				["Her satırda kaç video olsun?", "Kaydırıcıyla ana sayfayı ekranınıza göre düzenleyin"],
+				[
+					"Video kalitesinin ayrıntıları",
+					"Kodekleri, kare ve bit hızlarını karşılaştırın, ses parçalarını ve altyazıları inceleyin"
+				]
+			],
+			"appleIntro": [
+				"Ücretsiz ve açık kaynaklı",
+				"Safari için ekran görüntüsü, döndürme, yansıtma ve ses artırma",
+				"Ücretsiz ve açık kaynaklı"
+			]
+		},
+		"id-ID": {
+			"copy": [
+				[
+					"Gratis dan sumber terbuka",
+					"Ambil cuplikan layar, putar atau balik video, dan perkuat suara di YouTube",
+					"Gratis dan sumber terbuka"
+				],
+				["Ubah kecepatan sekali klik", "Buat tombol kecepatan favorit dan sesuaikan dengan penggeser"],
+				["Dua bahasa sekaligus", "Tonton dengan subtitel dwibahasa dan terjemahkan judul, deskripsi, serta komentar"],
+				["Berapa video per baris?", "Sesuaikan beranda dengan ukuran layar lewat penggeser"],
+				["Detail kualitas video", "Bandingkan codec, laju bingkai, dan bitrate serta periksa trek audio dan subtitel"]
+			],
+			"appleIntro": [
+				"Gratis dan sumber terbuka",
+				"Ambil cuplikan layar, putar atau balik video, dan perkuat suara di Safari",
+				"Gratis dan sumber terbuka"
+			]
+		},
+		"ms-MY": {
+			"copy": [
+				[
+					"Percuma dan sumber terbuka",
+					"Tangkap skrin, putar atau cerminkan video dan kuatkan bunyi di YouTube",
+					"Percuma dan sumber terbuka"
+				],
+				["Tukar kelajuan dengan satu klik", "Tetapkan butang kelajuan pilihan dan laraskan dengan peluncur"],
+				["Dua bahasa serentak", "Tonton dengan sari kata dwibahasa dan terjemahkan tajuk, perihalan serta komen"],
+				["Berapa video setiap baris?", "Laraskan halaman utama mengikut saiz skrin dengan peluncur"],
+				["Butiran kualiti video", "Bandingkan codec, kadar bingkai dan kadar bit serta semak trek audio dan sari kata"]
+			],
+			"appleIntro": [
+				"Percuma dan sumber terbuka",
+				"Tangkap skrin, putar atau cerminkan video dan kuatkan bunyi di Safari",
+				"Percuma dan sumber terbuka"
+			]
+		},
+		"vi-VN": {
+			"copy": [
+				["Miễn phí và mã nguồn mở", "Chụp khung hình, xoay, lật video và tăng âm lượng trên YouTube", "Miễn phí và mã nguồn mở"],
+				["Đổi tốc độ chỉ với một lần nhấp", "Tạo nút cho tốc độ yêu thích và tinh chỉnh bằng thanh trượt"],
+				["Hai ngôn ngữ cùng lúc", "Xem phụ đề song ngữ và dịch tiêu đề, mô tả, bình luận"],
+				["Mỗi hàng bao nhiêu video?", "Kéo thanh trượt để bố trí trang chủ cho vừa màn hình"],
+				["Chi tiết từng mức chất lượng", "So sánh codec, tốc độ khung hình, tốc độ bit và xem các bản âm thanh, phụ đề"]
+			],
+			"appleIntro": [
+				"Miễn phí và mã nguồn mở",
+				"Chụp khung hình, xoay, lật video và tăng âm lượng trên Safari",
+				"Miễn phí và mã nguồn mở"
+			]
+		},
+		"th-TH": {
+			"copy": [
+				["ฟรีและโอเพนซอร์ส", "จับภาพ หมุนหรือกลับด้านวิดีโอ และเพิ่มระดับเสียงใน YouTube", "ฟรีและโอเพนซอร์ส"],
+				["เปลี่ยนความเร็วในคลิกเดียว", "ตั้งปุ่มความเร็วที่ใช้บ่อยและปรับละเอียดด้วยแถบเลื่อน"],
+				["ดูสองภาษาพร้อมกัน", "เปิดคำบรรยายสองภาษาและแปลชื่อวิดีโอ คำอธิบาย และความคิดเห็น"],
+				["อยากเห็นกี่วิดีโอต่อแถว", "ลากแถบเลื่อนเพื่อจัดหน้าแรกให้พอดีกับหน้าจอ"],
+				["ดูรายละเอียดแต่ละระดับคุณภาพ", "เปรียบเทียบตัวแปลงสัญญาณ อัตราเฟรม และบิตเรต พร้อมดูแทร็กเสียงและคำบรรยาย"]
+			],
+			"appleIntro": ["ฟรีและโอเพนซอร์ส", "จับภาพ หมุนหรือกลับด้านวิดีโอ และเพิ่มระดับเสียงใน Safari", "ฟรีและโอเพนซอร์ส"]
+		},
+		"ar-SA": {
+			"copy": [
+				["مجاني ومفتوح المصدر", "التقط صورة ودوّر الفيديو أو اعكسه وارفع مستوى الصوت في YouTube", "مجاني ومفتوح المصدر"],
+				["غيّر السرعة بنقرة واحدة", "خصّص أزرار السرعة واضبطها بدقة باستخدام شريط التمرير"],
+				["لغتان على شاشة واحدة", "شاهد الترجمة مع النص الأصلي وترجم العناوين والأوصاف والتعليقات"],
+				["كم فيديو في كل صف؟", "اسحب شريط التمرير لتناسب الصفحة الرئيسية حجم شاشتك"],
+				["تفاصيل جودة الفيديو", "قارن بين برامج الترميز ومعدلات الإطارات والبت واستعرض المسارات الصوتية والترجمات"]
+			],
+			"appleIntro": ["مجاني ومفتوح المصدر", "التقط صورة ودوّر الفيديو أو اعكسه وارفع مستوى الصوت في Safari", "مجاني ومفتوح المصدر"]
+		},
+		"fa-IR": {
+			"copy": [
+				[
+					"رایگان و متن‌باز",
+					"در YouTube از ویدیو عکس بگیرید، آن را بچرخانید یا قرینه کنید و صدا را تقویت کنید",
+					"رایگان و متن‌باز"
+				],
+				["تغییر سرعت با یک کلیک", "دکمه‌های سرعت دلخواهتان را بسازید و سرعت را با نوار لغزنده دقیق تنظیم کنید"],
+				["دو زبان در کنار هم", "با زیرنویس دوزبانه تماشا کنید و عنوان‌ها، توضیحات و دیدگاه‌ها را ترجمه کنید"],
+				["در هر ردیف چند ویدیو؟", "با نوار لغزنده صفحهٔ اصلی را متناسب با نمایشگرتان تنظیم کنید"],
+				["جزئیات کیفیت ویدیو", "کدک‌ها، نرخ فریم و نرخ بیت را مقایسه کنید و صداها و زیرنویس‌ها را ببینید"]
+			],
+			"appleIntro": [
+				"رایگان و متن‌باز",
+				"در Safari از ویدیو عکس بگیرید، آن را بچرخانید یا قرینه کنید و صدا را تقویت کنید",
+				"رایگان و متن‌باز"
+			]
+		},
+		"pa-PK": {
+			"copy": [
+				["مفت تے اوپن سورس", "YouTube اُتے سکرین شاٹ لو، ویڈیو گھماؤ، پلٹو تے آواز ودھاؤ", "مفت تے اوپن سورس"],
+				["اک کلک نال رفتار بدلو", "اپنی پسند دی رفتار لئی بٹن بناؤ تے سلائیڈر نال رفتار ٹھیک کرو"],
+				["اکو ویلے دو زباناں", "دو زباناں وچ سب ٹائٹل ویکھو تے عنوان، تفصیل تے تبصریاں دا ترجمہ کرو"],
+				["ہر قطار وچ کِنّیاں ویڈیواں؟", "سلائیڈر نال ہوم پیج نوں اپنی سکرین دے مطابق ڈھالو"],
+				["ویڈیو کوالٹی دی تفصیل", "کوڈیک، فریم ریٹ تے بٹ ریٹ دا موازنہ کرو تے آڈیو ٹریک تے سب ٹائٹل ویکھو"]
+			],
+			"appleIntro": ["مفت تے اوپن سورس", "Safari اُتے سکرین شاٹ لو، ویڈیو گھماؤ، پلٹو تے آواز ودھاؤ", "مفت تے اوپن سورس"]
+		},
+		"hi-IN": {
+			"copy": [
+				["मुफ़्त और ओपन सोर्स", "YouTube पर स्क्रीनशॉट लें, वीडियो घुमाएँ या पलटें और आवाज़ बढ़ाएँ", "मुफ़्त और ओपन सोर्स"],
+				["एक क्लिक में रफ़्तार बदलें", "पसंदीदा स्पीड के बटन बनाएँ और स्लाइडर से बारीकी से बदलाव करें"],
+				["दो भाषाएँ एक साथ", "दो भाषाओं में सबटाइटल देखें और शीर्षक, ब्यौरे व टिप्पणियों का अनुवाद करें"],
+				["हर पंक्ति में कितने वीडियो?", "स्लाइडर से होम पेज को अपनी स्क्रीन के हिसाब से सेट करें"],
+				["वीडियो क्वालिटी की जानकारी", "कोडेक, फ़्रेम रेट और बिटरेट की तुलना करें और ऑडियो ट्रैक व सबटाइटल देखें"]
+			],
+			"appleIntro": ["मुफ़्त और ओपन सोर्स", "Safari पर स्क्रीनशॉट लें, वीडियो घुमाएँ या पलटें और आवाज़ बढ़ाएँ", "मुफ़्त और ओपन सोर्स"]
+		},
+		"mr-IN": {
+			"copy": [
+				["मोफत आणि मुक्त स्रोत", "YouTube वर स्क्रीनशॉट घ्या, व्हिडिओ फिरवा किंवा उलटा आणि आवाज वाढवा", "मोफत आणि मुक्त स्रोत"],
+				["एका क्लिकमध्ये वेग बदला", "आवडत्या वेगासाठी बटणे तयार करा आणि स्लायडरने वेग अचूक ठरवा"],
+				["एकाच वेळी दोन भाषा", "दोन भाषांत उपशीर्षके पाहा आणि शीर्षके, वर्णने व टिप्पण्या भाषांतरित करा"],
+				["प्रत्येक ओळीत किती व्हिडिओ?", "स्लायडरने मुख्यपृष्ठाची मांडणी तुमच्या स्क्रीननुसार बदला"],
+				["व्हिडिओ गुणवत्तेचा तपशील", "कोडेक, फ्रेम रेट आणि बिटरेट यांची तुलना करा व ऑडिओ ट्रॅक आणि उपशीर्षके पाहा"]
+			],
+			"appleIntro": ["मोफत आणि मुक्त स्रोत", "Safari वर स्क्रीनशॉट घ्या, व्हिडिओ फिरवा किंवा उलटा आणि आवाज वाढवा", "मोफत आणि मुक्त स्रोत"]
+		},
+		"bn-BD": {
+			"copy": [
+				["বিনামূল্যে ও ওপেন সোর্স", "YouTube-এ স্ক্রিনশট নিন, ভিডিও ঘোরান বা উল্টে দিন আর আওয়াজ বাড়ান", "বিনামূল্যে ও ওপেন সোর্স"],
+				["এক ক্লিকেই গতি বদলান", "পছন্দের গতির জন্য বোতাম তৈরি করুন আর স্লাইডার দিয়ে গতি ঠিক করুন"],
+				["একসঙ্গে দুই ভাষা", "দুই ভাষায় সাবটাইটেল দেখুন আর শিরোনাম, বিবরণ ও মন্তব্য অনুবাদ করুন"],
+				["প্রতি সারিতে কয়টি ভিডিও?", "স্লাইডার টেনে স্ক্রিন অনুযায়ী হোমপেজ সাজান"],
+				["ভিডিওর মানের বিস্তারিত", "কোডেক, ফ্রেম রেট ও বিটরেট তুলনা করুন আর অডিও ট্র্যাক ও সাবটাইটেল দেখুন"]
+			],
+			"appleIntro": ["বিনামূল্যে ও ওপেন সোর্স", "Safari-এ স্ক্রিনশট নিন, ভিডিও ঘোরান বা উল্টে দিন আর আওয়াজ বাড়ান", "বিনামূল্যে ও ওপেন সোর্স"]
+		},
+		"ta-IN": {
+			"copy": [
+				[
+					"இலவசம், திறந்த மூல மென்பொருள்",
+					"YouTube வீடியோவைப் படம் பிடிக்கவும், சுழற்றவும், புரட்டவும், ஒலி அளவை உயர்த்தவும்",
+					"இலவசம், திறந்த மூல மென்பொருள்"
+				],
+				["ஒரே கிளிக்கில் வேகத்தை மாற்றுங்கள்", "வேகப் பொத்தான்களை அமைத்து ஸ்லைடர் மூலம் துல்லியமாகச் சரிசெய்யுங்கள்"],
+				["ஒரே நேரத்தில் இரு மொழிகள்", "இருமொழி வசனங்களைப் பாருங்கள். தலைப்பு, விளக்கம், கருத்துகளை மொழிபெயருங்கள்"],
+				["ஒரு வரிசையில் எத்தனை வீடியோக்கள்?", "திரைக்கு ஏற்றபடி முகப்பை ஸ்லைடர் மூலம் மாற்றுங்கள்"],
+				["வீடியோ தர விவரங்கள்", "கோடெக், பிரேம் வீதம், பிட் வீதம் ஆகியவற்றை ஒப்பிட்டு ஒலித்தடங்களையும் வசனங்களையும் பாருங்கள்"]
+			],
+			"appleIntro": [
+				"இலவசம், திறந்த மூல மென்பொருள்",
+				"Safari வீடியோவைப் படம் பிடிக்கவும், சுழற்றவும், புரட்டவும், ஒலி அளவை உயர்த்தவும்",
+				"இலவசம், திறந்த மூல மென்பொருள்"
+			]
+		},
+		"te-IN": {
+			"copy": [
+				["ఉచితం, ఓపెన్ సోర్స్", "YouTubeలో స్క్రీన్‌షాట్ తీయండి, వీడియోను తిప్పండి, అద్దంలా మార్చండి, శబ్దం పెంచండి", "ఉచితం, ఓపెన్ సోర్స్"],
+				["ఒక్క క్లిక్‌తో వేగం మార్చండి", "మీకు నచ్చిన వేగాలకు బటన్‌లు పెట్టి స్లైడర్‌తో వేగాన్ని సర్దండి"],
+				["ఒకేసారి రెండు భాషలు", "రెండు భాషల్లో సబ్‌టైటిళ్లు చూడండి, శీర్షికలు, వివరణలు, కామెంట్‌లను అనువదించండి"],
+				["వరుసకు ఎన్ని వీడియోలు?", "స్లైడర్‌తో మీ స్క్రీన్‌కు సరిపోయేలా హోమ్ పేజీని సర్దండి"],
+				["వీడియో నాణ్యత వివరాలు", "కోడెక్‌లు, ఫ్రేమ్ రేట్లు, బిట్‌రేట్లు పోల్చండి, ఆడియో ట్రాక్‌లు, సబ్‌టైటిళ్లు చూడండి"]
+			],
+			"appleIntro": ["ఉచితం, ఓపెన్ సోర్స్", "Safariలో స్క్రీన్‌షాట్ తీయండి, వీడియోను తిప్పండి, అద్దంలా మార్చండి, శబ్దం పెంచండి", "ఉచితం, ఓపెన్ సోర్స్"]
+		}
+	}
+}

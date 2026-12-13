@@ -15,6 +15,7 @@
 		"build:safari": "vue-tsc --noEmit && wxt zip -b safari",
 		"build:all": "npm i && vue-tsc --noEmit && wxt build && tsx build/chrome-crx3.ts && wxt zip -b edge && wxt zip -b firefox",
 		"pushstore": "tsx build/publish-stores.ts",
+		"store:images": "node build/store/generate.mjs",
 		"compile": "vue-tsc --noEmit",
 		"test": "tsx --test \"test/**/*.test.ts\"",
 		"dev:ios": "tsx build/apple.ts dev:ios",
