@@ -556,6 +556,14 @@
 				"ageGateDescription": "YouTube'a dönün, “Anlıyorum ve devam etmek istiyorum” seçeneğine tıklayın, ardından İçgörüler'i yeniden açın.",
 				"watchPageRequired": "Önce bir YouTube video izleme sayfası açın."
 			},
+			"export": {
+				"title": "Altyazıları dışa aktar",
+				"original": "Yalnızca orijinal",
+				"format": "Dosya biçimi",
+				"copy": "Metni kopyala",
+				"download": "İndir",
+				"failed": "Altyazılar yüklenemedi. Daha sonra tekrar deneyin."
+			},
 			"raw": {
 				"page": "Geçerli sayfa",
 				"anonymous": "Anonim",

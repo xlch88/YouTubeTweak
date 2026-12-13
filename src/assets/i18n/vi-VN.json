@@ -556,6 +556,14 @@
 				"ageGateDescription": "Quay lại YouTube, nhấp vào “Tôi hiểu và muốn tiếp tục”, sau đó mở lại Thống kê.",
 				"watchPageRequired": "Trước tiên, hãy mở trang xem video YouTube."
 			},
+			"export": {
+				"title": "Xuất phụ đề",
+				"original": "Chỉ bản gốc",
+				"format": "Định dạng tệp",
+				"copy": "Sao chép văn bản",
+				"download": "Tải xuống",
+				"failed": "Không tải được phụ đề. Hãy thử lại sau."
+			},
 			"raw": {
 				"page": "Trang hiện tại",
 				"anonymous": "Ẩn danh",

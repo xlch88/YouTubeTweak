@@ -18,6 +18,7 @@
 						{{ label }} <span aria-hidden="true">{{ sortBy === i ? (ascending ? "↑" : "↓") : "↕" }}</span>
 					</button>
 				</th>
+				<th v-if="$slots.action" scope="col">{{ $t("other.shortcuts.list.manage") }}</th>
 			</tr>
 		</thead>
 		<TransitionGroup name="media-row" tag="tbody" v-for="group in groups" :key="group.name">
@@ -47,6 +48,7 @@
 							>
 								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>{{ value }}
 							</button>
+							<span v-else-if="section.key === 'subtitles' && i === 5" class="audio-links" :title="value" dir="auto">{{ value || "—" }}</span>
 							<span
 								v-else
 								:class="{
@@ -59,9 +61,10 @@
 								>{{ value || "—" }}</span
 							>
 						</td>
+						<td v-if="$slots.action" @click.stop><slot name="action" :item="item" /></td>
 					</tr>
 					<tr v-if="opened.has(item.key)" class="technical">
-						<td :colspan="columns.length">
+						<td :colspan="columns.length + ($slots.action ? 1 : 0)">
 							<dl>
 								<div
 									v-for="(value, field) in item.details"
@@ -191,6 +194,13 @@ const groups = computed(() => {
 		overflow-wrap: anywhere;
 		span {
 			user-select: text;
+		}
+		.audio-links {
+			display: block;
+			max-width: min(24vw, 220px);
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
 		}
 		.badge {
 			display: inline-block;

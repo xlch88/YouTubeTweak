@@ -556,6 +556,14 @@
 				"ageGateDescription": "YouTube に戻り、「理解した上で続行する」をクリックしてから、インサイトを開き直してください。",
 				"watchPageRequired": "まず YouTube の動画視聴ページを開いてください。"
 			},
+			"export": {
+				"title": "字幕の書き出し",
+				"original": "原文のみ",
+				"format": "ファイル形式",
+				"copy": "テキストをコピー",
+				"download": "ダウンロード",
+				"failed": "字幕を取得できませんでした。しばらくしてから再試行してください。"
+			},
 			"raw": {
 				"page": "現在のページ",
 				"anonymous": "匿名アクセス",

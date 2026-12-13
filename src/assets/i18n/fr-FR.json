@@ -556,6 +556,14 @@
 				"ageGateDescription": "Retournez sur YouTube, cliquez sur « Je comprends et souhaite continuer », puis rouvrez Aperçu.",
 				"watchPageRequired": "Ouvrez d’abord une page de lecture vidéo YouTube."
 			},
+			"export": {
+				"title": "Exporter les sous-titres",
+				"original": "Original uniquement",
+				"format": "Format du fichier",
+				"copy": "Copier le texte",
+				"download": "Télécharger",
+				"failed": "Impossible de charger les sous-titres. Réessayez plus tard."
+			},
 			"raw": {
 				"page": "Page actuelle",
 				"anonymous": "Anonyme",

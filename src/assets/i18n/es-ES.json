@@ -556,6 +556,14 @@
 				"ageGateDescription": "Vuelve a YouTube, haz clic en «Entiendo y deseo continuar» y vuelve a abrir Perspectivas.",
 				"watchPageRequired": "Abre primero una página de reproducción de video de YouTube."
 			},
+			"export": {
+				"title": "Exportar subtítulos",
+				"original": "Solo original",
+				"format": "Formato de archivo",
+				"copy": "Copiar texto",
+				"download": "Descargar",
+				"failed": "No se pudieron cargar los subtítulos. Inténtalo más tarde."
+			},
 			"raw": {
 				"page": "Página actual",
 				"anonymous": "Anónimo",

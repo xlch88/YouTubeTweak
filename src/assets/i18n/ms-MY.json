@@ -556,6 +556,14 @@
 				"ageGateDescription": "Kembali ke YouTube, klik “Saya faham dan ingin meneruskan”, kemudian buka semula Wawasan.",
 				"watchPageRequired": "Buka halaman tontonan video YouTube terlebih dahulu."
 			},
+			"export": {
+				"title": "Eksport sari kata",
+				"original": "Asal sahaja",
+				"format": "Format fail",
+				"copy": "Salin teks",
+				"download": "Muat turun",
+				"failed": "Sari kata gagal dimuatkan. Cuba lagi kemudian."
+			},
 			"raw": {
 				"page": "Halaman semasa",
 				"anonymous": "Tanpa nama",

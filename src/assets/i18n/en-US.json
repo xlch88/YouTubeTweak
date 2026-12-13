@@ -556,6 +556,14 @@
 				"ageGateDescription": "Return to YouTube, click “I understand and wish to proceed”, then reopen Insights.",
 				"watchPageRequired": "Open a YouTube video watch page first."
 			},
+			"export": {
+				"title": "Export subtitles",
+				"original": "Original only",
+				"format": "File format",
+				"copy": "Copy text",
+				"download": "Download",
+				"failed": "Could not load subtitles. Try again later."
+			},
 			"raw": {
 				"page": "Current page",
 				"anonymous": "Anonymous",

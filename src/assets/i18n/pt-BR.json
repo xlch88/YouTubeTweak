@@ -556,6 +556,14 @@
 				"ageGateDescription": "Volte ao YouTube, clique em “Entendo e desejo continuar” e reabra os Insights.",
 				"watchPageRequired": "Abra primeiro uma página de exibição de vídeo do YouTube."
 			},
+			"export": {
+				"title": "Exportar legendas",
+				"original": "Só o original",
+				"format": "Formato do arquivo",
+				"copy": "Copiar texto",
+				"download": "Baixar",
+				"failed": "Não foi possível carregar as legendas. Tente mais tarde."
+			},
 			"raw": {
 				"page": "Página atual",
 				"anonymous": "Anônimo",

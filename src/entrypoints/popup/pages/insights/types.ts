@@ -1,3 +1,5 @@
+import type { SubtitleRequest } from "@/util/subtitleExport";
+export type RequestSubtitles = (options: Omit<SubtitleRequest, "videoId">) => Promise<{ text?: string; error?: string } | null>;
 export type MediaListItem = {
 	key: string;
 	title: string;

@@ -556,6 +556,14 @@
 				"ageGateDescription": "Kehre zu YouTube zurück, klicke auf „Ich verstehe und möchte fortfahren“ und öffne Einblicke erneut.",
 				"watchPageRequired": "Öffne zuerst eine YouTube-Videowiedergabeseite."
 			},
+			"export": {
+				"title": "Untertitel exportieren",
+				"original": "Nur Original",
+				"format": "Dateiformat",
+				"copy": "Text kopieren",
+				"download": "Herunterladen",
+				"failed": "Untertitel konnten nicht geladen werden. Bitte später erneut versuchen."
+			},
 			"raw": {
 				"page": "Aktuelle Seite",
 				"anonymous": "Anonym",

@@ -556,6 +556,14 @@
 				"ageGateDescription": "请回到 YouTube 页面点击“我了解并希望继续观看”，然后重新打开洞察页。",
 				"watchPageRequired": "请先打开一个 YouTube 视频观看页面。"
 			},
+			"export": {
+				"title": "导出字幕",
+				"original": "仅原文",
+				"format": "文件格式",
+				"copy": "复制文本",
+				"download": "下载",
+				"failed": "未能获取字幕，请稍后重试。"
+			},
 			"raw": {
 				"page": "当前页面",
 				"anonymous": "匿名访问",

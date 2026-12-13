@@ -556,6 +556,14 @@
 				"ageGateDescription": "Torna su YouTube, fai clic su «Ho compreso e desidero procedere», quindi riapri Approfondimenti.",
 				"watchPageRequired": "Apri prima la pagina di visualizzazione di un video YouTube."
 			},
+			"export": {
+				"title": "Esporta sottotitoli",
+				"original": "Solo originale",
+				"format": "Formato file",
+				"copy": "Copia testo",
+				"download": "Scarica",
+				"failed": "Impossibile caricare i sottotitoli. Riprova più tardi."
+			},
 			"raw": {
 				"page": "Pagina corrente",
 				"anonymous": "Anonimo",

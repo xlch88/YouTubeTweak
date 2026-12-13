@@ -556,6 +556,14 @@
 				"ageGateDescription": "Kembali ke YouTube, klik “Saya mengerti dan ingin melanjutkan”, lalu buka kembali Wawasan.",
 				"watchPageRequired": "Buka halaman tontonan video YouTube terlebih dahulu."
 			},
+			"export": {
+				"title": "Ekspor subtitel",
+				"original": "Teks asli saja",
+				"format": "Format file",
+				"copy": "Salin teks",
+				"download": "Unduh",
+				"failed": "Subtitel gagal dimuat. Coba lagi nanti."
+			},
 			"raw": {
 				"page": "Halaman ini",
 				"anonymous": "Anonim",
