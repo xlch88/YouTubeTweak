@@ -154,7 +154,7 @@ gh workflow run publish-stores.yml --ref vX.Y.Z -f stores=edge -f dry_run=false
 
 ## 商店审核通知（可选）
 
-`.github/workflows/store-monitor.yml` 在正式 Release 创建后由发布工作流触发，随后每 10 分钟检查一次 GitHub 最新正式 Release，计划在每小时第 7、17、27、37、47、57 分钟运行。只跟踪这一个版本，发布下一个正式版本后停止跟踪旧版。
+`.github/workflows/store-monitor.yml` 在正式 Release 创建后由发布工作流触发，随后每 30 分钟检查一次 GitHub 最新正式 Release，计划在每小时第 28、58 分钟运行。只跟踪这一个版本，发布下一个正式版本后停止跟踪旧版。
 
 定时检查成功后，独立的 `cleanup` 任务使用 `actions: write` 清理本工作流在 main 上更早的定时运行记录。保留本次运行和最近三次失败，删除更早的成功记录和超出保留数量的失败记录及其日志。手动触发（含发布流程触发）、取消、跳过、尚未完成的记录和其他工作流不受影响。Telegram 消息 ID 和通知状态保存在提交状态中，清理运行记录不会重置通知。
 

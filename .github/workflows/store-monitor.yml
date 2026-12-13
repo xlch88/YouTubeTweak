@@ -2,7 +2,7 @@ name: Store review monitor
 
 on:
     schedule:
-        - cron: "7,17,27,37,47,57 * * * *"
+        - cron: "28,58 * * * *"
     workflow_dispatch:
         inputs:
             notify:
