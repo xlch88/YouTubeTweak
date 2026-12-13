@@ -208,3 +208,55 @@ test("One announcement per version, edit the same post and send each approval on
 	await assert.rejects(run(), /needs attention/);
 	assert.equal(posts.length, 8);
 });
+
+test("Superseding an unfinished announcement only edits the previous post once", async () => {
+	const { closePreviousRelease } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
+	const changes = { added: [{ scope: "Test", text: "Notes" }] };
+	const release = { version: "3.1.0", date: "2026-12-14", changes: { en: changes, ja: changes, "zh-CN": changes } };
+	const key = "store-channel/v3.1.0";
+	const records = new Map<string, { description: string }>();
+	const posts: string[] = [];
+	let states = Object.fromEntries([...browsers, "iOS", "macOS"].map((p) => [p, { state: "PENDING_REVIEW" }]));
+	const close = () =>
+		closePreviousRelease({
+			release,
+			replacedBy: "v3.2.0",
+			records,
+			readStates: async () => structuredClone(states),
+			edit: async (text: string, id: number) => {
+				assert.equal(id, 13);
+				posts.push(text);
+			},
+			save: async (k: string, description: string) => records.set(k, { description }),
+		});
+	await close();
+	records.set(key, { description: "13 final" });
+	await close();
+	assert.equal(posts.length, 0);
+	records.set(key, { description: "13 active" });
+	states.Edge.state = "UNAVAILABLE";
+	await assert.rejects(close(), /Cannot confirm/);
+	assert.equal(records.get(key)?.description, "13 active");
+	states.Edge.state = "PENDING_REVIEW";
+	await close();
+	await close();
+	assert.equal(posts.length, 1);
+	assert.match(posts[0], /superseded by \[v3\.2\.0\]/);
+	assert.doesNotMatch(posts[0], /Install & update|Pending|Cancelled/);
+	assert.equal(posts[0].match(/<details/g)?.length, 3);
+	records.set(key, { description: "13 active" });
+	records.set("store-notified/v3.1.0/Chrome", { description: "sent 1338" });
+	states.Firefox.state = "public";
+	states.iOS = {
+		state: "PENDING_APPLE_RELEASE",
+		submittedAt: "2026-12-10T00:00:00Z",
+		reviewedAt: "2026-12-10T01:01:00Z",
+	} as typeof states.iOS;
+	await close();
+	assert.match(posts[1], /\[Chrome\].*Approved/);
+	assert.match(posts[1], /\[Firefox\].*Live/);
+	assert.match(posts[1], /Approved · 1h1m/);
+	assert.equal(posts[1].match(/Cancelled/g)?.length, 2);
+	assert.doesNotMatch(posts[1], /\[Edge\]|Pending|In review/);
+	assert.equal(records.get(key)?.description, "13 superseded");
+});

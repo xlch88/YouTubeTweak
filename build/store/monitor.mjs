@@ -120,7 +120,7 @@ export function reviewTime({ state, submittedAt, reviewedAt }, now = Date.now())
 	return (hours >= 24 ? Math.floor(hours / 24) + "d" : "") + (hours ? (hours % 24) + "h" : "") + (minutes % 60) + "m";
 }
 
-export function releaseMessage(release, states) {
+export function releaseMessage(release, states, replacedBy) {
 	const { version, date, changes } = release;
 	const sections = [
 		"## 🎉 YouTube Tweak v" + version,
@@ -138,6 +138,13 @@ export function releaseMessage(release, states) {
 		}
 		if (!notes.length) throw Error("Missing release notes for " + locale);
 		sections.push(`<details${locale === "en" ? " open" : ""}><summary>**${title}**</summary>\n\n${notes.join("\n\n")}\n\n</details>`);
+	}
+	if (replacedBy && platforms.every((p) => states[p].state === "SUPERSEDED")) {
+		sections.push(
+			"---",
+			`This release has been superseded by [${replacedBy}](https://github.com/xlch88/YouTubeTweak/releases/tag/${replacedBy}).`,
+		);
+		return sections.join("\n\n");
 	}
 	const safari = "https://apps.apple.com/app/id6788401713";
 	const links = {
@@ -166,11 +173,33 @@ export function releaseMessage(release, states) {
 		const { state } = states[p];
 		const status = labels[state] ?? (approved.has(state) ? labels.STAGED : "—");
 		const name = p.endsWith("OS") ? "Safari · " + p : p;
+		if (state === "SUPERSEDED") return "| " + name + " | Cancelled |";
 		const elapsed = reviewTime(states[p], now);
 		return "| [" + name + "](" + links[p] + ") | " + status + (elapsed ? " · " + elapsed : "") + " |";
 	});
 	sections.push("---", ["| 📦 Install & update | Status |", "| :--- | :--- |", ...rows].join("\n"));
 	return sections.join("\n\n");
+}
+
+export async function closePreviousRelease({ release, replacedBy, records, readStates, edit, save }) {
+	const tag = "v" + release.version;
+	const key = "store-channel/" + tag;
+	const receipt = records.get(key)?.description;
+	if (!receipt || /^[1-9]\d* (final|superseded)$/.test(receipt)) return;
+	const active = receipt.match(/^([1-9]\d*) active$/);
+	if (!active) throw Error("Check previous announcement receipt for " + tag);
+	const states = await readStates();
+	for (const p of platforms) {
+		const { state } = states[p];
+		if (state === "UNAVAILABLE") throw Error("Cannot confirm " + tag + " " + p);
+		if (["PUBLISHED", "public", "STAGED"].includes(state) || approved.has(state)) continue;
+		const passed =
+			records.has("store-approved/" + tag + "/" + p) ||
+			records.get("store-notified/" + tag + "/" + p)?.description.startsWith("sent ");
+		states[p] = { state: passed ? "STAGED" : "SUPERSEDED" };
+	}
+	await edit(releaseMessage(release, states, replacedBy), Number(active[1]));
+	await save(key, active[1] + " superseded");
 }
 
 async function sendTelegram(token, chatId, text, rich = false, messageId) {
@@ -262,11 +291,18 @@ async function main() {
 	const tag = release.tag_name;
 	if (!/^v\d+\.\d+\.\d+$/.test(tag) || release.draft || release.prerelease) throw Error("Expected a stable release");
 	console.log(tag, mode || "dry run");
-	const { sha, statuses } = await (await request(repo + "/commits/" + tag + "/status?per_page=100", { headers })).json();
-	const records = new Map(statuses.filter((s) => s.state === "success").map((s) => [s.context, s]));
+	async function receipts(ref) {
+		const { sha, statuses, total_count } = await (await request(repo + "/commits/" + ref + "/status?per_page=100", { headers })).json();
+		if (total_count > statuses.length) throw Error("Incomplete status history for " + ref);
+		const records = new Map(statuses.filter((s) => s.state === "success").map((s) => [s.context, s]));
+		return { sha, records };
+	}
+	const { sha, records } = await receipts(tag);
+	const previousKey = "store-previous/" + tag;
 	const channel = records.get("store-channel/" + tag);
 	if (
 		live &&
+		records.has(previousKey) &&
 		channel?.description.endsWith(" final") &&
 		platforms.every((p) => records.get("store-notified/" + tag + "/" + p)?.description.startsWith("sent "))
 	)
@@ -276,9 +312,11 @@ async function main() {
 	if (!entry) throw Error("Missing release notes for " + tag);
 	const alerts = new Map();
 	const stores = env.GITHUB_ACTIONS ? {} : JSON.parse(await readFile(".secret/stores.json", "utf8"));
-	const checks = (await (await request(repo + "/commits/" + sha + "/check-runs?filter=all&per_page=100", { headers })).json()).check_runs;
-	async function saveStatus(context, description) {
-		const response = await request(repo + "/statuses/" + sha, {
+	async function checksFor(commit) {
+		return (await (await request(repo + "/commits/" + commit + "/check-runs?filter=all&per_page=100", { headers })).json()).check_runs;
+	}
+	async function saveStatus(context, description, commit = sha) {
+		const response = await request(repo + "/statuses/" + commit, {
 			method: "POST",
 			headers,
 			body: JSON.stringify({ state: "success", context, description }),
@@ -286,11 +324,28 @@ async function main() {
 		return (await response.json()).created_at;
 	}
 	let apple;
+	const clients = {
+		chrome: async () => (await chromeClient(stores.chrome)).fetchStatus(),
+		firefox: () => amoClient(stores.firefox).listedVersions(),
+		apple: async (path) => {
+			apple ??= await appleClient(
+				env.GITHUB_ACTIONS
+					? {
+							issuer: env.ASC_ISSUER_ID,
+							keyId: env.ASC_KEY_ID,
+							key: Buffer.from(env.ASC_PRIVATE_KEY_BASE64, "base64"),
+						}
+					: JSON.parse(await readFile(".secret/apple.json", "utf8")),
+			);
+			return apple(path);
+		},
+	};
 	const states = await monitor(
 		tag.slice(1),
 		new Set(),
 		{
-			checks,
+			...clients,
+			checks: await checksFor(sha),
 			allowPartial: live,
 			firstSeen: async (platform) => {
 				const context = "store-approved/" + tag + "/" + platform;
@@ -299,20 +354,6 @@ async function main() {
 				if (records.has("store-notified/" + tag + "/" + platform)) return;
 				if (!channel) return;
 				return saveStatus(context, "First detected approval or publication");
-			},
-			chrome: async () => (await chromeClient(stores.chrome)).fetchStatus(),
-			firefox: () => amoClient(stores.firefox).listedVersions(),
-			apple: async (path) => {
-				apple ??= await appleClient(
-					env.GITHUB_ACTIONS
-						? {
-								issuer: env.ASC_ISSUER_ID,
-								keyId: env.ASC_KEY_ID,
-								key: Buffer.from(env.ASC_PRIVATE_KEY_BASE64, "base64"),
-							}
-						: JSON.parse(await readFile(".secret/apple.json", "utf8")),
-				);
-				return apple(path);
 			},
 		},
 		async (platform, result, elapsed) => {
@@ -340,6 +381,41 @@ async function main() {
 			save: saveStatus,
 			post: (text, rich, id) => sendTelegram(env.TG_TOKEN, rich ? env.TG_CHANNEL_ID : env.TG_ALERT_CHAT_ID, text, rich, id),
 		});
+		if (records.has(previousKey)) return;
+		const published = await (await request(repo + "/releases?per_page=100", { headers })).json();
+		const previous = published
+			.filter(
+				(r) =>
+					!r.draft &&
+					!r.prerelease &&
+					/^v\d+\.\d+\.\d+$/.test(r.tag_name) &&
+					r.published_at < release.published_at &&
+					r.tag_name.localeCompare(tag, "en", { numeric: true }) < 0,
+			)
+			.sort((a, b) => b.published_at.localeCompare(a.published_at))[0];
+		if (!previous) return saveStatus(previousKey, "No previous release");
+		const oldTag = previous.tag_name;
+		const old = await receipts(oldTag);
+		if (old.records.has("store-channel/" + oldTag)) {
+			const prior = releases.find((r) => "v" + r.version === oldTag);
+			if (!prior) throw Error("Missing release notes for " + oldTag);
+			await closePreviousRelease({
+				release: prior,
+				replacedBy: tag,
+				records: old.records,
+				readStates: async () => {
+					const previousClients = {
+						...clients,
+						checks: await checksFor(old.sha),
+						firstSeen: (p) => old.records.get("store-approved/" + oldTag + "/" + p)?.created_at,
+					};
+					return monitor(prior.version, new Set(), previousClients, () => {});
+				},
+				edit: (text, id) => sendTelegram(env.TG_TOKEN, env.TG_CHANNEL_ID, text, true, id),
+				save: (context, description) => saveStatus(context, description, old.sha),
+			});
+		}
+		await saveStatus(previousKey, oldTag);
 	} else {
 		const preview = releaseMessage(entry, states);
 		if (!mode) return console.log(preview);
