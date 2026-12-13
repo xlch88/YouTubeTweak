@@ -438,6 +438,134 @@ main:has(> .grouped-settings) {
 		}
 	}
 }
+.rules-workspace {
+	background: var(--settings-surface);
+	font-size: 13px;
+	color: var(--settings-text);
+	svg {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	button:not(.docs-help-link) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+	}
+	button:not(.docs-help-link, .primary) {
+		border: none;
+		border-radius: 7px;
+		font: inherit;
+		color: inherit;
+		background: transparent;
+		min-height: 30px;
+		padding: 4px 10px;
+		cursor: pointer;
+		&:disabled {
+			opacity: 0.45;
+			cursor: default;
+		}
+		&:hover:not(:disabled) {
+			background: var(--settings-accent-soft);
+			color: var(--settings-accent-ink);
+		}
+	}
+	.form-item {
+		cursor: pointer;
+	}
+
+	.list {
+		scroll-padding-top: 32px;
+		&.inactive {
+			tbody,
+			.empty {
+				opacity: 0.56;
+			}
+		}
+
+		th,
+		td {
+			padding-block: 5px;
+			overflow-wrap: anywhere;
+			&:not(:first-child) {
+				padding-inline: 4px;
+			}
+		}
+
+		thead th {
+			small {
+				margin-inline-start: 5px;
+				font-size: 11px;
+				font-weight: 400;
+				font-variant-numeric: tabular-nums;
+			}
+			&:nth-child(2) {
+				width: 33%;
+			}
+			&:nth-child(3) {
+				width: max(13cqi, 44px);
+			}
+			&:last-child {
+				width: max(15cqi, 72px);
+			}
+		}
+		tbody {
+			tr {
+				cursor: pointer;
+				&.off {
+					.action,
+					.keys,
+					.rule {
+						opacity: 0.52;
+					}
+				}
+				&:hover {
+					background: var(--settings-hover);
+				}
+			}
+			th,
+			td {
+				height: 48px;
+				border-bottom: 1px solid var(--settings-divider);
+				font-weight: 400;
+			}
+			.action,
+			.controls {
+				display: flex;
+				align-items: center;
+			}
+			.controls {
+				justify-content: center;
+				gap: 2px;
+				button {
+					color: var(--settings-muted);
+					padding: 0;
+					width: 30px;
+					&.remove:hover {
+						background: var(--settings-danger-soft);
+						color: var(--settings-danger);
+					}
+				}
+			}
+			.form-item {
+				min-height: 30px;
+				padding: 0;
+				justify-content: center;
+				input[type="checkbox"] {
+					margin: 0;
+				}
+			}
+
+		}
+	}
+}
+
 .data-table {
 	width: 100%;
 	border-spacing: 0;
