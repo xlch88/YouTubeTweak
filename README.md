@@ -59,7 +59,6 @@ The Safari version is available as **YouTweak** for Mac and iPad. After installa
 | Feature list      | [FUNCTIONS.md](/FUNCTIONS.md)                                                          |
 | Changelog         | [CHANGELOG.md](/CHANGELOG.md)                                                          |
 | Translators       | [TRANSLATORS.md](/TRANSLATORS.md)                                                      |
-| Planned work      | [TODO.md](/TODO.md)                                                                    |
 | Website           | [yttweak.com](https://yttweak.com)                                                     |
 | Telegram group    | [t.me/YouTubeTweak](https://t.me/YouTubeTweak)                                         |
 

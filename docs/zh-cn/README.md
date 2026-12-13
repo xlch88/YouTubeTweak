@@ -59,7 +59,6 @@ Safari 版以 **YouTweak** 名称上架，支持 Mac 和 iPad。安装后，请�
 | 功能列表        | [FUNCTIONS.md](/docs/zh-cn/FUNCTIONS.md)                                               |
 | 更新日志        | [CHANGELOG.md](/docs/zh-cn/CHANGELOG.md)                                               |
 | 翻译贡献者      | [TRANSLATORS.md](/TRANSLATORS.md)                                                      |
-| 预计开发内容    | [TODO.md](/TODO.md)                                                                    |
 | 网站            | [yttweak.com](https://yttweak.com)                                                     |
 | Telegram 讨论组 | [t.me/YouTubeTweak](https://t.me/YouTubeTweak)                                         |
 

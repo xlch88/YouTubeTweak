@@ -59,7 +59,6 @@ Safari 版は **YouTweak** という名前で公開されており、Mac と iPa
 | 機能一覧          | [FUNCTIONS.md](/docs/ja/FUNCTIONS.md)                                                  |
 | 更新履歴          | [CHANGELOG.md](/docs/ja/CHANGELOG.md)                                                  |
 | 翻訳貢献者        | [TRANSLATORS.md](/TRANSLATORS.md)                                                      |
-| 開発予定内容      | [TODO.md](/TODO.md)                                                                    |
 | ウェブサイト      | [yttweak.com](https://yttweak.com)                                                     |
 | Telegram 議論組   | [t.me/YouTubeTweak](https://t.me/YouTubeTweak)                                         |
 
