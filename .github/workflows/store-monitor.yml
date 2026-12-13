@@ -53,3 +53,32 @@ jobs:
                   else
                     node build/store/monitor.mjs
                   fi
+
+    cleanup:
+        needs: check
+        if: github.event_name == 'schedule' && needs.check.result == 'success'
+        permissions:
+            actions: write
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        steps:
+            - name: Keep the current scheduled check and three recent failures
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  api="repos/$GITHUB_REPOSITORY/actions"
+                  ids=$(gh api --paginate "$api/workflows/store-monitor.yml/runs?event=schedule&branch=main&status=completed&per_page=100" |
+                    jq -sr --argjson current "$GITHUB_RUN_NUMBER" '
+                      [.[].workflow_runs[] | select(
+                        .path == ".github/workflows/store-monitor.yml" and
+                        .event == "schedule" and .head_branch == "main" and
+                        .status == "completed" and .run_number < $current
+                      )] | sort_by(.run_number) | reverse |
+                      (.[] | select(.conclusion == "success") | .id),
+                      (map(select(.conclusion == "failure"))[3:][] | .id)
+                    ')
+                  for id in $ids; do
+                    gh api --method DELETE "$api/runs/$id"
+                  done
