@@ -18,7 +18,7 @@ npm run apple:prepare
 
 ## Xcode Cloud 正式构建
 
-**推送标签 → 云端构建并上传 → 更新双端商店资料 → 分别送审 → 审核通过后自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。当前 Xcode Cloud 工作流到上传归档为止，后续送审使用 App Store Connect 网页。
+**准备 24 种更新说明 → 推送标签触发云端构建 → 发布正式 GitHub Release 触发送审工作流 → 双端审核通过后分别自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。
 
 现有的 `Default` 工作流在推送以 `v` 开头的 Git 标签时启动，也可以在 App Store Connect 的 Xcode Cloud 页面手动选 `main` 构建。普通分支推送不会触发。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
 
@@ -27,7 +27,18 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 1. 检查 GitHub 授权、Apple 开发团队、工程路径、共享 Scheme 和两个 Bundle ID。
 2. 确认云端下一个构建号高于对应平台已使用的构建号。自动和手动触发二选一。
 3. 检查两个归档的构建日志、主应用和扩展版本、符号校验及 App Store Connect 处理结果。
-4. 选择对应平台的构建版本，核对商店资料、截图和更新说明。提交审核及正式发布需要单独授权。
+4. 自动送审只接受与发布标签和提交哈希同时匹配的构建。手动从 main 构建时使用下文的人工送审流程。
+
+## 日常自动送审
+
+1. 执行 [release.md](release.md) 时，先依据本次变更准备 `build/store/apple-notes.json`，再打标签。可运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check` 离线校验。工作流只读取标签内已有的译文，缺译、重复译文、版本不符会中止。直接在 GitHub 网页发布时也需提前将此文件合入 main。
+2. [apple-release.yml](../../.github/workflows/apple-release.yml) 接收正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 等待 Xcode Cloud 的 Default 工作流及双端构建处理，最长 90 分钟。构建号不唯一、构建失败、加密合规需要人工确认时停止。
+3. 脚本创建或复用对应版本，绑定构建，检查继承的本地化，逐语言写入并核对 `whatsNew`，设置 `AFTER_APPROVAL`。不修改截图、描述、关键词、推广文本、销售地区或审核联系人。双端草稿都核对后依次提交，已送审或已发布的平台会跳过。两次提交互相独立，一端成功后另一端仍可能失败。
+4. 用 `gh run list --workflow apple-release.yml` 和 `gh run view <运行编号> --log-failed` 定位失败。先到 App Store Connect 查看两端状态。对于处理延迟等可恢复问题，重新运行失败任务，或使用 `gh workflow run apple-release.yml --ref vX.Y.Z` 针对原正式标签重试。不要撤销已成功的审核。标签内说明有误时使用人工流程，重跑无法取得 main 的后续修改。
+
+凭据分开管理。GitHub 的 `apple-release` 环境只允许 `v*` 标签，包含 `ASC_ISSUER_ID`、`ASC_KEY_ID`、`ASC_PRIVATE_KEY_BASE64`（PKCS#8 DER 的单行 Base64）。团队 App 管理密钥适用于团队全部 App，限制标签创建权限，轮换时同步更新环境。不要输出凭据。项目本地的 `.secret/apple-release.json` 和对应 `.p8` 用于只读查询，去掉 `--check` 即可查看双端计划。写操作只在受限标签工作流执行。
+
+首次发布、新增语言或改图时，先准备双端草稿和素材，完成后再发布 GitHub Release。以下流程也可在自动化中断时用于人工处理。
 
 ## 云端执行顺序
 
@@ -54,7 +65,7 @@ node build/store/apple.mjs --platform macos --locale en-US --notes .output/web-s
 
 脚本在 backups 中备份文字和截图引用，复用相同内容的图片，校验新图及文案后移除该规格的旧截图引用，保留素材库原图。失败时可能已写入部分内容，先核对状态再重跑。脚本不提交审核。
 
-## 批量更新与送审
+## 批量更新与人工送审
 
 只改发布说明时也要先确认本地描述和截图是预期版本，脚本会同时同步这些素材。以下 PowerShell 示例按截图配置遍历语言，先只读检查。核对无误后将 `$write` 改为 `$true` 重新运行。只在需要创建缺失语言时使用 `--create`。
 
@@ -79,7 +90,7 @@ foreach ($locale in $locales) {
 4. 点击「添加以供审核」，检查新增本地化提示，在「草稿提交」内再次核对平台和构建号，再点击「提交以供审核」。确认进入「正在等待审核」后切换另一平台，必要时刷新页面重新打开草稿。「可供审核」仍需提交。
 5. 分别运行上面的两条英语命令（不加 `--apply`），核对输出的版本、审核状态和发布方式。刚送审时应为 `WAITING_FOR_REVIEW` 和 `AFTER_APPROVAL`。审核通过后再检查两端是否可分发。
 
-审核期间若截图被锁定，默认留到下一版。确需本版替换时，先取得撤回授权，确认受影响的平台回到可编辑状态后再同步并重新送审。`DEVELOPER_REJECTED` 表示开发者撤回，重新送审会重新排队。Apple 提供 [送审 API](https://developer.apple.com/documentation/appstoreconnectapi/review-submissions)，当前营销密钥只用于商店资料，网页送审需要[相应权限](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)。
+审核期间若截图被锁定，默认留到下一版。确需本版替换时，先取得撤回授权，确认受影响的平台回到可编辑状态后再同步并重新送审。`DEVELOPER_REJECTED` 表示开发者撤回，重新送审会重新排队。自动化使用 App 管理密钥调用 [送审 API](https://developer.apple.com/documentation/appstoreconnectapi/review-submissions)，营销密钥只用于商店资料，网页送审需要[相应权限](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)。
 
 ### 3.0.0 发布记录
 

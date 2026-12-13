@@ -1,6 +1,6 @@
 你需要使用 `gh` 命令发布 GitHub 最新 Release。
 
-推送 `v` 开头的新标签会触发 Xcode Cloud 构建。GitHub Release 完成后，Apple 商店资料同步和双端送审另见 [Apple 发布流程](apple.md)。
+推送 `v` 开头的新标签会触发 Xcode Cloud 构建。发布正式 GitHub Release 会启动 [Apple 双端自动送审](apple.md)，审核通过后自动发布。若本次不允许提交 Apple 审核，先停止发布。
 
 请严格按以下流程执行，不要跳步，不要猜测，不要重复发布。
 
@@ -39,6 +39,12 @@ v1.1.7
 - 如果 GitHub 当前最后发布版本等于 changelog 最新版本：停止执行，不要重新发布。
 - 如果 GitHub 当前最后发布版本大于 changelog 最新版本：停止执行，并输出错误原因。
 - 如果 GitHub 当前最后发布版本小于 changelog 最新版本：继续发布。
+
+## 打标签前准备 Apple 更新说明
+
+1. 根据本次 changelog 和 Safari 构建实际支持的功能，编写简短的用户可读更新说明。省略浏览器商店专属改动、内部实现、链接和 YouTube 品牌。不要改写 GitHub Release 使用的原始 changelog。
+2. 将更新说明翻译成 [Apple 副标题配置](../../build/store/apple-subtitles.json) 中的全部 24 种语言，覆盖 [apple-notes.json](../../build/store/apple-notes.json) 中的 `notes`，同时写入不带 v 的 `version`。简繁中文分别本地化，pa-IN 使用古木基文。逐条核对本次内容，禁止复制旧版、用英文填充其他语言或保留占位符。已准备好的当前版本只需核对。
+3. 运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check`（替换实际版本）。校验失败先修复。确认 package.json、更新说明和发布源码已在远端 main 的目标提交中，再创建标签。若需要提交，仅提交本次说明，勿夹带其他改动。没有推送权限时停止。已有标签内容不符时停止，不移动标签。
 
 ## Release 信息要求
 
@@ -169,9 +175,9 @@ Assets:
 9. 不要创建 prerelease。
 10. 不要修改 changelog 文件。
 11. 不要修改构建产物。
-12. 不要生成额外无关文件，除了发布 Release notes 所需的临时文件。
+12. 除 Apple 更新说明和发布 Release notes 所需的临时文件外，不生成其他文件。
 13. 创建 Release 前必须检查临时 markdown 文件，确认第一行是英文 changelog 的最新版本标题，并且 `## [版本号] - 日期` 形式的版本标题只出现一次；如果不满足，必须停止执行并修正临时文件，不能创建 Release。
-14. Release 发布成功后，在最终回复中提醒用户：如需将新版本上传并提交审核至 Chrome、Edge 和 Firefox 扩展商店，可执行 `npm run pushstore`。
+14. 发布后用 `gh run list --workflow apple-release.yml --event release` 核对对应提交的工作流，报告运行链接和实际状态。浏览器商店另有 publish-stores.yml，先确认结果，避免重复上传。
 
 ## 推荐执行逻辑
 

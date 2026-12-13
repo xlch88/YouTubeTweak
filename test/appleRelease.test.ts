@@ -1,0 +1,126 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const script = new URL("../build/store/apple-release.mjs", import.meta.url).href;
+
+const version = "4.0.0";
+const release = { version, notes: { "en-US": "New settings", ja: "設定を更新しました" } };
+const platforms = ["IOS", "MAC_OS"];
+
+test("Apple notes require the exact version and all translations", async () => {
+	const { checkNotes } = await import(script);
+	const check = (notes: Record<string, string>, tag = "v4.0.0") =>
+		checkNotes(version, tag, { version, notes }, Object.keys(release.notes));
+	check(release.notes);
+	assert.throws(() => check(release.notes, "v3.0.0"));
+	assert.throws(() => check({ "en-US": "New settings" }));
+	for (const ja of ["", "NEED_TRANSLATE", "New settings", "YouTube", "a".repeat(4001)])
+		assert.throws(() => check({ ...release.notes, ja }));
+});
+
+test("Cloud builds match the same tag, SHA, version and both platforms", async () => {
+	const { findBuilds } = await import(script);
+	const run = {
+		attributes: { sourceCommit: { commitSha: "sha" }, executionProgress: "COMPLETE", completionStatus: "SUCCEEDED", number: 42 },
+		relationships: { sourceBranchOrTag: { data: { id: "tag" } } },
+	};
+	const runs = { data: [run], included: [{ id: "tag", attributes: { canonicalName: "refs/tags/v4.0.0" } }] };
+	const builds = {
+		data: platforms.map((id) => ({
+			id,
+			attributes: { version: "42", usesNonExemptEncryption: false, processingState: "VALID" },
+			relationships: { preReleaseVersion: { data: { id } } },
+		})),
+		included: platforms.map((platform) => ({ id: platform, attributes: { platform, version } })),
+	};
+	const find = (sha = "sha", tag = "v4.0.0") =>
+		findBuilds(async (path: string) => (path.startsWith("/builds?") ? builds : runs), tag, sha, version);
+	assert.deepEqual(Object.keys(await find()), platforms);
+	assert.equal(await find("other"), undefined);
+	assert.equal(await find("sha", "v4.0.1"), undefined);
+	builds.data[1].attributes.usesNonExemptEncryption = true;
+	await assert.rejects(find(), /compliance/);
+	builds.data.pop();
+	assert.equal(await find(), undefined);
+	runs.data.push(run);
+	await assert.rejects(find(), /Ambiguous/);
+	runs.data.pop();
+	run.attributes.completionStatus = "FAILED";
+	await assert.rejects(find(), /failed/);
+});
+
+test("Skip queued versions and block unrelated drafts", async () => {
+	const { plansFor } = await import(script);
+	const rows = platforms.map((platform) => ({ attributes: { platform, versionString: version, appVersionState: "WAITING_FOR_REVIEW" } }));
+	const live = platforms.map((platform) => ({
+		attributes: { platform, versionString: "3.0.0", appVersionState: "READY_FOR_DISTRIBUTION" },
+	}));
+	const reviews: { attributes: { platform: string; state: string }; relationships: object }[] = [];
+	const api = async (path: string) => ({ data: path.includes("reviewSubmissions") ? reviews : [...rows, ...live] });
+	assert.deepEqual(await plansFor(api, version), []);
+	rows.pop();
+	assert.equal((await plansFor(api, version))[0].platform, "MAC_OS");
+	reviews.push({ attributes: { platform: "MAC_OS", state: "READY_FOR_REVIEW" }, relationships: { items: { data: [{}] } } });
+	await assert.rejects(plansFor(api, version), /unrelated/);
+});
+
+test("Both drafts verified before submission, only whatsNew changes on listings", async () => {
+	const { submit } = await import(script);
+	const builds = Object.fromEntries(platforms.map((id) => [id, { id, attributes: { version: "42" } }]));
+	const plans = () => platforms.map((platform) => ({ platform }));
+	const submitted: string[] = [];
+	let conflict = true;
+	const api = async (path: string, method = "GET", data?: any) => {
+		const [, type, id, relation] = path.split("/");
+		if (path === "/appStoreVersions" && method === "POST") {
+			assert.equal(data.attributes.releaseType, "AFTER_APPROVAL");
+			assert.equal(data.relationships.build.data.id, data.attributes.platform);
+			return { data: { id: data.attributes.platform } };
+		}
+		if (relation?.startsWith("appStoreVersionLocalizations"))
+			return {
+				data: Object.keys(release.notes).map((locale) => ({
+					id: locale,
+					type: "appStoreVersionLocalizations",
+					attributes: { locale, description: "Test", supportUrl: "https://example.com" },
+				})),
+			};
+		if (type === "appStoreVersionLocalizations") {
+			assert.deepEqual(Object.keys(data.attributes), ["whatsNew"]);
+			return { data };
+		}
+		if (type === "appStoreVersions")
+			return {
+				data: {
+					attributes: {
+						versionString: version,
+						platform: id.split("?")[0],
+						releaseType: "AFTER_APPROVAL",
+						appVersionState: "WAITING_FOR_REVIEW",
+					},
+					relationships: { build: { data: { id: id.split("?")[0] } } },
+				},
+			};
+		if (path === "/reviewSubmissions") return { data: { id: data.attributes.platform } };
+		if (path === "/reviewSubmissionItems") return;
+		if (relation?.startsWith("items"))
+			return {
+				data: [
+					{
+						attributes: { state: "READY_FOR_REVIEW" },
+						relationships: { appStoreVersion: { data: { id: conflict && id === "MAC_OS" ? "wrong" : id } } },
+					},
+				],
+			};
+		if (type === "reviewSubmissions" && method === "PATCH" && data.attributes.submitted) {
+			submitted.push(id);
+			return;
+		}
+		throw Error("Unexpected request " + path);
+	};
+	await assert.rejects(submit(api, plans(), builds, release), /submission items/);
+	assert.equal(submitted.length, 0);
+	conflict = false;
+	await submit(api, plans(), builds, release);
+	assert.deepEqual(submitted, platforms);
+});
