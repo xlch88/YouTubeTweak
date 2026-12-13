@@ -79,6 +79,10 @@ export default defineConfig({
 				relativeDest: "LICENSE",
 				contents: `Source code: ${getBuildInfo().commit.url}\n\n${fs.readFileSync(resolve(wxt.config.root, "LICENSE"), "utf8")}`,
 			});
+			files.push({
+				relativeDest: "THIRD_PARTY_NOTICES",
+				absoluteSrc: resolve(wxt.config.root, "docs/THIRD_PARTY_NOTICES"),
+			});
 		},
 		"build:done": async (wxt) => {
 			if (!getBranding(wxt.config).isSafari) return;
