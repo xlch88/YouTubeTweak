@@ -1,4 +1,5 @@
-import DefaultConfig, { normalizeConfig, type Config } from "../defaultConfig";
+import DefaultConfig, { type Config } from "../defaultConfig";
+import { mergeSettings } from "../util/settings";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 const logger = createLogger("config");
@@ -31,7 +32,7 @@ export default {
 
 				if (data.settings) {
 					const oldValue = this.config;
-					const newValue = { ...DefaultConfig, ...normalizeConfig(data.settings.newValue ?? {}) };
+					const newValue = mergeSettings(data.settings.newValue);
 					// Keep newer local edits while applying unrelated updates from other tabs.
 					let changed = false;
 					for (const key of Object.keys(newValue) as (keyof Config)[]) {
@@ -70,7 +71,7 @@ export default {
 					this.musicSpeed = result.musicSpeed;
 					this.musicGain = result.musicGain;
 					this.pitchLabel = result.pitchLabel;
-					this.config = { ...DefaultConfig, ...normalizeConfig(result.settings ?? {}) };
+					this.config = mergeSettings(result.settings);
 					this.memory = result.memory ?? {};
 
 					resolve(this.config);

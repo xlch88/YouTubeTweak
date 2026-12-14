@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import defaultConfig, { type Config } from "@/defaultConfig";
 import { isMemoryReply, PartialImportError, type MemoryRequest } from "@/memory";
-import { parseSettings } from "@/util/settings";
+import { mergeSettings } from "@/util/settings";
 import { watchSettings } from "@/util/settingsStorage";
 
 const useConfigStore = defineStore("config", {
@@ -43,13 +43,13 @@ export async function initConfig(store: ReturnType<typeof useConfigStore>, onErr
 
 	try {
 		const { settings, missing } = await watchSettings((next) => {
-			persisted = { ...defaultConfig, ...parseSettings(next) };
+			persisted = mergeSettings(next);
 			for (const [key, patch] of pending) {
 				if (JSON.stringify(persisted[key]) === JSON.stringify(patch[key])) pending.delete(key);
 			}
 			applyStorage();
-		});
-		persisted = { ...defaultConfig, ...parseSettings(settings) };
+		}, onError);
+		persisted = mergeSettings(settings);
 		applyStorage();
 		if (missing) await saveSettings({});
 	} catch (error) {

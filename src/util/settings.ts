@@ -127,3 +127,7 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 	}
 	return settings;
 }
+
+export function mergeSettings(input: unknown): Config {
+	return { ...defaults, ...parseSettings(input) };
+}

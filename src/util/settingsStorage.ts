@@ -51,9 +51,47 @@ export function readSettings(items: Items, previous?: Partial<Config>): Partial<
 }
 
 // Subscribe before the first read. A change received during get() supersedes that key in its snapshot.
-export function watchSettings(onChange: (settings: Partial<Config>) => void) {
+export function watchSettings(onChange: (settings: Partial<Config>) => void, onError?: (error: unknown) => void) {
 	const items: Items = {};
-	let snapshot: { settings: Partial<Config>; missing: boolean; memory: unknown } | undefined;
+	const snapshot = { settings: {} as Partial<Config>, missing: false, memory: undefined as unknown };
+	let loaded = false;
+	let retry: ReturnType<typeof setTimeout> | undefined;
+	let failures = 0;
+
+	async function load() {
+		retry = undefined;
+		let initial: Items;
+		try {
+			initial = await browser.storage.sync.get();
+		} catch (error) {
+			// Storage unavailable is not a fresh install. Wait for a complete read before sending text for translation.
+			if (!failures) {
+				onError?.(error);
+				snapshot.settings = {
+					"comment.autoTranslate": false,
+					"translate.enable.videoTitle": false,
+					"translate.enable.videoListTitle": false,
+					"translate.enable.videoDescription": false,
+					"translate.enable.videoSummary": false,
+					"translate.enable.lyrics": false,
+					"translate.enable.timedtext": false,
+				};
+			}
+			retry = setTimeout(load, Math.min(1000 * 2 ** failures++, 60000));
+			return snapshot;
+		}
+
+		for (const [key, value] of Object.entries(initial)) {
+			if (isSettingsKey(key) && !Object.hasOwn(items, key)) items[key] = value;
+		}
+		snapshot.settings = readSettings(items);
+		snapshot.missing = items.settings === undefined;
+		snapshot.memory = initial.memory;
+		loaded = true;
+		if (failures) onChange(snapshot.settings);
+		return snapshot;
+	}
+
 	browser.storage.onChanged.addListener((changes, area) => {
 		if (area !== "sync") return;
 		let changed = false;
@@ -62,15 +100,16 @@ export function watchSettings(onChange: (settings: Partial<Config>) => void) {
 			items[key] = change.newValue;
 			changed = true;
 		}
-		if (!changed || !snapshot) return;
+		if (!changed) return;
+		if (!loaded) {
+			if (retry !== undefined) {
+				clearTimeout(retry);
+				void load();
+			}
+			return;
+		}
 		snapshot.settings = readSettings(items, snapshot.settings);
 		onChange(snapshot.settings);
 	});
-	return browser.storage.sync.get().then((initial) => {
-		for (const [key, value] of Object.entries(initial)) {
-			if (isSettingsKey(key) && !Object.hasOwn(items, key)) items[key] = value;
-		}
-		snapshot = { settings: readSettings(items), missing: items.settings === undefined, memory: initial.memory };
-		return snapshot;
-	});
+	return load();
 }

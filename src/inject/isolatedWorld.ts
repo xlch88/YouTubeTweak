@@ -11,10 +11,10 @@ export default function isolatedWorld() {
 	logger.log("Initializing isolated world...");
 
 	wirelessRedstone.init("isolated");
-	const config = watchSettings((newValue) => wirelessRedstone.send("configUpdate", { settings: { newValue } })).catch((error) => {
-		logger.error("Failed to load settings:", error);
-		return { settings: {}, memory: undefined };
-	});
+	const config = watchSettings(
+		(newValue) => wirelessRedstone.send("configUpdate", { settings: { newValue } }),
+		(error) => logger.error("Failed to load settings, retrying:", error),
+	);
 	const reloadNoticeMessages = {
 		chromeApiOffline: browser.i18n.getMessage("reload_notice_chrome_api_offline", __APP_BRANDING__.compactName),
 		reloadOnToggle: browser.i18n.getMessage("reload_notice_on_toggle"),

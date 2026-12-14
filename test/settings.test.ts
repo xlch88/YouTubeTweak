@@ -5,7 +5,7 @@ import { createPinia } from "pinia";
 import defaults, { type Config } from "../src/defaultConfig";
 import useConfigStore, { initConfig, saveSettings } from "../src/entrypoints/popup/util/config";
 import { createMemoryService, type MemoryRequest } from "../src/memory";
-import { parseSettings } from "../src/util/settings";
+import { mergeSettings, parseSettings } from "../src/util/settings";
 import { readSettings, separateSettings, watchSettings } from "../src/util/settingsStorage";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
 
@@ -23,7 +23,23 @@ test("the player sends field patches and accepts sync updates during local edits
 		if (type === "getConfig") reply({ settings: stored });
 		else if (type === "setConfig") writes.push({ settings: data.settings, reply });
 	});
+	const malformed = {
+		"player.ui.speedButtons": {},
+		"comment.neverTranslateLanguages": false,
+		"rollback.playerUI": true,
+		"rollback.bottomGap": 32,
+		"player.ui.hideButton.subtitles": true,
+	};
+	stored = malformed as unknown as Partial<Config>;
 	await player.init();
+	assert.deepEqual(player.getAll(), mergeSettings(malformed));
+	assert.deepEqual(player.get("player.ui.speedButtons"), defaults["player.ui.speedButtons"]);
+	assert.deepEqual(player.get("comment.neverTranslateLanguages"), defaults["comment.neverTranslateLanguages"]);
+	assert.equal(player.get("rollback.description"), true);
+	assert.equal(player.get("rollback.bottomGap"), 32);
+	assert.equal(player.get("player.ui.hideButton.subtitles"), "hide");
+	wirelessRedstone.handlers.configUpdate({ settings: { newValue: malformed } }, () => {});
+	assert.deepEqual(player.getAll(), mergeSettings(malformed));
 	player.onUpdate = ({ settings }) => {
 		assert.ok(settings.oldValue);
 		assert.ok(settings.newValue);
@@ -219,4 +235,66 @@ test("settings events during initial load and out-of-order chunks never expose a
 	change({ [key + ".1"]: { newValue: ["a", " world"] } }, "sync");
 	change({ memory_1: { newValue: "" } }, "sync");
 	assert.deepEqual(seen, ["current", "current", "hello world"]);
+});
+
+test("an unavailable sync store pauses translation and recovers from a full read with intervening edits", async (t) => {
+	let change!: (changes: object, area: string) => void;
+	let attempts = 0;
+	const storage = {
+		onChanged: { addListener: (listener: typeof change) => (change = listener) },
+		sync: {
+			async get() {
+				if (++attempts === 1) throw new Error("offline");
+				return { settings: { "comment.autoTranslate": true }, "other.customCss.value": "body{}", memory: { count: 1 } };
+			},
+		},
+	};
+	Object.assign(globalThis, { browser: { storage } });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	const seen: Partial<Config>[] = [];
+	const snapshot = await watchSettings((settings) => seen.push(settings));
+	assert.equal(snapshot.missing, false);
+	for (const [key, value] of Object.entries(mergeSettings(snapshot.settings))) {
+		if (key === "comment.autoTranslate" || key.startsWith("translate.enable.")) assert.equal(value, false, key);
+	}
+	change({ settings: { newValue: { "comment.autoTranslate": false } } }, "sync");
+	await setImmediate();
+	assert.equal(attempts, 2);
+	assert.deepEqual(seen, [{ "comment.autoTranslate": false, "other.customCss.value": "body{}" }]);
+	assert.deepEqual(snapshot.settings, seen[0]);
+	change({ settings: { newValue: { "comment.autoTranslate": true } } }, "sync");
+	assert.equal(seen[1]["comment.autoTranslate"], true);
+});
+
+test("storage retries recover without a settings event and stop after success", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	let attempts = 0;
+	const storage = {
+		onChanged: { addListener() {} },
+		sync: {
+			async get() {
+				if (++attempts < 3) throw new Error("offline");
+				return { settings: { "translate.enable.videoTitle": true } };
+			},
+		},
+	};
+	Object.assign(globalThis, { browser: { storage } });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	const seen: Partial<Config>[] = [];
+	const snapshot = await watchSettings((settings) => seen.push(settings));
+	assert.equal(snapshot.settings["translate.enable.videoTitle"], false);
+	t.mock.timers.tick(1000);
+	await setImmediate();
+	assert.equal(attempts, 2);
+	assert.deepEqual(seen, []);
+	t.mock.timers.tick(2000);
+	await setImmediate();
+	assert.deepEqual(seen, [{ "translate.enable.videoTitle": true }]);
+	assert.equal(snapshot.settings["translate.enable.videoTitle"], true);
+	t.mock.timers.tick(60000);
+	assert.equal(attempts, 3);
 });
