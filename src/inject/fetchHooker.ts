@@ -77,8 +77,9 @@ export default {
 					return response;
 				}
 			},
-			writable: false,
-			configurable: false,
+			// Other extensions such as SponsorBlock wrap the previous fetch during document_start.
+			writable: true,
+			configurable: true,
 			enumerable: true,
 		});
 	},
