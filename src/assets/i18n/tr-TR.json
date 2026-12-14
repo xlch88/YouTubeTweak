@@ -60,6 +60,12 @@
 				"quality": "Seçilen kalite yoksa, bir altındaki en yüksek kalite kullanılacak."
 			}
 		},
+		"music": {
+			"speed": "Oynatma hızını göster",
+			"wheel": "Fare tekerleğiyle sesi ayarla",
+			"saveVolume": "Ses düzeyini hatırla",
+			"saveGain": "Kazancı hatırla"
+		},
 		"playbackSpeed": {
 			"followPitch": "Ses perdesi hıza göre değişsin",
 			"sliderTitle": "Hız kaydırıcısı",

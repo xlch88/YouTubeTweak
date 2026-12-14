@@ -10,6 +10,8 @@ export default {
 	memory: {},
 	filterReveal: "",
 	translateLyrics: "",
+	musicSpeed: "",
+	musicGain: "",
 	pitchLabel: "",
 	onUpdate: null as null | ((data: any) => void),
 
@@ -58,11 +60,15 @@ export default {
 					settings: Partial<Config>;
 					memory: Record<string, any>;
 					filterReveal: string;
+					musicSpeed: string;
+					musicGain: string;
 					pitchLabel: string;
 					translateLyrics: string;
 				}) => {
 					this.filterReveal = result.filterReveal;
 					this.translateLyrics = result.translateLyrics;
+					this.musicSpeed = result.musicSpeed;
+					this.musicGain = result.musicGain;
 					this.pitchLabel = result.pitchLabel;
 					this.config = { ...DefaultConfig, ...normalizeConfig(result.settings ?? {}) };
 					this.memory = result.memory ?? {};

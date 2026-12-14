@@ -60,6 +60,12 @@
 				"quality": "En cas d'absence de la qualité spécifiée, la meilleure qualité en dessous de ce niveau sera appliquée"
 			}
 		},
+		"music": {
+			"speed": "Afficher la vitesse de lecture",
+			"wheel": "Régler le volume avec la molette",
+			"saveVolume": "Mémoriser le volume",
+			"saveGain": "Mémoriser le gain"
+		},
 		"playbackSpeed": {
 			"followPitch": "La hauteur suit la vitesse",
 			"sliderTitle": "Curseur de vitesse",

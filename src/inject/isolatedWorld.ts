@@ -72,6 +72,8 @@ export default function isolatedWorld() {
 							memory,
 							filterReveal: browser.i18n.getMessage("filter_reveal"),
 							translateLyrics: browser.i18n.getMessage("translate_lyrics"),
+							musicSpeed: browser.i18n.getMessage("music_speed"),
+							musicGain: browser.i18n.getMessage("music_gain"),
 							pitchLabel: browser.i18n.getMessage("pitch_label"),
 						}
 					: { settings },

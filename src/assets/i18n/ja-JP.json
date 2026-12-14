@@ -60,6 +60,12 @@
 				"quality": "指定された画質が存在しない場合は、存在する最高画質に自動的に切り替えます。"
 			}
 		},
+		"music": {
+			"speed": "再生速度を表示",
+			"wheel": "ホイールで音量を調整",
+			"saveVolume": "音量を記憶",
+			"saveGain": "音量の増幅率を記憶"
+		},
 		"playbackSpeed": {
 			"followPitch": "再生速度に合わせて音程を変える",
 			"sliderTitle": "再生速度スライダー",

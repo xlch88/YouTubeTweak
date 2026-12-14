@@ -60,6 +60,12 @@
 				"quality": "Nếu chất lượng đã chọn không có, sẽ dùng chất lượng cao nhất thấp hơn."
 			}
 		},
+		"music": {
+			"speed": "Hiển thị tốc độ phát",
+			"wheel": "Chỉnh âm lượng bằng con lăn chuột",
+			"saveVolume": "Ghi nhớ âm lượng",
+			"saveGain": "Ghi nhớ mức khuếch đại"
+		},
 		"playbackSpeed": {
 			"followPitch": "Cao độ thay đổi theo tốc độ",
 			"sliderTitle": "Thanh trượt tốc độ",

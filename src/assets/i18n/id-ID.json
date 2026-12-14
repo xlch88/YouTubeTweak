@@ -60,6 +60,12 @@
 				"quality": "Jika kualitas yang dipilih tidak tersedia, kualitas tertinggi di bawahnya akan digunakan."
 			}
 		},
+		"music": {
+			"speed": "Tampilkan kecepatan pemutaran",
+			"wheel": "Atur volume dengan roda mouse",
+			"saveVolume": "Ingat volume",
+			"saveGain": "Ingat penguatan suara"
+		},
 		"playbackSpeed": {
 			"followPitch": "Nada mengikuti kecepatan",
 			"sliderTitle": "Penggeser kecepatan",

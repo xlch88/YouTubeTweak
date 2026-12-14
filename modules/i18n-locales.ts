@@ -59,6 +59,8 @@ export default defineWxtModule({
 								},
 							},
 						},
+						music_speed: { message: localeData.player.playbackSpeed.title },
+						music_gain: { message: localeData.player.volumeBooster.title },
 						pitch_label: { message: localeData.player.playbackSpeed.followPitch },
 						translate_lyrics: { message: localeData.translate.watch.checkbox.lyrics },
 						filter_reveal: { message: localeData.other.filters.reveal },

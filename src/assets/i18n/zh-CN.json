@@ -60,6 +60,12 @@
 				"quality": "如果没有首选画质，将自动选择低于它的最高可用画质。"
 			}
 		},
+		"music": {
+			"speed": "显示倍速控件",
+			"wheel": "在音量控件上滚动调节音量",
+			"saveVolume": "记住音量",
+			"saveGain": "记住音量增强倍率"
+		},
 		"playbackSpeed": {
 			"followPitch": "音调跟随倍速",
 			"sliderTitle": "倍速滑块",

@@ -6,6 +6,8 @@ declare module "wxt/browser" {
 			messageName:
 				| "filter_reveal"
 				| "translate_lyrics"
+				| "music_speed"
+				| "music_gain"
 				| "pitch_label"
 				| "memory_notice_save_failed"
 				| "memory_notice_quota"

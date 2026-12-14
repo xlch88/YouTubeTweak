@@ -54,6 +54,13 @@ export type Config = {
 	"player.settings.maxVolume": boolean;
 	"player.settings.lockQuality": boolean;
 	"player.settings.lockQuality.value": keyof typeof VideoQuality;
+	"music.speed": boolean;
+	"music.showPitchButton": boolean;
+	"music.saveSpeed": boolean;
+	"music.wheel": boolean;
+	"music.saveVolume": boolean;
+	"music.gain": boolean;
+	"music.saveGain": boolean;
 	"player.settings.saveSpeed": boolean;
 	"player.settings.saveSpeedByChannel": boolean;
 	"player.settings.keepMusicVideosAtNormalSpeed": boolean;
@@ -151,6 +158,13 @@ const config: Config = {
 	"player.settings.maxVolume": true,
 	"player.settings.lockQuality": false,
 	"player.settings.lockQuality.value": "hd1080",
+	"music.speed": true,
+	"music.showPitchButton": true,
+	"music.saveSpeed": true,
+	"music.wheel": true,
+	"music.saveVolume": true,
+	"music.gain": true,
+	"music.saveGain": false,
 	"player.settings.saveSpeed": true,
 	"player.settings.saveSpeedByChannel": true,
 	"player.settings.keepMusicVideosAtNormalSpeed": false,

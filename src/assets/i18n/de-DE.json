@@ -60,6 +60,12 @@
 				"quality": "Falls die gewählte Qualität nicht verfügbar ist, wird die nächst niedrigere höchste Qualität verwendet."
 			}
 		},
+		"music": {
+			"speed": "Wiedergabetempo anzeigen",
+			"wheel": "Lautstärke mit dem Mausrad ändern",
+			"saveVolume": "Lautstärke merken",
+			"saveGain": "Verstärkung merken"
+		},
 		"playbackSpeed": {
 			"followPitch": "Tonhöhe folgt der Geschwindigkeit",
 			"sliderTitle": "Geschwindigkeitsregler",

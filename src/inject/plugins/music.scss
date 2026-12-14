@@ -1,4 +1,130 @@
+@use "sass:map";
+@use "../../assets/player-icons" as icons;
+
 ytmusic-app {
+	ytmusic-player-bar .yttweak-music-controls {
+		display: flex;
+		align-items: center;
+		flex: none;
+		gap: 12px;
+		margin-inline-end: 12px;
+
+		&:empty {
+			display: none;
+		}
+
+		button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: relative;
+			box-sizing: border-box;
+			width: 36px;
+			height: 36px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: transparent;
+			color: var(--ytmusic-secondary-text, #909090);
+			font:
+				600 13px/1 Roboto,
+				sans-serif;
+			font-variant-numeric: tabular-nums;
+			cursor: pointer;
+			transition:
+				background-color 120ms,
+				color 120ms;
+
+			&:hover {
+				background: rgb(255 255 255 / 16%);
+			}
+			&:focus-visible {
+				outline: 2px solid white;
+			}
+			&[aria-pressed="true"],
+			&.active {
+				color: white;
+			}
+			&[data-value] {
+				&::before {
+					content: "";
+					width: 24px;
+					height: 24px;
+					background: currentColor;
+				}
+				&::after {
+					content: attr(data-value);
+					position: absolute;
+					top: -4px;
+					left: 55%;
+					font-size: 10px;
+					white-space: nowrap;
+					text-shadow: 0 0 3px #212121;
+					pointer-events: none;
+				}
+			}
+		}
+
+		.speed {
+			position: relative;
+			> button::before {
+				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3.9 19a10 10 0 1 1 16.2 0zM12 13l5-6'/%3E%3Ccircle cx='12' cy='13' r='1.5' fill='black'/%3E%3C/svg%3E")
+					center / contain no-repeat;
+			}
+
+			.rates {
+				position: absolute;
+				right: 100%;
+				top: 0;
+				display: flex;
+				overflow-x: auto;
+				scrollbar-width: none;
+				background: #333;
+				border-radius: 20px 0 0 20px;
+				visibility: hidden;
+				opacity: 0;
+				transition: opacity 120ms;
+				button {
+					flex: 0 0 48px;
+					border-radius: 20px;
+					color: white;
+					&[aria-pressed="true"] {
+						background: #555;
+					}
+					&:focus-visible {
+						outline-offset: -2px;
+					}
+				}
+			}
+			> button[aria-expanded="true"] {
+				background: #333;
+				border-radius: 0 20px 20px 0;
+
+				& + .rates {
+					visibility: visible;
+					opacity: 1;
+				}
+			}
+		}
+
+		.yttweak-pitch-toggle {
+			@include icons.pitch-icon;
+			&::before {
+				width: 24px;
+				height: 24px;
+			}
+		}
+
+		.gain::before {
+			mask: map.get(icons.$function-buttons, volume-booster) center / contain no-repeat;
+		}
+
+		@media (max-width: 690px) {
+			gap: 4px;
+			margin-inline-end: 6px;
+		}
+	}
+
 	.yttweak-lyrics {
 		font-size: 14px;
 		line-height: 1.6;

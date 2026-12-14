@@ -1,4 +1,5 @@
 import { syncPitch } from "./util/pitch";
+import { syncMusicPlayer } from "./util/musicPlayer";
 import { initMusicInsights, playbackStats } from "./util/musicInsights";
 import { clearSubtitleCache, exportSubtitles } from "./util/insightsSubtitles";
 import { watchVideoId } from "@/util/watchVideoId";
@@ -253,6 +254,7 @@ const YouTubeTweakApp = {
 			}
 
 			if (music) {
+				syncMusicPlayer();
 				const page = document.querySelector<
 					HTMLElement & {
 						polymerController?: { tabs?: { tabRenderer?: { content?: { sectionListRenderer?: { targetId?: string } } } }[] };

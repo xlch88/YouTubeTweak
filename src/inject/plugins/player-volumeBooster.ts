@@ -143,8 +143,7 @@ function disposeAudioChain(chain: AudioChain | null) {
 	}
 }
 
-async function ensureAudioChain() {
-	const video = activePlayer.videoStream;
+export async function ensureAudioChain(video = activePlayer.videoStream) {
 	if (!video) {
 		return null;
 	}

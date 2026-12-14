@@ -60,6 +60,12 @@
 				"quality": "Se a qualidade selecionada não estiver disponível, será usada a melhor qualidade inferior."
 			}
 		},
+		"music": {
+			"speed": "Mostrar velocidade de reprodução",
+			"wheel": "Ajustar o volume com a roda do mouse",
+			"saveVolume": "Lembrar o volume",
+			"saveGain": "Lembrar o ganho"
+		},
 		"playbackSpeed": {
 			"followPitch": "Tom acompanha a velocidade",
 			"sliderTitle": "Controle deslizante de velocidade",

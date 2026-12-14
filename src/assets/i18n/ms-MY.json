@@ -60,6 +60,12 @@
 				"quality": "Jika kualiti dipilih tidak tersedia, kualiti tertinggi di bawahnya akan digunakan."
 			}
 		},
+		"music": {
+			"speed": "Papar kelajuan main balik",
+			"wheel": "Laras kelantangan dengan roda tetikus",
+			"saveVolume": "Ingat kelantangan",
+			"saveGain": "Ingat penguatan"
+		},
 		"playbackSpeed": {
 			"followPitch": "Pic mengikut kelajuan",
 			"sliderTitle": "Peluncur kelajuan",
