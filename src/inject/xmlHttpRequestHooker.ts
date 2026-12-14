@@ -37,7 +37,8 @@ const xmlHttpRequestHooker = {
 			private _responseTextOverride: string | undefined = undefined;
 			private _listeners: Listener[] = [];
 			private _matchedHooks: Hook[] = [];
-			private _asyncHandled = false;
+			private _generation = 0;
+			private _phase: "idle" | "loading" | "transforming" | "done" = "idle";
 
 			onreadystatechange: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
 			onload: ((this: XMLHttpRequest, ev: Event) => any) | null = null;
@@ -52,27 +53,24 @@ const xmlHttpRequestHooker = {
 				this._inner = new OriginalXHR();
 
 				this._inner.addEventListener("load", () => {
-					this._handleLoad().catch((e) => {
-						console.error("HookedXHR load handler error", e);
-						this._finalizeError("error");
+					const generation = this._generation;
+					this._handleLoad(generation).catch((error) => {
+						if (this._generation !== generation || this._phase !== "transforming") return;
+						console.error("HookedXHR transform failed, using the original response", error);
+						this._finish("load");
 					});
 				});
-
-				this._inner.addEventListener("error", () => {
-					this._finalizeError("error");
+				for (const kind of ["error", "timeout", "abort"] as const) {
+					this._inner.addEventListener(kind, () => this._finish(kind));
+				}
+				this._inner.addEventListener("readystatechange", () => {
+					const state = this._inner.readyState;
+					if (this._phase === "loading" && (state === 2 || state === 3)) {
+						this._readyState = state;
+						this._fire("readystatechange");
+					}
 				});
-
-				this._inner.addEventListener("timeout", () => {
-					this._finalizeError("timeout");
-				});
-
-				this._inner.addEventListener("abort", () => {
-					this._finalizeError("abort");
-				});
-
 				this._inner.addEventListener("loadstart", (ev) => {
-					this._readyState = 1;
-					this._fire("readystatechange");
 					this._fire("loadstart", ev);
 				});
 
@@ -143,6 +141,13 @@ const xmlHttpRequestHooker = {
 			}
 
 			open(method: string, url: string, async: boolean = true, username?: string | null, password?: string | null) {
+				this._generation++;
+				this._phase = "idle";
+				this._matchedHooks = [];
+				this._responseOverride = this._responseTextOverride = undefined;
+				this._status = 0;
+				this._statusText = "";
+				this._body = null;
 				this._method = method.toUpperCase();
 				this._url = String(url);
 				for (const hook of Object.values(hooksRef)) {
@@ -150,10 +155,10 @@ const xmlHttpRequestHooker = {
 						this._url = hook.rewriteUrl(this._url);
 					}
 				}
+				this._inner.open(this._method, this._url, async, username ?? undefined, password ?? undefined);
+				this._responseType = this._inner.responseType || "";
 				this._readyState = 1;
 				this._fire("readystatechange");
-
-				this._inner.open(this._method, this._url, async, username ?? undefined, password ?? undefined);
 			}
 
 			send(body?: Document | XMLHttpRequestBodyInit | null) {
@@ -165,11 +170,15 @@ const xmlHttpRequestHooker = {
 					return this._url.includes(h.match);
 				});
 
+				this._phase = "loading";
 				this._inner.send(body as any);
 			}
 
 			abort() {
+				const generation = this._generation;
 				this._inner.abort();
+				// Native load may already be complete while an async hook is still running.
+				if (generation === this._generation && this._phase === "transforming") this._finish("abort");
 			}
 
 			setRequestHeader(name: string, value: string) {
@@ -201,20 +210,10 @@ const xmlHttpRequestHooker = {
 				return true;
 			}
 
-			private async _handleLoad() {
-				if (this._asyncHandled) return;
-				this._asyncHandled = true;
-
-				this._status = this._inner.status;
-				this._statusText = this._inner.statusText;
-
-				if (!this._matchedHooks.length) {
-					this._readyState = 4;
-					this._fire("readystatechange");
-					this._fire("load");
-					this._fire("loadend");
-					return;
-				}
+			private async _handleLoad(generation: number) {
+				if (this._phase !== "loading") return;
+				if (!this._matchedHooks.length) return this._finish("load");
+				this._phase = "transforming";
 
 				const ct = (this._inner.getResponseHeader("content-type") || "").toLowerCase();
 				const isJSON =
@@ -229,7 +228,7 @@ const xmlHttpRequestHooker = {
 				if (isJSON) {
 					try {
 						if (this.responseType === "json") {
-							data = this._inner.response;
+							data = structuredClone(this._inner.response);
 						} else {
 							data = JSON.parse(this._inner.responseText);
 						}
@@ -244,11 +243,7 @@ const xmlHttpRequestHooker = {
 
 				if (!hasMutator) {
 					await Promise.all(this._matchedHooks.map((h) => Promise.resolve(h.handler(data, this._url, this as any))));
-
-					this._readyState = 4;
-					this._fire("readystatechange");
-					this._fire("load");
-					this._fire("loadend");
+					if (generation === this._generation) this._finish("load");
 					return;
 				}
 
@@ -258,6 +253,7 @@ const xmlHttpRequestHooker = {
 					} else {
 						await h.handler(data, this._url, this as any);
 					}
+					if (generation !== this._generation || this._phase !== "transforming") return;
 				}
 
 				if (isJSON) {
@@ -272,24 +268,19 @@ const xmlHttpRequestHooker = {
 
 				this._responseOverride = isJSON && this.responseType === "json" ? data : text;
 				this._responseTextOverride = text;
-
-				this._readyState = 4;
-				this._fire("readystatechange");
-				this._fire("load");
-				this._fire("loadend");
+				this._finish("load");
 			}
 
-			private _finalizeError(kind: "error" | "timeout" | "abort") {
-				if (this._asyncHandled) return;
-				this._asyncHandled = true;
-
+			private _finish(kind: "load" | "error" | "timeout" | "abort") {
+				if (this._phase === "idle" || this._phase === "done") return;
+				const generation = this._generation;
+				this._phase = "done";
 				this._status = this._inner.status;
 				this._statusText = this._inner.statusText;
-
 				this._readyState = 4;
 				this._fire("readystatechange");
-				this._fire(kind);
-				this._fire("loadend");
+				if (generation === this._generation) this._fire(kind);
+				if (generation === this._generation) this._fire("loadend");
 			}
 
 			private _fire(type: string, existingEvent?: Event) {
