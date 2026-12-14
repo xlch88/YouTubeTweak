@@ -101,7 +101,8 @@ type TranslateJob = {
 
 let translateQueue: TranslateTask[] = [];
 let controller: AbortController | undefined;
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let mirrorTimer: ReturnType<typeof setInterval> | undefined;
 let tokens = new WeakMap<Element, CommentSnapshot>();
 
 function isCurrentTask(task: TranslateTask) {
@@ -125,7 +126,17 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 	commentTranslateButton.className = "yttweak-comment-translate-button";
 
 	const translateBar = task.commentEl.querySelector(".ytd-comment-view-model ytd-comment-engagement-bar .ytd-comment-engagement-bar");
-	if (!translateBar) return;
+	if (!translateBar) {
+		if (!translatedSegments) tokens.delete(task.commentEl);
+		return;
+	}
+	commentTranslateButton.type = "button";
+	if (!translatedSegments) {
+		commentTranslateButton.title = config.retryTranslation || "Retry translation";
+		commentTranslateButton.setAttribute("aria-label", commentTranslateButton.title);
+		commentTranslateButton.textContent = "↻";
+		commentTranslateButton.style.backgroundImage = "none";
+	}
 
 	translateBar.appendChild(commentTranslateButton);
 	commentTranslateButton.onclick = () => {
@@ -134,7 +145,7 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 		if (translatedSegments !== undefined) {
 			appendTranslation(task, translatedSegments);
 		} else {
-			translateQueue.push({ ...task, mode: "manual" });
+			queueTranslation({ ...task, mode: "manual" });
 		}
 	};
 }
@@ -616,6 +627,10 @@ function connectLazyImageMirrors(entry: DomNodeEntry, clone: Element) {
 			observer.disconnect();
 			sourceImg.removeEventListener("load", sync, true);
 			imageMirrors.delete(mirror);
+			if (!imageMirrors.size) {
+				clearInterval(mirrorTimer);
+				mirrorTimer = undefined;
+			}
 		};
 		const sync = () => {
 			if (cloneImg.isConnected) {
@@ -636,6 +651,7 @@ function connectLazyImageMirrors(entry: DomNodeEntry, clone: Element) {
 		observer.observe(sourceImg, { attributes: true, attributeFilter: IMAGE_MIRROR_ATTRIBUTES });
 		sourceImg.addEventListener("load", sync, true);
 		imageMirrors.add(mirror);
+		mirrorTimer ??= setInterval(pruneImageMirrors, 500);
 		sync();
 	});
 }
@@ -865,15 +881,20 @@ function handleTranslate(v: HTMLElement, replace = false) {
 			return;
 		}
 
-		translateQueue.push(task);
+		queueTranslation(task);
 	}, 100);
 }
 
+function queueTranslation(task: TranslateTask) {
+	translateQueue.push(task);
+	// The initial DOM read already waits 100 ms. Don't postpone the batch on each new comment.
+	timer ??= setTimeout(flushTranslations, 400);
+}
+
 function flushTranslations() {
+	timer = undefined;
 	if (!controller) return;
 	const { signal } = controller;
-	pruneImageMirrors();
-	if (translateQueue.length === 0) return;
 
 	const queue = translateQueue.filter(isCurrentTask);
 	translateQueue = [];
@@ -905,23 +926,45 @@ function flushTranslations() {
 			signal,
 		)
 			.then(([translations, detectedLanguages]) => {
-				const detectedLanguageByTask = new Map<TranslateTask, string>();
+				const languageWeights = new Map<TranslateTask, Map<string, number>>();
 
 				segmentJobs.forEach((job, i) => {
 					const translatedSegments = translatedSegmentsByTask.get(job.task);
 					if (!translatedSegments) return;
 
-					const result = translations[i];
-					job.apply(typeof result === "string" ? result : job.source);
-					if (!detectedLanguageByTask.has(job.task) && detectedLanguages[i]) {
-						detectedLanguageByTask.set(job.task, detectedLanguages[i]);
+					if (typeof translations[i] !== "string") {
+						translatedSegmentsByTask.delete(job.task);
+						return;
+					}
+					job.apply(translations[i]);
+					const language = detectedLanguages[i]?.split(/[-_*]/)[0].toLowerCase();
+					if (language) {
+						let weights = languageWeights.get(job.task);
+						if (!weights) {
+							weights = new Map();
+							languageWeights.set(job.task, weights);
+						}
+						const length = job.source.replace(/[^\p{L}\p{N}]/gu, "").length;
+						weights.set(language, (weights.get(language) ?? 0) + length);
 					}
 				});
 
 				doing.forEach((task) => {
 					const result = translatedSegmentsByTask.get(task);
-					if (!result || !isCurrentTask(task)) return;
-					const detectedLang = detectedLanguageByTask.get(task) || "auto";
+					if (!isCurrentTask(task)) return;
+					if (!result) {
+						appendTranslateButton(task);
+						return;
+					}
+					// A short heading can be detected in a different language from the body.
+					let detectedLang = "auto";
+					let largest = -1;
+					for (const [language, weight] of languageWeights.get(task) ?? []) {
+						if (weight > largest) {
+							largest = weight;
+							detectedLang = language;
+						}
+					}
 
 					const shouldSkipAuto = task.mode === "auto" && shouldSkipAutoTranslation(detectedLang, task.targetLang);
 
@@ -942,7 +985,14 @@ function flushTranslations() {
 				});
 			})
 			.catch((error) => {
-				if (!signal.aborted) logger.warn("translate error:", error);
+				if (signal.aborted) return;
+				logger.warn("translate error:", error);
+				for (const task of doing)
+					if (
+						isCurrentTask(task) &&
+						!task.commentEl.querySelector(".yttweak-comment-translate, .yttweak-comment-translate-button")
+					)
+						appendTranslateButton(task);
 			});
 	});
 }
@@ -950,7 +1000,7 @@ function flushTranslations() {
 function stopTranslation() {
 	controller?.abort();
 	controller = undefined;
-	clearInterval(timer);
+	clearTimeout(timer);
 	timer = undefined;
 	tokens = new WeakMap();
 	translateQueue = [];
@@ -964,7 +1014,6 @@ export default {
 		enable() {
 			if (controller) stopTranslation();
 			controller = new AbortController();
-			timer = setInterval(flushTranslations, 500);
 			document.body.classList.add("yttweak-comment-enable-translate");
 			document
 				.querySelectorAll<HTMLElement>("ytd-comments ytd-comment-view-model, ytmusic-comments ytd-comment-view-model")
@@ -986,6 +1035,7 @@ export default {
 				if (!controller) return;
 				const changed = new Set<HTMLElement>();
 				for (const mutation of mutations) {
+					if (mutation.type === "attributes") continue;
 					if (shouldIgnoreCommentMutation(mutation)) continue;
 					for (const node of mutation.addedNodes) {
 						if (!(node instanceof HTMLElement)) continue;

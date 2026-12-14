@@ -62,9 +62,16 @@ const pluginsDocumentStart = Object.values(
 const YouTubeTweakApp = {
 	async init() {
 		await this.waitBody();
-		await config.init();
+		try {
+			await config.init();
+		} catch (error) {
+			logger.error("Configuration unavailable", error);
+			showReloadNotice("chromeApiOffline");
+			return false;
+		}
 		this.initPlugins();
 		this.initElementCatcher();
+		return true;
 	},
 	waitBody() {
 		if (document.body) return Promise.resolve();
@@ -146,7 +153,7 @@ export default async function mainWorld() {
 	if (music) {
 		wirelessRedstone.init("main");
 		initMusicInsights();
-		await YouTubeTweakApp.init();
+		if (!(await YouTubeTweakApp.init())) return;
 		window.__YT_TWEAK__ = { WORLD: "main", plugins };
 		return;
 	}
@@ -164,7 +171,7 @@ export default async function mainWorld() {
 
 		wirelessRedstone.init("main");
 		initWatchInsights();
-		await YouTubeTweakApp.init();
+		if (!(await YouTubeTweakApp.init())) return;
 
 		if (Object.keys(fetchHooker.hooks).length > 0) {
 			if (!fetchHookerIsEnabled) {

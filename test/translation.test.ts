@@ -28,6 +28,41 @@ test("paused automatic translation leaves manual items intact and never sends ca
 	assert.deepEqual(requests, [["keep"]]);
 });
 
+test("immediate and queued translation deduplicate within the UTF-8 limit and preserve response positions", async (t) => {
+	Object.assign(globalThis, { __IS_DEV__: false });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+	});
+	const { googleTranslate } = await import("../src/inject/util/translate");
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const sent: string[][] = [];
+	const long = "猫".repeat(10000);
+	t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+		const [[texts]] = JSON.parse(String(options.body));
+		sent.push(texts);
+		return { json: async () => (texts[0] === long ? [["cat"], []] : [["hi"], ["fr"]]) };
+	});
+	const [translated, detected] = await googleTranslate([long, "salut", long, "salut"], "auto", "en", false);
+	assert.deepEqual(sent, [[long], ["salut"]]);
+	assert.deepEqual(translated, ["cat", "hi", "cat", "hi"]);
+	assert.equal(detected[0], undefined);
+	assert.equal(detected[1], "fr");
+	assert.equal(detected[3], "fr");
+
+	sent.length = 0;
+	const a = googleTranslate(["salut", long], "auto", "en");
+	const b = googleTranslate("salut", "auto", "en");
+	t.mock.timers.tick(500);
+	assert.deepEqual((await a)[0], ["hi", "cat"]);
+	assert.deepEqual(await b, [["hi"], ["fr"]]);
+	assert.deepEqual(sent, [["salut"], [long]]);
+	sent.length = 0;
+	const [partial] = await googleTranslate([long + "!", "salut"], "auto", "en", false);
+	assert.equal(partial[0], undefined);
+	assert.equal(partial[1], "hi");
+	assert.deepEqual(sent, [["salut"]]);
+});
+
 test("title translation can toggle repeatedly, clean old results and resume on mounted titles", async (t) => {
 	let enabled = 0,
 		pending = 0;
@@ -46,7 +81,7 @@ test("title translation can toggle repeatedly, clean old results and resume on m
 		__IS_DEV__: false,
 		location: new URL("https://www.youtube.com/"),
 		window: new EventTarget(),
-		document: { querySelectorAll: () => [title], querySelector: () => null },
+		document: Object.assign(new EventTarget(), { hidden: false, querySelectorAll: () => [title], querySelector: () => null }),
 		MutationObserver: class {
 			observe() {
 				enabled++;
@@ -73,6 +108,13 @@ test("title translation can toggle repeatedly, clean old results and resume on m
 		assert.equal(pending, 1);
 		assert.equal(enabled, 1);
 		assert.ok(title.dataset.yttweakTranslation);
+		globals.document.hidden = true;
+		document.dispatchEvent(new Event("visibilitychange"));
+		assert.equal(pending, 0);
+		globals.document.hidden = false;
+		document.dispatchEvent(new Event("visibilitychange"));
+		assert.equal(pending, 1);
+		assert.equal(enabled, 1);
 		plugin.disable?.();
 		assert.equal(pending, 0);
 		assert.equal(enabled, 0);
@@ -138,6 +180,7 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 		() => new Promise((resolve) => calls.push((value) => resolve({ json: async () => [[value], ["en"]] }))),
 	);
 	t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+	const interval = t.mock.method(globalThis, "setInterval");
 	const plugin = plugins["comment.autoTranslate"];
 	let notify!: (changes: MutationRecord[]) => void;
 	plugin.initComments(host as unknown as HTMLDivElement, (fn) => {
@@ -148,7 +191,7 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 	t.mock.timers.tick(400);
 	function replace(value: string) {
 		const old = body.childNodes;
-		body.childNodes = [text(value)];
+		body.childNodes = value.split("\n").map(text);
 		notify([{ type: "childList", target: body, addedNodes: body.childNodes, removedNodes: old }] as unknown as MutationRecord[]);
 		t.mock.timers.tick(100);
 		t.mock.timers.tick(400);
@@ -172,6 +215,7 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 	calls[2]("fresh");
 	await setImmediate();
 	assert.equal(body.textContent, "cached\nfresh");
+	assert.equal(interval.mock.callCount(), 0);
 	plugin.initComments(host as unknown as HTMLDivElement, (fn) => {
 		notify = fn;
 	});
@@ -189,6 +233,33 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 	calls[3]("canceled");
 	await setImmediate();
 	assert.equal(body.textContent, "C");
+	plugin.enable();
+	t.mock.timers.tick(100);
+	plugin.disable();
+	t.mock.timers.tick(1000);
+	assert.equal(calls.length, 4);
+
+	// A short heading can be detected as Chinese even when the body is Japanese.
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config["comment.targetLanguage"];
+	config.config["comment.targetLanguage"] = "zh-CN";
+	t.after(() => {
+		config.config["comment.targetLanguage"] = previous;
+	});
+	plugin.enable();
+	t.mock.method(globalThis, "fetch", async () => ({
+		json: async () => [
+			["考察", "译文一", "译文二"],
+			["zh-CN", "ja", "ja"],
+		],
+	}));
+	replace("考察について\nひとつめ\nふたつめ");
+	await setImmediate();
+	assert.match(body.textContent, /译文二/);
+	replace("这是一段更长的中文正文\nひとつめ\nふたつめ");
+	await setImmediate();
+	assert.doesNotMatch(body.textContent, /译文二/);
+	plugin.disable();
 });
 
 test("timedtext toggles dynamically and cancels queued conversion without changing the original", async (t) => {
@@ -220,4 +291,64 @@ test("timedtext toggles dynamically and cancels queued conversion without changi
 	plugin.enable?.();
 	assert.ok(hooker.hooks.translateTimedtext);
 	plugin.disable?.();
+});
+
+test("Japanese timedtext keeps final lines containing spaces or Latin letters", async (t) => {
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
+		window: { XMLHttpRequest: class {} },
+		localStorage: { setItem() {}, removeItem() {} },
+	};
+	Object.assign(globalThis, globals);
+	const { default: plugins } = await import("../src/inject/plugins/translate-timedtext");
+	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
+	const plugin = plugins["translate.enable.timedtext"];
+	t.after(() => {
+		plugin.disable?.();
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const sent: string[] = [];
+	t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+		const [[texts]] = JSON.parse(String(options.body));
+		sent.push(...texts);
+		return { json: async () => [texts, ["ja", "ja"]] };
+	});
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	plugin.enable?.();
+	const data = {
+		events: [
+			{ tStartMs: 0, segs: [{ utf8: "気をつけて\n絶対に 押すな" }] },
+			{ tStartMs: 1000, segs: [{ utf8: "最初の一歩\n" }, { utf8: "USBを抜く" }] },
+		],
+	};
+	const result = hooker.hooks.translateTimedtext.handler(data, "/api/timedtext?lang=ja&v=AAAAAAAAAAA", {} as XMLHttpRequest);
+	t.mock.timers.tick(500);
+	await result;
+	assert.deepEqual(sent, ["気をつけて<br/>絶対に 押すな", "最初の一歩<br/>USBを抜く"]);
+});
+
+test("translation batches isolate failures and only share work while in flight", async (t) => {
+	Object.assign(globalThis, { __IS_DEV__: false });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+	});
+	const { googleTranslate } = await import("../src/inject/util/translate");
+	const sent: string[] = [];
+	t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+		const [[texts]] = JSON.parse(String(options.body));
+		sent.push(texts[0]);
+		if (texts[0] === "fail") throw new Error("offline");
+		return Response.json([["ok"], ["ja"]]);
+	});
+	const long = "猫".repeat(10000);
+	const [a, b] = await Promise.all([googleTranslate(["fail", long], "auto", "en", false), googleTranslate(long, "auto", "en", false)]);
+	assert.deepEqual(sent, ["fail", long]);
+	assert.equal(a[0][0], undefined);
+	assert.equal(a[0][1], "ok");
+	assert.equal(a[1][1], "ja");
+	assert.deepEqual(b, [["ok"], ["ja"]]);
+	await googleTranslate(long, "auto", "en", false);
+	assert.equal(sent.length, 3);
+	await assert.rejects(googleTranslate("fail", "auto", "en", false), /offline/);
 });

@@ -298,3 +298,24 @@ test("storage retries recover without a settings event and stop after success", 
 	t.mock.timers.tick(60000);
 	assert.equal(attempts, 3);
 });
+
+test("missing configuration replies time out and release every pending callback", async (t) => {
+	Object.assign(globalThis, { __IS_DEV__: false });
+	const { default: config } = await import("../src/inject/config");
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "__IS_DEV__");
+		delete wirelessRedstone.handlers.configUpdate;
+	});
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	let sends = 0;
+	t.mock.method(wirelessRedstone, "send", (_type: string, _data: unknown, cb: () => void) => {
+		const id = String(++sends);
+		wirelessRedstone.callbackStack[id] = cb;
+		return id;
+	});
+	const result = assert.rejects(config.init(), /timed out/);
+	for (let i = 0; i < 3; i++) t.mock.timers.tick(3000);
+	await result;
+	assert.equal(sends, 3);
+	assert.deepEqual(Object.keys(wirelessRedstone.callbackStack), []);
+});

@@ -13,7 +13,7 @@ type ReloadNoticeMessages = {
 export function showReloadNotice(type: ReloadNoticeType) {
 	if (window.top !== window) return;
 
-	wirelessRedstone.send("getReloadNoticeMessages", type, (messages: ReloadNoticeMessages) => {
+	const render = (messages: ReloadNoticeMessages) => {
 		if (!messages?.message || !messages.reloadCurrentPage) return;
 
 		let container = document.querySelector<HTMLDivElement>("#__yt_tweak_reload_notice");
@@ -53,5 +53,14 @@ export function showReloadNotice(type: ReloadNoticeType) {
 		}
 
 		container.replaceChildren(tips, actions);
+	};
+	const timeout = setTimeout(() => {
+		if (id) delete wirelessRedstone.callbackStack[id];
+		if (type === "chromeApiOffline")
+			render({ message: "YouTubeTweak could not connect to the extension.", reloadCurrentPage: "Reload", reloadAllYouTubePages: "" });
+	}, 1500);
+	const id = wirelessRedstone.send("getReloadNoticeMessages", type, (messages: ReloadNoticeMessages) => {
+		clearTimeout(timeout);
+		render(messages);
 	});
 }

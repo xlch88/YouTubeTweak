@@ -98,6 +98,8 @@ type GoogleTranslateQueueItem = {
 
 const GOOGLE_TRANSLATE_MAX_TEXT_LENGTH = 30000;
 const googleTranslateQueue = new Map<string, GoogleTranslateQueueItem[]>();
+// Only identical outstanding requests with the same cancellation owner may share work.
+const pendingTranslations = new Map<AbortSignal | undefined, Map<string, Promise<[string[], string[]]>>>();
 const googleTranslateTextEncoder = new TextEncoder();
 
 export async function googleTranslate(
@@ -131,29 +133,13 @@ export async function googleTranslate(
 				// Manual and automatic requests can share a batch. Only abort a whole batch for a common owner.
 				const owner = items.every((item) => item.signal === items[0].signal) ? items[0].signal : undefined;
 				try {
-					const batches: string[][] = [];
-					let batch: string[] = [];
-					let batchTextLength = 0;
-					items
-						.flatMap((item) => item.texts)
-						.forEach((text) => {
-							const textLength = googleTranslateTextEncoder.encode(text).length;
-							if (textLength > GOOGLE_TRANSLATE_MAX_TEXT_LENGTH) {
-								throw new Error(`Single translate item exceeds text length limit: ${textLength}`);
-							}
-							if (batch.length > 0 && batchTextLength + textLength > GOOGLE_TRANSLATE_MAX_TEXT_LENGTH) {
-								batches.push(batch);
-								batch = [];
-								batchTextLength = 0;
-							}
-							batch.push(text);
-							batchTextLength += textLength;
-						});
-					if (batch.length > 0) batches.push(batch);
-
-					const results = await Promise.all(batches.map((texts) => googleTranslate(texts, srcLang, targetLang, false, owner)));
-					const translations = results.flatMap(([batchTranslations]) => batchTranslations);
-					const detectedLanguages = results.flatMap(([, batchDetectedLanguages]) => batchDetectedLanguages);
+					const [translations, detectedLanguages] = await googleTranslate(
+						items.flatMap((item) => item.texts),
+						srcLang,
+						targetLang,
+						false,
+						owner,
+					);
 					let offset = 0;
 					items.forEach((item) => {
 						const end = offset + item.texts.length;
@@ -167,6 +153,68 @@ export async function googleTranslate(
 		});
 	}
 
+	// Immediate callers (comments) and queued callers share the same UTF-8 budget.
+	// Keep the original positions so duplicates and missing detections cannot shift later results.
+	const positions = new Map<string, number[]>();
+	const batches: string[][] = [];
+	let bytes = 0;
+	for (const [index, source] of texts.entries()) {
+		const existing = positions.get(source);
+		if (existing) {
+			existing.push(index);
+			continue;
+		}
+		const size = googleTranslateTextEncoder.encode(source).length;
+		// Leave an oversized segment untranslated without dropping unrelated comments or captions.
+		if (size > GOOGLE_TRANSLATE_MAX_TEXT_LENGTH) continue;
+		if (!batches.length || bytes + size > GOOGLE_TRANSLATE_MAX_TEXT_LENGTH) {
+			batches.push([]);
+			bytes = 0;
+		}
+		batches[batches.length - 1].push(source);
+		positions.set(source, [index]);
+		bytes += size;
+	}
+
+	const translations: string[] = [];
+	const languages: string[] = [];
+	const outcomes = await Promise.allSettled(
+		batches.map(async (batch) => {
+			const key = JSON.stringify([srcLang, targetLang, batch]);
+			let pending = pendingTranslations.get(signal);
+			if (!pending) {
+				pending = new Map();
+				pendingTranslations.set(signal, pending);
+			}
+			let request = pending.get(key);
+			if (!request) {
+				request = requestTranslations(batch, srcLang, targetLang, signal).finally(() => {
+					pending.delete(key);
+					if (!pending.size) pendingTranslations.delete(signal);
+				});
+				pending.set(key, request);
+			}
+			const [results, detected] = await request;
+			for (const [i, source] of batch.entries()) {
+				for (const index of positions.get(source)!) {
+					if (typeof results[i] === "string") translations[index] = results[i];
+					if (detected[i]) languages[index] = detected[i];
+				}
+			}
+		}),
+	);
+	signal?.throwIfAborted();
+	if (outcomes[0]?.status === "rejected" && outcomes.every((r) => r.status === "rejected")) throw outcomes[0].reason;
+	return [translations, languages];
+}
+
+async function requestTranslations(
+	texts: string[],
+	srcLang: string,
+	targetLang: string,
+	signal?: AbortSignal,
+): Promise<[string[], string[]]> {
+	const timeout = AbortSignal.timeout(30000);
 	const response = await fetch("https://translate-pa.googleapis.com/v1/translateHtml", {
 		headers: {
 			"content-type": "application/json+protobuf",
@@ -174,8 +222,9 @@ export async function googleTranslate(
 		},
 		body: JSON.stringify([[texts, srcLang, targetLang], "te_lib"]),
 		method: "POST",
-		signal,
+		signal: signal && AbortSignal.any ? AbortSignal.any([signal, timeout]) : (signal ?? timeout),
 	});
+	if (response.ok === false) throw new Error("Translation HTTP " + response.status);
 	const data = await response.json();
 	if (typeof data?.[0] === "number") throw new Error(`Translation API error (${data[0]}): ${data[1]}`);
 	if (!Array.isArray(data?.[0])) throw new Error("Invalid translation response");
@@ -186,7 +235,7 @@ export async function googleTranslate(
 export async function translateLyricLines(lines: string[], target: string, signal?: AbortSignal) {
 	const unique = [...new Set(lines.map((line) => line.trim()).filter(Boolean))];
 	const [translations, languages] = await googleTranslate(unique.map(escapeTextForTranslate), "auto", target, true, signal);
-	if (translations.length !== unique.length) throw new Error("Incomplete lyrics translation");
-	const byLine = new Map(unique.map((line, i) => [line, translatedHtmlToText(translations[i]).trim()]));
+	if (unique.length && !translations.some((t) => typeof t === "string")) throw new Error("Incomplete lyrics translation");
+	const byLine = new Map(unique.map((line, i) => [line, translatedHtmlToText(translations[i] ?? "").trim()]));
 	return { byLine, languages };
 }

@@ -19,8 +19,6 @@ import config from "../config";
 import { activePlayer } from "../shared/player";
 
 const logger = createLogger("Translate-timedtext");
-const TIMEDTEXT_TRANSLATE_MAX_TEXT_LENGTH = 30000;
-const textEncoder = new TextEncoder();
 
 type TimedtextResponse = {
 	pens?: Array<{
@@ -50,45 +48,6 @@ type TimedtextResponse = {
 		}>;
 	}>;
 };
-
-async function translateTimedtextItems(texts: string[], srcLang: string, targetLanguage: string, signal: AbortSignal) {
-	if (texts.length === 0) return [];
-
-	const batches: string[][] = [];
-	let batch: string[] = [];
-	let batchTextLength = 0;
-
-	for (const text of texts) {
-		const textLength = textEncoder.encode(text).length;
-
-		if (textLength > TIMEDTEXT_TRANSLATE_MAX_TEXT_LENGTH) {
-			throw new Error(`Single timedtext item exceeds translate text length limit: ${textLength}`);
-		}
-
-		if (batch.length > 0 && batchTextLength + textLength > TIMEDTEXT_TRANSLATE_MAX_TEXT_LENGTH) {
-			batches.push(batch);
-			batch = [];
-			batchTextLength = 0;
-		}
-
-		batch.push(text);
-		batchTextLength += textLength;
-	}
-
-	if (batch.length > 0) {
-		batches.push(batch);
-	}
-
-	const batchResults = await Promise.all(
-		batches.map(async (batch) => {
-			const result = await googleTranslate(batch, srcLang, targetLanguage, true, signal);
-
-			return batch.map((source, index) => (typeof result[0][index] === "string" ? result[0][index] : source));
-		}),
-	);
-
-	return batchResults.flat();
-}
 
 function refreshSubtitles() {
 	const player = activePlayer.player;
@@ -173,20 +132,10 @@ export default {
 						return text.trim() ? text : "---";
 					});
 
-					if (srcLang === "ja") {
-						needTranslateList.forEach((text, index) => {
-							const lines = text.split("<br/>");
-
-							if (lines.length >= 2 && /[a-z ]/i.test(lines[lines.length - 1])) {
-								needTranslateList[index] = lines.slice(0, -1).join("<br/>");
-							}
-						});
-					}
-
 					let translatedTexts: string[];
 
 					try {
-						translatedTexts = await translateTimedtextItems(needTranslateList, srcLang, targetLanguage, signal);
+						[translatedTexts] = await googleTranslate(needTranslateList, srcLang, targetLanguage, true, signal);
 						if (signal.aborted) return data;
 					} catch (e) {
 						if (!signal.aborted) logger.warn("Timedtext translation failed:", e);
@@ -207,7 +156,7 @@ export default {
 								continue;
 							}
 
-							const translatedText = translatedHtmlToText(translatedTexts[index], "").replace("---", "");
+							const translatedText = translatedHtmlToText(translatedTexts[index] ?? "", "").replace("---", "");
 
 							if (!translatedText) {
 								continue;

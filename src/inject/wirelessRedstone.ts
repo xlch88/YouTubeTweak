@@ -25,8 +25,9 @@ export default {
 
 			if (data.type === "worldPortalReply") {
 				if (this.callbackStack[data.cbId]) {
-					this.callbackStack[data.cbId](data.data);
+					const callback = this.callbackStack[data.cbId];
 					delete this.callbackStack[data.cbId];
+					callback(data.data);
 				}
 				return;
 			}

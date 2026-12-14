@@ -5,6 +5,7 @@ declare module "wxt/browser" {
 		getMessage(
 			messageName:
 				| "filter_reveal"
+				| "retry_translation"
 				| "translate_lyrics"
 				| "music_speed"
 				| "music_gain"

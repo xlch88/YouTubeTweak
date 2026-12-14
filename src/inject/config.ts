@@ -11,13 +11,14 @@ export default {
 	memory: {},
 	filterReveal: "",
 	translateLyrics: "",
+	retryTranslation: "",
 	musicSpeed: "",
 	musicGain: "",
 	pitchLabel: "",
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
-		return new Promise((resolve) => {
+		return new Promise((resolve, reject) => {
 			wirelessRedstone.handlers.configUpdate = (data: {
 				settings?: {
 					oldValue?: Partial<Config>;
@@ -54,29 +55,41 @@ export default {
 
 				if (data.settings || data.memory) this.onUpdate?.(data);
 			};
-			wirelessRedstone.send(
-				"getConfig",
-				["settings", "memory"],
-				(result: {
-					settings: Partial<Config>;
-					memory: Record<string, any>;
-					filterReveal: string;
-					musicSpeed: string;
-					musicGain: string;
-					pitchLabel: string;
-					translateLyrics: string;
-				}) => {
-					this.filterReveal = result.filterReveal;
-					this.translateLyrics = result.translateLyrics;
-					this.musicSpeed = result.musicSpeed;
-					this.musicGain = result.musicGain;
-					this.pitchLabel = result.pitchLabel;
-					this.config = mergeSettings(result.settings);
-					this.memory = result.memory ?? {};
+			const request = (attempt: number) => {
+				const timeout = setTimeout(() => {
+					if (id) delete wirelessRedstone.callbackStack[id];
+					if (attempt < 3) request(attempt + 1);
+					else reject(new Error("Configuration bridge timed out"));
+				}, 3000);
+				const id = wirelessRedstone.send(
+					"getConfig",
+					["settings", "memory"],
+					(result: {
+						settings: Partial<Config>;
+						memory: Record<string, any>;
+						filterReveal: string;
+						musicSpeed: string;
+						musicGain: string;
+						pitchLabel: string;
+						translateLyrics: string;
+						retryTranslation: string;
+					}) => {
+						if (!result || typeof result !== "object") return;
+						clearTimeout(timeout);
+						this.filterReveal = result.filterReveal;
+						this.translateLyrics = result.translateLyrics;
+						this.retryTranslation = result.retryTranslation;
+						this.musicSpeed = result.musicSpeed;
+						this.musicGain = result.musicGain;
+						this.pitchLabel = result.pitchLabel;
+						this.config = mergeSettings(result.settings);
+						this.memory = result.memory ?? {};
 
-					resolve(this.config);
-				},
-			);
+						resolve(this.config);
+					},
+				);
+			};
+			request(1);
 		});
 	},
 	get<K extends keyof Config>(key: K, defaultValue?: Config[K]): Config[K] {
