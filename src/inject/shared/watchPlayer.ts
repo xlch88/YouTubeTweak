@@ -44,10 +44,15 @@ export function trackWatchPlayer(plugins: Record<string, Plugin>) {
 	}
 
 	function sync() {
-		const player =
+		let player =
 			shortsPlayer.player || (location.hostname === "www.youtube.com" && location.pathname.startsWith("/shorts/"))
 				? null
 				: document.querySelector<NonNullable<typeof videoPlayer.player>>("ytd-player #movie_player");
+		// On direct watch loads YouTube moves the same player from #player-api into ytd-player.
+		if (!player && !shortsPlayer.player && location.hostname === "www.youtube.com" && location.pathname === "/watch") {
+			player = document.querySelector("#player-api #movie_player");
+		}
+		if (player?.closest?.("#inline-preview-player")) player = null;
 		const left = player?.querySelector(".ytp-left-controls") ?? null;
 		const controls = left?.parentElement as HTMLDivElement | null;
 		const video = player?.querySelector<HTMLVideoElement>(".video-stream");
@@ -90,13 +95,12 @@ export function trackWatchPlayer(plugins: Record<string, Plugin>) {
 	}
 
 	document.addEventListener("yt-navigate-finish", sync);
-	document.addEventListener(
-		"loadedmetadata",
-		(event) => {
-			if (event.target instanceof HTMLVideoElement && event.target !== videoPlayer.videoStream) sync();
-		},
-		true,
-	);
+	function discoverPlayer(event: Event) {
+		const video = event.target;
+		if (video instanceof HTMLVideoElement && video !== videoPlayer.videoStream && video.closest("#movie_player")) sync();
+	}
+	document.addEventListener("loadstart", discoverPlayer, true);
+	document.addEventListener("loadedmetadata", discoverPlayer, true);
 	sync();
 	return sync;
 }

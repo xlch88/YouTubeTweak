@@ -85,6 +85,100 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true });
 }
 
+test("watch startup restores before buffering, survives a player move and never overwrites a manual choice", async (t) => {
+	const id = "AAAAAAAAAAA";
+	let embedded = false;
+	let ad = false;
+	let owner = id;
+	const controls = new Control();
+	const left = Object.assign(new Control(), { parentElement: controls });
+	const video = Object.assign(
+		installPage(t, "https://www.youtube.com/watch?v=" + id, (s) =>
+			s === (embedded ? "ytd-player #movie_player" : "#player-api #movie_player") ? player : null,
+		),
+		{ readyState: 0, src: "blob:first", isConnected: true },
+	);
+	const player = Object.assign(new Control(), {
+		classList: { contains: (name: string) => ad && name === "ad-showing" },
+		querySelector: (s: string) => (s === ".video-stream" ? video : left),
+		getVideoData: () => ({ video_id: id }),
+		getPlayerResponse: () => ({
+			videoDetails: { videoId: owner },
+			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "https://www.youtube.com/@artist", category: "Games" } },
+		}),
+		setPlaybackRate(rate: number) {
+			video.playbackRate = rate;
+		},
+	});
+	class Observer {
+		observe() {}
+		disconnect() {}
+	}
+	Object.assign(globalThis, { MutationObserver: Observer, ResizeObserver: Observer });
+	const { trackWatchPlayer } = await import("../src/inject/shared/watchPlayer");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: speed, applyPlaybackSpeed } = await import("../src/inject/plugins/player-speedButton");
+	const { default: config } = await import("../src/inject/config");
+	const { default: memory } = await import("../src/inject/memory");
+	const previous = config.config;
+	config.config = { ...previous, "player.ui.showPitchButton": false, "player.ui.collapseSpeedButtons": "always" };
+	t.after(() => {
+		config.config = previous;
+		videoPlayer.player = videoPlayer.controls = videoPlayer.videoStream = null;
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+	});
+	const reads = t.mock.method(memory, "get", async (channel: string): Promise<number | null> => (channel ? null : 1.5));
+	const ready = t.mock.fn();
+	const sync = trackWatchPlayer({ ...speed, probe: { videoSrcChange: ready } });
+	await setImmediate();
+	assert.equal(video.playbackRate, 1.5);
+	assert.equal(controls.children.length, 1);
+	embedded = true;
+	for (let i = 0; i < 100; i++) {
+		video.dispatchEvent(new Event("loadedmetadata"));
+		sync();
+	}
+	assert.equal(ready.mock.callCount(), 0);
+	assert.equal(reads.mock.callCount(), 2);
+	video.playbackRate = 1;
+	video.readyState = 3;
+	video.dispatchEvent(new Event("canplay"));
+	assert.equal(video.playbackRate, 1.5);
+	assert.equal(ready.mock.callCount(), 1);
+	assert.equal(controls.children.length, 1);
+	assert.equal(reads.mock.callCount(), 2);
+
+	video.readyState = 0;
+	video.src = "blob:second";
+	owner = "BBBBBBBBBBB";
+	video.dispatchEvent(new Event("loadedmetadata"));
+	owner = id;
+	ad = true;
+	video.dispatchEvent(new Event("loadedmetadata"));
+	assert.equal(reads.mock.callCount(), 2);
+	ad = false;
+	video.dispatchEvent(new Event("loadedmetadata"));
+	await applyPlaybackSpeed(2);
+	await setImmediate();
+	video.readyState = 3;
+	sync();
+	await setImmediate();
+	assert.equal(video.playbackRate, 2);
+	assert.equal(reads.mock.callCount(), 3);
+
+	// A late channel read must not change the next video, even when YouTube reuses the element.
+	video.readyState = 1;
+	const delayed = Promise.withResolvers<number>();
+	reads.mock.mockImplementationOnce(() => delayed.promise);
+	video.dispatchEvent(new Event("loadedmetadata"));
+	location.search = "?v=CCCCCCCCCCC";
+	delayed.resolve(1.75);
+	await setImmediate();
+	assert.equal(reads.mock.callCount(), 4);
+	assert.equal(video.playbackRate, 2);
+});
+
 test("Shorts waits for matching channel, category and quality, and respects manual speed", async (t) => {
 	let id = "BBBBBBBBBBB";
 	let owner = "A";
