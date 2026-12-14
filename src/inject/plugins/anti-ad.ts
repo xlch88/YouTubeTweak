@@ -1,39 +1,10 @@
 import { bodyClass } from "../util/helper";
-import { createLogger } from "../../logger";
-import fetchHooker from "../fetchHooker";
+import fetchHooker, { UNCHANGED } from "../fetchHooker";
 import config from "../config";
 import type { Plugin } from "../types";
-const logger = createLogger("anti-ad");
-
-let antiADSlotInterval: null | number;
 
 export default {
-	"other.antiAD.enable": {
-		enable() {
-			document.body.classList.add("yttweak-anti-ad");
-
-			antiADSlotInterval = window.setInterval(() => {
-				document.querySelectorAll<HTMLElement>("ytd-ad-slot-renderer:not([ytt-hide])").forEach((ad) => {
-					ad.setAttribute("ytt-hide", "1");
-					if (ad?.parentElement?.parentElement && ad?.parentElement?.parentElement.tagName === "YTD-RICH-ITEM-RENDERER") {
-						const parent = ad.parentElement.parentElement;
-						parent.style.background = "red";
-						parent.style.display = "none";
-						logger.debug("remove index ad:", parent);
-						// parent.remove();
-					} else {
-						logger.debug("remove ad:", ad);
-						// ad.remove();
-						ad.style.display = "none";
-					}
-				});
-			}, 1000);
-		},
-		disable() {
-			antiADSlotInterval && clearInterval(antiADSlotInterval);
-			document.body.classList.remove("yttweak-anti-ad");
-		},
-	},
+	"other.antiAD.enable": bodyClass("yttweak-anti-ad"),
 	"other.antiAD.enableMerch": bodyClass("yttweak-anti-ad-merch"),
 	"other.premiumLogo.enable": {
 		options: {
@@ -63,65 +34,27 @@ export default {
 
 			if (!premiumLogoEnabled && !logoCountryCode) return;
 
-			fetchHooker.addHook("antiAD-get_watch", {
-				match: "/youtubei/v1/get_watch",
-				mutator: true,
-				handler(data: any) {
-					const topbar = data?.[1]?.watchNextResponse?.topbar;
-
-					if (premiumLogoEnabled) {
-						const iconImage = topbar?.desktopTopbarRenderer?.logo?.topbarLogoRenderer?.iconImage;
-						if (iconImage) {
-							iconImage.iconType = "YOUTUBE_PREMIUM_LOGO";
+			for (const endpoint of ["get_watch", "next", "browse"]) {
+				fetchHooker.addHook("antiAD-" + endpoint, {
+					match: "/youtubei/v1/" + endpoint,
+					mutator: true,
+					handler(data: any) {
+						const topbar = (endpoint === "get_watch" ? data?.[1]?.watchNextResponse : data)?.topbar?.desktopTopbarRenderer;
+						if (!topbar) return UNCHANGED;
+						const icon = topbar.logo?.topbarLogoRenderer?.iconImage;
+						let changed = false;
+						if (premiumLogoEnabled && icon && icon.iconType !== "YOUTUBE_PREMIUM_LOGO") {
+							icon.iconType = "YOUTUBE_PREMIUM_LOGO";
+							changed = true;
 						}
-					}
-					if (logoCountryCode && topbar?.desktopTopbarRenderer) {
-						topbar.desktopTopbarRenderer.countryCode = logoCountryCode;
-					}
-
-					return data;
-				},
-			});
-
-			fetchHooker.addHook("antiAD-next", {
-				match: "/youtubei/v1/next",
-				mutator: true,
-				handler(data: any) {
-					const topbar = data?.topbar;
-
-					if (premiumLogoEnabled) {
-						const iconImage = topbar?.desktopTopbarRenderer?.logo?.topbarLogoRenderer?.iconImage;
-						if (iconImage) {
-							iconImage.iconType = "YOUTUBE_PREMIUM_LOGO";
+						if (logoCountryCode && topbar.countryCode !== logoCountryCode) {
+							topbar.countryCode = logoCountryCode;
+							changed = true;
 						}
-					}
-					if (logoCountryCode && topbar?.desktopTopbarRenderer) {
-						topbar.desktopTopbarRenderer.countryCode = logoCountryCode;
-					}
-
-					return data;
-				},
-			});
-
-			fetchHooker.addHook("antiAD-browse", {
-				match: "/youtubei/v1/browse",
-				mutator: true,
-				handler(data: any) {
-					const topbar = data?.topbar;
-
-					if (premiumLogoEnabled) {
-						const iconImage = topbar?.desktopTopbarRenderer?.logo?.topbarLogoRenderer?.iconImage;
-						if (iconImage) {
-							iconImage.iconType = "YOUTUBE_PREMIUM_LOGO";
-						}
-					}
-					if (logoCountryCode && topbar?.desktopTopbarRenderer) {
-						topbar.desktopTopbarRenderer.countryCode = logoCountryCode;
-					}
-
-					return data;
-				},
-			});
+						return changed ? data : UNCHANGED;
+					},
+				});
+			}
 		},
 		enable() {
 			localStorage.setItem("YTTweak-plugin-PremiumLogo", "1");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import hooker from "../src/inject/fetchHooker";
+import hooker, { UNCHANGED } from "../src/inject/fetchHooker";
 
 test("fetch hooks compose with wrappers installed both before and after YouTweak", async (t) => {
 	const calls: string[] = [];
@@ -33,12 +33,14 @@ test("fetch hooks compose with wrappers installed both before and after YouTweak
 			return { ...data, changed: true };
 		},
 	});
+	hooker.addHook("noop", { match: "/", mutator: true, handler: () => UNCHANGED });
 	const url = "https://example.invalid/player";
 	assert.deepEqual(await (await page.fetch(new Request(url))).json(), { id: url, changed: true });
 	assert.deepEqual(calls.splice(0), ["later", "earlier", "modify"]);
 	assert.equal(await page.fetch("/plain"), response!);
 	assert.deepEqual(calls.splice(0), ["later", "earlier"]);
 
+	delete hooker.hooks.noop;
 	const observed = new Promise<string>((resolve) => {
 		hooker.addHook("metadata", { match: "/next", handler: (data) => resolve(data.id) });
 	});

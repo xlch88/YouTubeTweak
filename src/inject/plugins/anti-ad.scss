@@ -7,6 +7,7 @@ body.yttweak-anti-ad {
 		display: none !important;
 	}
 
+	ytd-rich-item-renderer:has(> * > ytd-ad-slot-renderer),
 	ytd-watch-flexy #secondary #secondary-inner #panels:has(ad-avatar-lockup-view-model) {
 		display: none !important;
 	}

@@ -1,3 +1,4 @@
+export const UNCHANGED = Symbol("unchanged response");
 export type Hook = {
 	match: ((...args: Parameters<typeof window.fetch>) => boolean) | string;
 	handler: (result: any, url: string, responseClone: Response) => any;
@@ -57,14 +58,19 @@ export default {
 						return response;
 					}
 					let data = await responseClone.json();
+					let modified = false;
 					for (const hook of matchedHooks) {
 						if (hook.mutator) {
-							data = await hook.handler(data, url, responseClone);
+							const result = await hook.handler(data, url, responseClone);
+							if (result === UNCHANGED) continue;
+							data = result;
+							modified = true;
 						} else {
 							await hook.handler(data, url, responseClone);
 						}
 					}
 
+					if (!modified) return response;
 					const body = JSON.stringify(data);
 					if (body === undefined) throw new Error("Fetch hook returned no JSON response");
 					return new Response(body, {
