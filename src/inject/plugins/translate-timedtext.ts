@@ -51,7 +51,7 @@ type TimedtextResponse = {
 	}>;
 };
 
-async function translateTimedtextItems(texts: string[], srcLang: string, targetLanguage: string) {
+async function translateTimedtextItems(texts: string[], srcLang: string, targetLanguage: string, signal: AbortSignal) {
 	if (texts.length === 0) return [];
 
 	const batches: string[][] = [];
@@ -81,7 +81,7 @@ async function translateTimedtextItems(texts: string[], srcLang: string, targetL
 
 	const batchResults = await Promise.all(
 		batches.map(async (batch) => {
-			const result = await googleTranslate(batch, srcLang, targetLanguage);
+			const result = await googleTranslate(batch, srcLang, targetLanguage, true, signal);
 
 			return batch.map((source, index) => (typeof result[0][index] === "string" ? result[0][index] : source));
 		}),
@@ -100,13 +100,23 @@ function refreshSubtitles() {
 	}, 100);
 }
 
+let controller: AbortController | undefined;
+
 export default {
 	"translate.enable.timedtext": {
-		options: {
-			reloadOnToggle: true,
+		configUpdate(previous, next) {
+			return (
+				previous["translate.timedtext.mode"] !== next["translate.timedtext.mode"] ||
+				previous["comment.targetLanguage"] !== next["comment.targetLanguage"] ||
+				previous["comment.neverTranslateLanguages"] !== next["comment.neverTranslateLanguages"]
+			);
 		},
 
 		enable() {
+			controller?.abort();
+			controller = new AbortController();
+			const { signal } = controller;
+			xmlHttpRequestHooker.init();
 			xmlHttpRequestHooker.addHook("translateTimedtext", {
 				match: "/api/timedtext",
 				mutator: true,
@@ -134,7 +144,7 @@ export default {
 				},
 
 				async handler(data: TimedtextResponse, url) {
-					if (!data || typeof data !== "object") {
+					if (signal.aborted || !data || typeof data !== "object") {
 						return data;
 					}
 
@@ -176,9 +186,10 @@ export default {
 					let translatedTexts: string[];
 
 					try {
-						translatedTexts = await translateTimedtextItems(needTranslateList, srcLang, targetLanguage);
+						translatedTexts = await translateTimedtextItems(needTranslateList, srcLang, targetLanguage, signal);
+						if (signal.aborted) return data;
 					} catch (e) {
-						logger.warn("Timedtext translation failed:", e);
+						if (!signal.aborted) logger.warn("Timedtext translation failed:", e);
 						return data;
 					}
 
@@ -322,7 +333,10 @@ export default {
 		},
 
 		disable() {
+			controller?.abort();
+			controller = undefined;
 			delete xmlHttpRequestHooker.hooks["translateTimedtext"];
+			if (!Object.keys(xmlHttpRequestHooker.hooks).length) localStorage.removeItem("YTTweak-EnableXMLHttpRequestHooker");
 			refreshSubtitles();
 		},
 	},

@@ -1,4 +1,3 @@
-import config from "../config";
 import type { Plugin } from "../types";
 import {
 	createTextSegment,
@@ -29,17 +28,48 @@ const VIDEO_LIST_TITLE_SELECTOR = music
 			".ytp-modern-videowall-still .ytp-modern-videowall-still-info .ytp-modern-videowall-still-info-title",
 			"ytd-playlist-panel-video-renderer #meta span#video-title",
 		].join(",");
-const observedVideoListTitles = new WeakSet<HTMLElement>();
 let descriptionNavigating = false;
+let summaryObserver: MutationObserver | undefined;
 
-async function translatePlainText(source: string, targetLanguage: string) {
-	const [translations, detectedLanguages] = await googleTranslate(source, "auto", targetLanguage);
+function translationPlugin(start: (signal: AbortSignal) => void, update?: (metadata: HTMLElement, signal: AbortSignal) => void): Plugin {
+	let controller: AbortController | undefined;
+	return {
+		enable() {
+			controller?.abort();
+			controller = new AbortController();
+			start(controller.signal);
+			const metadata = update && document.querySelector<HTMLElement>("ytd-watch-metadata");
+			if (metadata) update?.(metadata, controller.signal);
+		},
+		disable() {
+			controller?.abort();
+			controller = undefined;
+		},
+		configUpdate(previous, next) {
+			return (
+				previous["comment.targetLanguage"] !== next["comment.targetLanguage"] ||
+				previous["comment.neverTranslateLanguages"] !== next["comment.neverTranslateLanguages"]
+			);
+		},
+		initWatchMetadata(metadata, setUpdateListener) {
+			if (!update) return;
+			const refresh = () => {
+				if (controller && metadata.isConnected) update(metadata, controller.signal);
+			};
+			setUpdateListener(refresh);
+			refresh();
+		},
+	};
+}
+
+async function translatePlainText(source: string, targetLanguage: string, signal: AbortSignal) {
+	const [translations, detectedLanguages] = await googleTranslate(source, "auto", targetLanguage, true, signal);
 	const translation = decodeHtmlEntities(translations[0] ?? "").trim();
 	if (!translation || translation === source || shouldSkipAutoTranslation(detectedLanguages[0], targetLanguage)) return;
 	return translation;
 }
 
-async function translateTextElement(element: HTMLElement, translationClass: string) {
+async function translateTextElement(element: HTMLElement, translationClass: string, signal: AbortSignal) {
 	const source = element.textContent?.trim() ?? "";
 	const currentTranslation = element.nextElementSibling;
 	if (!source) {
@@ -55,8 +85,14 @@ async function translateTextElement(element: HTMLElement, translationClass: stri
 	if (currentTranslation?.classList.contains(translationClass)) currentTranslation.remove();
 
 	try {
-		const translatedText = await translatePlainText(source, targetLanguage);
-		if (element.dataset.yttweakTranslation !== key || element.textContent?.trim() !== source || !element.isConnected || !translatedText)
+		const translatedText = await translatePlainText(source, targetLanguage, signal);
+		if (
+			signal.aborted ||
+			element.dataset.yttweakTranslation !== key ||
+			element.textContent?.trim() !== source ||
+			!element.isConnected ||
+			!translatedText
+		)
 			return;
 
 		const translation = document.createElement("span");
@@ -64,41 +100,65 @@ async function translateTextElement(element: HTMLElement, translationClass: stri
 		translation.textContent = translatedText;
 		element.after(translation);
 	} catch {
-		if (element.dataset.yttweakTranslation === key) delete element.dataset.yttweakTranslation;
+		if (!signal.aborted && element.dataset.yttweakTranslation === key) delete element.dataset.yttweakTranslation;
 	}
 }
 
-async function translateVideoTitle(metadata: HTMLElement) {
+async function translateVideoTitle(metadata: HTMLElement, signal: AbortSignal) {
 	const title = metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string");
 	if (!title) return;
 
 	const h1 = title.parentElement;
-	await translateTextElement(title, "yttweak-video-title-translate");
+	await translateTextElement(title, "yttweak-video-title-translate", signal);
+	if (signal.aborted) return;
 	h1?.classList.toggle("yttweak-video-title-translated", Boolean(h1?.querySelector(":scope > .yttweak-video-title-translate")));
 }
 
-function initVideoListTitles(selector: string) {
-	document.querySelectorAll<HTMLElement>(selector).forEach((title) => {
-		if (observedVideoListTitles.has(title)) return;
-		observedVideoListTitles.add(title);
-		title.dataset.yttweakTranslationHooked = "true";
+function watchTitles(selector: string, signal: AbortSignal) {
+	const observed = new Map<HTMLElement, MutationObserver>();
+	function remove(title: HTMLElement) {
+		observed.get(title)?.disconnect();
+		observed.delete(title);
+		delete title.dataset.yttweakTranslationHooked;
 		delete title.dataset.yttweakTranslation;
-		const update = async () => {
-			await translateTextElement(title, "yttweak-video-list-title-translate");
-			const translated = Boolean(title.parentElement?.querySelector(":scope > .yttweak-video-list-title-translate"));
-			title.parentElement?.classList.toggle("yttweak-video-list-title-translated", translated);
-			title.closest("h3")?.classList.toggle("yttweak-video-list-title-translated", translated);
-		};
-		void update();
-		new MutationObserver(() => void update()).observe(title, {
-			subtree: true,
-			childList: true,
-			characterData: true,
-		});
-	});
+		if (title.nextElementSibling?.classList.contains("yttweak-video-list-title-translate")) title.nextElementSibling.remove();
+		title.parentElement?.classList.remove("yttweak-video-list-title-translated");
+		title.closest("h3")?.classList.remove("yttweak-video-list-title-translated");
+	}
+	function scan() {
+		const titles = new Set(document.querySelectorAll<HTMLElement>(selector));
+		for (const title of observed.keys()) if (!titles.has(title)) remove(title);
+		for (const title of titles) {
+			if (observed.has(title)) continue;
+			title.dataset.yttweakTranslationHooked = "true";
+			delete title.dataset.yttweakTranslation;
+			const update = async () => {
+				if (signal.aborted || !observed.has(title)) return;
+				await translateTextElement(title, "yttweak-video-list-title-translate", signal);
+				if (signal.aborted || !observed.has(title)) return;
+				const translated = Boolean(title.parentElement?.querySelector(":scope > .yttweak-video-list-title-translate"));
+				title.parentElement?.classList.toggle("yttweak-video-list-title-translated", translated);
+				title.closest("h3")?.classList.toggle("yttweak-video-list-title-translated", translated);
+			};
+			const observer = new MutationObserver(update);
+			observed.set(title, observer);
+			observer.observe(title, { subtree: true, childList: true, characterData: true });
+			void update();
+		}
+	}
+	scan();
+	const timer = setInterval(scan, 500);
+	signal.addEventListener(
+		"abort",
+		() => {
+			clearInterval(timer);
+			for (const title of observed.keys()) remove(title);
+		},
+		{ once: true },
+	);
 }
 
-async function translateVideoSummary(metadata: HTMLElement) {
+async function translateVideoSummary(metadata: HTMLElement, signal: AbortSignal) {
 	const summary = metadata.querySelector<HTMLElement>("#video-summary");
 	const content = summary?.querySelector<HTMLElement>("#content");
 	const collapsedTitle = summary?.querySelector<HTMLElement>("#collapsed-title");
@@ -108,10 +168,12 @@ async function translateVideoSummary(metadata: HTMLElement) {
 
 	if (!content.dataset.yttweakTranslationHooked) {
 		content.dataset.yttweakTranslationHooked = "true";
-		new MutationObserver(() => {
+		summaryObserver?.disconnect();
+		summaryObserver = new MutationObserver(() => {
 			const translation = summary.querySelector<HTMLElement>(".yttweak-video-summary-translate-collapsed");
 			if (translation) translation.hidden = !content.hidden;
-		}).observe(content, {
+		});
+		summaryObserver.observe(content, {
 			attributes: true,
 			attributeFilter: ["hidden"],
 		});
@@ -131,8 +193,14 @@ async function translateVideoSummary(metadata: HTMLElement) {
 	currentCollapsedTranslation?.remove();
 
 	try {
-		const translatedText = await translatePlainText(sourceText, targetLanguage);
-		if (source.dataset.yttweakTranslation !== key || source.innerText.trim() !== sourceText || !source.isConnected || !translatedText) {
+		const translatedText = await translatePlainText(sourceText, targetLanguage, signal);
+		if (
+			signal.aborted ||
+			source.dataset.yttweakTranslation !== key ||
+			source.innerText.trim() !== sourceText ||
+			!source.isConnected ||
+			!translatedText
+		) {
 			return;
 		}
 
@@ -147,11 +215,11 @@ async function translateVideoSummary(metadata: HTMLElement) {
 		collapsedTranslation.hidden = !content.hidden;
 		collapsedTitle.after(collapsedTranslation);
 	} catch {
-		if (source.dataset.yttweakTranslation === key) delete source.dataset.yttweakTranslation;
+		if (!signal.aborted && source.dataset.yttweakTranslation === key) delete source.dataset.yttweakTranslation;
 	}
 }
 
-async function createRichTextTranslation(source: HTMLElement, targetLanguage: string) {
+async function createRichTextTranslation(source: HTMLElement, targetLanguage: string, signal: AbortSignal) {
 	const translation = source.cloneNode(true) as HTMLElement;
 	translation.removeAttribute("id");
 	translation.removeAttribute("data-yttweak-translation");
@@ -170,6 +238,8 @@ async function createRichTextTranslation(source: HTMLElement, targetLanguage: st
 		segments.map(([, segment]) => escapeTextForTranslate(segment.source)),
 		"auto",
 		targetLanguage,
+		true,
+		signal,
 	);
 
 	let changed = false;
@@ -203,15 +273,29 @@ function syncRichTextImages(source: HTMLElement, translation: HTMLElement) {
 	});
 }
 
-async function translateDescriptionSource(expander: HTMLElement, selector: string, branchName: "snippet" | "expanded") {
+async function translateDescriptionSource(
+	expander: HTMLElement,
+	selector: string,
+	branchName: "snippet" | "expanded",
+	signal: AbortSignal,
+) {
 	const translationClass = `yttweak-video-description-translate-${branchName}`;
 	const source = expander.querySelector<HTMLElement>(selector);
-	if (!source || source.dataset.yttweakTranslation) return;
-	source.dataset.yttweakTranslation = "true";
+	const text = source?.textContent?.trim();
+	if (!source || !text || source.dataset.yttweakTranslation === text) return;
+	source.dataset.yttweakTranslation = text;
+	expander.querySelector(`.${translationClass}`)?.remove();
 
 	try {
-		const translation = await createRichTextTranslation(source, getTargetLanguage());
-		if (!translation || !source.isConnected) return;
+		const translation = await createRichTextTranslation(source, getTargetLanguage(), signal);
+		if (
+			signal.aborted ||
+			!translation ||
+			!source.isConnected ||
+			source.dataset.yttweakTranslation !== text ||
+			source.textContent?.trim() !== text
+		)
+			return;
 
 		translation.classList.add("ytd-text-inline-expander", "yttweak-video-description-translate", translationClass);
 		syncRichTextImages(source, translation);
@@ -220,6 +304,7 @@ async function translateDescriptionSource(expander: HTMLElement, selector: strin
 			const attributedSnippetTextDom = expander.querySelector<HTMLElement>("#attributed-snippet-text");
 			const snippetDom = expander.querySelector<HTMLElement>("#snippet");
 			if (snippetDom && attributedSnippetTextDom) {
+				snippetDom.dataset.yttweakOriginalHeight ??= snippetDom.style.maxHeight;
 				snippetDom.style.maxHeight = `${attributedSnippetTextDom?.innerText.trim().split("\n").length * 20}px`;
 				translation.style.maxHeight = `${attributedSnippetTextDom?.innerText.trim().split("\n").length * 20 - 2}px`;
 			}
@@ -228,15 +313,12 @@ async function translateDescriptionSource(expander: HTMLElement, selector: strin
 			source.closest("#expanded")?.append(translation);
 		}
 	} catch {
-		delete source.dataset.yttweakTranslation;
+		if (!signal.aborted && source.dataset.yttweakTranslation === text) delete source.dataset.yttweakTranslation;
 	}
 }
 
-function translateWatchMetadata(metadata: HTMLElement) {
-	if (config.get("translate.enable.videoTitle")) void translateVideoTitle(metadata);
-	if (config.get("translate.enable.videoSummary")) void translateVideoSummary(metadata);
-	if (!config.get("translate.enable.videoDescription") || descriptionNavigating) return;
-
+function translateDescription(metadata: HTMLElement, signal: AbortSignal) {
+	if (descriptionNavigating) return;
 	const title = metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string")?.textContent?.trim();
 	if (!title) return;
 
@@ -247,74 +329,97 @@ function translateWatchMetadata(metadata: HTMLElement) {
 		expander,
 		":scope > #snippet > #snippet-text > #attributed-snippet-text > span.ytAttributedStringHost",
 		"snippet",
+		signal,
 	);
-	void translateDescriptionSource(expander, ":scope > #expanded > yt-attributed-string > span.ytAttributedStringHost", "expanded");
+	void translateDescriptionSource(
+		expander,
+		":scope > #expanded > yt-attributed-string > span.ytAttributedStringHost",
+		"expanded",
+		signal,
+	);
+}
+
+function clearDescription() {
+	document
+		.querySelectorAll<HTMLElement>("#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]")
+		.forEach((source) => {
+			delete source.dataset.yttweakTranslation;
+		});
+	document
+		.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded")
+		.forEach((el) => el.remove());
+	document.querySelectorAll<HTMLElement>("#snippet[data-yttweak-original-height]").forEach((snippet) => {
+		snippet.style.maxHeight = snippet.dataset.yttweakOriginalHeight ?? "";
+		delete snippet.dataset.yttweakOriginalHeight;
+	});
 }
 
 export default {
-	"translate.enable.videoTitle": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {
-			if (!music) return;
-			const selector = "ytmusic-player-bar yt-formatted-string.title";
-			initVideoListTitles(selector);
-			setInterval(initVideoListTitles, 500, selector);
-		},
-		initWatchMetadata(metadata, setUpdateListener) {
-			translateWatchMetadata(metadata);
-			setUpdateListener(() => {
-				if (!metadata.querySelector(".yttweak-video-description-translate-snippet")) translateWatchMetadata(metadata);
-				if (
-					metadata.querySelector(
-						"#description-inline-expander > #expanded > yt-attributed-string > span.ytAttributedStringHost",
-					) &&
-					!metadata.querySelector(".yttweak-video-description-translate-expanded")
-				)
-					translateWatchMetadata(metadata);
-			});
-		},
-	},
-	"translate.enable.videoListTitle": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {
-			initVideoListTitles(VIDEO_LIST_TITLE_SELECTOR);
-			setInterval(initVideoListTitles, 500, VIDEO_LIST_TITLE_SELECTOR);
-		},
-	},
-	"translate.enable.videoDescription": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {
-			document.body.classList.add("yttweak-translate-video-description");
-			window.addEventListener("yt-navigate-start", () => {
+	"translate.enable.videoTitle": translationPlugin((signal) => {
+		if (music) return watchTitles("ytmusic-player-bar yt-formatted-string.title", signal);
+		signal.addEventListener(
+			"abort",
+			() => {
+				document.querySelectorAll(".yttweak-video-title-translate").forEach((el) => el.remove());
+				document
+					.querySelectorAll(".yttweak-video-title-translated")
+					.forEach((el) => el.classList.remove("yttweak-video-title-translated"));
+				document.querySelectorAll<HTMLElement>("ytd-watch-metadata #title h1 yt-formatted-string").forEach((el) => {
+					delete el.dataset.yttweakTranslation;
+				});
+			},
+			{ once: true },
+		);
+	}, translateVideoTitle),
+	"translate.enable.videoListTitle": translationPlugin((signal) => watchTitles(VIDEO_LIST_TITLE_SELECTOR, signal)),
+	"translate.enable.videoDescription": translationPlugin((signal) => {
+		document.body.classList.add("yttweak-translate-video-description");
+		window.addEventListener(
+			"yt-navigate-start",
+			() => {
 				descriptionNavigating = true;
-				document
-					.querySelectorAll<HTMLElement>("#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]")
-					.forEach((source) => {
-						delete source.dataset.yttweakTranslation;
-					});
-				document
-					.querySelectorAll<HTMLElement>(
-						".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded",
-					)
-					.forEach((translation) => translation.remove());
-			});
-			window.addEventListener("yt-page-data-updated", () => {
+				clearDescription();
+			},
+			{ signal },
+		);
+		window.addEventListener(
+			"yt-page-data-updated",
+			() => {
 				descriptionNavigating = false;
 				const metadata = document.querySelector<HTMLElement>("ytd-watch-metadata");
-				if (metadata) translateWatchMetadata(metadata);
-			});
-		},
-	},
-	"translate.enable.videoSummary": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {},
-	},
-} as Record<string, Plugin>;
+				if (metadata) translateDescription(metadata, signal);
+			},
+			{ signal },
+		);
+		signal.addEventListener(
+			"abort",
+			() => {
+				descriptionNavigating = false;
+				clearDescription();
+				document.body.classList.remove("yttweak-translate-video-description");
+			},
+			{ once: true },
+		);
+	}, translateDescription),
+	"translate.enable.videoSummary": translationPlugin((signal) => {
+		signal.addEventListener(
+			"abort",
+			() => {
+				summaryObserver?.disconnect();
+				summaryObserver = undefined;
+				document
+					.querySelectorAll(".yttweak-video-summary-translate-expanded, .yttweak-video-summary-translate-collapsed")
+					.forEach((el) => el.remove());
+				document
+					.querySelectorAll<HTMLElement>(
+						"#video-summary #content, #video-summary .videoSummaryContentViewModelParagraphContainer",
+					)
+					.forEach((el) => {
+						delete el.dataset.yttweakTranslation;
+						delete el.dataset.yttweakTranslationHooked;
+					});
+			},
+			{ once: true },
+		);
+	}, translateVideoSummary),
+} satisfies Record<string, Plugin>;

@@ -44,8 +44,6 @@ if (music) {
 		"comment.nickname",
 		"comment.autoShowMore",
 		"comment.autoTranslate",
-		"comment.lineByLineTranslate",
-		"comment.showManualTranslateButtonForSkippedLanguages",
 		"comment.blockedUsers",
 		"other.filters.enable",
 		"other.filters.items",
@@ -156,13 +154,11 @@ export default async function mainWorld() {
 		for (const init of pluginsDocumentStart) init();
 
 		let fetchHookerIsEnabled = false;
-		let xmlHttpRequestHookerIsEnabled = false;
 		if (localStorage.getItem("YTTweak-EnableFetchHooker")) {
 			fetchHookerIsEnabled = true;
 			fetchHooker.init();
 		}
 		if (localStorage.getItem("YTTweak-EnableXMLHttpRequestHooker")) {
-			xmlHttpRequestHookerIsEnabled = true;
 			xmlHttpRequestHooker.init();
 		}
 
@@ -214,23 +210,7 @@ export default async function mainWorld() {
 			}
 		}
 
-		if (Object.keys(xmlHttpRequestHooker.hooks).length > 0) {
-			if (!xmlHttpRequestHookerIsEnabled) {
-				logger.warn("xmlHttpRequestHooker is not enabled, but has hooks! Enable it now.");
-				localStorage.setItem("YTTweak-EnableXMLHttpRequestHooker", "1");
-				debugger;
-				location.reload();
-				return;
-			}
-		} else {
-			if (xmlHttpRequestHookerIsEnabled) {
-				logger.warn("xmlHttpRequestHooker is enabled, but has no hooks!");
-				localStorage.removeItem("YTTweak-EnableXMLHttpRequestHooker");
-				debugger;
-				location.reload();
-				return;
-			}
-		}
+		if (!Object.keys(xmlHttpRequestHooker.hooks).length) localStorage.removeItem("YTTweak-EnableXMLHttpRequestHooker");
 
 		window.__YT_TWEAK__ = {
 			WORLD: "main",
@@ -239,7 +219,9 @@ export default async function mainWorld() {
 			metadata,
 			youtubeiAPIv1,
 			fetchHookerIsEnabled: fetchHookerIsEnabled,
-			xmlHttpRequestHookerIsEnabled: xmlHttpRequestHookerIsEnabled,
+			get xmlHttpRequestHookerIsEnabled() {
+				return Boolean((window as any).__HookedXHRInstalled);
+			},
 		};
 
 		logger.debug(window.__YT_TWEAK__);

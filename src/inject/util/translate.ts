@@ -90,6 +90,7 @@ export function getImageSrcset(image: HTMLImageElement | undefined) {
 }
 
 type GoogleTranslateQueueItem = {
+	signal?: AbortSignal;
 	texts: string[];
 	resolve: (result: [string[], string[]]) => void;
 	reject: (reason?: unknown) => void;
@@ -104,21 +105,31 @@ export async function googleTranslate(
 	srcLang: string,
 	targetLang: string,
 	queue = true,
+	signal?: AbortSignal,
 ): Promise<[string[], string[]]> {
+	if (signal?.aborted) return [[], []];
 	const texts = typeof text === "string" ? [text] : [...text];
 	if (queue) {
 		return new Promise<[string[], string[]]>((resolve, reject) => {
 			const key = JSON.stringify([srcLang, targetLang]);
 			const queued = googleTranslateQueue.get(key);
 			if (queued) {
-				queued.push({ texts, resolve, reject });
+				queued.push({ texts, resolve, reject, signal });
 				return;
 			}
 
-			const items: GoogleTranslateQueueItem[] = [{ texts, resolve, reject }];
-			googleTranslateQueue.set(key, items);
+			const pending: GoogleTranslateQueueItem[] = [{ texts, resolve, reject, signal }];
+			googleTranslateQueue.set(key, pending);
 			setTimeout(async () => {
 				googleTranslateQueue.delete(key);
+				const items = pending.filter((item) => {
+					if (!item.signal?.aborted) return true;
+					item.resolve([[], []]);
+					return false;
+				});
+				if (!items.length) return;
+				// Manual and automatic requests can share a batch. Only abort a whole batch for a common owner.
+				const owner = items.every((item) => item.signal === items[0].signal) ? items[0].signal : undefined;
 				try {
 					const batches: string[][] = [];
 					let batch: string[] = [];
@@ -140,7 +151,7 @@ export async function googleTranslate(
 						});
 					if (batch.length > 0) batches.push(batch);
 
-					const results = await Promise.all(batches.map((texts) => googleTranslate(texts, srcLang, targetLang, false)));
+					const results = await Promise.all(batches.map((texts) => googleTranslate(texts, srcLang, targetLang, false, owner)));
 					const translations = results.flatMap(([batchTranslations]) => batchTranslations);
 					const detectedLanguages = results.flatMap(([, batchDetectedLanguages]) => batchDetectedLanguages);
 					let offset = 0;
@@ -163,6 +174,7 @@ export async function googleTranslate(
 		},
 		body: JSON.stringify([[texts, srcLang, targetLang], "te_lib"]),
 		method: "POST",
+		signal,
 	});
 	const data = await response.json();
 	if (typeof data?.[0] === "number") throw new Error(`Translation API error (${data[0]}): ${data[1]}`);
@@ -171,9 +183,9 @@ export async function googleTranslate(
 	return [data[0], Array.isArray(data[1]) ? data[1] : []];
 }
 
-export async function translateLyricLines(lines: string[], target: string) {
+export async function translateLyricLines(lines: string[], target: string, signal?: AbortSignal) {
 	const unique = [...new Set(lines.map((line) => line.trim()).filter(Boolean))];
-	const [translations, languages] = await googleTranslate(unique.map(escapeTextForTranslate), "auto", target);
+	const [translations, languages] = await googleTranslate(unique.map(escapeTextForTranslate), "auto", target, true, signal);
 	if (translations.length !== unique.length) throw new Error("Incomplete lyrics translation");
 	const byLine = new Map(unique.map((line, i) => [line, translatedHtmlToText(translations[i]).trim()]));
 	return { byLine, languages };

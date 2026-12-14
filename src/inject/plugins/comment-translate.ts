@@ -78,8 +78,11 @@ type TranslatePart =
 			index: number;
 	  };
 
+type CommentSnapshot = { node: Element | null; text: string | null };
+
 type TranslateTask = {
 	commentEl: Element;
+	token: CommentSnapshot;
 	contentDom: Element;
 	plainText: string;
 	parts: TranslatePart[];
@@ -97,6 +100,23 @@ type TranslateJob = {
 };
 
 let translateQueue: TranslateTask[] = [];
+let controller: AbortController | undefined;
+let timer: ReturnType<typeof setInterval> | undefined;
+let tokens = new WeakMap<Element, CommentSnapshot>();
+
+function isCurrentTask(task: TranslateTask) {
+	if (!controller || tokens.get(task.commentEl) !== task.token) return false;
+	if (!task.contentDom.isConnected) {
+		tokens.delete(task.commentEl);
+		return false;
+	}
+	return (
+		task.commentEl.querySelector("#content yt-attributed-string>span") === task.contentDom &&
+		task.contentDom.textContent === task.token.text &&
+		getTargetLanguage() === task.targetLang
+	);
+}
+
 const imageMirrors = new Set<ImageMirror>();
 const ignoredCommentMutationTargets = new WeakSet<Node>();
 
@@ -110,6 +130,7 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 	translateBar.appendChild(commentTranslateButton);
 	commentTranslateButton.onclick = () => {
 		commentTranslateButton.remove();
+		if (!isCurrentTask(task)) return;
 		if (translatedSegments !== undefined) {
 			appendTranslation(task, translatedSegments);
 		} else {
@@ -121,15 +142,17 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 function appendTranslation(task: TranslateTask, translatedSegments: string[]) {
 	if (translatedSegments.length === 0) return;
 
+	let rendered = false;
 	if (shouldAppendLineByLineTranslation(task)) {
 		try {
-			if (appendLineByLineTranslation(task, translatedSegments)) return;
+			rendered = appendLineByLineTranslation(task, translatedSegments);
 		} catch (error) {
 			logger.warn("line-by-line render error:", error);
 		}
 	}
 
-	appendBlockTranslation(task, translatedSegments);
+	if (!rendered) appendBlockTranslation(task, translatedSegments);
+	task.token.text = task.contentDom.textContent;
 }
 
 function appendBlockTranslation(task: TranslateTask, translatedSegments: string[]) {
@@ -750,7 +773,7 @@ function seekPlayerTo(seconds: number) {
 function isMiniPlayerOpen() {
 	return Boolean(
 		videoPlayer.player?.classList.contains("yttweak-mini-player-active") ||
-			document.body.classList.contains("yttweak-mini-player-mode"),
+		document.body.classList.contains("yttweak-mini-player-mode"),
 	);
 }
 
@@ -796,23 +819,38 @@ function createTranslateJobs(task: TranslateTask, translatedSegments: string[]):
 	});
 }
 
-function handleTranslate(v: HTMLElement) {
-	if (v.classList.contains("yttweak-processed-translate")) {
+function handleTranslate(v: HTMLElement, replace = false) {
+	// A cached comment can be edited off-document, outside the thread observer.
+	const previous = tokens.get(v);
+	if (
+		!replace &&
+		previous &&
+		(!previous.node ||
+			(previous.node === v.querySelector("#content yt-attributed-string>span") && previous.text === previous.node.textContent))
+	)
 		return;
-	}
-	v.classList.add("yttweak-processed-translate");
 	v.querySelectorAll("button.yttweak-comment-translate-button")?.forEach((btn) => btn.remove());
 	v.querySelectorAll(".yttweak-comment-translate")?.forEach((node) => node.remove());
 
+	if (!controller) return;
+	const token: CommentSnapshot = { node: null, text: null };
+	tokens.set(v, token);
 	setTimeout(() => {
+		if (!controller || tokens.get(v) !== token) return;
 		const commentContentDom = v.querySelector("#content yt-attributed-string>span");
 
-		if (!commentContentDom) return;
+		if (!v.isConnected || !commentContentDom) {
+			tokens.delete(v);
+			return;
+		}
 
+		token.node = commentContentDom;
+		token.text = commentContentDom.textContent;
 		const commentContent = createTranslationContent(commentContentDom);
 
 		const task: TranslateTask = {
 			commentEl: v,
+			token,
 			contentDom: commentContentDom,
 			plainText: commentContent.plainText,
 			parts: commentContent.parts,
@@ -830,11 +868,14 @@ function handleTranslate(v: HTMLElement) {
 		translateQueue.push(task);
 	}, 100);
 }
-setInterval(() => {
+
+function flushTranslations() {
+	if (!controller) return;
+	const { signal } = controller;
 	pruneImageMirrors();
 	if (translateQueue.length === 0) return;
 
-	const queue = translateQueue;
+	const queue = translateQueue.filter(isCurrentTask);
 	translateQueue = [];
 
 	const batches: Record<string, TranslateTask[]> = {};
@@ -861,6 +902,7 @@ setInterval(() => {
 			"auto",
 			doing[0].targetLang,
 			false,
+			signal,
 		)
 			.then(([translations, detectedLanguages]) => {
 				const detectedLanguageByTask = new Map<TranslateTask, string>();
@@ -878,7 +920,7 @@ setInterval(() => {
 
 				doing.forEach((task) => {
 					const result = translatedSegmentsByTask.get(task);
-					if (!result) return;
+					if (!result || !isCurrentTask(task)) return;
 					const detectedLang = detectedLanguageByTask.get(task) || "auto";
 
 					const shouldSkipAuto = task.mode === "auto" && shouldSkipAutoTranslation(detectedLang, task.targetLang);
@@ -888,8 +930,7 @@ setInterval(() => {
 							!isTargetLanguage(detectedLang, task.targetLang) &&
 							config.get("comment.showManualTranslateButtonForSkippedLanguages", true) &&
 							result.some(
-								(translatedSegment, index) =>
-									translatedHtmlToText(translatedSegment) !== task.textSegments[index]?.source,
+								(translatedSegment, index) => translatedHtmlToText(translatedSegment) !== task.textSegments[index]?.source,
 							)
 						) {
 							appendTranslateButton(task, result);
@@ -901,75 +942,73 @@ setInterval(() => {
 				});
 			})
 			.catch((error) => {
-				logger.warn("translate error:", error);
+				if (!signal.aborted) logger.warn("translate error:", error);
 			});
 	});
-}, 500);
+}
+
+function stopTranslation() {
+	controller?.abort();
+	controller = undefined;
+	clearInterval(timer);
+	timer = undefined;
+	tokens = new WeakMap();
+	translateQueue = [];
+	imageMirrors.forEach((mirror) => mirror.cleanup());
+	document.querySelectorAll(".yttweak-comment-translate, .yttweak-comment-translate-button").forEach((el) => el.remove());
+	document.body.classList.remove("yttweak-comment-enable-translate");
+}
 
 export default {
 	"comment.autoTranslate": {
-		options: {
-			reloadOnToggle: true,
-		},
-
 		enable() {
+			if (controller) stopTranslation();
+			controller = new AbortController();
+			timer = setInterval(flushTranslations, 500);
 			document.body.classList.add("yttweak-comment-enable-translate");
+			document
+				.querySelectorAll<HTMLElement>("ytd-comments ytd-comment-view-model, ytmusic-comments ytd-comment-view-model")
+				.forEach((comment) => handleTranslate(comment));
 		},
-		disable() {
-			document.body.classList.remove("yttweak-comment-enable-translate");
+		disable: stopTranslation,
+		configUpdate(previous, next) {
+			return (
+				previous["comment.lineByLineTranslate"] !== next["comment.lineByLineTranslate"] ||
+				previous["comment.showManualTranslateButtonForSkippedLanguages"] !==
+					next["comment.showManualTranslateButtonForSkippedLanguages"] ||
+				previous["comment.targetLanguage"] !== next["comment.targetLanguage"] ||
+				previous["comment.neverTranslateLanguages"] !== next["comment.neverTranslateLanguages"]
+			);
 		},
 		initComments(commentEl, setUpdateListener) {
-			if (!config.get("comment.autoTranslate")) return;
-
-			commentEl.querySelectorAll("ytd-comment-view-model").forEach((v) => {
-				handleTranslate(v as HTMLElement);
-			});
-
+			commentEl.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach((comment) => handleTranslate(comment));
 			setUpdateListener((mutations) => {
+				if (!controller) return;
+				const changed = new Set<HTMLElement>();
 				for (const mutation of mutations) {
 					if (shouldIgnoreCommentMutation(mutation)) continue;
-
-					if (mutation.type === "childList") {
-						mutation.addedNodes.forEach((node) => {
-							const v = node as HTMLElement;
-							const tagName = v?.tagName?.toLowerCase();
-							if (tagName === "ytd-comment-view-model" || tagName === "ytd-comment-thread-renderer") {
-								handleTranslate(v);
-							}
-						});
-
-						if (mutation.removedNodes.length > 0) {
-							const node = mutation.removedNodes.values().next().value as HTMLElement;
-							const target = mutation.target as HTMLElement;
-							const parent = target?.closest("ytd-comment-view-model") as HTMLElement;
-							if (
-								node.nodeType !== Node.TEXT_NODE ||
-								!parent ||
-								target.nodeName !== "SPAN" ||
-								!target.classList.contains("ytAttributedStringHost")
-							) {
-								continue;
-							}
-							parent.classList.remove("yttweak-processed-translate");
-							handleTranslate(parent);
-						}
+					for (const node of mutation.addedNodes) {
+						if (!(node instanceof HTMLElement)) continue;
+						if (node.tagName === "YTD-COMMENT-VIEW-MODEL") handleTranslate(node);
+						else node.querySelectorAll<HTMLElement>("ytd-comment-view-model").forEach((comment) => handleTranslate(comment));
 					}
+					const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
+					if (!target || target.closest(".yttweak-comment-translate")) continue;
+					const comment = target.closest<HTMLElement>("ytd-comment-view-model");
+					if (!comment) continue;
+					if (
+						mutation.type === "childList" &&
+						[...mutation.addedNodes, ...mutation.removedNodes].every(
+							(node) => node instanceof Element && node.classList.contains("yttweak-comment-translate"),
+						)
+					)
+						continue;
+					const content = comment.querySelector("#content yt-attributed-string>span");
+					if (content && (content.contains(target) || [...mutation.addedNodes].some((node) => node.contains(content))))
+						changed.add(comment);
 				}
+				changed.forEach((comment) => handleTranslate(comment, true));
 			});
 		},
 	},
-	"comment.lineByLineTranslate": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {},
-		disable() {},
-	},
-	"comment.showManualTranslateButtonForSkippedLanguages": {
-		options: {
-			reloadOnToggle: true,
-		},
-		enable() {},
-		disable() {},
-	},
-} as Record<string, Plugin>;
+} satisfies Record<string, Plugin>;

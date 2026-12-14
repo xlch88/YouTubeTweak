@@ -3,9 +3,10 @@ import type { Plugin } from "../types";
 import { getTargetLanguage, shouldSkipAutoTranslation, translateLyricLines } from "../util/translate";
 
 let timer: number | undefined;
-let active: { source: HTMLElement; key: string; output: HTMLDivElement } | undefined;
+let active: { source: HTMLElement; key: string; output: HTMLDivElement; controller: AbortController } | undefined;
 
 function clearLyrics() {
+	active?.controller.abort();
 	active?.output.remove();
 	active = undefined;
 }
@@ -31,7 +32,8 @@ async function updateLyrics() {
 	const output = document.createElement("div");
 	output.className = "yttweak-lyrics";
 	source.before(output);
-	active = { source, key, output };
+	const controller = new AbortController();
+	active = { source, key, output, controller };
 
 	const lines = text.split(/\r\n?|\n/);
 	const button = document.createElement("button");
@@ -39,7 +41,7 @@ async function updateLyrics() {
 	button.textContent = config.translateLyrics || "Translate lyrics";
 
 	try {
-		const { byLine, languages } = await translateLyricLines(lines,target);
+		const { byLine, languages } = await translateLyricLines(lines, target, controller.signal);
 		if (
 			active?.output !== output ||
 			!output.isConnected ||
@@ -47,7 +49,7 @@ async function updateLyrics() {
 			tab?.data?.endpoint?.browseEndpoint?.browseId !== id
 		)
 			return;
-		if (![...byLine].some(([line,translation])=>translation && translation!==line)) return;
+		if (![...byLine].some(([line, translation]) => translation && translation !== line)) return;
 
 		const render = () => {
 			const fragment = document.createDocumentFragment();
@@ -75,6 +77,7 @@ async function updateLyrics() {
 			output.append(button);
 		} else render();
 	} catch {
+		if (controller.signal.aborted) return;
 		// Leave Music's original visible and retry only on user action.
 		button.onclick = () => {
 			clearLyrics();
