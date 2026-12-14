@@ -5,16 +5,26 @@ import { ensureAudioChain } from "../shared/audio";
 import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { stepVolumeMultiplier, volumeMultipliers } from "../../util/volumeBooster";
 
-let binding: { video: HTMLVideoElement; controls: HTMLElement; settings: string; dispose: () => void } | undefined;
+let binding:
+	{ bar: Element; player: Element; video: HTMLVideoElement; controls: HTMLElement; settings: string; dispose: () => void } | undefined;
 
 export function syncMusicPlayer() {
 	const player = document.querySelector<NonNullable<typeof videoPlayer.player>>("#movie_player");
 	const video = player?.querySelector("video");
-	const bar = document.querySelector("ytmusic-player-bar[slot=player-bar]") ?? document.querySelector("ytmusic-player-bar");
+	const bar =
+		document.querySelector<HTMLElement>("ytmusic-player-bar[slot=player-bar]") ??
+		document.querySelector<HTMLElement>("ytmusic-player-bar");
 	syncPitch(player, video ?? null);
-	const right = bar?.querySelector<HTMLElement>(".right-controls");
-	const host = right && getComputedStyle(right).display === "none" ? bar?.querySelector<HTMLElement>(".middle-controls") : right;
-	if (!player || !video || !host || typeof player.getVolume !== "function") return;
+	if (!bar || !player || !video || typeof player.getVolume !== "function") return;
+	const right = bar.querySelector<HTMLElement>(".right-controls");
+	// The expanded mobile player hides both player bars and renders its own controls.
+	const host =
+		getComputedStyle(bar).visibility === "hidden"
+			? document.querySelector<HTMLElement>("ytmusic-player-page ytmusic-player-controls .content-info-wrapper")
+			: right && getComputedStyle(right).display !== "none"
+				? right
+				: bar.querySelector<HTMLElement>(".middle-controls");
+	if (!host) return;
 	const speed = config.get("music.speed"),
 		gain = config.get("music.gain");
 	const saveSpeed = config.get("music.saveSpeed"),
@@ -33,7 +43,7 @@ export function syncMusicPlayer() {
 		config.get("player.ui.speedButtons"),
 		allowReduction,
 	].join(":");
-	if (binding?.video === video && binding.settings === settings) {
+	if (binding?.video === video && binding.player === player && binding.bar === bar && binding.settings === settings) {
 		if (binding.controls.parentElement !== host) {
 			host.insertBefore(binding.controls, host === right ? host.firstChild : host.querySelector(".middle-controls-buttons"));
 		}
@@ -206,14 +216,24 @@ export function syncMusicPlayer() {
 			config.get("player.ui.enableSpeedSlider")
 		) {
 			applyRate(getWheelSpeed(video.playbackRate, event.deltaY));
-		} else if (wheel && event.target.closest("#volume-slider,.volume")) {
-			const volume = Math.min(100, Math.max(0, Math.round(player.getVolume()) + direction * 5));
-			player.setVolume(volume);
 		} else return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	};
-	host.addEventListener("wheel", onWheel, { signal, capture: true, passive: false });
+	controls.addEventListener("wheel", onWheel, { signal, capture: true, passive: false });
+	if (wheel) {
+		bar.addEventListener(
+			"wheel",
+			(event) => {
+				if (event.ctrlKey || event.metaKey || !event.deltaY || !(event.target instanceof Element)) return;
+				if (!event.target.closest("#volume-slider,.volume")) return;
+				player.setVolume(Math.min(100, Math.max(0, Math.round(player.getVolume()) + (event.deltaY < 0 ? 5 : -5))));
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			},
+			{ signal, capture: true, passive: false },
+		);
+	}
 	// Music shows a focus ring on modifier keys even after a mouse click.
 	controls.addEventListener(
 		"mousedown",
@@ -256,6 +276,8 @@ export function syncMusicPlayer() {
 	applyRate();
 	void applyGain();
 	binding = {
+		bar,
+		player,
 		video,
 		controls,
 		settings,

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
+import { getEventListeners } from "node:events";
 
 class Control extends EventTarget {
 	children: Control[] = [];
@@ -169,6 +170,51 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	await setImmediate();
 	assert.equal(video.playbackRate, 1);
 	syncShorts(false);
+});
+
+test("Music keeps a single wheel handler across narrow and wide layouts and replaces it with the bar", async (t) => {
+	const right = Object.assign(new Control(), { display: "flex" });
+	const middle = new Control();
+	const expanded = new Control();
+	let bar = Object.assign(new Control(), {
+		visibility: "visible",
+		querySelector: (selector: string) => (selector === ".right-controls" ? right : middle),
+	});
+	const video = installPage(t, "https://music.youtube.com/watch?v=AAAAAAAAAAA", (s) =>
+		s === "#movie_player" ? player : s.includes("ytmusic-player-controls") ? expanded : bar,
+	);
+	const player = Object.assign(new Control(), { querySelector: () => video, getVolume: () => 50 });
+	const { syncMusicPlayer } = await import("../src/inject/util/musicPlayer");
+	syncMusicPlayer();
+	const controls = right.firstChild;
+	right.display = "none";
+	syncMusicPlayer();
+	assert.equal(controls, middle.firstChild);
+	assert.equal(getEventListeners(bar, "wheel").length, 1);
+	assert.equal(getEventListeners(right, "wheel").length, 0);
+	const target = Object.assign(new Control(), { closest: (selector: string) => (selector.includes(".speed") ? controls : null) });
+	const wheel = getEventListeners(controls, "wheel")[0];
+	wheel({ target, deltaY: -1, preventDefault() {}, stopImmediatePropagation() {} });
+	assert.equal(video.playbackRate, 1.5);
+	bar.visibility = "hidden";
+	syncMusicPlayer();
+	assert.equal(controls, expanded.firstChild);
+	assert.equal(getEventListeners(controls, "wheel").length, 1);
+	assert.equal(video.playbackRate, 1.5);
+	bar.visibility = "visible";
+	syncMusicPlayer();
+	assert.equal(controls, middle.firstChild);
+	right.display = "flex";
+	syncMusicPlayer();
+	assert.equal(controls, right.firstChild);
+	wheel({ target, deltaY: 1, preventDefault() {}, stopImmediatePropagation() {} });
+	assert.equal(video.playbackRate, 1);
+	const old = bar;
+	bar = Object.assign(new Control(), { querySelector: old.querySelector, visibility: "visible" });
+	syncMusicPlayer();
+	assert.equal(getEventListeners(old, "wheel").length, 0);
+	assert.equal(getEventListeners(controls, "wheel").length, 0);
+	assert.equal(getEventListeners(bar, "wheel").length, 1);
 });
 
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {

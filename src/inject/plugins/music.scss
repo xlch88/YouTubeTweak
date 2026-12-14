@@ -2,7 +2,18 @@
 @use "../../assets/player-icons" as icons;
 
 ytmusic-app {
-	ytmusic-player-bar .yttweak-music-controls {
+	ytmusic-player-controls .content-info-wrapper:has(> .yttweak-music-controls:not(:empty)) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+
+		> .yttweak-music-controls {
+			grid-area: 1 / 2 / 3 / 3;
+			align-self: center;
+			margin-inline: 8px 0;
+		}
+	}
+
+	.yttweak-music-controls {
 		display: flex;
 		align-items: center;
 		flex: none;
