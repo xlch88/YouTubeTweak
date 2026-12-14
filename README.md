@@ -10,7 +10,7 @@
 | Edge | ✅ Live | 2026-12-13 17:55 | ≤ 2026-12-13 22:24 | 4h 29m |
 | Firefox | ✅ Live | 2026-12-13 17:54 | 2026-12-13 17:57 | 2m |
 | iOS | ✅ Live | 2026-12-13 17:59 | ≤ 2026-12-14 10:33 | 16h 33m |
-| macOS | Waiting for review | 2026-12-13 18:00 | — | — |
+| macOS | In review | 2026-12-13 18:00 | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
 
