@@ -1,5 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+const { statusFiles } = await import(new URL("../build/store/status.mjs", import.meta.url).href);
+
+test("Markdown snapshots preserve history without time-only commits or invented approval dates", () => {
+	const release = {
+		tag_name: "v3.1.0",
+		published_at: "2026-12-13T12:00:00Z",
+		assets: [{ name: "test.dmg", created_at: "2026-12-13T13:00:00Z" }],
+	};
+	const states = {
+		Chrome: { state: "PUBLISHED", submittedAt: release.published_at },
+		Edge: { state: "PENDING_REVIEW" },
+		Firefox: { state: "public" },
+		iOS: { state: "READY_FOR_DISTRIBUTION" },
+		macOS: { state: "WAITING_FOR_REVIEW" },
+	};
+	const packages = { dmg: { name: "test.dmg", status: "In Progress" } };
+	const records = new Map([["store-notified/v3.1.0/Chrome", { created_at: "2026-12-13T14:15:00Z" }]]);
+	const first = statusFiles(release, states, packages, records, "", "", 0);
+	const root = first["README.md"],
+		detail = first["releases/v3.1.0.md"];
+	assert.match(root, /3\/5 stores live/);
+	assert.match(root, /≤ 2026-12-13 14:15 \| 2h 15m/);
+	assert.match(detail, /Notarizing/);
+	assert.deepEqual(statusFiles(release, states, packages, records, root, detail, 600000), {});
+	states.macOS.state = "IN_REVIEW";
+	packages.dmg.status = "Accepted";
+	const updated = statusFiles(release, states, packages, records, root, detail, 600000);
+	assert(updated["releases/v3.1.0.md"].includes("1970-01-01 00:10 | macOS | In review"));
+	assert(updated["releases/v3.1.0.md"].includes("1970-01-01 00:00 | macOS | Waiting for review"));
+	assert.match(updated["README.md"], /Notarized/);
+	const next = statusFiles({ ...release, tag_name: "v3.2.0" }, states, {}, records, updated["README.md"], "");
+	assert.deepEqual(Object.keys(next), ["README.md", "releases/v3.2.0.md"]);
+	assert(next["README.md"].includes("releases/v3.1.0.md"));
+	assert.throws(() => statusFiles(release, states, packages, records, next["README.md"], detail), /version/);
+	states.macOS.state = "UNAVAILABLE";
+	assert.throws(() => statusFiles(release, states, packages, records, root, detail), /Incomplete/);
+});
 
 const { monitor, reviewTime, deliverRelease, packageStatus } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
 

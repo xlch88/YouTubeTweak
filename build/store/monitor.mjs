@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { app, appleClient } from "./apple-api.mjs";
+import { publishStatus } from "./status.mjs";
 
 import { chromeClient } from "./chrome.ts";
 import { amoClient } from "./amo.ts";
@@ -262,15 +263,20 @@ async function sendTelegram(token, chatId, text, rich = false, messageId) {
 	return id;
 }
 
+function releaseComplete(release, states) {
+	return (
+		!release.packageError &&
+		release.packages?.dmg?.status !== "In Progress" &&
+		platforms.every((p) => ["PUBLISHED", "public", "READY_FOR_DISTRIBUTION"].includes(states[p].state))
+	);
+}
+
 export async function deliverRelease({ release, states, alerts, records, save, post }) {
 	const tag = "v" + release.version;
 	const key = "store-channel/" + tag;
 	const message = records.get(key);
 	const markdown = releaseMessage(release, states);
-	const complete =
-		!release.packageError &&
-		release.packages?.dmg?.status !== "In Progress" &&
-		platforms.every((p) => ["PUBLISHED", "public", "READY_FOR_DISTRIBUTION"].includes(states[p].state));
+	const complete = releaseComplete(release, states);
 	const failures = platforms.filter((p) => states[p].state === "UNAVAILABLE");
 	if (release.packageError) failures.push("notarization");
 	if (!message || !failures.length)
@@ -350,6 +356,7 @@ async function main() {
 		live &&
 		records.has(previousKey) &&
 		channel?.description.endsWith(" final" + assetKey) &&
+		records.get("store-markdown/" + tag)?.description === "final" + assetKey &&
 		platforms.every((p) => records.get("store-notified/" + tag + "/" + p)?.description.startsWith("sent "))
 	)
 		return console.log("All notifications sent");
@@ -427,6 +434,17 @@ async function main() {
 		},
 	);
 	if (live) {
+		let statusError;
+		if (!entry.packageError && !Object.values(states).some((s) => s.state === "UNAVAILABLE")) {
+			try {
+				await publishStatus(release, states, entry.packages, records, headers);
+				if (releaseComplete(entry, states) && records.get("store-markdown/" + tag)?.description !== "final" + assetKey)
+					await saveStatus("store-markdown/" + tag, "final" + assetKey);
+			} catch (error) {
+				statusError = error;
+				console.error("Release status:", error.message);
+			}
+		}
 		await deliverRelease({
 			release: entry,
 			states,
@@ -435,6 +453,7 @@ async function main() {
 			save: saveStatus,
 			post: (text, rich, id) => sendTelegram(env.TG_TOKEN, rich ? env.TG_CHANNEL_ID : env.TG_ALERT_CHAT_ID, text, rich, id),
 		});
+		if (statusError) throw statusError;
 		if (records.has(previousKey)) return;
 		const published = await (await request(repo + "/releases?per_page=100", { headers })).json();
 		const previous = published
