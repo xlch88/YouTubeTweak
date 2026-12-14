@@ -113,12 +113,22 @@
 	</section>
 </template>
 <script setup lang="ts">
-import { getActiveTab, watchVideoId } from "../../util/popup";
+import { useInsightsData } from "./useInsightsData";
+import {
+	YOUTUBE_REGION_CODES,
+	FALLBACK_REGION_NAMES,
+	textOf,
+	codecName,
+	isHdrFormat,
+	hasAgeRestriction,
+	formatSize,
+	formatMetric,
+	formatDetails,
+} from "./insightsMetadata";
 import { usePanel, useScrollPosition } from "../../util/navigation";
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { SubtitleRequest } from "@/util/subtitleExport";
 import type { MediaListItem, MediaSection, InsightFlag } from "./types";
 import LyricsPanel from "./LyricsPanel.vue";
 import MediaPanel from "./MediaPanel.vue";
@@ -129,399 +139,31 @@ import RegionsPanel from "./RegionsPanel.vue";
 import RestrictionsPanel from "./RestrictionsPanel.vue";
 import RawDataPanel from "./RawDataPanel.vue";
 
-type InsightsData = {
-	playback?: { codecs: string; volume: string };
-	video: Record<string, any> | null;
-	videoNext: Record<string, any> | null;
-	anonymousVideo: Record<string, any> | null;
-	anonymousVideoNext: Record<string, any> | null;
-	regions: { code: string; name: string }[];
-	error: string | null;
-};
-
-type VideoPreview = {
-	title: string;
-	thumbnail: string;
-};
-
-const YOUTUBE_REGION_CODES = `
-AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
-CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
-GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO
-JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR
-MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO
-RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV
-TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
-`
-	.trim()
-	.split(/\s+/);
-
-const FALLBACK_REGION_NAMES: Record<string, string> = {
-	AD: "Andorra",
-	AF: "Afghanistan",
-	AG: "Antigua & Barbuda",
-	AI: "Anguilla",
-	AL: "Albania",
-	AO: "Angola",
-	AQ: "Antarctica",
-	AS: "American Samoa",
-	AW: "Aruba",
-	AX: "Åland Islands",
-	BB: "Barbados",
-	BF: "Burkina Faso",
-	BI: "Burundi",
-	BJ: "Benin",
-	BL: "St. Barthélemy",
-	BM: "Bermuda",
-	BN: "Brunei",
-	BQ: "Caribbean Netherlands",
-	BS: "Bahamas",
-	BT: "Bhutan",
-	BV: "Bouvet Island",
-	BW: "Botswana",
-	BZ: "Belize",
-	CC: "Cocos (Keeling) Islands",
-	CD: "Congo - Kinshasa",
-	CF: "Central African Republic",
-	CG: "Congo - Brazzaville",
-	CI: "Côte d’Ivoire",
-	CK: "Cook Islands",
-	CM: "Cameroon",
-	CN: "China",
-	CU: "Cuba",
-	CV: "Cape Verde",
-	CW: "Curaçao",
-	CX: "Christmas Island",
-	DJ: "Djibouti",
-	DM: "Dominica",
-	EH: "Western Sahara",
-	ER: "Eritrea",
-	ET: "Ethiopia",
-	FJ: "Fiji",
-	FK: "Falkland Islands",
-	FM: "Micronesia",
-	FO: "Faroe Islands",
-	GA: "Gabon",
-	GD: "Grenada",
-	GF: "French Guiana",
-	GG: "Guernsey",
-	GI: "Gibraltar",
-	GL: "Greenland",
-	GM: "Gambia",
-	GN: "Guinea",
-	GP: "Guadeloupe",
-	GQ: "Equatorial Guinea",
-	GS: "South Georgia & South Sandwich Islands",
-	GU: "Guam",
-	GW: "Guinea-Bissau",
-	GY: "Guyana",
-	HM: "Heard & McDonald Islands",
-	HT: "Haiti",
-	IM: "Isle of Man",
-	IO: "British Indian Ocean Territory",
-	IR: "Iran",
-	JE: "Jersey",
-	KG: "Kyrgyzstan",
-	KI: "Kiribati",
-	KM: "Comoros",
-	KN: "St. Kitts & Nevis",
-	KP: "North Korea",
-	KY: "Cayman Islands",
-	LC: "St. Lucia",
-	LR: "Liberia",
-	LS: "Lesotho",
-	MC: "Monaco",
-	MF: "St. Martin",
-	MG: "Madagascar",
-	MH: "Marshall Islands",
-	ML: "Mali",
-	MM: "Myanmar (Burma)",
-	MN: "Mongolia",
-	MO: "Macao SAR China",
-	MP: "Northern Mariana Islands",
-	MQ: "Martinique",
-	MR: "Mauritania",
-	MS: "Montserrat",
-	MU: "Mauritius",
-	MV: "Maldives",
-	MW: "Malawi",
-	MZ: "Mozambique",
-	NA: "Namibia",
-	NC: "New Caledonia",
-	NE: "Niger",
-	NF: "Norfolk Island",
-	NR: "Nauru",
-	NU: "Niue",
-	PF: "French Polynesia",
-	PM: "St. Pierre & Miquelon",
-	PN: "Pitcairn Islands",
-	PS: "Palestinian Territories",
-	PW: "Palau",
-	RE: "Réunion",
-	RW: "Rwanda",
-	SB: "Solomon Islands",
-	SC: "Seychelles",
-	SD: "Sudan",
-	SH: "St. Helena",
-	SJ: "Svalbard & Jan Mayen",
-	SL: "Sierra Leone",
-	SM: "San Marino",
-	SO: "Somalia",
-	SR: "Suriname",
-	SS: "South Sudan",
-	ST: "São Tomé & Príncipe",
-	SX: "Sint Maarten",
-	SY: "Syria",
-	SZ: "Eswatini",
-	TC: "Turks & Caicos Islands",
-	TD: "Chad",
-	TF: "French Southern Territories",
-	TG: "Togo",
-	TJ: "Tajikistan",
-	TK: "Tokelau",
-	TL: "Timor-Leste",
-	TM: "Turkmenistan",
-	TO: "Tonga",
-	TT: "Trinidad & Tobago",
-	TV: "Tuvalu",
-	UM: "U.S. Outlying Islands",
-	UZ: "Uzbekistan",
-	VA: "Vatican City",
-	VC: "St. Vincent & Grenadines",
-	VG: "British Virgin Islands",
-	VI: "U.S. Virgin Islands",
-	VU: "Vanuatu",
-	WF: "Wallis & Futuna",
-	WS: "Samoa",
-	YT: "Mayotte",
-	ZM: "Zambia",
-};
-
 const { t } = useI18n();
-// Responses are replaced as a whole. Don't proxy every field of large watch responses.
-const music = ref(false);
-let refreshTimer: number | undefined;
-async function refreshMusic(tabId: number) {
-	try {
-		const result = await browser.tabs.sendMessage(tabId, { action: "getInsightsData", payload: { videoId: activeVideoId.value } });
-		if (disposed) return;
-		if (result?.id && result.id === activeVideoId.value && insightsData.value) {
-			if (
-				result.playback?.codecs !== insightsData.value.playback?.codecs ||
-				result.playback?.volume !== insightsData.value.playback?.volume
-			)
-				insightsData.value = { ...insightsData.value, playback: result.playback };
-		} else {
-			insightsData.value = result?.video ? result : null;
-			activeVideoId.value = result?.video ? result.id : "";
-		}
-	} catch {
-		insightsData.value = null;
-		activeVideoId.value = "";
-	} finally {
-		if (!disposed) refreshTimer = window.setTimeout(() => refreshMusic(tabId), 1500);
-	}
-}
-const insightsData = shallowRef<InsightsData | null>(null);
-const videoPreview = ref<VideoPreview | null>(null);
-const loadFailed = ref(false);
-const tabResolved = ref(false);
-const isWatchPage = ref(false);
-const verificationState = ref<"idle" | "loading" | "loaded" | "error">("idle");
-const activeTabId = ref<number | null>(null);
-const activeVideoId = ref("");
-const videoChanged = ref(false);
+const {
+	music,
+	insightsData,
+	videoPreview,
+	loadFailed,
+	tabResolved,
+	isWatchPage,
+	verificationState,
+	activeTabId,
+	activeVideoId,
+	videoChanged,
+	readingCaptions,
+	video,
+	captionsData,
+	captionTracks,
+	formatsRequested,
+	formatsLoading,
+	formatsError,
+	extraFormats,
+	requestSubtitles,
+	requestFormats,
+} = useInsightsData();
 const languageVersionCount = ref(0);
-const formatsRequested = ref(false);
-const formatsLoading = ref(false);
-const formatsError = ref<string | null>(null);
-const extraFormats = ref<Record<string, any>[]>([]);
 
-function onTabUpdated(tabId: number, change: { url?: string }) {
-	if (!music.value && tabId === activeTabId.value && change.url !== undefined && watchVideoId(change.url) !== activeVideoId.value)
-		videoChanged.value = true;
-}
-const readingCaptions = ref(true);
-let disposed = false;
-onBeforeUnmount(() => {
-	disposed = true;
-	window.clearTimeout(refreshTimer);
-	browser.tabs.onUpdated.removeListener(onTabUpdated);
-});
-
-async function requestSubtitles(options: Omit<SubtitleRequest, "videoId">) {
-	if (music.value && activeTabId.value !== null)
-		return browser.tabs.sendMessage(activeTabId.value, {
-			action: "exportSubtitles",
-			payload: { ...options, videoId: activeVideoId.value },
-		});
-	return requestVideoData("exportSubtitles", { ...options, videoId: activeVideoId.value });
-}
-async function requestVideoData(
-	action: "getInsightsData" | "getInsightsCaptions" | "getInsightsVerificationData" | "getInsightsFormats" | "exportSubtitles",
-	payload?: SubtitleRequest,
-) {
-	const tabId = activeTabId.value;
-	const videoId = activeVideoId.value;
-	if (tabId === null || !videoId || videoChanged.value) return null;
-	// The formats response has no video ID. Check both ends of the request and observe SPA navigation in between.
-	if (watchVideoId((await browser.tabs.get(tabId)).url) !== videoId || videoChanged.value) {
-		videoChanged.value = true;
-		return null;
-	}
-	const data = await browser.tabs.sendMessage(tabId, { action, payload });
-	const ids = [
-		watchVideoId((await browser.tabs.get(tabId)).url),
-		data?.video?.videoDetails?.videoId,
-		data?.videoNext?.currentVideoEndpoint?.watchEndpoint?.videoId,
-		data?.anonymousVideo?.videoDetails?.videoId,
-		data?.anonymousVideoNext?.currentVideoEndpoint?.watchEndpoint?.videoId,
-	];
-	if (videoChanged.value || ids.some((id) => id != null && id !== videoId)) {
-		videoChanged.value = true;
-		return null;
-	}
-	return data;
-}
-
-onMounted(async () => {
-	browser.tabs.onUpdated.addListener(onTabUpdated);
-	try {
-		const tab = await getActiveTab();
-		if (tab?.id != null && tab.url?.startsWith("https://music.youtube.com/")) {
-			music.value = true;
-			activeTabId.value = tab.id;
-			await refreshMusic(tab.id);
-			return;
-		}
-		const videoId = watchVideoId(tab?.url);
-		isWatchPage.value = Boolean(videoId);
-		if (tab?.id == null || !videoId) return;
-
-		activeTabId.value = tab.id;
-		activeVideoId.value = videoId;
-		videoPreview.value = {
-			title: tab.title?.replace(/\s*-\s*YouTube$/i, "") || videoId,
-			thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-		};
-		tabResolved.value = true;
-		// The popup can open before the content script or the current player is ready.
-		for (const delay of [0, 250, 500, 1000, 1500, 2500, 4000, 6000, 8000]) {
-			if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-			if (disposed || videoChanged.value) return;
-			try {
-				insightsData.value = await requestVideoData("getInsightsData");
-			} catch (error) {
-				if (!/receiving end does not exist|could not establish connection/i.test(String(error))) throw error;
-			}
-			if (disposed || videoChanged.value) return;
-			if (insightsData.value?.video || insightsData.value?.error === "main-world-timeout") break;
-		}
-		loadFailed.value = !insightsData.value?.video;
-		if (insightsData.value?.error) console.warn("Failed to load immediate insights data:", insightsData.value.error);
-
-		verificationState.value = "loading";
-		void requestVideoData("getInsightsVerificationData")
-			.then((data) => {
-				if (videoChanged.value) return;
-				if (data?.error) throw new Error(data.error);
-				if (!insightsData.value) return;
-
-				insightsData.value = {
-					...insightsData.value,
-					anonymousVideo: data?.anonymousVideo || null,
-					anonymousVideoNext: data?.anonymousVideoNext || null,
-				};
-				verificationState.value = "loaded";
-			})
-			.catch((e) => {
-				verificationState.value = "error";
-				console.error("Failed to verify insights data without cookies:", e);
-			});
-		void browser.tabs
-			.sendMessage(tab.id, { action: "getInsightsRegionsData" })
-			.then((data) => {
-				if (!insightsData.value) return;
-				insightsData.value = { ...insightsData.value, regions: data?.regions || [] };
-				if (data?.error) console.warn("Failed to load YouTube regions:", data.error);
-			})
-			.catch((e) => console.error("Failed to load YouTube regions:", e));
-
-		// Only request the track list on retries, never the entire watch response.
-		for (const delay of [300, 700, 1500, 3000, 5000, 8000]) {
-			if (!insightsData.value?.video || captionTracks.value.length) break;
-			if (delay >= 3000) readingCaptions.value = false;
-			await new Promise((resolve) => setTimeout(resolve, delay));
-			if (disposed || videoChanged.value) return;
-			const captions = await requestVideoData("getInsightsCaptions");
-			if (disposed || videoChanged.value || captions?.error) return;
-			if (captions?.playerCaptionsTracklistRenderer?.captionTracks?.length)
-				insightsData.value = { ...insightsData.value, video: { ...insightsData.value.video, captions } };
-		}
-	} catch (e) {
-		loadFailed.value = true;
-		console.error("Failed to load insights data:", e);
-	} finally {
-		readingCaptions.value = false;
-		tabResolved.value = true;
-	}
-});
-
-function textOf(value: any) {
-	if (typeof value === "string") return value;
-	return value?.simpleText || value?.runs?.map((run: Record<string, any>) => run.text).join("") || "";
-}
-
-function codecName(mimeType = "") {
-	const codec = mimeType.match(/codecs="([^"]+)/)?.[1] || "";
-	if (codec.startsWith("avc1")) return "H.264";
-	if (codec.startsWith("av01")) return "AV1";
-	if (codec.startsWith("vp9")) return "VP9";
-	if (codec.startsWith("mp4a")) return "AAC";
-	if (codec.startsWith("opus")) return "Opus";
-	return codec || "—";
-}
-
-function isHdrFormat(format: Record<string, any>) {
-	return /hdr/i.test(format.qualityLabel || "") || /2084|hlg/i.test(JSON.stringify(format.colorInfo || {}));
-}
-
-function hasAgeRestriction(status: unknown) {
-	return /age.?restrict|age.?verification|age.?check|required.*confirm.*age|confirm your age|desktopLegacyAgeGateReason/i.test(
-		typeof status === "string" ? status : JSON.stringify(status || {}),
-	);
-}
-
-function formatSize(contentLength: string | number | undefined) {
-	const bytes = Number(contentLength);
-	if (!Number.isFinite(bytes) || bytes <= 0) return "";
-	return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
-}
-
-function formatMetric(value: unknown) {
-	const text = String(value ?? "").trim();
-	const match = text.replace(/,/g, "").match(/([\d.]+)\s*(万|萬|亿|億|만|억|[KMB])?/i);
-	if (!match) return text || "—";
-
-	const unit = match[2]?.toUpperCase();
-	const multiplier =
-		unit === "万" || unit === "萬" || unit === "만"
-			? 10_000
-			: unit === "亿" || unit === "億" || unit === "억"
-				? 100_000_000
-				: unit === "K"
-					? 1_000
-					: unit === "M"
-						? 1_000_000
-						: unit === "B"
-							? 1_000_000_000
-							: 1;
-	const number = Number(match[1]) * multiplier;
-
-	return Number.isFinite(number) ? Math.round(number).toLocaleString("en-US") : text;
-}
-
-const video = computed(() => insightsData.value?.video || insightsData.value?.anonymousVideo || null);
 const videoNext = computed(() => insightsData.value?.videoNext || insightsData.value?.anonymousVideoNext || null);
 const anonymousVideo = computed(() => insightsData.value?.anonymousVideo || null);
 const verificationPending = computed(() => verificationState.value === "loading");
@@ -577,7 +219,6 @@ const isKidsContent = computed<boolean | null>(() => {
 	if (miniplayerMode === "PLAYBACK_MODE_ALLOW") return false;
 	return null;
 });
-const captionsData = computed(() => video.value?.captions?.playerCaptionsTracklistRenderer || {});
 const muxedFormats = computed<Record<string, any>[]>(() => video.value?.streamingData?.formats || []);
 const adaptiveFormats = computed<Record<string, any>[]>(() => video.value?.streamingData?.adaptiveFormats || []);
 const premiumFormats = computed<Record<string, any>[]>(
@@ -595,7 +236,6 @@ const allFormats = computed(() => {
 
 	return [...formats.values()];
 });
-const captionTracks = computed<Record<string, any>[]>(() => captionsData.value.captionTracks || []);
 const translationLanguages = computed<Record<string, any>[]>(() => captionsData.value.translationLanguages || []);
 const availableCountryCodes = computed<string[] | null>(() =>
 	Array.isArray(microformat.value.availableCountries) ? microformat.value.availableCountries : null,
@@ -632,34 +272,6 @@ const videoTitle = computed(() => videoDetails.value.title || microformat.value.
 const channelName = computed(
 	() => microformat.value.ownerChannelName || videoDetails.value.author || microformat.value.ownerProfileUrl || "",
 );
-function formatDetails(f: Record<string, any>) {
-	// Only display technical fields, never signed media URLs or playback tokens.
-	const details: Record<string, string> = { mimeType: f.mimeType };
-	for (const [field, unit] of Object.entries({
-		bitrate: "bps",
-		averageBitrate: "bps",
-		contentLength: "B",
-		approxDurationMs: "ms",
-		audioSampleRate: "Hz",
-		loudnessDb: "dB",
-		trackAbsoluteLoudnessLkfs: "LKFS",
-	})) {
-		if (f[field] != null) details[field] = f[field] + " " + unit;
-	}
-	for (const field of ["quality", "projectionType", "audioQuality", "audioChannels", "isDrc", "highReplication"]) {
-		if (f[field] != null) details[field] = String(f[field]);
-	}
-	for (const field of ["primaries", "transferCharacteristics", "matrixCoefficients"]) {
-		if (f.colorInfo?.[field]) details[field] = f.colorInfo[field];
-	}
-	for (const field of ["initRange", "indexRange"]) {
-		if (f[field]?.start != null && f[field].end != null) details[field] = f[field].start + "–" + f[field].end + " B";
-	}
-	if (f.audioTrack?.id) details.audioTrack = f.audioTrack.id;
-	const modified = new Date(Number(f.lastModified) / 1000);
-	if (f.lastModified && Number.isFinite(modified.getTime())) details.lastModified = modified.toLocaleString();
-	return details;
-}
 function playing(f: Record<string, any>) {
 	const codecs = insightsData.value?.playback?.codecs;
 	if (!codecs || !f.itag || !codecs.includes("(" + f.itag + ")")) return "";
@@ -962,33 +574,6 @@ const details = computed(() => {
 		{ key: "channelId", value: metadata.value.channelId },
 	];
 });
-function requestFormats() {
-	if (music.value || formatsRequested.value || !activeTabId.value) return;
-	formatsRequested.value = true;
-	formatsLoading.value = true;
-	formatsError.value = null;
-	void requestVideoData("getInsightsFormats")
-		.then((result) => {
-			if (videoChanged.value) return;
-			extraFormats.value = Array.isArray(result?.formats) ? result.formats : [];
-			if (!extraFormats.value.length) {
-				formatsRequested.value = false;
-				formatsError.value = result?.error || "no-formats";
-			}
-			if (result?.error) {
-				console.warn("Failed to load all additional media formats:", result.error);
-			}
-		})
-		.catch((error) => {
-			formatsRequested.value = false;
-			formatsError.value = error instanceof Error ? error.message : String(error);
-			console.error("Failed to load additional media formats:", error);
-		})
-		.finally(() => {
-			formatsLoading.value = false;
-		});
-}
-
 const flags = computed<InsightFlag[]>(() => {
 	const availableCountries = availableCountryCodes.value;
 	const playabilityText = combinedPlayabilityText.value;

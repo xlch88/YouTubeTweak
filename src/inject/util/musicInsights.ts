@@ -24,7 +24,11 @@ export function initMusicInsights() {
 		const id = video?.videoDetails?.videoId;
 		if (!id || player?.getVideoData?.()?.video_id !== id || player?.classList.contains("ad-showing")) return reply({ id: "" });
 		const playback = playbackStats(player);
-		if (previous?.videoId === id) return reply({ id, playback });
+		if (previous?.videoId === id) {
+			if (previous.needCaptions && video.captions?.playerCaptionsTracklistRenderer?.captionTracks?.length)
+				return reply({ id, playback, captions: video.captions });
+			return reply({ id, playback });
+		}
 		reply({ id, playback, video, videoNext: null, anonymousVideo: null, anonymousVideoNext: null, regions: [], error: null });
 	};
 	wirelessRedstone.handlers.exportSubtitles = async (data, reply) => reply(await exportSubtitles(musicPlayer(), data));

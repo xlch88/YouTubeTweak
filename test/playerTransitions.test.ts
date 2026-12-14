@@ -217,6 +217,25 @@ test("Music keeps a single wheel handler across narrow and wide layouts and repl
 	assert.equal(getEventListeners(bar, "wheel").length, 1);
 });
 
+test("Music polling adds late captions once without resending the same player response", async (t) => {
+	const id = "AAAAAAAAAAA";
+	const video: Record<string, unknown> = { videoDetails: { videoId: id } };
+	const player = Object.assign(new Control(), { getVideoData: () => ({ video_id: id }), getPlayerResponse: () => video });
+	installPage(t, "https://music.youtube.com/watch?v=" + id, () => player);
+	const { default: wire } = await import("../src/inject/wirelessRedstone");
+	const { initMusicInsights } = await import("../src/inject/util/musicInsights");
+	initMusicInsights();
+	const read = (previous: object) => new Promise<Record<string, unknown>>((resolve) => wire.handlers.getInsightsData(previous, resolve));
+	assert.equal((await read({})).video, video);
+	const captions = { playerCaptionsTracklistRenderer: { captionTracks: [{ languageCode: "en" }] } };
+	video.captions = captions;
+	const result = await read({ videoId: id, needCaptions: true });
+	assert.equal(result.captions, captions);
+	assert.equal(result.video, undefined);
+	assert.equal((await read({ videoId: id, needCaptions: false })).captions, undefined);
+	assert.equal((await read({ videoId: "BBBBBBBBBBB", needCaptions: true })).video, video);
+});
+
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
 	const a = installPage(t, "https://www.youtube.com/", () => null);
 	const b = new Control();
