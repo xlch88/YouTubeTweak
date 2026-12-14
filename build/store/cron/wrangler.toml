@@ -5,4 +5,4 @@ workers_dev = false
 preview_urls = false
 
 [triggers]
-crons = ["28,58 * * * *"]
+crons = ["8,18,28,38,48,58 * * * *"]

@@ -154,7 +154,7 @@ gh workflow run publish-stores.yml --ref vX.Y.Z -f stores=edge -f dry_run=false
 
 ## 商店审核通知（可选）
 
-`.github/workflows/store-monitor.yml` 仅接受 `workflow_dispatch`。创建正式 Release 后，发布工作流立即触发一次检查。后续每 30 分钟的轮询由 Cloudflare Worker 触发。只跟踪最新正式版本，发布下一个正式版本后停止跟踪旧版。
+`.github/workflows/store-monitor.yml` 仅接受 `workflow_dispatch`。创建正式 Release 后，发布工作流立即触发一次检查。后续每 10 分钟的轮询由 Cloudflare Worker 触发。只跟踪最新正式版本，发布下一个正式版本后停止跟踪旧版。
 
 定时检查成功后，独立的 `cleanup` 任务使用 `actions: write` 清理本工作流在 main 上更早的定时运行记录。保留本次运行和最近三次失败，删除更早的成功记录和超出保留数量的失败记录及其日志。手动触发（含发布流程触发）、取消、跳过、尚未完成的记录和其他工作流不受影响。Telegram 消息 ID 和通知状态保存在提交状态中，清理运行记录不会重置通知。
 
@@ -181,7 +181,7 @@ Chrome 和 Edge 从对应标签和提交上首次成功的正式送审任务结�
 
 ### Cloudflare 定时触发
 
-`build/store/cron/worker.mjs` 每小时第 28、58 分钟通过 GitHub `workflow_dispatch` 触发 main 的 `store-monitor.yml`，传入 `notify=true` 和 `cloudflare=true`。Worker 仅有定时入口，商店凭据和 Telegram Token 仍留在 GitHub。发布工作流和人工操作都不要勾选 cloudflare，以免运行记录被当作定时检查清理。
+`build/store/cron/worker.mjs` 每小时第 8、18、28、38、48、58 分钟通过 GitHub `workflow_dispatch` 触发 main 的 `store-monitor.yml`，传入 `notify=true` 和 `cloudflare=true`。Worker 仅有定时入口，商店凭据和 Telegram Token 仍留在 GitHub。发布工作流和人工操作都不要勾选 cloudflare，以免运行记录被当作定时检查清理。
 
 本地验证无需登录，不会发消息或部署。
 
