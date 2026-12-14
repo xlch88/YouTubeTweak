@@ -3,7 +3,7 @@ export default {
 		if (!env.GITHUB_DISPATCH_TOKEN) throw Error("Missing GITHUB_DISPATCH_TOKEN");
 		const response = await fetch("https://api.github.com/repos/xlch88/YouTubeTweak/actions/workflows/store-monitor.yml/dispatches", {
 			method: "POST",
-			redirect: "error",
+			redirect: "manual",
 			headers: {
 				Accept: "application/vnd.github+json",
 				Authorization: "Bearer " + env.GITHUB_DISPATCH_TOKEN,

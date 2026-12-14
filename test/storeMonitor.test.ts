@@ -11,7 +11,7 @@ test("Cloudflare only dispatches the main store monitor and reports rejected req
 	const dispatch = t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
 		assert.equal(url, "https://api.github.com/repos/xlch88/YouTubeTweak/actions/workflows/store-monitor.yml/dispatches");
 		assert.equal(options.method, "POST");
-		assert.equal(options.redirect, "error");
+		assert.equal(options.redirect, "manual");
 		assert.equal(new Headers(options.headers).get("Authorization"), "Bearer test-only");
 		assert.deepEqual(JSON.parse(String(options.body)), { ref: "main", inputs: { notify: true, cloudflare: true } });
 		return new Response(null, { status: 204 });
@@ -21,7 +21,9 @@ test("Cloudflare only dispatches the main store monitor and reports rejected req
 	await worker.scheduled(event, env);
 	dispatch.mock.mockImplementation(async () => new Response(null, { status: 403 }));
 	await assert.rejects(worker.scheduled(event, env), /HTTP 403/);
-	assert.equal(dispatch.mock.callCount(), 2);
+	dispatch.mock.mockImplementation(async () => new Response(null, { status: 302 }));
+	await assert.rejects(worker.scheduled(event, env), /HTTP 302/);
+	assert.equal(dispatch.mock.callCount(), 3);
 });
 
 test("Review duration starts at ten minutes and stops with a confirmed review", () => {
