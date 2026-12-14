@@ -69,6 +69,23 @@
 			</div>
 		</section>
 		<section>
+			<h2>{{ $t("player.playbackSpeed.tips.save") }}</h2>
+			<div class="card">
+				<label class="form-item">
+					<input type="checkbox" v-model="config['player.settings.keepMusicVideosAtNormalSpeed']" />
+					<i18n-t keypath="player.playbackSpeed.checkbox.keepMusicVideosAtNormalSpeed" tag="span">
+						<template #speed><bdi dir="ltr">1×</bdi></template>
+					</i18n-t>
+					<DocsHelpLink anchor="player-speed-button-music" />
+				</label>
+				<SettingSwitch
+					v-model="config['player.settings.autoPitchForMusic']"
+					label-key="player.playbackSpeed.checkbox.autoPitchForMusic"
+					:disabled="!config['player.ui.enableSpeedButtons'] || !config['player.ui.showPitchButton']"
+				/>
+			</div>
+		</section>
+		<section>
 			<h2>{{ $t("player.playbackSpeed.sliderTitle") }}</h2>
 			<div id="player-speed-slider" class="card">
 				<fieldset :disabled="!sliderAvailable" :aria-label="$t('player.playbackSpeed.sliderTitle')">
@@ -108,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import { computed, ref } from "vue";
