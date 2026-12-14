@@ -1,6 +1,6 @@
 import { createLogger } from "../../logger";
 import config from "../config";
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 
 import type { Plugin } from "../types";
 

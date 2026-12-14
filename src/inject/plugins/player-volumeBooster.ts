@@ -1,6 +1,6 @@
 import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
-import { activePlayer, videoPlayer } from "../mainWorld";
+import { activePlayer, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";

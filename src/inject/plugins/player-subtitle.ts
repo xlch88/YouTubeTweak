@@ -4,7 +4,7 @@ import memory from "../memory";
 import type { MemoryChange } from "@/memory";
 import config from "../config";
 import type { Plugin } from "../types";
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 import { bodyClass, getChannelId } from "../util/helper";
 
 let restoreTimer: number | undefined;

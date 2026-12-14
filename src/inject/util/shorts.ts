@@ -4,7 +4,7 @@ import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
 import config from "../config";
-import { shortsPlayer } from "../mainWorld";
+import { shortsPlayer } from "../shared/player";
 import {
 	isMirror,
 	rotation,

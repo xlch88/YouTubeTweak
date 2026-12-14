@@ -1,6 +1,6 @@
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "../config";
-import { metadata, activePlayer as videoPlayer } from "../mainWorld";
+import { metadata, activePlayer as videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { secToMMDD, touchPlayer } from "../util/helper";
 import {

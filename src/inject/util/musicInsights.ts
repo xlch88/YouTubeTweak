@@ -1,15 +1,7 @@
-import type { videoPlayer } from "../mainWorld";
+import { playbackStats, type videoPlayer } from "../shared/player";
 import wirelessRedstone from "../wirelessRedstone";
 import { exportSubtitles } from "./insightsSubtitles";
 import { getTargetLanguage, translateLyricLines } from "./translate";
-
-export function playbackStats(player: typeof videoPlayer.player) {
-	const stats = player?.getStatsForNerds?.();
-	return {
-		codecs: typeof stats?.codecs === "string" ? stats.codecs.replace(/^0\s*\/\s*|\s*\/\s*0$/g, "") : "",
-		volume: typeof stats?.volume === "string" ? stats.volume : "",
-	};
-}
 
 function musicPlayer() {
 	return document.querySelector<NonNullable<typeof videoPlayer.player>>("#movie_player");

@@ -1,6 +1,6 @@
 import config from "../config";
 import { createPitchButton, syncPitch } from "./pitch";
-import type { videoPlayer } from "../mainWorld";
+import type { videoPlayer } from "../shared/player";
 import { ensureAudioChain } from "../plugins/player-volumeBooster";
 import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../plugins/player-speedButton";
 import { stepVolumeMultiplier, volumeMultipliers } from "../../util/volumeBooster";

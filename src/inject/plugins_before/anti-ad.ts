@@ -1,6 +1,6 @@
 import { createLogger } from "../../logger";
 
-import { metadata } from "../mainWorld";
+import { metadata } from "../shared/player";
 const logger = createLogger("anti-ad");
 
 export default () => {

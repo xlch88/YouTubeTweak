@@ -1,6 +1,6 @@
 import { formatAss, formatSubtitles, parseCues, type Json3, type SubtitleRequest } from "../../util/subtitleExport";
 import { watchVideoId } from "../../util/watchVideoId";
-import type { activePlayer } from "../mainWorld";
+import type { activePlayer } from "../shared/player";
 
 type Track = { vssId: string; languageCode: string; kind?: string; url: string };
 const cache = new Map<string, string>();

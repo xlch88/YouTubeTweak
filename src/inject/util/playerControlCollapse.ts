@@ -1,5 +1,5 @@
 import config from "../config";
-import { videoPlayer } from "../mainWorld";
+import { videoPlayer } from "../shared/player";
 
 import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 

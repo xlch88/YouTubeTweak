@@ -1,6 +1,6 @@
 import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import config from "../config";
-import { videoPlayer } from "../mainWorld";
+import { videoPlayer } from "../shared/player";
 
 import type { Plugin } from "../types";
 

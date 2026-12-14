@@ -1,7 +1,7 @@
 import { watchVideoId } from "@/util/watchVideoId";
 import type { Config, PlayerNetworkSpeedMode, PlayerNetworkSpeedUnit } from "@/defaultConfig";
 import config from "../config";
-import { activePlayer, shortsPlayer, videoPlayer } from "../mainWorld";
+import { activePlayer, shortsPlayer, videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
 
 const OVERLAY_WIDGET_ID = "yttweak-player-network-speed";

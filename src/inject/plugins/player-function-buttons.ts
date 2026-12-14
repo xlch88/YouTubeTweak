@@ -1,7 +1,7 @@
 import config from "../config";
 import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
-import { activePlayer, videoPlayer } from "../mainWorld";
+import { activePlayer, videoPlayer } from "../shared/player";
 import { touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
 

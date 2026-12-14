@@ -16,7 +16,7 @@ import {
 
 import config from "../config";
 
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 
 const logger = createLogger("Translate-timedtext");
 const TIMEDTEXT_TRANSLATE_MAX_TEXT_LENGTH = 30000;

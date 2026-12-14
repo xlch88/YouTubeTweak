@@ -1,6 +1,6 @@
 import { bodyClass, secToMMDD } from "../util/helper";
 import type { Plugin } from "../types";
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 import config from "../config";
 import type { Config, PlayerHideButtonMode } from "@/defaultConfig";
 

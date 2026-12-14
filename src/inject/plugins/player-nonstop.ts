@@ -1,6 +1,6 @@
 import type { Plugin } from "../types";
 import config from "../config";
-import { videoPlayer, metadata } from "../mainWorld";
+import { videoPlayer, metadata } from "../shared/player";
 
 const modelWhitelist = ["YT-UNIFIED-SHARE-PANEL-RENDERER", "YT-SUBSCRIBE-BUTTON-VIEW-MODEL"];
 

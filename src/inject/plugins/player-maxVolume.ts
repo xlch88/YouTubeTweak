@@ -1,4 +1,4 @@
-import { videoPlayer } from "../mainWorld";
+import { videoPlayer } from "../shared/player";
 import config from "../config";
 import { createLogger } from "../../logger";
 

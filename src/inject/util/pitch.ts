@@ -1,7 +1,7 @@
 import config from "../config";
 import memory from "../memory";
 import { isMusicVideo } from "../../util/musicVideo";
-import type { videoPlayer } from "../mainWorld";
+import type { videoPlayer } from "../shared/player";
 
 type PitchTarget = {
 	player: NonNullable<typeof videoPlayer.player>;

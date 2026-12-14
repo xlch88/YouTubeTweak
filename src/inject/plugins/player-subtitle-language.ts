@@ -1,7 +1,7 @@
 import { watchVideoId } from "@/util/watchVideoId";
 import memory from "../memory";
 import config from "../config";
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 import type { Plugin } from "../types";
 
 type CaptionTrack = {

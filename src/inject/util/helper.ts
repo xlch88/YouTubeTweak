@@ -1,4 +1,4 @@
-import { activePlayer } from "../mainWorld";
+import { activePlayer } from "../shared/player";
 
 let touchPlayerMoveIndex = 0;
 

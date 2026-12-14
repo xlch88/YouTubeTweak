@@ -1,7 +1,7 @@
 import { isMusicVideo } from "../../util/musicVideo";
 import config from "../config";
 import { createPitchButton } from "../util/pitch";
-import { activePlayer, metadata, videoPlayer } from "../mainWorld";
+import { activePlayer, metadata, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { getChannelId, touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
