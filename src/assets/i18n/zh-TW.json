@@ -559,6 +559,7 @@
 			},
 			"export": {
 				"title": "匯出字幕",
+				"noLyrics": "此曲暫無歌詞",
 				"original": "僅原文",
 				"format": "檔案格式",
 				"copy": "複製文字",
@@ -641,6 +642,11 @@
 			},
 			"metadata": {
 				"resolution": "最高解析度",
+				"playing": "使用中",
+				"volume": "音量 / 標準化後",
+				"targetLevel": "目標響度",
+				"trackLevel": "音軌絕對響度",
+				"delta": "Δ 響度",
 				"audioRate": "最高音訊位元率",
 				"audioCodecs": "音訊編碼",
 				"sampleRate": "取樣率",
@@ -746,6 +752,7 @@
 				}
 			},
 			"lists": {
+				"lyrics": "歌詞",
 				"rawData": "原始資料",
 				"overview": "概覽",
 				"videoFormats": "影片畫質",

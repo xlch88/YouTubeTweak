@@ -559,6 +559,7 @@
 			},
 			"export": {
 				"title": "字幕の書き出し",
+				"noLyrics": "この曲の歌詞はありません",
 				"original": "原文のみ",
 				"format": "ファイル形式",
 				"copy": "テキストをコピー",
@@ -641,6 +642,11 @@
 			},
 			"metadata": {
 				"resolution": "最高解像度",
+				"playing": "再生中",
+				"volume": "音量",
+				"targetLevel": "目標ラウドネス",
+				"trackLevel": "音声トラックの絶対ラウドネス",
+				"delta": "Δ ラウドネス",
 				"audioRate": "最高音声ビットレート",
 				"audioCodecs": "音声コーデック",
 				"sampleRate": "サンプルレート",
@@ -746,6 +752,7 @@
 				}
 			},
 			"lists": {
+				"lyrics": "歌詞",
 				"rawData": "生データ",
 				"overview": "概要",
 				"videoFormats": "動画画質",

@@ -7,9 +7,15 @@
 				<path d="m10 9 5 3-5 3z" />
 			</svg>
 			<strong>{{
-				!tabResolved ? "…" : isWatchPage ? $t("insights.label.dashboard.unavailable") : $t("insights.label.tips.watchPageRequired")
+				!tabResolved
+					? "…"
+					: music
+						? $t("insights.label.dashboard.empty")
+						: isWatchPage
+							? $t("insights.label.dashboard.unavailable")
+							: $t("insights.label.tips.watchPageRequired")
 			}}</strong>
-			<span v-if="tabResolved && !isWatchPage">youtube.com/watch</span>
+			<span v-if="tabResolved && !music && !isWatchPage">youtube.com/watch</span>
 		</div>
 		<template v-else>
 			<div class="hero">
@@ -51,7 +57,7 @@
 			<div v-else-if="loadFailed && !video" class="warning" role="alert">{{ $t("insights.label.dashboard.unavailable") }}</div>
 			<div class="content" ref="content">
 				<Transition name="slide-fade" mode="out-in" @enter="restoreScroll">
-					<KeepAlive>
+					<KeepAlive :key="activeVideoId">
 						<RestrictionsPanel
 							v-if="section.key === 'overview'"
 							:flags="flags"
@@ -70,6 +76,12 @@
 							@request="requestFormats"
 						/>
 
+						<LyricsPanel
+							v-else-if="section.key === 'lyrics' && activeTabId !== null"
+							:tab-id="activeTabId"
+							:video-id="activeVideoId"
+							:title="videoTitle"
+						/>
 						<SubtitlesPanel
 							v-else-if="section.key === 'subtitles'"
 							:section="section"
@@ -89,6 +101,7 @@
 						/>
 						<RawDataPanel
 							v-else-if="section.key === 'rawData'"
+							:player-only="music"
 							:data="insightsData"
 							:video-id="activeVideoId"
 							:verifying="verificationPending"
@@ -107,6 +120,7 @@ import { useI18n } from "vue-i18n";
 
 import type { SubtitleRequest } from "@/util/subtitleExport";
 import type { MediaListItem, MediaSection, InsightFlag } from "./types";
+import LyricsPanel from "./LyricsPanel.vue";
 import MediaPanel from "./MediaPanel.vue";
 import SubtitlesPanel from "./SubtitlesPanel.vue";
 
@@ -116,6 +130,7 @@ import RestrictionsPanel from "./RestrictionsPanel.vue";
 import RawDataPanel from "./RawDataPanel.vue";
 
 type InsightsData = {
+	playback?: { codecs: string; volume: string };
 	video: Record<string, any> | null;
 	videoNext: Record<string, any> | null;
 	anonymousVideo: Record<string, any> | null;
@@ -284,6 +299,29 @@ const FALLBACK_REGION_NAMES: Record<string, string> = {
 
 const { t } = useI18n();
 // Responses are replaced as a whole. Don't proxy every field of large watch responses.
+const music = ref(false);
+let refreshTimer: number | undefined;
+async function refreshMusic(tabId: number) {
+	try {
+		const result = await browser.tabs.sendMessage(tabId, { action: "getInsightsData", payload: { videoId: activeVideoId.value } });
+		if (disposed) return;
+		if (result?.id && result.id === activeVideoId.value && insightsData.value) {
+			if (
+				result.playback?.codecs !== insightsData.value.playback?.codecs ||
+				result.playback?.volume !== insightsData.value.playback?.volume
+			)
+				insightsData.value = { ...insightsData.value, playback: result.playback };
+		} else {
+			insightsData.value = result?.video ? result : null;
+			activeVideoId.value = result?.video ? result.id : "";
+		}
+	} catch {
+		insightsData.value = null;
+		activeVideoId.value = "";
+	} finally {
+		if (!disposed) refreshTimer = window.setTimeout(() => refreshMusic(tabId), 1500);
+	}
+}
 const insightsData = shallowRef<InsightsData | null>(null);
 const videoPreview = ref<VideoPreview | null>(null);
 const loadFailed = ref(false);
@@ -300,17 +338,23 @@ const formatsError = ref<string | null>(null);
 const extraFormats = ref<Record<string, any>[]>([]);
 
 function onTabUpdated(tabId: number, change: { url?: string }) {
-	if (tabId === activeTabId.value && change.url !== undefined && watchVideoId(change.url) !== activeVideoId.value)
+	if (!music.value && tabId === activeTabId.value && change.url !== undefined && watchVideoId(change.url) !== activeVideoId.value)
 		videoChanged.value = true;
 }
 const readingCaptions = ref(true);
 let disposed = false;
 onBeforeUnmount(() => {
 	disposed = true;
+	window.clearTimeout(refreshTimer);
 	browser.tabs.onUpdated.removeListener(onTabUpdated);
 });
 
 async function requestSubtitles(options: Omit<SubtitleRequest, "videoId">) {
+	if (music.value && activeTabId.value !== null)
+		return browser.tabs.sendMessage(activeTabId.value, {
+			action: "exportSubtitles",
+			payload: { ...options, videoId: activeVideoId.value },
+		});
 	return requestVideoData("exportSubtitles", { ...options, videoId: activeVideoId.value });
 }
 async function requestVideoData(
@@ -344,6 +388,12 @@ onMounted(async () => {
 	browser.tabs.onUpdated.addListener(onTabUpdated);
 	try {
 		const tab = await getActiveTab();
+		if (tab?.id != null && tab.url?.startsWith("https://music.youtube.com/")) {
+			music.value = true;
+			activeTabId.value = tab.id;
+			await refreshMusic(tab.id);
+			return;
+		}
 		const videoId = watchVideoId(tab?.url);
 		isWatchPage.value = Boolean(videoId);
 		if (tab?.id == null || !videoId) return;
@@ -477,11 +527,16 @@ const anonymousVideo = computed(() => insightsData.value?.anonymousVideo || null
 const verificationPending = computed(() => verificationState.value === "loading");
 const verificationAvailable = computed(() => verificationState.value === "loaded");
 const nextDataPending = computed(() => !videoNext.value && verificationPending.value);
-const videoDetails = computed(() => ({
+const videoDetails = computed<Record<string, any>>(() => ({
+	keywords: video.value?.microformat?.microformatDataRenderer?.tags,
+	shortDescription: video.value?.microformat?.microformatDataRenderer?.description,
 	...(anonymousVideo.value?.videoDetails || {}),
 	...(video.value?.videoDetails || {}),
 }));
-const microformat = computed(() => ({
+const microformat = computed<Record<string, any>>(() => ({
+	ownerProfileUrl: video.value?.microformat?.microformatDataRenderer?.pageOwnerDetails?.youtubeProfileUrl,
+	...video.value?.microformat?.microformatDataRenderer,
+
 	...(anonymousVideo.value?.microformat?.playerMicroformatRenderer || {}),
 	...(video.value?.microformat?.playerMicroformatRenderer || {}),
 }));
@@ -605,6 +660,11 @@ function formatDetails(f: Record<string, any>) {
 	if (f.lastModified && Number.isFinite(modified.getTime())) details.lastModified = modified.toLocaleString();
 	return details;
 }
+function playing(f: Record<string, any>) {
+	const codecs = insightsData.value?.playback?.codecs;
+	if (!codecs || !f.itag || !codecs.includes("(" + f.itag + ")")) return "";
+	return allFormats.value.filter((item) => item.itag === f.itag).length === 1 ? "▶ " + t("insights.label.metadata.playing") : "";
+}
 const videoFormatItems = computed<MediaListItem[]>(() => {
 	const premiumItags = new Set(premiumFormats.value.map((format) => format.itag));
 	return videoFormats.value.map((f) => {
@@ -614,6 +674,7 @@ const videoFormatItems = computed<MediaListItem[]>(() => {
 			group: f.qualityLabel?.match(/^\d+p/i)?.[0] || (f.height ? f.height + "p" : f.quality || "—"),
 			details: formatDetails(f),
 			title: [
+				playing(f),
 				f.qualityLabel || f.quality || "—",
 				premiumItags.has(f.itag) ? t("insights.label.lists.premium") : "",
 				f.audioQuality ? "A/V" : "",
@@ -642,7 +703,7 @@ const audioFormatItems = computed<MediaListItem[]>(() =>
 			const codec = codecName(f.mimeType);
 			return {
 				key: f.formatKey,
-				title: codec,
+				title: [playing(f), codec].filter(Boolean).join(" · "),
 				group: codec === "—" ? f.mimeType.split(";")[0] : codec,
 				details: formatDetails(f),
 				meta: [
@@ -790,13 +851,10 @@ const panels = computed<MediaSection[]>(() => [
 	{ key: "subtitles", items: captionItems.value, count: captionItems.value.length },
 	{ key: "audioTracks", items: audioTrackItems.value, count: audioTrackItems.value.length },
 	regionSection.value,
-	{ key: "languageVersions", items: [], count: languageVersionCount.value },
+	music.value ? { key: "lyrics", items: [] } : { key: "languageVersions", items: [], count: languageVersionCount.value },
 	{ key: "rawData", items: [] },
 ]);
-const selected = usePanel(
-	"insights",
-	panels.value.map((panel) => panel.key),
-);
+const selected = usePanel("insights", [...panels.value.map((panel) => panel.key), "lyrics"]);
 const section = computed(() => panels.value.find((panel) => panel.key === selected.value) ?? panels.value[0]);
 const restoreScroll = useScrollPosition(content, () => "insights." + section.value.key);
 watch(video, restoreScroll, { flush: "post" });
@@ -876,23 +934,36 @@ const highlights = computed(() => {
 		},
 	];
 });
-const details = computed(() => [
-	{ key: "category", value: metadata.value.category },
-	{ key: "sec", value: metadata.value.sec },
-	{ key: "codecs", value: metadata.value.codecs },
-	{ key: "displayMode", value: metadata.value.displayMode },
-	{ key: "audioCodecs", value: metadata.value.audioCodecs },
-	{ key: "sampleRate", value: metadata.value.sampleRate ? metadata.value.sampleRate + " kHz" : "—" },
-	...["uploadDate", "publishDate"].map((key) => ({
-		key,
-		value: (microformat.value[key] || "—").replace(/T(\d\d:\d\d).*/, " $1"),
-		title: microformat.value[key],
-	})),
-	{ key: "videoId", value: activeVideoId.value || "—" },
-	{ key: "channelId", value: metadata.value.channelId },
-]);
+const details = computed(() => {
+	const audio = video.value?.playerConfig?.audioConfig;
+	const playback = insightsData.value?.playback;
+	return [
+		...(playback?.codecs ? [{ key: "playing", value: playback.codecs }] : []),
+		...(playback?.volume ? [{ key: "volume", value: playback.volume.split(" (")[0] }] : []),
+		...(Number.isFinite(audio?.trackAbsoluteLoudnessLkfs)
+			? [{ key: "trackLevel", value: audio.trackAbsoluteLoudnessLkfs.toFixed(2) + " LKFS" }]
+			: []),
+		...(Number.isFinite(audio?.loudnessTargetLkfs)
+			? [{ key: "targetLevel", value: audio.loudnessTargetLkfs.toFixed(2) + " LKFS" }]
+			: []),
+		...(Number.isFinite(audio?.loudnessDb) ? [{ key: "delta", value: audio.loudnessDb.toFixed(2) + " dB" }] : []),
+		{ key: "category", value: metadata.value.category },
+		{ key: "sec", value: metadata.value.sec },
+		{ key: "codecs", value: metadata.value.codecs },
+		{ key: "displayMode", value: metadata.value.displayMode },
+		{ key: "audioCodecs", value: metadata.value.audioCodecs },
+		{ key: "sampleRate", value: metadata.value.sampleRate ? metadata.value.sampleRate + " kHz" : "—" },
+		...["uploadDate", "publishDate"].map((key) => ({
+			key,
+			value: (microformat.value[key] || "—").replace(/T(\d\d:\d\d).*/, " $1"),
+			title: microformat.value[key],
+		})),
+		{ key: "videoId", value: activeVideoId.value || "—" },
+		{ key: "channelId", value: metadata.value.channelId },
+	];
+});
 function requestFormats() {
-	if (formatsRequested.value || !activeTabId.value) return;
+	if (music.value || formatsRequested.value || !activeTabId.value) return;
 	formatsRequested.value = true;
 	formatsLoading.value = true;
 	formatsError.value = null;
@@ -942,6 +1013,24 @@ const flags = computed<InsightFlag[]>(() => {
 				)
 			: null;
 	const regionRestricted = availableCountries === null ? null : supportedRegionCount.value < allRegionCodes.value.length;
+	if (music.value) {
+		const flags: InsightFlag[] = [];
+		if (regionRestricted !== null)
+			flags.push({
+				key: "global",
+				active: !regionRestricted,
+				danger: false,
+				value: supportedRegionCount.value + "/" + allRegionCodes.value.length,
+			});
+		for (const [key, value] of Object.entries({
+			family: microformat.value.familySafe,
+			crawlable: microformat.value.unlisted,
+			private: videoDetails.value.isPrivate,
+		})) {
+			if (typeof value === "boolean") flags.push({ key, active: value, danger: key !== "family" });
+		}
+		return flags;
+	}
 	const blocked =
 		video.value && anonymousVideo.value && verificationAvailable.value && regionRestricted !== null
 			? (playabilityStatus.value.status !== "OK" || anonymousPlayabilityStatus.value?.status !== "OK") &&

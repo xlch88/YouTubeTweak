@@ -1,3 +1,4 @@
+import { initMusicInsights, playbackStats } from "./util/musicInsights";
 import { clearSubtitleCache, exportSubtitles } from "./util/insightsSubtitles";
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "./config";
@@ -376,6 +377,7 @@ const YouTubeTweakApp = {
 export default async function mainWorld() {
 	if (music) {
 		wirelessRedstone.init("main");
+		initMusicInsights();
 		await YouTubeTweakApp.init();
 		window.__YT_TWEAK__ = { WORLD: "main", plugins };
 		return;
@@ -440,6 +442,7 @@ export default async function mainWorld() {
 			const nextId = metadata.videoNext?.currentVideoEndpoint?.watchEndpoint?.videoId;
 			reply({
 				video: current ? metadata.video : null,
+				playback: current ? playbackStats(videoPlayer.player) : null,
 				videoNext: current && (!nextId || nextId === videoId) ? metadata.videoNext : null,
 				anonymousVideo: null,
 				anonymousVideoNext: null,

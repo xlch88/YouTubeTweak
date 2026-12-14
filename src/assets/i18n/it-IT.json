@@ -559,6 +559,7 @@
 			},
 			"export": {
 				"title": "Esporta sottotitoli",
+				"noLyrics": "Testo non disponibile",
 				"original": "Solo originale",
 				"format": "Formato file",
 				"copy": "Copia testo",
@@ -641,6 +642,11 @@
 			},
 			"metadata": {
 				"resolution": "Risoluzione massima",
+				"playing": "In uso",
+				"volume": "Volume",
+				"targetLevel": "Livello obiettivo",
+				"trackLevel": "Sonorità assoluta della traccia",
+				"delta": "Δ Sonorità",
 				"audioRate": "Bitrate audio di picco",
 				"audioCodecs": "Codec audio",
 				"sampleRate": "Campionamento",
@@ -746,6 +752,7 @@
 				}
 			},
 			"lists": {
+				"lyrics": "Testo",
 				"rawData": "Dati grezzi",
 				"overview": "Panoramica",
 				"videoFormats": "Qualità video",

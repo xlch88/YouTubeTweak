@@ -2,13 +2,15 @@
 	<div class="raw-panel">
 		<div class="toolbar">
 			<SettingsTabs
+				v-if="!playerOnly"
 				v-model="kind"
 				:items="['playerResponse', 'watchNextResponse'] as const"
 				:label="$t('insights.label.lists.rawData')"
 				v-slot="{ item }"
 				>{{ item }}</SettingsTabs
 			>
-			<select v-model="source" :aria-label="$t('insights.label.raw.source')">
+			<strong v-if="playerOnly">playerResponse</strong>
+			<select v-else v-model="source" :aria-label="$t('insights.label.raw.source')">
 				<option value="page">{{ $t("insights.label.raw.page") }}</option>
 				<option value="anonymous">{{ $t("insights.label.raw.anonymous") }}</option>
 			</select>
@@ -74,6 +76,7 @@ import { copyText, downloadText, useFeedback } from "../../util/feedback";
 import SettingsTabs from "../../components/SettingsTabs.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 const props = defineProps<{
+	playerOnly?: boolean;
 	data: Record<"video" | "videoNext" | "anonymousVideo" | "anonymousVideoNext", object | null> | null;
 	videoId: string;
 	verifying: boolean;

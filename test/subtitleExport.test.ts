@@ -125,7 +125,7 @@ test("export uses only current tracks, reuses original cues, retries empty respo
 			},
 		}),
 		getAudioTrack: () => ({ captionTracks: [{ ...options, url }] }),
-	} as unknown as Parameters<typeof exportSubtitles>[0];
+	} as unknown as NonNullable<Parameters<typeof exportSubtitles>[0]>;
 	Object.assign(globalThis, {
 		window: { ytcfg: { get: (key: string) => (key === "INNERTUBE_CLIENT_NAME" ? "WEB" : "test") } },
 		location: new URL("https://www.youtube.com/watch?v=" + videoId),
@@ -161,4 +161,16 @@ test("export uses only current tracks, reuses original cues, retries empty respo
 	assert.deepEqual(await exportSubtitles(player, { ...options, videoId: "0e3GPea1Tyg" }), { error: "changed" });
 	assert.deepEqual(await exportSubtitles(player, { ...options, mode: "translationOnly", target: "invalid" }), { error: "failed" });
 	assert.equal(calls.length, 5);
+
+	// Music keeps playing while the active page is a search or playlist.
+	Object.assign(globalThis, { location: new URL("https://music.youtube.com/search?q=music") });
+	Object.assign(player, { getVideoData: () => ({ video_id: videoId }) });
+	responses.push(Response.json(data));
+	assert.deepEqual(await exportSubtitles(player, options), { text: "你好\n" });
+	assert.equal(calls[5].origin, "https://www.youtube.com");
+	assert.equal(calls[5].pathname, "/api/timedtext");
+	assert.equal(calls[5].searchParams.has("c"), false);
+	Object.assign(player, { getVideoData: () => ({ video_id: "0e3GPea1Tyg" }) });
+	assert.deepEqual(await exportSubtitles(player, options), { error: "changed" });
+	assert.equal(calls.length, 6);
 });

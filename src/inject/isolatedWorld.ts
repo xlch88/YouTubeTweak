@@ -120,6 +120,7 @@ export default function isolatedWorld() {
 					"getAnonymousExperimentFlags",
 					"saveExperimentFlags",
 					"getInsightsData",
+					"getInsightsLyrics",
 					"getInsightsCaptions",
 					"exportSubtitles",
 					"getInsightsVerificationData",
@@ -139,7 +140,11 @@ export default function isolatedWorld() {
 			);
 			const callbackId = wirelessRedstone.send(
 				message.action,
-				message.action === "saveExperimentFlags" || message.action === "getAnonymousExperimentFlags" || message.action === "exportSubtitles"
+				message.action === "saveExperimentFlags" ||
+					message.action === "getAnonymousExperimentFlags" ||
+					message.action === "getInsightsLyrics" ||
+					message.action === "getInsightsData" ||
+					message.action === "exportSubtitles"
 					? message.payload
 					: message.action === "getInsightsLanguageVersion"
 						? { videoId: message.payload?.videoId, language: message.payload?.language }
