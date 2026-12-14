@@ -17,7 +17,7 @@
 | Download | Status | Uploaded (UTC) | Notary submission (UTC) |
 | --- | --- | --- | --- |
 | [iOS (IPA)](https://github.com/xlch88/YouTubeTweak/releases/download/v3.1.0/youtube-tweak-3.1.0-ios-unsigned.ipa) | Unsigned · self-sign before installing | 2026-12-14 15:15 | — |
-| [macOS (DMG)](https://github.com/xlch88/YouTubeTweak/releases/download/v3.1.0/youtube-tweak-3.1.0-macos.dmg) | Notarizing | 2026-12-14 15:15 | 2026-12-14 15:13 |
+| [macOS (DMG)](https://github.com/xlch88/YouTubeTweak/releases/download/v3.1.0/youtube-tweak-3.1.0-macos.dmg) | ✅ Notarized | 2026-12-14 15:15 | 2026-12-14 15:13 |
 
 ## Release history
 
