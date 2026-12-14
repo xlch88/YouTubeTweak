@@ -33,15 +33,27 @@ export function trackPluginElements(plugins: Record<string, Plugin>, selector: s
 		}
 		for (const element of current) {
 			if (attached.has(element)) continue;
-			const listeners: ((records: MutationRecord[]) => void)[] = [];
+			const listeners: { name: string; update: (records: MutationRecord[]) => void }[] = [];
 			const observer = new MutationObserver((records) => {
-				if (element.isConnected) for (const update of listeners) update(records);
+				if (!element.isConnected) return;
+				for (const { name, update } of listeners) {
+					try {
+						update(records);
+					} catch (error) {
+						logger.error("Plugin element update failed:", name, error);
+					}
+				}
 			});
 			attached.set(element, observer);
-			observer.observe(element, { subtree: true, childList: true, characterData: true });
+			observer.observe(element, {
+				subtree: true,
+				childList: true,
+				characterData: true,
+				...(hook === "initComments" ? { attributeFilter: ["href"] } : {}),
+			});
 			for (const [name, plugin] of Object.entries(plugins)) {
 				try {
-					plugin[hook]?.(element, (update) => listeners.push(update));
+					plugin[hook]?.(element, (update) => listeners.push({ name, update }));
 				} catch (error) {
 					logger.error("Plugin initialization failed:", name, error);
 				}

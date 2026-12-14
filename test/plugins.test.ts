@@ -118,7 +118,8 @@ test("comment and metadata observers disconnect when a cached ancestor disappear
 		__IS_DEV__: false,
 		document: { querySelectorAll: () => current },
 		MutationObserver: class {
-			observe() {
+			observe(_target: unknown, options: MutationObserverInit) {
+				assert.deepEqual(options.attributeFilter, expectedFilter);
 				live++;
 			}
 			disconnect() {
@@ -131,7 +132,9 @@ test("comment and metadata observers disconnect when a cached ancestor disappear
 		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
 	});
 	const { trackPluginElements } = await import("../src/inject/shared/plugins");
+	let expectedFilter: string[] | undefined;
 	for (const hook of ["initComments", "initWatchMetadata"] as const) {
+		expectedFilter = hook === "initComments" ? ["href"] : undefined;
 		current = [node];
 		let mounts = 0;
 		const sync = trackPluginElements({ one: { [hook]: () => mounts++ } }, "element", hook);
@@ -147,4 +150,45 @@ test("comment and metadata observers disconnect when a cached ancestor disappear
 		current = [];
 		sync();
 	}
+});
+
+test("a broken comment listener does not drop the following listener's batch", async (t) => {
+	let notify!: MutationCallback;
+	const host = { isConnected: true };
+	Object.assign(globalThis, {
+		__IS_DEV__: false,
+		document: { querySelectorAll: () => [host] },
+		MutationObserver: class {
+			constructor(fn: MutationCallback) {
+				notify = fn;
+			}
+			observe() {}
+		},
+	});
+	t.after(() => {
+		for (const k of ["__IS_DEV__", "document", "MutationObserver"]) Reflect.deleteProperty(globalThis, k);
+	});
+	const { trackPluginElements } = await import("../src/inject/shared/plugins");
+	const next = t.mock.fn();
+	t.mock.method(console, "error", () => {});
+	trackPluginElements(
+		{
+			a: {
+				initComments(_, add) {
+					add(() => {
+						throw Error("bad");
+					});
+				},
+			},
+			b: {
+				initComments(_, add) {
+					add(next);
+				},
+			},
+		},
+		"ytd-comments",
+		"initComments",
+	)();
+	notify([], {} as MutationObserver);
+	assert.equal(next.mock.callCount(), 1);
 });
