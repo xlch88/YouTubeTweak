@@ -1,6 +1,6 @@
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "../config";
-import { metadata, activePlayer as videoPlayer } from "../shared/player";
+import { metadata, shortsPlayer, activePlayer as videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { secToMMDD, touchPlayer } from "../util/helper";
 import {
@@ -405,6 +405,12 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 	const video = videoPlayer.videoStream;
 	const value = normalizeShortcutValue(item.action, item.value);
 
+	if (shortsPlayer.player && item.action.startsWith("view.zoom")) {
+		showOsd("Unavailable in Shorts", { tag: "ZOOM" });
+		return;
+	}
+	if (shortsPlayer.pending && item.action.startsWith("quality.")) shortsPlayer.pending.quality = false;
+
 	switch (item.action) {
 		case "speed.up": {
 			const nextSpeed = await stepPlaybackSpeed(1, (value as number | "buttons") ?? 0.25);
@@ -643,7 +649,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		}
 		case "view.resetTransform": {
 			resetVideoRotationAndMirror();
-			resetVideoZoom();
+			if (!shortsPlayer.player) resetVideoZoom();
 			showOsd("RESET");
 			return;
 		}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setImmediate } from "node:timers/promises";
 
 class Control extends EventTarget {
 	children: Control[] = [];
@@ -82,6 +83,93 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	});
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true });
 }
+
+test("Shorts waits for matching channel, category and quality, and respects manual speed", async (t) => {
+	let id = "BBBBBBBBBBB";
+	let owner = "A";
+	let category = "Games";
+	let levels: string[] = [];
+	const qualities: string[] = [];
+	const video = installPage(t, "https://www.youtube.com/shorts/" + id, (s) => (s === "ytd-shorts #shorts-player" ? player : null));
+	const player = Object.assign(new Control(), {
+		id: "shorts-player",
+		querySelector: () => video,
+		getVideoData: () => ({ video_id: id }),
+		getPlayerResponse: () => ({
+			videoDetails: { videoId: owner.repeat(11) },
+			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "http://www.youtube.com/@" + owner, category } },
+		}),
+		getVolume: () => 50,
+		setPlaybackRate(rate: number) {
+			video.playbackRate = rate;
+		},
+		getAvailableQualityLevels: () => levels,
+		setPlaybackQuality: (quality: string) => qualities.push(quality),
+		setPlaybackQualityRange() {},
+	});
+	const { syncShorts } = await import("../src/inject/util/shorts");
+	const { applyPlaybackSpeed } = await import("../src/inject/plugins/player-speedButton");
+	const { default: config } = await import("../src/inject/config");
+	const { default: memory } = await import("../src/inject/memory");
+	const reads = t.mock.method(memory, "get", async () => 2);
+	const writes = t.mock.method(memory, "setMany", async () => true);
+	Object.assign(config.config, {
+		"player.settings.keepMusicVideosAtNormalSpeed": true,
+		"player.settings.lockQuality": true,
+		"player.settings.saveSpeed": true,
+		"player.settings.saveSpeedByChannel": true,
+	});
+	syncShorts(true);
+	await setImmediate();
+	assert.equal(reads.mock.callCount(), 0);
+	await applyPlaybackSpeed(1.5, { persist: true });
+	assert.deepEqual(writes.mock.calls[0].arguments[0], [{ channelId: "", key: "s", value: 1.5 }]);
+	owner = "B";
+	syncShorts(true);
+	levels = ["hd1080"];
+	syncShorts(true);
+	await setImmediate();
+	assert.equal(video.playbackRate, 1.5);
+	assert.deepEqual(qualities, ["hd1080"]);
+	id = "CCCCCCCCCCC";
+	location.pathname = "/shorts/" + id;
+	syncShorts(true);
+	owner = "C";
+	category = "";
+	syncShorts(true);
+	category = "Music";
+	syncShorts(true);
+	await setImmediate();
+	assert.equal(video.playbackRate, 1);
+	assert.equal(reads.mock.callCount(), 0);
+	id = "DDDDDDDDDDD";
+	location.pathname = "/shorts/" + id;
+	owner = "D";
+	category = "Games";
+	syncShorts(true);
+	await setImmediate();
+	assert.equal(video.playbackRate, 2);
+	assert.deepEqual(reads.mock.calls[0].arguments, ["@D", "s"]);
+
+	// The next two Shorts reuse the same video element. E's slow read cannot override F.
+	let resolveSpeed!: (value: number) => void;
+	const delayed = new Promise<number>((resolve) => (resolveSpeed = resolve));
+	reads.mock.mockImplementationOnce(() => delayed);
+	id = "EEEEEEEEEEE";
+	location.pathname = "/shorts/" + id;
+	owner = "E";
+	syncShorts(true);
+	assert.deepEqual(reads.mock.calls[1].arguments, ["@E", "s"]);
+	id = "FFFFFFFFFFF";
+	location.pathname = "/shorts/" + id;
+	owner = "F";
+	category = "Music";
+	syncShorts(true);
+	resolveSpeed(3);
+	await setImmediate();
+	assert.equal(video.playbackRate, 1);
+	syncShorts(false);
+});
 
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
 	const a = installPage(t, "https://www.youtube.com/", () => null);

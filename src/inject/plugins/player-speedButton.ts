@@ -1,8 +1,9 @@
 import { adjacentSpeed, clampSpeed, getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
+import { watchVideoId } from "../../util/watchVideoId";
 import { isMusicVideo } from "../../util/musicVideo";
 import config from "../config";
 import { createPitchButton } from "../util/pitch";
-import { activePlayer, metadata, videoPlayer } from "../shared/player";
+import { activePlayer, metadata, shortsPlayer, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { getChannelId, touchPlayer } from "../util/helper";
 import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
@@ -208,6 +209,7 @@ async function setPlaybackSpeed(
 	options: { persist?: boolean; persistDelay?: number; preferredButton?: HTMLSpanElement | null } = {},
 ) {
 	speedRevision++;
+	if (shortsPlayer.pending) shortsPlayer.pending.speed = false;
 	speed = Number(Math.min(Math.max(speed, 0.1), 16).toFixed(4));
 	lastPlaybackSpeed = speed;
 	activePlayer.player?.setPlaybackRate(speed);
@@ -329,6 +331,7 @@ function handleDocumentPointerUp(e: PointerEvent) {
 export async function setMemorySpeed() {
 	const revision = ++speedRevision;
 	const { player, videoStream } = activePlayer;
+	const pending = shortsPlayer.pending;
 	const videoId = playbackVideoId();
 	if (
 		config.get("player.settings.keepMusicVideosAtNormalSpeed") &&
@@ -364,7 +367,9 @@ export async function setMemorySpeed() {
 		revision !== speedRevision ||
 		activePlayer.player !== player ||
 		activePlayer.videoStream !== videoStream ||
-		playbackVideoId() !== videoId
+		pending !== shortsPlayer.pending ||
+		playbackVideoId() !== videoId ||
+		(pending && (watchVideoId(location.href) !== videoId || (channelId && getChannelId() !== channelId)))
 	)
 		return;
 	speed = Number(speed);

@@ -4,7 +4,7 @@ import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
 import { mountNetworkSpeed } from "../plugins/player-network-speed";
 import config from "../config";
-import { shortsPlayer } from "../shared/player";
+import { currentShortResponse, shortsPlayer } from "../shared/player";
 import {
 	isMirror,
 	rotation,
@@ -19,7 +19,6 @@ import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBoo
 import { setQuality } from "../plugins/player-lockQuality";
 
 let toolbar: HTMLDivElement | undefined;
-let videoId = "";
 let originalVolume: number | undefined;
 
 function animateIcon(button: HTMLButtonElement, frames: PropertyIndexedKeyframes) {
@@ -122,7 +121,7 @@ export function syncShorts(enabled: boolean) {
 		if (shortsPlayer.player) {
 			toolbar?.remove();
 			toolbar = undefined;
-			videoId = "";
+			shortsPlayer.pending = null;
 			shortsPlayer.player = shortsPlayer.videoStream = null;
 			mountNetworkSpeed();
 			resetVideoRotationAndMirror();
@@ -132,11 +131,11 @@ export function syncShorts(enabled: boolean) {
 	}
 
 	const id = player.getVideoData?.()?.video_id;
-	if (shortsPlayer.player !== player || shortsPlayer.videoStream !== video || (videoId && videoId !== id)) {
+	if (shortsPlayer.player !== player || shortsPlayer.videoStream !== video || shortsPlayer.pending?.id !== id) {
 		shortsPlayer.player = player;
 		shortsPlayer.videoStream = video;
 		mountNetworkSpeed();
-		videoId = "";
+		shortsPlayer.pending = id ? { id, attempts: 0, speed: true, subtitles: true, quality: true } : null;
 		resetVideoRotationAndMirror();
 	}
 	if (config.get("player.settings.maxVolume") && player.getVolume?.() === 100) {
@@ -146,13 +145,36 @@ export function syncShorts(enabled: boolean) {
 		}
 	} else originalVolume = undefined;
 
-	if (!videoId && id && id === watchVideoId(location.href) && video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-		videoId = id;
-		scheduleSubtitleRestore();
-		selectPreferredSubtitle(true);
-		setQuality();
-		void setMemorySpeed();
-		void syncBoosterState();
+	const pending = shortsPlayer.pending;
+	if (
+		pending &&
+		id === watchVideoId(location.href) &&
+		video.readyState >= HTMLMediaElement.HAVE_METADATA &&
+		!player.classList.contains("ad-showing") &&
+		(pending.speed || pending.subtitles || pending.quality)
+	) {
+		if (pending.attempts === 0) {
+			selectPreferredSubtitle(true);
+			void syncBoosterState();
+		}
+		// Only wait for the data each action actually needs. Fall back to global preferences after 6 seconds.
+		const response = currentShortResponse();
+		const renderer = response?.microformat?.playerMicroformatRenderer;
+		const expired = ++pending.attempts >= 20;
+		if (pending.quality && (response || expired)) pending.quality = !setQuality() && !expired;
+		if (pending.subtitles && (expired || renderer?.ownerProfileUrl || !config.get("player.settings.saveSubtitleStatusByChannel"))) {
+			pending.subtitles = false;
+			scheduleSubtitleRestore();
+		}
+		if (
+			pending.speed &&
+			(expired ||
+				((renderer?.ownerProfileUrl || !config.get("player.settings.saveSpeedByChannel")) &&
+					(renderer?.category || !config.get("player.settings.keepMusicVideosAtNormalSpeed"))))
+		) {
+			pending.speed = false;
+			void setMemorySpeed();
+		}
 	}
 
 	player.classList.toggle(

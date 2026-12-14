@@ -1,3 +1,5 @@
+import { watchVideoId } from "../../util/watchVideoId";
+
 export const videoPlayer = {
 	box: null,
 	/**
@@ -22,7 +24,28 @@ export const videoPlayer = {
 	playerApi: null as null,
 };
 // Long-form plugins keep their own controls. Shared actions follow the visible player.
-export const shortsPlayer: Pick<typeof videoPlayer, "player" | "videoStream"> = { player: null, videoStream: null };
+export const shortsPlayer = {
+	player: null as typeof videoPlayer.player,
+	videoStream: null as HTMLVideoElement | null,
+	pending: null as null | { id: string; attempts: number; speed: boolean; subtitles: boolean; quality: boolean },
+};
+
+// The URL, player and response do not switch to the next Short atomically.
+export function currentShortResponse() {
+	const { player, videoStream } = shortsPlayer;
+	const id = watchVideoId(location.href);
+	if (
+		!id ||
+		!player ||
+		!videoStream ||
+		player.querySelector("video") !== videoStream ||
+		player.classList.contains("ad-showing") ||
+		player.getVideoData?.()?.video_id !== id
+	)
+		return;
+	const response = player.getPlayerResponse?.();
+	return response?.videoDetails?.videoId === id ? response : undefined;
+}
 export const activePlayer = {
 	get player() {
 		return shortsPlayer.player ?? videoPlayer.player;

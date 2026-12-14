@@ -1,4 +1,4 @@
-import { activePlayer } from "../shared/player";
+import { activePlayer, currentShortResponse, shortsPlayer } from "../shared/player";
 
 let touchPlayerMoveIndex = 0;
 
@@ -14,7 +14,8 @@ export function bodyClass(className: string) {
 }
 
 export function getChannelId() {
-	const rt = activePlayer.player?.getPlayerResponse()?.microformat?.playerMicroformatRenderer?.ownerProfileUrl?.slice(23);
+	const response = shortsPlayer.player ? currentShortResponse() : activePlayer.player?.getPlayerResponse?.();
+	const rt = response?.microformat?.playerMicroformatRenderer?.ownerProfileUrl?.slice(23);
 	return rt ? decodeURI(rt) : null;
 }
 

@@ -4,7 +4,7 @@ import memory from "../memory";
 import type { MemoryChange } from "@/memory";
 import config from "../config";
 import type { Plugin } from "../types";
-import { activePlayer } from "../shared/player";
+import { activePlayer, shortsPlayer } from "../shared/player";
 import { bodyClass, getChannelId } from "../util/helper";
 
 let restoreTimer: number | undefined;
@@ -14,15 +14,20 @@ async function restoreSubtitleStatus() {
 	const player = activePlayer.player;
 	const videoId = watchVideoId(location.href);
 	const currentRevision = revision;
-	if (!player || !videoId || player.getVideoData?.().video_id !== videoId) return;
+	const video = activePlayer.videoStream;
+	const pending = shortsPlayer.pending;
+	if (!player || !videoId || player.getVideoData?.()?.video_id !== videoId) return;
 	const channelId = getChannelId();
 	const globalStatus = config.get("player.settings.saveSubtitleStatus") ? await memory.get("", "c") : null;
 	const channelStatus = config.get("player.settings.saveSubtitleStatusByChannel") && channelId ? await memory.get(channelId, "c") : null;
 	if (
 		currentRevision !== revision ||
+		activePlayer.videoStream !== video ||
+		pending !== shortsPlayer.pending ||
+		(pending && channelId && getChannelId() !== channelId) ||
 		activePlayer.player !== player ||
 		watchVideoId(location.href) !== videoId ||
-		player.getVideoData?.().video_id !== videoId
+		player.getVideoData?.()?.video_id !== videoId
 	)
 		return;
 	const status = channelStatus ?? globalStatus;
@@ -36,10 +41,15 @@ async function restoreSubtitleStatus() {
 export function scheduleSubtitleRestore() {
 	window.clearTimeout(restoreTimer);
 	revision++;
-	restoreTimer = window.setTimeout(restoreSubtitleStatus, 300);
+	const video = activePlayer.videoStream;
+	const id = watchVideoId(location.href);
+	restoreTimer = window.setTimeout(() => {
+		if (video === activePlayer.videoStream && id === watchVideoId(location.href)) void restoreSubtitleStatus();
+	}, 300);
 }
 
 function persistSubtitleStatus(isOn: boolean, manualTrack = false) {
+	if (shortsPlayer.pending) shortsPlayer.pending.subtitles = false;
 	if (isOn && !manualTrack && activePlayer.player?.id === "shorts-player") selectPreferredSubtitle(true);
 	const channelId = getChannelId();
 	const changes: MemoryChange[] = [];
@@ -51,7 +61,7 @@ function persistSubtitleStatus(isOn: boolean, manualTrack = false) {
 
 export function toggleSubtitlesWithMemory() {
 	const player = activePlayer.player;
-	if (!player || (player.id === "shorts-player" && player.getVideoData?.().video_id !== watchVideoId(location.href))) return null;
+	if (!player || (player.id === "shorts-player" && player.getVideoData?.()?.video_id !== watchVideoId(location.href))) return null;
 	const wasOn = Boolean(player.isSubtitlesOn?.());
 	window.clearTimeout(restoreTimer);
 	revision++;
@@ -68,12 +78,12 @@ function rememberSubtitleToggle(event: Event, manualTrack = false) {
 	if (!event.isTrusted) return;
 	const player = activePlayer.player;
 	const videoId = watchVideoId(location.href);
-	if (!player || !videoId || player.getVideoData?.().video_id !== videoId || player.classList.contains("ad-showing")) return;
+	if (!player || !videoId || player.getVideoData?.()?.video_id !== videoId || player.classList.contains("ad-showing")) return;
 	const wasOn = player.isSubtitlesOn();
 	window.clearTimeout(restoreTimer);
 	revision++;
 	window.setTimeout(() => {
-		if (activePlayer.player !== player || watchVideoId(location.href) !== videoId || player.getVideoData?.().video_id !== videoId)
+		if (activePlayer.player !== player || watchVideoId(location.href) !== videoId || player.getVideoData?.()?.video_id !== videoId)
 			return;
 		const isOn = player.isSubtitlesOn();
 		if (wasOn === isOn) {

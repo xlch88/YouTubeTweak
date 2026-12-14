@@ -10,9 +10,9 @@ const qualityList = ["highres", "hd2160", "hd1440", "hd1080", "hd720", "large", 
 let pageUrl = window.location.href;
 
 export function setQuality() {
-	if (!config.get("player.settings.lockQuality")) return;
+	if (!config.get("player.settings.lockQuality")) return true;
 
-	const qualityLevels = activePlayer.player?.getAvailableQualityLevels() || [];
+	const qualityLevels = activePlayer.player?.getAvailableQualityLevels?.() || [];
 	logger.info("available quality levels:", qualityLevels);
 
 	let toQuality: string | null = config.get("player.settings.lockQuality.value");
@@ -23,6 +23,7 @@ export function setQuality() {
 		activePlayer.player?.setPlaybackQualityRange(toQuality);
 	}
 	logger.info("set playback quality", toQuality);
+	return Boolean(toQuality);
 }
 
 export default {
