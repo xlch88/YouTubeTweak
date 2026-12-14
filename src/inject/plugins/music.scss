@@ -1,0 +1,68 @@
+ytmusic-app {
+	ytmusic-comments {
+		.yttweak-comment-nickname,
+		.yttweak-comment-username {
+			color: inherit;
+		}
+
+		.yttweak-comment-username {
+			opacity: 0.7;
+		}
+	}
+
+	.yttweak-hide-comments {
+		display: none !important;
+	}
+	.yttweak-video-list-title-translated {
+		> .yttweak-video-list-title-translate {
+			display: block;
+			min-width: 0;
+			max-width: 100%;
+			flex: none;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			font-size: 14px;
+			line-height: 22px;
+			text-decoration: underline dashed currentColor 1px;
+			text-underline-offset: 3px;
+		}
+	}
+	ytmusic-two-row-item-renderer .title-group.yttweak-video-list-title-translated {
+		display: block !important;
+		-webkit-line-clamp: unset !important;
+
+		> yt-formatted-string.title {
+			display: -webkit-box !important;
+			-webkit-line-clamp: 2 !important;
+			white-space: normal !important;
+		}
+	}
+
+	ytmusic-player-queue-item:has(.yttweak-video-list-title-translate) {
+		height: 78px !important;
+		.song-info {
+			height: auto !important;
+		}
+	}
+	ytmusic-responsive-list-item-renderer:has(.yttweak-video-list-title-translate) {
+		min-height: 82px !important;
+		&[height-style="MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"]:not(.ytmusic-card-shelf-renderer) {
+			min-height: 102px !important;
+		}
+		.flex-columns,
+		.title-column {
+			height: auto !important;
+			max-height: none !important;
+		}
+		.title-column {
+			flex-wrap: wrap !important;
+			> .yttweak-video-list-title-translate {
+				order: 99;
+				flex: 0 0 100%;
+			}
+		}
+	}
+	ytmusic-player-bar .content-info-wrapper.yttweak-video-list-title-translated {
+		height: auto !important;
+	}
+}

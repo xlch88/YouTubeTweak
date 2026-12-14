@@ -74,6 +74,7 @@ export type Config = {
 	"comment.nickname": boolean;
 	"comment.blockedUsers": string;
 	"comment.autoShowMore": boolean;
+	"comment.hideMusic": boolean;
 	"comment.autoTranslate": boolean;
 	"comment.showManualTranslateButtonForSkippedLanguages": boolean;
 	"comment.lineByLineTranslate": boolean;
@@ -103,6 +104,7 @@ export type Config = {
 	"rollback.compactList": boolean;
 	"rollback.titleFont": boolean;
 	"other.customCss.enable": boolean;
+	"other.customCss.music": boolean;
 	"other.customCss.value": string;
 	"other.filters.enable": boolean;
 	"other.filters.items": FilterRule[];
@@ -166,6 +168,7 @@ const config: Config = {
 	"comment.nickname": true,
 	"comment.blockedUsers": "",
 	"comment.autoShowMore": true,
+	"comment.hideMusic": false,
 	"comment.autoTranslate": true,
 	"comment.showManualTranslateButtonForSkippedLanguages": true,
 	"comment.lineByLineTranslate": true,
@@ -195,6 +198,7 @@ const config: Config = {
 	"rollback.compactList": false,
 	"rollback.titleFont": false,
 	"other.customCss.enable": false,
+	"other.customCss.music": false,
 	"other.customCss.value": "",
 	"other.filters.enable": true,
 	"other.filters.items": [],

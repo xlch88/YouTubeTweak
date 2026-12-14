@@ -245,6 +245,7 @@
 		"context": {
 			"title": "محتوى التعليق",
 			"checkbox": {
+				"hideMusic": "إخفاء علامة تبويب التعليقات",
 				"autoShowMore": "توسيع التعليقات الطويلة تلقائياً",
 				"autoTranslate": "ترجمة تلقائية",
 				"showManualTranslateButtonForSkippedLanguages": "إظهار زر ترجمة يدوية للتعليقات التي لا تحتاج إلى ترجمة تلقائية",

@@ -52,7 +52,11 @@ export default {
 			wirelessRedstone.send(
 				"getConfig",
 				["settings", "memory"],
-				(result: { settings: Partial<Config>; memory: Record<string, any>; filterReveal: string }) => {
+				(result: {
+					settings: Partial<Config>;
+					memory: Record<string, any>;
+					filterReveal: string;
+				}) => {
 					this.filterReveal = result.filterReveal;
 					this.config = { ...DefaultConfig, ...normalizeConfig(result.settings ?? {}) };
 					this.memory = result.memory ?? {};

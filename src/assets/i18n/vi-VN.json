@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Nội dung bình luận",
 			"checkbox": {
+				"hideMusic": "Ẩn thẻ bình luận",
 				"autoShowMore": "Tự động mở rộng bình luận dài",
 				"autoTranslate": "Tự động dịch",
 				"showManualTranslateButtonForSkippedLanguages": "Hiển thị nút dịch thủ công cho các bình luận không cần dịch tự động",

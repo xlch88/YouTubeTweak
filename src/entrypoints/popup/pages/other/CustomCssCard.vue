@@ -6,6 +6,7 @@
 				label-key="other.customCss.checkbox.enable"
 				help="other-custom-css-inject"
 			/>
+			<label class="form-item"><input type="checkbox" v-model="config['other.customCss.music']" />YouTube Music</label>
 			<kbd>{{ saveShortcut }}</kbd>
 			<button
 				type="button"

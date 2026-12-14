@@ -26,10 +26,28 @@ declare global {
 	}
 }
 
+const music = location.hostname === "music.youtube.com";
 const plugins = Object.assign(
 	{},
 	...Object.values(import.meta.glob<Record<string, { default: Function }>>("./plugins/*.{js,ts}", { eager: true })).map((m) => m.default),
 ) as Record<string, Plugin>;
+
+if (music) {
+	const supported = new Set([
+		"comment.nickname",
+		"comment.autoShowMore",
+		"comment.autoTranslate",
+		"comment.lineByLineTranslate",
+		"comment.showManualTranslateButtonForSkippedLanguages",
+		"comment.blockedUsers",
+		"other.filters.enable",
+		"other.filters.items",
+		"other.customCss.music",
+		"translate.enable.videoTitle",
+		"translate.enable.videoListTitle",
+	]);
+	for (const key of Object.keys(plugins)) if (!supported.has(key)) delete plugins[key];
+}
 
 const pluginsDocumentStart = Object.values(
 	import.meta.glob("./plugins_before/*.{js,ts}", { eager: true }) as Record<string, { default: Function }>,
@@ -188,6 +206,65 @@ const YouTubeTweakApp = {
 	},
 	initElementCatcher() {
 		setInterval(() => {
+			// catch comments
+			let queryComments;
+			if ((queryComments = document.querySelectorAll(music ? "ytmusic-comments" : "ytd-comments"))) {
+				for (const commentEl of queryComments as NodeListOf<HTMLDivElement>) {
+					if (commentEl.getAttribute("yttweak") === "hooked") continue;
+					commentEl.setAttribute("yttweak", "hooked");
+
+					let commentUpdateListener: Record<string, (mutations: MutationRecord[]) => void> = {};
+					const commentWatcher = new MutationObserver((mutations) => {
+						Object.values(commentUpdateListener).forEach((v) => v(mutations));
+					});
+					commentWatcher.observe(commentEl, {
+						subtree: true,
+						childList: true,
+					});
+					logger.debug("new comment:", commentEl);
+
+					const commentParentWatcher = new MutationObserver((mutations) => {
+						if (!document.body.contains(commentEl)) {
+							logger.debug("comment removed:", commentEl);
+							commentWatcher.disconnect();
+							commentEl.removeAttribute("yttweak");
+							commentParentWatcher.disconnect();
+							commentUpdateListener = {};
+						}
+					});
+					commentParentWatcher.observe(commentEl.parentElement as Node, {
+						subtree: false,
+						childList: true,
+					});
+
+					Object.entries(plugins).map((p) => {
+						try {
+							p[1].initComments?.(commentEl, (func) => {
+								commentUpdateListener[p[0]] = func;
+							});
+						} catch (e) {
+							logger.error("plugin error:", e);
+						}
+					});
+				}
+			}
+
+			if (music) {
+				const page = document.querySelector<
+					HTMLElement & {
+						polymerController?: { tabs?: { tabRenderer?: { content?: { sectionListRenderer?: { targetId?: string } } } }[] };
+					}
+				>("ytmusic-player-page");
+				const tabs = page?.querySelectorAll<HTMLElement>("tp-yt-paper-tab.tab-header");
+				if (!tabs) return;
+				const data = page?.polymerController?.tabs;
+				tabs.forEach((tab, index) => {
+					const hide = config.get("comment.hideMusic") && !!data?.[index]?.tabRenderer?.content?.sectionListRenderer?.targetId;
+					if (hide && tab.getAttribute("aria-selected") === "true") tabs[0]?.click();
+					tab.classList.toggle("yttweak-hide-comments", hide);
+				});
+				return;
+			}
 			// catch video player
 			let player: typeof videoPlayer.player, controls: typeof videoPlayer.controls, videoStream: typeof videoPlayer.videoStream;
 			const shorts = location.hostname === "www.youtube.com" && location.pathname.startsWith("/shorts/");
@@ -254,7 +331,9 @@ const YouTubeTweakApp = {
 
 						for (const [name, plugin] of Object.entries(plugins)) {
 							try {
-								Promise.resolve(plugin.initPlayer?.()).catch((error) => logger.error("Plugin player init failed:", name, error));
+								Promise.resolve(plugin.initPlayer?.()).catch((error) =>
+									logger.error("Plugin player init failed:", name, error),
+								);
 							} catch (error) {
 								logger.error("Plugin player init failed:", name, error);
 							}
@@ -264,47 +343,6 @@ const YouTubeTweakApp = {
 				}
 			}
 
-			// catch comments
-			let queryComments;
-			if ((queryComments = document.querySelectorAll("ytd-comments"))) {
-				for (const commentEl of queryComments as NodeListOf<HTMLDivElement>) {
-					if (commentEl.getAttribute("yttweak") === "hooked") continue;
-					commentEl.setAttribute("yttweak", "hooked");
-
-					let commentUpdateListener: Record<string, (mutations: MutationRecord[]) => void> = {};
-					const commentWatcher = new MutationObserver((mutations) => {
-						Object.values(commentUpdateListener).forEach((v) => v(mutations));
-					});
-					commentWatcher.observe(commentEl, {
-						subtree: true,
-						childList: true,
-					});
-					logger.debug("new comment:", commentEl);
-
-					const commentParentWatcher = new MutationObserver((mutations) => {
-						if (!document.body.contains(commentEl)) {
-							logger.debug("comment removed:", commentEl);
-							commentWatcher.disconnect();
-							commentParentWatcher.disconnect();
-							commentUpdateListener = {};
-						}
-					});
-					commentWatcher.observe(commentEl.parentElement as Node, {
-						subtree: false,
-						childList: true,
-					});
-
-					Object.entries(plugins).map((p) => {
-						try {
-							p[1].initComments?.(commentEl, (func) => {
-								commentUpdateListener[p[0]] = func;
-							});
-						} catch (e) {
-							logger.error("plugin error:", e);
-						}
-					});
-				}
-			}
 
 			// catch watch metadata
 			const watchMetadata = document.querySelector<HTMLElement>('ytd-watch-metadata:not([yttweak="hooked"])');
@@ -335,6 +373,12 @@ const YouTubeTweakApp = {
 };
 
 export default async function mainWorld() {
+	if (music) {
+		wirelessRedstone.init("main");
+		await YouTubeTweakApp.init();
+		window.__YT_TWEAK__ = { WORLD: "main", plugins };
+		return;
+	}
 	if (["www.youtube.com", "m.youtube.com"].includes(location.host)) {
 		for (const init of pluginsDocumentStart) init();
 
@@ -390,7 +434,8 @@ export default async function mainWorld() {
 
 			// During SPA navigation the player can still expose the previous video's responses.
 			const status = metadata.video?.playabilityStatus?.status;
-			const current = metadata.video?.videoDetails?.videoId === videoId || (!metadata.video?.videoDetails && status && status !== "OK");
+			const current =
+				metadata.video?.videoDetails?.videoId === videoId || (!metadata.video?.videoDetails && status && status !== "OK");
 			const nextId = metadata.videoNext?.currentVideoEndpoint?.watchEndpoint?.videoId;
 			reply({
 				video: current ? metadata.video : null,

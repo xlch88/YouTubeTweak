@@ -14,13 +14,21 @@ import {
 } from "../util/translate";
 
 const NON_TRANSLATABLE_SELECTOR = "a, img, picture, svg, yt-icon, button, input, textarea, select, video, audio, canvas, iframe";
-const VIDEO_LIST_TITLE_SELECTOR = [
-	"yt-lockup-view-model .ytLockupViewModelMetadata .ytLockupMetadataViewModelTextContainer h3 a .ytAttributedStringWhiteSpacePreWrap",
-	"ytd-video-renderer .text-wrapper #title-wrapper a#video-title yt-formatted-string",
-	"ytm-shorts-lockup-view-model .shortsLockupViewModelHostOutsideMetadata h3.shortsLockupViewModelHostMetadataTitle a span.ytAttributedStringWhiteSpacePreWrap",
-	".ytp-modern-videowall-still .ytp-modern-videowall-still-info .ytp-modern-videowall-still-info-title",
-	"ytd-playlist-panel-video-renderer #meta span#video-title",
-].join(",");
+const music = location.hostname === "music.youtube.com";
+const VIDEO_LIST_TITLE_SELECTOR = music
+	? [
+			"ytmusic-two-row-item-renderer yt-formatted-string.title",
+			"ytmusic-responsive-list-item-renderer yt-formatted-string.title",
+			"ytmusic-responsive-header-renderer h1 yt-formatted-string.title",
+			"ytmusic-player-queue-item yt-formatted-string.song-title",
+		].join(",")
+	: [
+			"yt-lockup-view-model .ytLockupViewModelMetadata .ytLockupMetadataViewModelTextContainer h3 a .ytAttributedStringWhiteSpacePreWrap",
+			"ytd-video-renderer .text-wrapper #title-wrapper a#video-title yt-formatted-string",
+			"ytm-shorts-lockup-view-model .shortsLockupViewModelHostOutsideMetadata h3.shortsLockupViewModelHostMetadataTitle a span.ytAttributedStringWhiteSpacePreWrap",
+			".ytp-modern-videowall-still .ytp-modern-videowall-still-info .ytp-modern-videowall-still-info-title",
+			"ytd-playlist-panel-video-renderer #meta span#video-title",
+		].join(",");
 const observedVideoListTitles = new WeakSet<HTMLElement>();
 let descriptionNavigating = false;
 
@@ -69,8 +77,8 @@ async function translateVideoTitle(metadata: HTMLElement) {
 	h1?.classList.toggle("yttweak-video-title-translated", Boolean(h1?.querySelector(":scope > .yttweak-video-title-translate")));
 }
 
-function initVideoListTitles() {
-	document.querySelectorAll<HTMLElement>(VIDEO_LIST_TITLE_SELECTOR).forEach((title) => {
+function initVideoListTitles(selector: string) {
+	document.querySelectorAll<HTMLElement>(selector).forEach((title) => {
 		if (observedVideoListTitles.has(title)) return;
 		observedVideoListTitles.add(title);
 		title.dataset.yttweakTranslationHooked = "true";
@@ -248,7 +256,12 @@ export default {
 		options: {
 			reloadOnToggle: true,
 		},
-		enable() {},
+		enable() {
+			if (!music) return;
+			const selector = "ytmusic-player-bar yt-formatted-string.title";
+			initVideoListTitles(selector);
+			setInterval(initVideoListTitles, 500, selector);
+		},
 		initWatchMetadata(metadata, setUpdateListener) {
 			translateWatchMetadata(metadata);
 			setUpdateListener(() => {
@@ -268,8 +281,8 @@ export default {
 			reloadOnToggle: true,
 		},
 		enable() {
-			initVideoListTitles();
-			setInterval(initVideoListTitles, 500);
+			initVideoListTitles(VIDEO_LIST_TITLE_SELECTOR);
+			setInterval(initVideoListTitles, 500, VIDEO_LIST_TITLE_SELECTOR);
 		},
 	},
 	"translate.enable.videoDescription": {

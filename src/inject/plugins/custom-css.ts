@@ -1,6 +1,7 @@
 import config from "../config";
 import type { Plugin } from "../types";
 
+const enabledKey = location.hostname === "music.youtube.com" ? "other.customCss.music" : "other.customCss.enable";
 const CUSTOM_CSS_STYLE_ID = "yttweak-custom-css";
 
 function getCustomCssStyle() {
@@ -20,7 +21,7 @@ function removeCustomCssStyle() {
 
 function applyCustomCss() {
 	const css = config.get("other.customCss.value", "");
-	if (!config.get("other.customCss.enable") || !css.trim()) {
+	if (!config.get(enabledKey) || !css.trim()) {
 		removeCustomCssStyle();
 		return;
 	}
@@ -29,7 +30,7 @@ function applyCustomCss() {
 }
 
 export default {
-	"other.customCss.enable": {
+	[enabledKey]: {
 		setup() {
 			applyCustomCss();
 		},

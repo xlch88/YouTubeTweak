@@ -245,6 +245,7 @@
 		"context": {
 			"title": "கருத்து உள்ளடக்கம்",
 			"checkbox": {
+				"hideMusic": "கருத்துகள் தாவலை மறை",
 				"autoShowMore": "நீளமான கருத்துகளை தானாக விரிவாக்கு",
 				"autoTranslate": "தானியங்கி மொழிபெயர்ப்பு",
 				"showManualTranslateButtonForSkippedLanguages": "தானியங்கி மொழிபெயர்ப்பு தேவையில்லாத கருத்துகளுக்கு கைமுறை மொழிபெயர்ப்பு பொத்தானைக் காட்டு",

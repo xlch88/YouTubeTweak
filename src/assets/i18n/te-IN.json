@@ -245,6 +245,7 @@
 		"context": {
 			"title": "వ్యాఖ్య కంటెంట్",
 			"checkbox": {
+				"hideMusic": "కామెంట్‌ల ట్యాబ్‌ను దాచు",
 				"autoShowMore": "పొడవైన కామెంట్లను ఆటో విస్తరించు",
 				"autoTranslate": "ఆటో అనువాదం",
 				"showManualTranslateButtonForSkippedLanguages": "ఆటోమేటిక్ అనువాదం అవసరం లేని వ్యాఖ్యలకు మాన్యువల్ అనువాద బటన్‌ను చూపు",

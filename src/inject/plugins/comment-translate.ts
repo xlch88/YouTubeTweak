@@ -699,7 +699,7 @@ function isYouTubeWatchHref(href: string | null) {
 
 	try {
 		const url = new URL(href, window.location.href);
-		return ["www.youtube.com", "m.youtube.com", "youtube.com"].includes(url.hostname) && url.pathname === "/watch";
+		return ["www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube.com"].includes(url.hostname) && url.pathname === "/watch";
 	} catch {
 		return /^\/watch(?:[?#]|$)/.test(href);
 	}

@@ -245,6 +245,7 @@
 		"context": {
 			"title": "محتوای نظر",
 			"checkbox": {
+				"hideMusic": "پنهان کردن برگهٔ نظرات",
 				"autoShowMore": "گسترش خودکار نظرات بلند",
 				"autoTranslate": "ترجمه خودکار",
 				"showManualTranslateButtonForSkippedLanguages": "نمایش دکمه ترجمه دستی برای نظرهایی که نیازی به ترجمه خودکار ندارند",

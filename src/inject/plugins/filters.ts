@@ -4,7 +4,10 @@ import type { Plugin } from "../types";
 import "./filters.scss";
 
 const comments = "ytd-comment-view-model, ytd-comment-renderer";
-const videos = "yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer";
+const music = location.hostname === "music.youtube.com";
+const videos = music
+	? "ytmusic-two-row-item-renderer, ytmusic-responsive-list-item-renderer"
+	: "yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer";
 let filters = compileFilters([]);
 let selector = "";
 const revealed = new WeakMap<HTMLElement, string>();
@@ -64,6 +67,33 @@ function updateComment(comment: HTMLElement) {
 
 function updateItem(item: HTMLElement) {
 	if (item.matches(comments)) return updateComment(item);
+	if (music) {
+		if (!["/", "/search", "/explore"].includes(location.pathname) || !item.closest("ytmusic-browse-response, ytmusic-search-page")) {
+			item.classList.remove("yttweak-video-blocked");
+			return;
+		}
+		const title = item.querySelector("yt-formatted-string.title")?.textContent?.trim().normalize("NFC").toLowerCase();
+		const artists = Array.from(
+			item.querySelectorAll<HTMLAnchorElement>(
+				'yt-formatted-string:not(.title) a[href*="channel/"],yt-formatted-string:not(.title) a[href*="browse/UC"]',
+			),
+		);
+		const shelfArtist = item
+			.closest("ytmusic-card-shelf-renderer")
+			?.querySelector<HTMLAnchorElement>("yt-formatted-string.title a[href*='channel/']");
+		if (shelfArtist) artists.push(shelfArtist);
+		item.classList.toggle(
+			"yttweak-video-blocked",
+			!!title &&
+				(filters.title.some((word) => title.includes(word)) ||
+					artists.some(
+						(link) =>
+							filters.channel.has(link.textContent?.trim().normalize("NFC").toLowerCase()) ||
+							filters.channel.has(link.pathname.split("/").pop()?.toLowerCase() || ""),
+					)),
+		);
+		return;
+	}
 	const title = item.querySelector<HTMLAnchorElement>("a#video-title, h3 a[href*='/watch'], h3 a[href*='/shorts/']");
 	const card = item.closest("ytd-rich-item-renderer") || item;
 	const text = (
@@ -134,9 +164,18 @@ function scheduleUpdate() {
 		updateFilters();
 	});
 }
+
 const plugin = { enable: scheduleUpdate, disable: scheduleUpdate };
 export default {
 	"comment.blockedUsers": plugin,
-	"other.filters.enable": plugin,
+	"other.filters.enable": {
+		...plugin,
+		setup() {
+			if (music)
+				window.addEventListener("yt-navigate-finish", () => {
+					if (config.get("other.filters.enable")) scheduleUpdate();
+				});
+		},
+	},
 	"other.filters.items": plugin,
 } satisfies Record<string, Plugin>;

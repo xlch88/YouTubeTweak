@@ -6,7 +6,7 @@ import wirelessRedstone from "./wirelessRedstone";
 const logger = createLogger("IsolatedWorld");
 
 export default function isolatedWorld() {
-	if (!["www.youtube.com", "m.youtube.com"].includes(location.host)) return;
+	if (!["www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(location.host)) return;
 
 	logger.log("Initializing isolated world...");
 
@@ -65,7 +65,15 @@ export default function isolatedWorld() {
 		},
 		async getConfig(keys: string[], reply: (result: Record<string, unknown>) => void) {
 			const { settings, memory } = await config;
-			reply(keys?.includes("memory") ? { settings, memory, filterReveal: browser.i18n.getMessage("filter_reveal") } : { settings });
+			reply(
+				keys?.includes("memory")
+					? {
+							settings,
+							memory,
+							filterReveal: browser.i18n.getMessage("filter_reveal"),
+						}
+					: { settings },
+			);
 		},
 		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
 			try {

@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Konten komentar",
 			"checkbox": {
+				"hideMusic": "Sembunyikan tab komentar",
 				"autoShowMore": "Perluas otomatis komentar panjang",
 				"autoTranslate": "Terjemahkan otomatis",
 				"showManualTranslateButtonForSkippedLanguages": "Tampilkan tombol terjemahan manual untuk komentar yang tidak memerlukan terjemahan otomatis",

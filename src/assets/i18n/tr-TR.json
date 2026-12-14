@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Yorum içeriği",
 			"checkbox": {
+				"hideMusic": "Yorumlar sekmesini gizle",
 				"autoShowMore": "Uzun yorumları otomatik genişlet",
 				"autoTranslate": "Otomatik çevir",
 				"showManualTranslateButtonForSkippedLanguages": "Otomatik çeviri gerektirmeyen yorumlar için manuel çeviri düğmesini göster",

@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Comment Content",
 			"checkbox": {
+				"hideMusic": "Hide comments tab",
 				"autoShowMore": "Auto expand long comments",
 				"autoTranslate": "Auto translate",
 				"showManualTranslateButtonForSkippedLanguages": "Show a manual translation button for comments that do not need automatic translation",

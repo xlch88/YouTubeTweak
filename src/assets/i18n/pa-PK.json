@@ -245,6 +245,7 @@
 		"context": {
 			"title": "تبصرے دا مواد",
 			"checkbox": {
+				"hideMusic": "ਟਿੱਪਣੀਆਂ ਟੈਬ ਲੁਕਾਓ",
 				"autoShowMore": "لمّے تبصرے آپے کھولو",
 				"autoTranslate": "آپے ترجمہ کرو",
 				"showManualTranslateButtonForSkippedLanguages": "جناں تبصریاں نوں خودکار ترجمے دی لوڑ نئیں، اوہناں لئی دستی ترجمے دا بٹن وکھاؤ",

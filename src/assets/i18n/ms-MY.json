@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Kandungan komen",
 			"checkbox": {
+				"hideMusic": "Sembunyikan tab ulasan",
 				"autoShowMore": "Kembangkan automatik komen panjang",
 				"autoTranslate": "Terjemah automatik",
 				"showManualTranslateButtonForSkippedLanguages": "Tunjukkan butang terjemahan manual untuk komen yang tidak memerlukan terjemahan automatik",

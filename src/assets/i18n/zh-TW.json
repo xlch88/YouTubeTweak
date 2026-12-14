@@ -245,6 +245,7 @@
 		"context": {
 			"title": "留言內容",
 			"checkbox": {
+				"hideMusic": "隱藏留言分頁",
 				"autoShowMore": "自動展開長留言",
 				"autoTranslate": "自動翻譯留言",
 				"showManualTranslateButtonForSkippedLanguages": "為無需自動翻譯的留言顯示手動翻譯按鈕",

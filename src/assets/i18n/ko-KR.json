@@ -245,6 +245,7 @@
 		"context": {
 			"title": "댓글 내용",
 			"checkbox": {
+				"hideMusic": "댓글 탭 숨기기",
 				"autoShowMore": "긴 댓글 자동으로 펼치기",
 				"autoTranslate": "댓글 자동 번역",
 				"showManualTranslateButtonForSkippedLanguages": "자동 번역이 필요하지 않은 댓글에 수동 번역 버튼 표시",

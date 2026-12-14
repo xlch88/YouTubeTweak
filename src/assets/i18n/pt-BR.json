@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Conteúdo do comentário",
 			"checkbox": {
+				"hideMusic": "Ocultar a guia de comentários",
 				"autoShowMore": "Expandir automaticamente comentários longos",
 				"autoTranslate": "Traduzir automaticamente",
 				"showManualTranslateButtonForSkippedLanguages": "Mostrar um botão de tradução manual para comentários que não precisam de tradução automática",

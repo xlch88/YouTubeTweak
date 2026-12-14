@@ -245,6 +245,7 @@
 		"context": {
 			"title": "Kommentarinhalt",
 			"checkbox": {
+				"hideMusic": "Kommentartab ausblenden",
 				"autoShowMore": "Lange Kommentare automatisch erweitern",
 				"autoTranslate": "Automatisch übersetzen",
 				"showManualTranslateButtonForSkippedLanguages": "Schaltfläche zur manuellen Übersetzung für Kommentare anzeigen, die keine automatische Übersetzung benötigen",
