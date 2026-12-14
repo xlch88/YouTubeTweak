@@ -77,6 +77,11 @@ function updateVideoProgress() {
 }
 
 function registerVideoProgressTimer() {
+	if (!config.get("player.ui.progress.enable") && !config.get("player.ui.progress.enableTag")) {
+		if (videoProgressTimer !== null) window.clearInterval(videoProgressTimer);
+		videoProgressTimer = null;
+		return;
+	}
 	if (videoProgressTimer === null) videoProgressTimer = window.setInterval(updateVideoProgress, 300);
 	updateVideoProgress();
 }
@@ -147,6 +152,7 @@ export default {
 		},
 		disable() {
 			document.body.classList.remove("yttweak-player-progress-enable");
+			registerVideoProgressTimer();
 		},
 		configUpdate(oldConfig, newConfig) {
 			const heightChanged = oldConfig["player.ui.progress.height"] !== newConfig["player.ui.progress.height"];
@@ -168,6 +174,7 @@ export default {
 		},
 		disable() {
 			document.body.classList.remove("yttweak-player-progress-enable-tag");
+			registerVideoProgressTimer();
 		},
 		configUpdate(oldConfig, newConfig) {
 			const fontChanged = oldConfig["player.ui.progress.tagFontSize"] !== newConfig["player.ui.progress.tagFontSize"];

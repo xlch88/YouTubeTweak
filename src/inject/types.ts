@@ -1,12 +1,14 @@
-export type Plugin = {
-	setup?: Function;
-	enable?: Function;
-	disable?: Function;
+import type { Config } from "../defaultConfig";
 
-	initPlayer?: Function;
-	initComments?: (el: HTMLDivElement, setUpdateListener: (callback: (mutations: MutationRecord[]) => void) => void) => void;
+export type Plugin = {
+	setup?: () => void;
+	enable?: () => void;
+	disable?: () => void;
+
+	initPlayer?: (signal: AbortSignal) => void;
+	initComments?: (el: HTMLElement, setUpdateListener: (callback: (mutations: MutationRecord[]) => void) => void) => void;
 	initWatchMetadata?: (el: HTMLElement, setUpdateListener: (callback: (mutations: MutationRecord[]) => void) => void) => void;
-	configUpdate?: (oldConfig: any, newConfig: any) => boolean;
+	configUpdate?: (oldConfig: Config, newConfig: Config) => boolean;
 	videoSrcChange?: (oldValue: string | null, newValue: string | null) => void;
 
 	options?: {

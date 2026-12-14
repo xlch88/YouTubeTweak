@@ -2,8 +2,6 @@ import type { Plugin } from "../types";
 import config from "../config";
 import { videoPlayer, metadata } from "../shared/player";
 
-const modelWhitelist = ["YT-UNIFIED-SHARE-PANEL-RENDERER", "YT-SUBSCRIBE-BUTTON-VIEW-MODEL"];
-
 function findYouThereText(obj: any): string | undefined {
 	/**
 	 *  ytInitialPlayerResponse.messages.find(v=>v.youThereRenderer).youThereRenderer.configData.youThereData.showPausedActions.find(v=>v.openPopupAction).openPopupAction.popup.confirmDialogRenderer.dialogMessages[0].runs[0].text
@@ -13,30 +11,33 @@ function findYouThereText(obj: any): string | undefined {
 	return obj?.messages
 		?.find((v: any) => v.youThereRenderer)
 		?.youThereRenderer?.configData?.youThereData?.showPausedActions?.find((v: any) => v?.openPopupAction)?.openPopupAction?.popup
-		.confirmDialogRenderer?.dialogMessages?.[0]?.runs?.[0]?.text;
+		?.confirmDialogRenderer?.dialogMessages?.[0]?.runs?.[0]?.text;
 }
 
 export default {
 	"player.settings.nonStop": {
-		initPlayer() {
-			videoPlayer.videoStream?.addEventListener("pause", (evt) => {
-				if (!evt.isTrusted && config.get("player.settings.nonStop")) {
-					videoPlayer.videoStream?.play();
-				}
-			});
-
+		initPlayer(signal) {
+			videoPlayer.videoStream?.addEventListener(
+				"pause",
+				(evt) => {
+					if (!evt.isTrusted && config.get("player.settings.nonStop")) {
+						videoPlayer.videoStream?.play();
+					}
+				},
+				{ signal },
+			);
+		},
+		setup() {
 			document.addEventListener("yt-popup-opened", (e) => {
-				if (!config.get("player.settings.nonStop")) return;
+				if (!videoPlayer.videoStream || !config.get("player.settings.nonStop")) return;
 
-				const evt = e as CustomEvent<HTMLElement>;
+				const messages = (e as CustomEvent<HTMLElement>).detail?.querySelectorAll?.<HTMLElement>(
+					"tp-yt-paper-dialog-scrollable#scroller yt-formatted-string",
+				);
+				if (!messages?.length) return;
+				const dialogText = Array.from(messages, (node) => node.innerText).join();
 
-				const dialogText = [
-					...evt?.detail?.querySelectorAll<HTMLElement>("tp-yt-paper-dialog-scrollable#scroller yt-formatted-string"),
-				]
-					.map((v) => v?.innerText)
-					.join();
-
-				let pauseText =
+				const pauseText =
 					findYouThereText(metadata.video) ||
 					findYouThereText(metadata.videoNext) ||
 					findYouThereText((window as any).ytInitialPlayerResponse) ||

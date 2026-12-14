@@ -274,14 +274,14 @@ export function captureVideoScreenshot() {
 
 export function createBox() {
 	ensurePlayerTransformStyle();
+	const leftControls = videoPlayer.player?.querySelector(".ytp-left-controls");
+	if (!leftControls) return;
 	if (!yttBtnBox) {
-		let leftControls = videoPlayer.player?.querySelector(".ytp-left-controls");
-		if (!leftControls) return;
-
-		// box
 		yttBtnBox = document.createElement("div");
 		yttBtnBox.className = "yttweak-player-function-buttons";
 		yttBtnBox.style.display = enableFunctionCount <= 0 ? "none" : "flex";
+	}
+	if (yttBtnBox.parentElement !== leftControls) {
 		leftControls.insertBefore(yttBtnBox, leftControls.querySelector(".ytp-volume-area"));
 	}
 }
@@ -400,8 +400,8 @@ export default {
 		setup() {
 			window.addEventListener("resize", applyFunctionButtonCollapseState);
 		},
-		initPlayer() {
-			functionButtonResizeObserver?.disconnect();
+		initPlayer(signal) {
+			signal.addEventListener("abort", () => functionButtonResizeObserver?.disconnect(), { once: true });
 			if (videoPlayer.controls) {
 				functionButtonResizeObserver = new ResizeObserver(applyFunctionButtonCollapseState);
 				functionButtonResizeObserver.observe(videoPlayer.controls);
@@ -413,14 +413,12 @@ export default {
 		},
 		configUpdate(oldConfig, newConfig) {
 			const hasUpdate =
-				oldConfig["player.ui.functionButtons.collapseButtons"] !==
-					newConfig["player.ui.functionButtons.collapseButtons"] ||
+				oldConfig["player.ui.functionButtons.collapseButtons"] !== newConfig["player.ui.functionButtons.collapseButtons"] ||
 				oldConfig["player.ui.collapseSpeedButtons"] !== newConfig["player.ui.collapseSpeedButtons"] ||
 				oldConfig["player.ui.speedButtons"]?.join(",") !== newConfig["player.ui.speedButtons"]?.join(",") ||
 				oldConfig["player.ui.enableSpeedButtons"] !== newConfig["player.ui.enableSpeedButtons"] ||
 				oldConfig["other.playerNetworkSpeed.mode"] !== newConfig["other.playerNetworkSpeed.mode"] ||
-				oldConfig["other.playerNetworkSpeed.trackPageTraffic"] !==
-					newConfig["other.playerNetworkSpeed.trackPageTraffic"];
+				oldConfig["other.playerNetworkSpeed.trackPageTraffic"] !== newConfig["other.playerNetworkSpeed.trackPageTraffic"];
 
 			if (hasUpdate) {
 				applyFunctionButtonCollapseState();

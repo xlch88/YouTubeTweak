@@ -28,12 +28,12 @@ export default {
 				volumeSlider.style.backgroundColor = "white";
 			}
 
-			if (oldVolume) {
+			if (oldVolume !== null) {
 				if (videoPlayer.videoStream) videoPlayer.videoStream.volume = oldVolume;
 				oldVolume = null;
 			}
 		},
-		initPlayer() {
+		initPlayer(signal) {
 			volumeSlider = videoPlayer.controls?.querySelector(".ytp-volume-slider-handle") || null;
 			volumePanel = videoPlayer.controls?.querySelector(".ytp-volume-panel") || null;
 			if (!volumePanel || !volumeSlider) return;
@@ -55,7 +55,16 @@ export default {
 					}
 				}
 			};
-			videoPlayer.videoStream?.addEventListener("volumechange", volumeChange);
+			videoPlayer.videoStream?.addEventListener("volumechange", volumeChange, { signal });
+			signal.addEventListener(
+				"abort",
+				() => {
+					if (oldVolume !== null && videoPlayer.videoStream?.volume === 1) videoPlayer.videoStream.volume = oldVolume;
+					oldVolume = null;
+					volumeSlider = volumePanel = null;
+				},
+				{ once: true },
+			);
 			volumeChange();
 		},
 	},

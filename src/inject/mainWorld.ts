@@ -10,6 +10,8 @@ import "./style.scss";
 import { syncShorts } from "./util/shorts";
 import fetchHooker from "./fetchHooker";
 import { activePlayer, metadata, shortsPlayer, videoPlayer } from "./shared/player";
+import { trackWatchPlayer } from "./shared/watchPlayer";
+import { trackPluginElements, updatePlugins } from "./shared/plugins";
 import type { Plugin } from "./types";
 import xmlHttpRequestHooker from "./xmlHttpRequestHooker";
 import { showReloadNotice } from "./util/reloadNotice";
@@ -29,10 +31,13 @@ declare global {
 }
 
 const music = location.hostname === "music.youtube.com";
-const plugins = Object.assign(
-	{},
-	...Object.values(import.meta.glob<Record<string, { default: Function }>>("./plugins/*.{js,ts}", { eager: true })).map((m) => m.default),
-) as Record<string, Plugin>;
+const plugins: Record<string, Plugin> = {};
+for (const module of Object.values(import.meta.glob<{ default: Record<string, Plugin> }>("./plugins/*.{js,ts}", { eager: true }))) {
+	for (const [name, plugin] of Object.entries(module.default)) {
+		if (Object.hasOwn(plugins, name)) throw new Error("Duplicate plugin: " + name);
+		plugins[name] = plugin;
+	}
+}
 
 if (music) {
 	const supported = new Set([
@@ -53,7 +58,7 @@ if (music) {
 }
 
 const pluginsDocumentStart = Object.values(
-	import.meta.glob("./plugins_before/*.{js,ts}", { eager: true }) as Record<string, { default: Function }>,
+	import.meta.glob("./plugins_before/*.{js,ts}", { eager: true }) as Record<string, { default: () => void }>,
 ).map((m) => m.default);
 
 const YouTubeTweakApp = {
@@ -103,90 +108,15 @@ const YouTubeTweakApp = {
 		config.onUpdate = (data) => {
 			if (!data.settings) return;
 
-			const oldConfig = data.settings.oldValue;
-			const newConfig = data.settings.newValue;
-			let needsReload = false;
-
-			for (const [key, value] of Object.entries(newConfig)) {
-				if (oldConfig[key] !== value) {
-					if (plugins[key]?.enable || plugins[key]?.disable) {
-						try {
-							plugins[key][value ? "enable" : "disable"]?.();
-						} catch (e) {
-							logger.error("plugin error:", e);
-						}
-						logger.log(`plugin status change:`, key, value);
-
-						if (plugins[key]?.options?.reloadOnToggle) {
-							logger.info("plugin status change. need to reload page !!!");
-							needsReload = true;
-						}
-					}
-				}
-			}
-
-			Object.entries(plugins).map((p) => {
-				try {
-					const pluginNewStatus = p[0];
-					const plugin = p[1];
-
-					if (plugin.configUpdate && plugin.configUpdate(oldConfig, newConfig)) {
-						pluginNewStatus ? plugin.enable?.() : plugin.disable?.();
-						logger.log(`plugin config update:`, p);
-					}
-				} catch (e) {
-					logger.error("plugin error:", e);
-				}
-			});
-
-			if (needsReload) showReloadNotice("reloadOnToggle");
+			if (updatePlugins(plugins, data.settings.oldValue, data.settings.newValue)) showReloadNotice("reloadOnToggle");
 		};
 	},
 	initElementCatcher() {
+		const syncWatch = music ? null : trackWatchPlayer(plugins);
+		const syncComments = trackPluginElements(plugins, music ? "ytmusic-comments" : "ytd-comments", "initComments");
+		const syncMetadata = music ? null : trackPluginElements(plugins, "ytd-watch-metadata", "initWatchMetadata");
 		setInterval(() => {
-			// catch comments
-			let queryComments;
-			if ((queryComments = document.querySelectorAll(music ? "ytmusic-comments" : "ytd-comments"))) {
-				for (const commentEl of queryComments as NodeListOf<HTMLDivElement>) {
-					if (commentEl.getAttribute("yttweak") === "hooked") continue;
-					commentEl.setAttribute("yttweak", "hooked");
-
-					let commentUpdateListener: Record<string, (mutations: MutationRecord[]) => void> = {};
-					const commentWatcher = new MutationObserver((mutations) => {
-						Object.values(commentUpdateListener).forEach((v) => v(mutations));
-					});
-					commentWatcher.observe(commentEl, {
-						subtree: true,
-						childList: true,
-					});
-					logger.debug("new comment:", commentEl);
-
-					const commentParentWatcher = new MutationObserver((mutations) => {
-						if (!document.body.contains(commentEl)) {
-							logger.debug("comment removed:", commentEl);
-							commentWatcher.disconnect();
-							commentEl.removeAttribute("yttweak");
-							commentParentWatcher.disconnect();
-							commentUpdateListener = {};
-						}
-					});
-					commentParentWatcher.observe(commentEl.parentElement as Node, {
-						subtree: false,
-						childList: true,
-					});
-
-					Object.entries(plugins).map((p) => {
-						try {
-							p[1].initComments?.(commentEl, (func) => {
-								commentUpdateListener[p[0]] = func;
-							});
-						} catch (e) {
-							logger.error("plugin error:", e);
-						}
-					});
-				}
-			}
-
+			syncComments();
 			if (music) {
 				syncMusicPlayer();
 				const page = document.querySelector<
@@ -204,110 +134,12 @@ const YouTubeTweakApp = {
 				});
 				return;
 			}
-			// catch video player
-			let player: typeof videoPlayer.player, controls: typeof videoPlayer.controls, videoStream: typeof videoPlayer.videoStream;
 			const shorts = location.hostname === "www.youtube.com" && location.pathname.startsWith("/shorts/");
 			if (shorts || shortsPlayer.player) syncShorts(shorts);
-			if (!shorts && (player = document.querySelector("ytd-player #movie_player")) && player.getAttribute("yttweak") !== "hooked") {
-				if ((controls = player.querySelector(".ytp-left-controls"))) {
-					controls = controls.parentElement as HTMLDivElement;
-
-					if ((videoStream = player.querySelector(".video-stream"))) {
-						player.isHookedYouTubeTweak = true;
-						player.setAttribute("yttweak", "hooked");
-
-						videoPlayer.player = player;
-						videoPlayer.controls = controls;
-						videoPlayer.videoStream = videoStream;
-
-						function onVideoSrcChange(oldValue: string | null, newValue: string) {
-							if (shortsPlayer.player || videoStream !== videoPlayer.videoStream) return;
-							metadata.video = null;
-							metadata.videoNext = null;
-							if (new URL(window.location.href).pathname === "/watch") {
-								try {
-									metadata.video = videoPlayer.player?.getPlayerResponse?.() || null;
-								} catch (error) {
-									logger.warn("Unable to read player response:", error);
-								}
-								try {
-									metadata.videoNext = videoPlayer.player?.getWatchNextResponse?.() || null;
-								} catch (error) {
-									logger.warn("Unable to read watch next response:", error);
-								}
-							}
-
-							logger.debug("video src changed", {
-								oldValue,
-								newValue,
-							});
-							for (const [name, plugin] of Object.entries(plugins)) {
-								try {
-									Promise.resolve(plugin.videoSrcChange?.(oldValue, newValue)).catch((error) =>
-										logger.error("Plugin video source change failed:", name, error),
-									);
-								} catch (error) {
-									logger.error("Plugin video source change failed:", name, error);
-								}
-							}
-						}
-
-						let observer = new MutationObserver((mutationList) => {
-							mutationList.forEach((mutation) => {
-								if (mutation.type !== "attributes" || mutation.attributeName !== "src") return;
-
-								const handler = () => {
-									videoStream?.removeEventListener("canplay", handler);
-									onVideoSrcChange(
-										mutation.oldValue as string,
-										(mutation.target as HTMLVideoElement).getAttribute("src") as string,
-									);
-								};
-								videoStream?.addEventListener("canplay", handler, { once: true });
-							});
-						});
-						observer.observe(videoPlayer.videoStream, { attributes: true, attributeOldValue: true, attributeFilter: ["src"] });
-
-						for (const [name, plugin] of Object.entries(plugins)) {
-							try {
-								Promise.resolve(plugin.initPlayer?.()).catch((error) =>
-									logger.error("Plugin player init failed:", name, error),
-								);
-							} catch (error) {
-								logger.error("Plugin player init failed:", name, error);
-							}
-						}
-						onVideoSrcChange(null, videoStream.src);
-					}
-				}
-			}
-
+			syncWatch?.();
 			syncPitch(activePlayer.player, activePlayer.videoStream, metadata.video);
 
-			// catch watch metadata
-			const watchMetadata = document.querySelector<HTMLElement>('ytd-watch-metadata:not([yttweak="hooked"])');
-			if (watchMetadata) {
-				watchMetadata.setAttribute("yttweak", "hooked");
-
-				const watchMetadataUpdateListeners: Record<string, (mutations: MutationRecord[]) => void> = {};
-				new MutationObserver((mutations) => {
-					Object.values(watchMetadataUpdateListeners).forEach((listener) => listener(mutations));
-				}).observe(watchMetadata, {
-					subtree: true,
-					childList: true,
-					characterData: true,
-				});
-
-				Object.entries(plugins).forEach(([pluginName, plugin]) => {
-					try {
-						plugin.initWatchMetadata?.(watchMetadata, (listener) => {
-							watchMetadataUpdateListeners[pluginName] = listener;
-						});
-					} catch (e) {
-						logger.error("plugin error:", e);
-					}
-				});
-			}
+			syncMetadata?.();
 		}, 300);
 	},
 };

@@ -202,11 +202,21 @@ export default {
 				true,
 			);
 		},
-		initPlayer() {
+		initPlayer(signal) {
 			const player = activePlayer.player;
 			if (!player) return;
-			player.addEventListener("onApiChange", () => selectPreferredSubtitle());
-			new MutationObserver(() => selectPreferredSubtitle()).observe(player, {
+			const select = () => selectPreferredSubtitle();
+			player.addEventListener("onApiChange", select);
+			const observer = new MutationObserver(select);
+			signal.addEventListener(
+				"abort",
+				() => {
+					observer.disconnect();
+					player.removeEventListener("onApiChange", select);
+				},
+				{ once: true },
+			);
+			observer.observe(player, {
 				subtree: true,
 				attributes: true,
 				attributeFilter: ["aria-pressed"],

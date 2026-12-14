@@ -13,7 +13,8 @@ import {
 	rotateVideo,
 	toggleMirrorVideo,
 } from "../plugins/player-function-buttons";
-import { applyPlaybackSpeed, getEnabledSpeeds, handleSpeedWheel, setMemorySpeed } from "../plugins/player-speedButton";
+import { getEnabledSpeeds } from "../shared/speed";
+import { applyPlaybackSpeed, handleSpeedWheel, setMemorySpeed } from "../plugins/player-speedButton";
 import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBooster } from "../plugins/player-volumeBooster";
 import { setQuality } from "../plugins/player-lockQuality";
 

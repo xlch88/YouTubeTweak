@@ -1,29 +1,14 @@
 import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
 import { activePlayer, videoPlayer } from "../shared/player";
-import { createLogger } from "../../logger";
+import { ensureAudioChain, releaseAudioChain } from "../shared/audio";
 import { createBox, updateFunctionButtonCollapseAnchor, updateFuncBtnStatus, yttBtnBox } from "./player-function-buttons";
 import { touchPlayer } from "../util/helper";
 
 import type { Plugin } from "../types";
 
-const logger = createLogger("player-volumeBooster");
 const DEFAULT_MULTIPLIER = 2;
 const BODY_CONTROL_CLASS = "yttweak-player-enable-volume-booster";
-
-type AudioContextConstructor = typeof AudioContext;
-type AudioChain = {
-	context: AudioContext;
-	source: MediaElementAudioSourceNode;
-	gain: GainNode;
-	video: HTMLVideoElement;
-};
-
-const audioChains = new WeakMap<HTMLVideoElement, AudioChain>();
-
-let activeAudioChain: AudioChain | null = null;
-let playerBoundForBooster: HTMLVideoElement | null = null;
-let resumeListenersBound = false;
 
 let boosterButton: HTMLSpanElement | null = null;
 let boosterControlVisible = false;
@@ -68,146 +53,16 @@ function updateButtonState() {
 	boosterButton.title = buttonText;
 }
 
-async function resumeActiveContext() {
-	if (!activeAudioChain || activeAudioChain.context.state !== "suspended") {
-		return;
-	}
-
-	try {
-		await activeAudioChain.context.resume();
-	} catch (error) {
-		logger.warn("Failed to resume volume booster audio context:", error);
-	}
-}
-
-function bindResumeListeners() {
-	if (resumeListenersBound) {
-		return;
-	}
-
-	resumeListenersBound = true;
-	const resume = () => {
-		void resumeActiveContext();
-	};
-
-	window.addEventListener("pointerdown", resume, true);
-	window.addEventListener("keydown", resume, true);
-	window.addEventListener("touchstart", resume, true);
-}
-
-function getAudioContextConstructor(): AudioContextConstructor | null {
-	return window.AudioContext || (window as typeof window & { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext || null;
-}
-
-function resetAudioChainGain(chain: AudioChain) {
-	try {
-		chain.gain.gain.setValueAtTime(1, chain.context.currentTime);
-	} catch (error) {
-		logger.warn("Failed to reset volume booster gain:", error);
-	}
-}
-
-function disposeAudioChain(chain: AudioChain | null) {
-	if (!chain) {
-		return;
-	}
-
-	resetAudioChainGain(chain);
-	// A cached YouTube player may return. Reconnecting a second source to it is forbidden.
-	if (chain.video.isConnected) return;
-	audioChains.delete(chain.video);
-
-	if (activeAudioChain === chain) {
-		activeAudioChain = null;
-	}
-	if (playerBoundForBooster === chain.video) {
-		playerBoundForBooster = null;
-	}
-
-	try {
-		chain.source.disconnect();
-	} catch (error) {
-		logger.warn("Failed to disconnect volume booster source:", error);
-	}
-
-	try {
-		chain.gain.disconnect();
-	} catch (error) {
-		logger.warn("Failed to disconnect volume booster gain:", error);
-	}
-
-	if (chain.context.state !== "closed") {
-		chain.context.close().catch((error) => {
-			logger.warn("Failed to close volume booster audio context:", error);
-		});
-	}
-}
-
-export async function ensureAudioChain(video = activePlayer.videoStream) {
-	if (!video) {
-		return null;
-	}
-
-	playerBoundForBooster = video;
-	bindResumeListeners();
-
-	if (activeAudioChain?.video === video) {
-		await resumeActiveContext();
-		return activeAudioChain;
-	}
-
-	disposeAudioChain(activeAudioChain);
-
-	const cachedChain = audioChains.get(video);
-	if (cachedChain) {
-		activeAudioChain = cachedChain;
-		await resumeActiveContext();
-		return cachedChain;
-	}
-
-	const AudioContextClass = getAudioContextConstructor();
-	if (!AudioContextClass) {
-		logger.warn("Volume booster is not supported by this browser.");
-		return null;
-	}
-
-	try {
-		const context = new AudioContextClass();
-		const source = context.createMediaElementSource(video);
-		const gain = context.createGain();
-
-		source.connect(gain);
-		gain.connect(context.destination);
-
-		const chain: AudioChain = {
-			context,
-			source,
-			gain,
-			video,
-		};
-
-		audioChains.set(video, chain);
-		activeAudioChain = chain;
-		await resumeActiveContext();
-		return chain;
-	} catch (error) {
-		logger.error("Failed to initialize the volume booster audio chain:", error);
-		return null;
-	}
-}
-
 export async function syncBoosterState() {
 	updateButtonState();
 
 	if (!config.get("player.settings.volumeBooster")) {
-		if (activeAudioChain) {
-			resetAudioChainGain(activeAudioChain);
-		}
+		releaseAudioChain();
 		return;
 	}
 
-	const chain = await ensureAudioChain();
-	if (!chain || chain !== activeAudioChain || !config.get("player.settings.volumeBooster")) {
+	const chain = await ensureAudioChain(activePlayer.videoStream);
+	if (!chain || chain.video !== activePlayer.videoStream || !config.get("player.settings.volumeBooster")) {
 		return;
 	}
 
@@ -284,18 +139,11 @@ function mountBoosterButton() {
 	updateButtonState();
 }
 
-function initPlayer() {
-	const currentVideo = videoPlayer.videoStream;
-	if (activeAudioChain && activeAudioChain.video !== currentVideo) {
-		disposeAudioChain(activeAudioChain);
-	} else if (playerBoundForBooster && playerBoundForBooster !== currentVideo) {
-		playerBoundForBooster = null;
-	}
-
+function initPlayer(signal: AbortSignal) {
 	mountBoosterButton();
-	videoPlayer.videoStream?.addEventListener("play", syncBoosterState);
-	videoPlayer.videoStream?.addEventListener("loadedmetadata", syncBoosterState);
-	videoPlayer.videoStream?.addEventListener("ended", syncBoosterState);
+	videoPlayer.videoStream?.addEventListener("play", syncBoosterState, { signal });
+	videoPlayer.videoStream?.addEventListener("loadedmetadata", syncBoosterState, { signal });
+	videoPlayer.videoStream?.addEventListener("ended", syncBoosterState, { signal });
 	void syncBoosterState();
 }
 
@@ -339,7 +187,6 @@ export default {
 		},
 	},
 	"player.settings.volumeBooster": {
-		initPlayer,
 		enable() {
 			void syncBoosterState();
 		},
@@ -355,9 +202,6 @@ export default {
 			}
 
 			return false;
-		},
-		videoSrcChange() {
-			void syncBoosterState();
 		},
 	},
 } as Record<string, Plugin>;

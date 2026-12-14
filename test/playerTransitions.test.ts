@@ -83,6 +83,49 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true });
 }
 
+test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
+	const a = installPage(t, "https://www.youtube.com/", () => null);
+	const b = new Control();
+	let created = 0;
+	const sources = new WeakSet();
+	class Context {
+		currentTime = 0;
+		async close() {}
+		createMediaElementSource(video: object) {
+			if (sources.has(video)) throw new Error("source already bound");
+			sources.add(video);
+			created++;
+			return { connect() {}, disconnect() {} };
+		}
+		createGain() {
+			return {
+				connect() {},
+				disconnect() {},
+				gain: {
+					value: 1,
+					setValueAtTime(value: number) {
+						this.value = value;
+					},
+				},
+			};
+		}
+	}
+	Object.assign(window, { AudioContext: Context });
+	const { ensureAudioChain, releaseAudioChain } = await import("../src/inject/shared/audio");
+	const first = await ensureAudioChain(Object.assign(a, { isConnected: true }) as unknown as HTMLVideoElement);
+	assert.ok(first);
+	first.gain.gain.value = 3;
+	await ensureAudioChain(Object.assign(b, { isConnected: true }) as unknown as HTMLVideoElement);
+	assert.equal(first.gain.gain.value, 1);
+	assert.equal(await ensureAudioChain(first.video), first);
+	Object.assign(first.video, { isConnected: false });
+	await ensureAudioChain(b as unknown as HTMLVideoElement);
+	Object.assign(first.video, { isConnected: true });
+	assert.equal(await ensureAudioChain(first.video), first);
+	assert.equal(created, 2);
+	releaseAudioChain();
+});
+
 test("watch Insights ignores stale player and caption data across a route change", async (t) => {
 	const id = "AAAAAAAAAAA";
 	installPage(t, "https://www.youtube.com/watch?v=" + id, () => null);

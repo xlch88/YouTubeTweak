@@ -1,3 +1,4 @@
+import { adjacentSpeed, clampSpeed, getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { isMusicVideo } from "../../util/musicVideo";
 import config from "../config";
 import { createPitchButton } from "../util/pitch";
@@ -46,10 +47,6 @@ function playbackVideoId() {
 		: new URL(location.href).searchParams.get("v");
 }
 
-export function getEnabledSpeeds() {
-	return [...config.get("player.ui.speedButtons")].sort((a, b) => a - b);
-}
-
 function getSpeedButtonSpeed(button: HTMLSpanElement) {
 	return Number(button.getAttribute("speed"));
 }
@@ -60,12 +57,6 @@ function isEnabledSpeed(speed: number) {
 
 function isSpeedSliderEnabled() {
 	return config.get("player.ui.enableSpeedButtons") && config.get("player.ui.enableSpeedSlider") && getEnabledSpeeds().length > 1;
-}
-
-function clampSpeed(speed: number) {
-	const enabledSpeeds = getEnabledSpeeds();
-	if (enabledSpeeds.length === 0) return speed;
-	return Math.min(Math.max(speed, enabledSpeeds[0]), enabledSpeeds[enabledSpeeds.length - 1]);
 }
 
 export function getCurrentPlaybackSpeed() {
@@ -115,7 +106,7 @@ function getSliderProgress(speed: number) {
 	const enabledSpeeds = getEnabledSpeeds();
 	if (enabledSpeeds.length < 2) return 0;
 
-	const clampedSpeed = clampSpeed(speed);
+	const clampedSpeed = clampSpeed(speed, enabledSpeeds);
 	const lastIndex = enabledSpeeds.length - 1;
 	if (nearlyEqual(clampedSpeed, enabledSpeeds[0])) return 0;
 	if (nearlyEqual(clampedSpeed, enabledSpeeds[lastIndex])) return 1;
@@ -178,10 +169,7 @@ function applySpeedButtonConfigState() {
 		hideSpeedSlider();
 	}
 
-	if (
-		config.get("player.ui.enableSpeedButtons") &&
-		shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"))
-	) {
+	if (config.get("player.ui.enableSpeedButtons") && shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"))) {
 		document.body.setAttribute("yttweak-collapse-speed-buttons", "");
 	} else {
 		document.body.removeAttribute("yttweak-collapse-speed-buttons");
@@ -248,27 +236,7 @@ export async function stepPlaybackSpeed(direction: 1 | -1, step: number | "butto
 
 	if (step === "buttons") {
 		const enabledSpeeds = getEnabledSpeeds();
-		if (enabledSpeeds.length >= 2) {
-			if (direction > 0) {
-				nextSpeed = enabledSpeeds[enabledSpeeds.length - 1];
-				for (const speed of enabledSpeeds) {
-					if (speed > currentSpeed + 0.001) {
-						nextSpeed = speed;
-						break;
-					}
-				}
-			} else {
-				nextSpeed = enabledSpeeds[0];
-				for (let i = enabledSpeeds.length - 1; i >= 0; i--) {
-					if (enabledSpeeds[i] < currentSpeed - 0.001) {
-						nextSpeed = enabledSpeeds[i];
-						break;
-					}
-				}
-			}
-		} else {
-			nextSpeed = currentSpeed + direction * 0.25;
-		}
+		nextSpeed = enabledSpeeds.length >= 2 ? adjacentSpeed(currentSpeed, direction, enabledSpeeds) : currentSpeed + direction * 0.25;
 	} else {
 		const safeStep = Number.isFinite(step) && step > 0 ? step : 0.25;
 		nextSpeed = currentSpeed + direction * safeStep;
@@ -285,55 +253,8 @@ function getSpeedFromSliderClientX(clientX: number) {
 	return interpolateSpeed(clientX, rect.left + SLIDER_TRACK_SIDE_OFFSET, rect.width - SLIDER_TRACK_SIDE_OFFSET * 2, enabledSpeeds);
 }
 
-export function interpolateSpeed(clientX: number, trackLeft: number, width: number, enabledSpeeds: number[]) {
-	const trackWidth = Math.max(width, 1);
-	const progress = Math.min(Math.max((clientX - trackLeft) / trackWidth, 0), 1);
-	const segmentPosition = progress * (enabledSpeeds.length - 1);
-	const segmentIndex = Math.min(Math.floor(segmentPosition), enabledSpeeds.length - 2);
-	const segmentProgress = segmentPosition - segmentIndex;
-	const start = enabledSpeeds[segmentIndex];
-	const end = enabledSpeeds[segmentIndex + 1];
-	return clampSpeed(Number((start + (end - start) * segmentProgress).toFixed(4)));
-}
-
 function getEventSpeedButton(target: EventTarget | null) {
 	return target instanceof Element ? (target.closest(".yttweak-speed-button") as HTMLSpanElement | null) : null;
-}
-
-export function getWheelSpeed(speed: number, deltaY: number) {
-	const enabledSpeeds = getEnabledSpeeds();
-	const currentSpeed = clampSpeed(speed);
-	let nextSpeed = currentSpeed;
-	if (config.get("player.ui.speedSliderWheelMode") === "speedButtons") {
-		if (deltaY < 0) {
-			nextSpeed = enabledSpeeds[enabledSpeeds.length - 1];
-			for (const speed of enabledSpeeds) {
-				if (speed > currentSpeed + 0.001) {
-					nextSpeed = speed;
-					break;
-				}
-			}
-		} else {
-			nextSpeed = enabledSpeeds[0];
-			for (let i = enabledSpeeds.length - 1; i >= 0; i--) {
-				if (enabledSpeeds[i] < currentSpeed - 0.001) {
-					nextSpeed = enabledSpeeds[i];
-					break;
-				}
-			}
-		}
-	} else {
-		const configuredStep = Number(config.get("player.ui.speedSliderStep"));
-		const step = Number.isFinite(configuredStep) && configuredStep > 0 ? configuredStep : 0.25;
-		nextSpeed = clampSpeed(
-			Number(
-				(
-					(deltaY < 0 ? Math.floor(currentSpeed / step + 0.000001) + 1 : Math.ceil(currentSpeed / step - 0.000001) - 1) * step
-				).toFixed(4),
-			),
-		);
-	}
-	return nextSpeed;
 }
 
 export function handleSpeedWheel(e: WheelEvent) {
@@ -407,8 +328,12 @@ function handleDocumentPointerUp(e: PointerEvent) {
 
 export async function setMemorySpeed() {
 	const revision = ++speedRevision;
+	const { player, videoStream } = activePlayer;
 	const videoId = playbackVideoId();
-	if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo(videoId, activePlayer.player?.getPlayerResponse?.(), metadata.video)) {
+	if (
+		config.get("player.settings.keepMusicVideosAtNormalSpeed") &&
+		isMusicVideo(videoId, activePlayer.player?.getPlayerResponse?.(), metadata.video)
+	) {
 		await setPlaybackSpeed(1);
 		return;
 	}
@@ -435,7 +360,13 @@ export async function setMemorySpeed() {
 		}
 	}
 	if (!speed) return;
-	if (revision !== speedRevision || playbackVideoId() !== videoId) return;
+	if (
+		revision !== speedRevision ||
+		activePlayer.player !== player ||
+		activePlayer.videoStream !== videoStream ||
+		playbackVideoId() !== videoId
+	)
+		return;
 	speed = Number(speed);
 	await setPlaybackSpeed(speed);
 }
@@ -473,7 +404,7 @@ export default {
 			document.body.removeAttribute("yttweak-collapse-speed-buttons");
 			hideSpeedSlider();
 		},
-		initPlayer() {
+		initPlayer(signal) {
 			if (!speedButtonDiv) {
 				speedButtonDiv = document.createElement("div");
 				speedButtonDiv.className = "yttweak-speed-buttons";
@@ -519,15 +450,14 @@ export default {
 			}
 
 			mountSpeedButtonStrip();
-			speedButtonResizeObserver?.disconnect();
+			signal.addEventListener("abort", () => speedButtonResizeObserver?.disconnect(), { once: true });
 			if (videoPlayer.controls) {
 				speedButtonResizeObserver = new ResizeObserver(applySpeedButtonConfigState);
 				speedButtonResizeObserver.observe(videoPlayer.controls);
 			}
 			applySpeedButtonConfigState();
-			return setMemorySpeed();
 		},
-		videoSrcChange(oldValue, newValue) {
+		videoSrcChange() {
 			applySpeedButtonConfigState();
 			return setMemorySpeed();
 		},

@@ -705,13 +705,14 @@ function bindGlobalListeners() {
 	document.addEventListener("visibilitychange", scheduleMiniPlayerUpdate);
 }
 
-function initPlayer() {
+function initPlayer(signal: AbortSignal) {
+	signal.addEventListener("abort", deactivateMiniPlayer, { once: true });
 	bindGlobalListeners();
 	isMiniPlayerDismissed = false;
 	ensureCloseButton();
-	videoPlayer.videoStream?.addEventListener("loadedmetadata", scheduleMiniPlayerUpdate);
-	videoPlayer.videoStream?.addEventListener("ended", scheduleMiniPlayerUpdate);
-	videoPlayer.videoStream?.addEventListener("play", scheduleMiniPlayerUpdate);
+	videoPlayer.videoStream?.addEventListener("loadedmetadata", scheduleMiniPlayerUpdate, { signal });
+	videoPlayer.videoStream?.addEventListener("ended", scheduleMiniPlayerUpdate, { signal });
+	videoPlayer.videoStream?.addEventListener("play", scheduleMiniPlayerUpdate, { signal });
 	scheduleMiniPlayerUpdate();
 }
 

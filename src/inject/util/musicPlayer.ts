@@ -1,8 +1,8 @@
 import config from "../config";
 import { createPitchButton, syncPitch } from "./pitch";
 import type { videoPlayer } from "../shared/player";
-import { ensureAudioChain } from "../plugins/player-volumeBooster";
-import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../plugins/player-speedButton";
+import { ensureAudioChain } from "../shared/audio";
+import { getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { stepVolumeMultiplier, volumeMultipliers } from "../../util/volumeBooster";
 
 let binding: { video: HTMLVideoElement; controls: HTMLElement; settings: string; dispose: () => void } | undefined;
@@ -178,7 +178,7 @@ export function syncMusicPlayer() {
 		}
 		updateSpeed(rate);
 	};
-	async function applyGain() {
+	const applyGain = async () => {
 		if (!gain) return;
 		if (multiplier !== 1 && !node) {
 			const chain = await ensureAudioChain(video);
@@ -192,7 +192,7 @@ export function syncMusicPlayer() {
 		booster.setAttribute("aria-label", booster.title + " " + booster.dataset.value);
 		booster.setAttribute("aria-pressed", String(multiplier !== 1));
 		remember("gain", multiplier, saveGain);
-	}
+	};
 
 	const onWheel = (event: WheelEvent) => {
 		if (event.ctrlKey || event.metaKey || !event.deltaY || !(event.target instanceof Element)) return;

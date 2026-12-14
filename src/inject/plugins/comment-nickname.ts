@@ -1,4 +1,3 @@
-import { bodyClass } from "../util/helper";
 import config from "../config";
 import { createLogger } from "../../logger";
 
@@ -87,7 +86,6 @@ function handleNickname(v: HTMLElement) {
 }
 
 export default {
-	"comment.autoShowMore": bodyClass("yttweak-comment-auto-more"),
 	"comment.nickname": {
 		options: {
 			reloadOnToggle: true,
