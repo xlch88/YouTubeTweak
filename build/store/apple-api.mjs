@@ -15,7 +15,11 @@ export async function appleClient(credentials, apply = false, wait = delay) {
 			"." +
 			encode({ iss: issuer, iat: now - 5, exp: now + 600, aud: "appstoreconnect-v1" });
 		const signature = sign("sha256", Buffer.from(token), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-		return fetch("https://api.appstoreconnect.apple.com/v1" + path, {
+		const origin =
+			method === "GET" && /^\/notary\/v2\/submissions\/[a-f0-9-]{36}$/i.test(path)
+				? "https://appstoreconnect.apple.com"
+				: "https://api.appstoreconnect.apple.com/v1";
+		return fetch(origin + path, {
 			method,
 			redirect: "error",
 			signal: AbortSignal.timeout(45000),

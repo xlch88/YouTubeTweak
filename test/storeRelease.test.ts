@@ -11,6 +11,9 @@ test("Release notes include only the current heading and all three languages", (
 	assert(result.startsWith("## [" + pkg.version + "] - "));
 	assert.equal(result.match(/^## /gm)?.length, 1);
 	assert.equal(result.split("\n\n---\n\n").length, 4);
+	for (const text of ["https://t.me/YTTweak", "Developer ID", "unsigned IPA", "edge://extensions", "CRX", "Firefox ZIP"])
+		assert(result.includes(text));
+	assert(!result.includes("archiving only"));
 	assert.throws(() => releaseNotes("0.0.0"), /Expected/);
 });
 

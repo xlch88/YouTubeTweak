@@ -120,6 +120,24 @@ export function reviewTime({ state, submittedAt, reviewedAt }, now = Date.now())
 	return (hours >= 24 ? Math.floor(hours / 24) + "d" : "") + (hours ? (hours % 24) + "h" : "") + (minutes % 60) + "m";
 }
 
+export async function packageStatus(assets, receipt, apple) {
+	const result = {};
+	for (const asset of assets) {
+		if (asset.name.endsWith(".ipa")) {
+			result.ipa = asset.name;
+			continue;
+		}
+		const match = receipt?.description.match(/^([a-f0-9-]{36}) ([a-f0-9]{64})$/i);
+		if (!match || asset.digest !== "sha256:" + match[2]) throw Error("DMG does not match notarization receipt");
+		const { data } = await apple("/notary/v2/submissions/" + match[1]);
+		const { status, createdDate } = data.attributes;
+		if (data.id !== match[1] || !["Accepted", "Invalid", "Rejected", "In Progress"].includes(status))
+			throw Error("Unexpected notarization response");
+		result.dmg = { name: asset.name, status, submittedAt: createdDate };
+	}
+	return result;
+}
+
 export function releaseMessage(release, states, replacedBy) {
 	const { version, date, changes } = release;
 	const sections = [
@@ -177,6 +195,18 @@ export function releaseMessage(release, states, replacedBy) {
 		const elapsed = reviewTime(states[p], now);
 		return "| [" + name + "](" + links[p] + ") | " + status + (elapsed ? " · " + elapsed : "") + " |";
 	});
+	const { ipa, dmg } = release.packages ?? {};
+	const download = "https://github.com/xlch88/YouTubeTweak/releases/download/v" + version + "/";
+	if (ipa) rows.push("| [iOS (unsigned)](" + download + ipa + ") | Sign before installing |");
+	if (dmg) {
+		const name = "[macOS (DMG)](" + download + dmg.name + ")";
+		if (dmg.status === "Accepted") rows.push("| " + name + " | ✅ Notarized |");
+		else if (dmg.status === "In Progress" && !replacedBy) {
+			const elapsed = reviewTime({ state: "IN_REVIEW", submittedAt: dmg.submittedAt }, now);
+			rows.push("| " + name + " | ⏳ Notarizing" + (elapsed ? " · " + elapsed : "") + " |");
+		} else if (dmg.status === "In Progress") rows.push("| macOS (DMG) | Superseded |");
+		else rows.push("| macOS (DMG) | ❌ Notarization failed |");
+	}
 	sections.push("---", ["| 📦 Install & update | Status |", "| :--- | :--- |", ...rows].join("\n"));
 	return sections.join("\n\n");
 }
@@ -185,7 +215,7 @@ export async function closePreviousRelease({ release, replacedBy, records, readS
 	const tag = "v" + release.version;
 	const key = "store-channel/" + tag;
 	const receipt = records.get(key)?.description;
-	if (!receipt || /^[1-9]\d* (final|superseded)$/.test(receipt)) return;
+	if (!receipt || /^[1-9]\d* (final( [\d,]+)?|superseded)$/.test(receipt)) return;
 	const active = receipt.match(/^([1-9]\d*) active$/);
 	if (!active) throw Error("Check previous announcement receipt for " + tag);
 	const states = await readStates();
@@ -237,16 +267,20 @@ export async function deliverRelease({ release, states, alerts, records, save, p
 	const key = "store-channel/" + tag;
 	const message = records.get(key);
 	const markdown = releaseMessage(release, states);
-	const complete = platforms.every((p) => ["PUBLISHED", "public", "READY_FOR_DISTRIBUTION"].includes(states[p].state));
+	const complete =
+		!release.packageError &&
+		release.packages?.dmg?.status !== "In Progress" &&
+		platforms.every((p) => ["PUBLISHED", "public", "READY_FOR_DISTRIBUTION"].includes(states[p].state));
 	const failures = platforms.filter((p) => states[p].state === "UNAVAILABLE");
+	if (release.packageError) failures.push("notarization");
 	if (!message || !failures.length)
 		try {
-			const previous = message?.description.match(/^([1-9]\d*) (active|final)$/);
+			const previous = message?.description.match(/^([1-9]\d*) (active|final( [\d,]+)?)$/);
 			if (message && !previous) throw Error("Check the existing announcement receipt before retrying");
 			const messageId = previous ? Number(previous[1]) : undefined;
 			if (!messageId) await save(key, "sending");
 			const id = await post(markdown, true, messageId);
-			const receipt = id + (complete ? " final" : " active");
+			const receipt = id + (complete ? " final" + (release.assetKey || "") : " active");
 			if (message?.description !== receipt) await save(key, receipt);
 		} catch (error) {
 			console.error("Announcement:", error.message);
@@ -300,10 +334,22 @@ async function main() {
 	const { sha, records } = await receipts(tag);
 	const previousKey = "store-previous/" + tag;
 	const channel = records.get("store-channel/" + tag);
+	function packagesFor(r) {
+		const prefix = "youtube-tweak-" + r.tag_name.slice(1) + "-";
+		return r.assets.filter((a) => a.state === "uploaded" && [prefix + "ios-unsigned.ipa", prefix + "macos.dmg"].includes(a.name));
+	}
+	const assets = packagesFor(release);
+	const assetKey = assets.length
+		? " " +
+			assets
+				.map((a) => a.id)
+				.sort()
+				.join(",")
+		: "";
 	if (
 		live &&
 		records.has(previousKey) &&
-		channel?.description.endsWith(" final") &&
+		channel?.description.endsWith(" final" + assetKey) &&
 		platforms.every((p) => records.get("store-notified/" + tag + "/" + p)?.description.startsWith("sent "))
 	)
 		return console.log("All notifications sent");
@@ -340,6 +386,14 @@ async function main() {
 			return apple(path);
 		},
 	};
+	entry.assetKey = assetKey;
+	try {
+		entry.packages = await packageStatus(assets, records.get("store-notary/" + tag), clients.apple);
+	} catch (error) {
+		if (!live) throw error;
+		console.error("Notarization:", error.message);
+		entry.packageError = true;
+	}
 	const states = await monitor(
 		tag.slice(1),
 		new Set(),
@@ -404,6 +458,7 @@ async function main() {
 				replacedBy: tag,
 				records: old.records,
 				readStates: async () => {
+					prior.packages = await packageStatus(packagesFor(previous), old.records.get("store-notary/" + oldTag), clients.apple);
 					const previousClients = {
 						...clients,
 						checks: await checksFor(old.sha),

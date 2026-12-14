@@ -1,7 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { monitor, reviewTime, deliverRelease } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
+const { monitor, reviewTime, deliverRelease, packageStatus } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
+
+test("Late downloads edit the original post and wait for notarization of the matching DMG only", async () => {
+	const id = "12345678-abcd-1234-abcd-123456789abc";
+	const digest = "a".repeat(64);
+	const receipt = { description: id + " " + digest };
+	const assets = [{ name: "test.ipa" }, { name: "test.dmg", digest: "sha256:" + digest }];
+	await assert.rejects(packageStatus(assets, undefined, assert.fail), /match/);
+	await assert.rejects(packageStatus(assets, { description: id + " " + "b".repeat(64) }, assert.fail), /match/);
+	const records = new Map([["store-channel/v3.1.0", { description: "13 final" }]]);
+	const changes = { added: [{ scope: "Test", text: "Notes" }] };
+	for (const status of ["In Progress", "Accepted", "Invalid", "Rejected"]) {
+		const packages = await packageStatus(assets, receipt, async (path: string) => {
+			assert.equal(path, "/notary/v2/submissions/" + id);
+			return { data: { id, attributes: { status, createdDate: new Date(Date.now() - 660000).toISOString() } } };
+		});
+		await deliverRelease({
+			release: { version: "3.1.0", changes: { en: changes, ja: changes, "zh-CN": changes }, packages, assetKey: " 12,34" },
+			states: Object.fromEntries(["Chrome", "Edge", "Firefox", "iOS", "macOS"].map((p) => [p, { state: "PUBLISHED" }])),
+			records,
+			alerts: new Map(),
+			save: async (key: string, description: string) => records.set(key, { description }),
+			post: async (text: string, rich: boolean, message: number) => {
+				assert.equal(message, 13);
+				assert(rich && text.includes("download/v3.1.0/test.ipa"));
+				assert.equal(text.includes("download/v3.1.0/test.dmg"), ["Accepted", "In Progress"].includes(status));
+				assert(
+					text.includes(
+						status === "Accepted" ? "Notarized" : status === "In Progress" ? "Notarizing · 11m" : "Notarization failed",
+					),
+				);
+				return 13;
+			},
+		});
+		assert.equal(records.get("store-channel/v3.1.0")?.description, status === "In Progress" ? "13 active" : "13 final 12,34");
+	}
+});
 
 test("Cloudflare only dispatches the main store monitor and reports rejected requests", async (t) => {
 	const { default: worker } = await import(new URL("../build/store/cron/worker.mjs", import.meta.url).href);
