@@ -169,6 +169,24 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	resolveSpeed(3);
 	await setImmediate();
 	assert.equal(video.playbackRate, 1);
+	const { getWheelSpeed } = await import("../src/inject/shared/speed");
+	const previous = config.config["player.ui.speedButtons"];
+	const pitch = config.config["player.ui.showPitchButton"];
+	config.config["player.ui.showPitchButton"] = false;
+	config.config["player.ui.speedButtons"] = [0.5, 2];
+	syncShorts(true);
+	const rates = document.body.querySelector(".rates")!;
+	assert.deepEqual(
+		Array.from(rates.children, (button) => (button as HTMLButtonElement).value),
+		["0.5", "2"],
+	);
+	assert.equal(getWheelSpeed(0.5, -1), 2);
+	assert.equal(getWheelSpeed(2, 1), 0.5);
+	config.config["player.ui.speedButtons"] = [];
+	syncShorts(true);
+	assert.equal(rates.children.length, 0);
+	config.config["player.ui.speedButtons"] = previous;
+	config.config["player.ui.showPitchButton"] = pitch;
 	syncShorts(false);
 });
 

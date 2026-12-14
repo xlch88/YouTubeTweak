@@ -203,14 +203,11 @@ export function syncShorts(enabled: boolean) {
 	const speeds = getEnabledSpeeds();
 	const hidden = !config.get("player.ui.enableSpeedButtons") || !speeds.length;
 	if (speed.hidden !== hidden) speed.hidden = hidden;
-	// Keep 1× under the pointer unless the strip would cross a viewport edge.
-	if (speeds.length && !speeds.includes(1)) {
-		speeds.push(1);
-		speeds.sort((a, b) => a - b);
-	}
+	// Keep the strip anchored to a selected speed, even when 1× is removed.
+	const anchor = speeds.reduce((best, rate, i) => (Math.abs(rate - 1) < Math.abs(speeds[best] - 1) ? i : best), 0);
 	const showPitch = config.get("player.ui.showPitchButton");
 	const stripWidth = (speeds.length + Number(showPitch)) * 40;
-	const offset = Math.max(0, Math.min(left - 4, Math.max(speeds.indexOf(1) * 40, left + stripWidth - innerWidth + 4)));
+	const offset = Math.max(0, Math.min(left - 4, Math.max(anchor * 40, left + stripWidth - innerWidth + 4)));
 	speed.style.setProperty("--speed-offset", offset + "px");
 	const layout = [showPitch, ...speeds].join();
 	const changed = speed.dataset.speeds !== layout;

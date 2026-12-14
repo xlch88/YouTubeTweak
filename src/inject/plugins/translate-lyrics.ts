@@ -87,14 +87,22 @@ async function updateLyrics() {
 	}
 }
 
+function syncVisibility() {
+	window.clearInterval(timer);
+	timer = undefined;
+	if (document.hidden) return;
+	void updateLyrics();
+	timer = window.setInterval(updateLyrics, 500);
+}
 export default {
 	"translate.enable.lyrics": {
 		enable() {
 			if (location.hostname !== "music.youtube.com" || timer !== undefined) return;
-			void updateLyrics();
-			timer = window.setInterval(updateLyrics, 500);
+			document.addEventListener("visibilitychange", syncVisibility);
+			syncVisibility();
 		},
 		disable() {
+			document.removeEventListener("visibilitychange", syncVisibility);
 			window.clearInterval(timer);
 			timer = undefined;
 			clearLyrics();

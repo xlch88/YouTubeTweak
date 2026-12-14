@@ -77,7 +77,10 @@ function updateVideoProgress() {
 }
 
 function registerVideoProgressTimer() {
-	if (!config.get("player.ui.progress.enable") && !config.get("player.ui.progress.enableTag")) {
+	const enabled = config.get("player.ui.progress.enable") || config.get("player.ui.progress.enableTag");
+	if (enabled) document.addEventListener("visibilitychange", registerVideoProgressTimer);
+	else document.removeEventListener("visibilitychange", registerVideoProgressTimer);
+	if (!enabled || document.hidden) {
 		if (videoProgressTimer !== null) window.clearInterval(videoProgressTimer);
 		videoProgressTimer = null;
 		return;

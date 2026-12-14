@@ -146,8 +146,18 @@ function watchTitles(selector: string, signal: AbortSignal) {
 			void update();
 		}
 	}
-	scan();
-	const timer = setInterval(scan, 500);
+	let timer: ReturnType<typeof setInterval> | undefined;
+	function syncVisibility() {
+		if (document.hidden) {
+			clearInterval(timer);
+			timer = undefined;
+		} else if (timer === undefined) {
+			scan();
+			timer = setInterval(scan, 500);
+		}
+	}
+	document.addEventListener("visibilitychange", syncVisibility, { signal });
+	syncVisibility();
 	signal.addEventListener(
 		"abort",
 		() => {

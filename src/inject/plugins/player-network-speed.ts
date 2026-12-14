@@ -149,6 +149,7 @@ function update() {
 	const bytesPerSecond = Math.max((bytes * 1000) / Math.max(now - lastUpdatedAt, 1), latestBytes * 4);
 	lastUpdatedAt = now;
 	if (trackPageTraffic) pageBytes += bytes || latestBytes;
+	if (document.hidden) return;
 	const speed = formatSpeed(bytesPerSecond);
 	updateText(trackPageTraffic ? `${speed} ${formatTraffic(pageBytes)}` : speed);
 }
