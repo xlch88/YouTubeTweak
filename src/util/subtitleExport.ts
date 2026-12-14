@@ -202,19 +202,34 @@ function timestamp(ms: number, vtt: boolean) {
 }
 
 function bilingualCues(source: Cue[], translated: Cue[]) {
-	// Translation can omit or merge events. Match by timestamp, never by array index.
-	const cues = new Map<number, Cue>();
-	for (const track of [source, translated]) {
-		for (const cue of track) {
-			const existing = cues.get(cue.start);
-			if (!existing) cues.set(cue.start, { ...cue });
-			else if (existing.text !== cue.text) {
-				existing.text += "\n" + cue.text;
-				existing.end = Math.max(existing.end, cue.end);
-			}
-		}
+	// Compare ordered tracks independently. A missing translation must not shift all subsequent pairs.
+	const ordered: Cue[] = [];
+	let i = 0,
+		j = 0;
+	while (i < source.length || j < translated.length) {
+		const a = source[i],
+			b = translated[j];
+		let cue: Cue;
+		if (a && b) {
+			const overlap = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+			const shorter = Math.min(a.end - a.start, b.end - b.start);
+			const aligned = Math.abs(a.start - b.start) <= 250 && overlap * 2 >= shorter;
+			if (a.start === b.start || aligned) {
+				cue = {
+					start: Math.min(a.start, b.start),
+					end: Math.max(a.end, b.end),
+					text: a.text === b.text ? a.text : a.text + "\n" + b.text,
+				};
+				i++;
+				j++;
+			} else cue = a.start < b.start ? source[i++] : translated[j++];
+		} else cue = a ? source[i++] : translated[j++];
+		const last = ordered.at(-1);
+		if (last?.start === cue.start) {
+			if (last.text !== cue.text) last.text += "\n" + cue.text;
+			last.end = Math.max(last.end, cue.end);
+		} else ordered.push({ ...cue });
 	}
-	const ordered = Array.from(cues.values()).sort((a, b) => a.start - b.start);
 	for (let i = 1; i < ordered.length; i++) {
 		ordered[i - 1].end = Math.min(ordered[i - 1].end, ordered[i].start);
 	}

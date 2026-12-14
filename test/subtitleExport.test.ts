@@ -174,3 +174,22 @@ test("export uses only current tracks, reuses original cues, retries empty respo
 	assert.deepEqual(await exportSubtitles(player, options), { error: "changed" });
 	assert.equal(calls.length, 6);
 });
+
+test("bilingual timestamps tolerate small offsets without consuming neighboring or missing cues", () => {
+	const source = [
+		{ start: 0, end: 2000, text: "A" },
+		{ start: 2000, end: 2130, text: "B" },
+		{ start: 2130, end: 4000, text: "C" },
+	];
+	const translated = [
+		{ start: 1, end: 2001, text: "one" },
+		{ start: 2129, end: 3999, text: "three" },
+		{ start: 4100, end: 5000, text: "extra" },
+	];
+	assert.equal(
+		formatSubtitles("srt", source, translated),
+		"1\n00:00:00,000 --> 00:00:02,000\nA\none\n\n2\n00:00:02,000 --> 00:00:02,129\nB\n\n3\n00:00:02,129 --> 00:00:04,000\nC\nthree\n\n4\n00:00:04,100 --> 00:00:05,000\nextra\n",
+	);
+	assert.equal(source[0].end, 2000);
+	assert.equal(formatSubtitles("txt", translated, source), "one\nA\nB\nthree\nC\nextra\n");
+});
