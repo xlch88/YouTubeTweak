@@ -30,7 +30,25 @@ export function checkNotes(version, tag, release, locales) {
 	}
 }
 
+export async function releaseClient(apply = false) {
+	const env = process.env;
+	const credentials =
+		env.GITHUB_ACTIONS === "true"
+			? {
+					issuer: env.ASC_ISSUER_ID,
+					keyId: env.ASC_KEY_ID,
+					key: createPrivateKey({ key: Buffer.from(env.ASC_PRIVATE_KEY_BASE64, "base64"), type: "pkcs8", format: "der" }),
+				}
+			: JSON.parse(await readFile(".secret/apple-release.json", "utf8"));
+	return appleClient(credentials, apply);
+}
+
 export async function findBuilds(api, tag, sha, version) {
+	const latest = await findCloudRun(api, tag, sha);
+	if (latest) return checkRun(api, latest, tag, version);
+}
+
+export async function findCloudRun(api, tag, sha) {
 	const runs = await api(workflow + "/buildRuns?include=sourceBranchOrTag&sort=-number&limit=100");
 	const matches = runs.data.filter(
 		(r) =>
@@ -60,7 +78,7 @@ export async function findBuilds(api, tag, sha, version) {
 		)
 			throw Error("Ambiguous Xcode Cloud runs for " + tag + ": " + matches.map((r) => r.attributes.number).join(", "));
 	}
-	return checkRun(api, latest, tag, version);
+	return latest;
 }
 
 async function checkRun(api, latest, tag, version) {
@@ -346,15 +364,7 @@ async function main() {
 			!/^[a-f0-9]{40}$/.test(sha))
 	)
 		throw Error("Expected release tag workflow");
-	const credentials =
-		env.GITHUB_ACTIONS === "true"
-			? {
-					issuer: env.ASC_ISSUER_ID,
-					keyId: env.ASC_KEY_ID,
-					key: createPrivateKey({ key: Buffer.from(env.ASC_PRIVATE_KEY_BASE64, "base64"), type: "pkcs8", format: "der" }),
-				}
-			: JSON.parse(await readFile(".secret/apple-release.json", "utf8"));
-	const api = await appleClient(credentials, apply);
+	const api = await releaseClient(apply);
 	const plans = await plansFor(api, version);
 	if (replay) {
 		const versions = await api(app + "/appStoreVersions?include=build&limit=100");
