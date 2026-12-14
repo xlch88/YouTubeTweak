@@ -40,22 +40,25 @@ export const locales: Record<string, string> = {
 	"te-IN": "తెలుగు (Telugu)",
 };
 
-export async function initI18n() {
-	let locale = localStorage.getItem("lang");
-	if (!locale) {
-		const shotKey = Object.fromEntries(Object.keys(locales).map((v) => [v.split("-")[0], v]));
-
-		for (const l of window?.navigator?.languages) {
-			if (locales[l]) {
-				locale = l;
-				break;
-			} else if (shotKey[l]) {
-				locale = shotKey[l];
-				break;
-			}
+export function resolveLocale(saved: string | null, languages: readonly string[]) {
+	if (saved && Object.hasOwn(locales, saved)) return saved;
+	for (const tag of languages) {
+		let locale: Intl.Locale;
+		try {
+			locale = new Intl.Locale(tag.replaceAll("_", "-"));
+		} catch {
+			continue;
 		}
+		if (Object.hasOwn(locales, locale.baseName)) return locale.baseName;
+		if (locale.language === "zh") return locale.maximize().script === "Hant" ? "zh-TW" : "zh-CN";
+		const match = Object.keys(locales).find((key) => key.startsWith(locale.language + "-"));
+		if (match) return match;
 	}
-	await setLocale(locale || "en-US");
+	return "en-US";
+}
+
+export async function initI18n() {
+	await setLocale(resolveLocale(localStorage.getItem("lang"), window.navigator.languages));
 	return i18n;
 }
 
