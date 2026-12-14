@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "音调跟随倍速",
 			"sliderTitle": "倍速滑块",
 			"title": "播放速度",
 			"checkbox": {
 				"save": "记住播放器速度",
 				"saveByChannel": "为每个频道分别记住播放速度",
 				"keepMusicVideosAtNormalSpeed": "音乐视频加载时使用 {speed}",
+				"autoPitchForMusic": "仅音乐视频自动启用音调跟随倍速",
 				"enable": "显示倍速按钮/倍速滑块",
 				"collapse": "折叠倍速按钮",
+				"showPitchButton": "显示「音调跟随倍速」按钮",
 				"enableSlider": "启用倍速滑块"
 			},
 			"tips": {

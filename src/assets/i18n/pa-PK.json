@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "رفتار نال سُر بدلو",
 			"sliderTitle": "رفتار سلائیڈر",
 			"title": "پلے بیک دی رفتار",
 			"checkbox": {
 				"save": "پلے بیک رفتار یاد رکھو",
 				"saveByChannel": "ہر چینل لئی الگ رفتار یاد رکھو",
 				"keepMusicVideosAtNormalSpeed": "میوزک ویڈیوز نوں {speed} رفتار تے شروع کرو",
+				"autoPitchForMusic": "صرف موسیقی دیاں ویڈیوز لئی رفتار نال سُر اپنے آپ بدلو",
 				"enable": "رفتار بٹن/رفتار سلائیڈر دکھاؤ",
 				"collapse": "رفتار دے بٹن سمیٹو",
+				"showPitchButton": "رفتار نال سُر بدلنے دا بٹن وکھاؤ",
 				"enableSlider": "رفتار سلائیڈر چالو کرو"
 			},
 			"tips": {

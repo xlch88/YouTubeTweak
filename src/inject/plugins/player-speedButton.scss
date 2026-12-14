@@ -74,6 +74,25 @@ div.yttweak-speed-buttons {
 		}
 	}
 
+	&:has(.yttweak-pitch-toggle) .yttweak-speed-slider {
+		right: calc(28px + 40px);
+	}
+
+	button.yttweak-pitch-toggle {
+		flex: 0 0 40px;
+		height: 100%;
+		border: 0;
+		border-radius: 20px;
+		padding: 0;
+		background: transparent;
+		color: white;
+		cursor: pointer;
+		&:hover {
+			background: rgba(white, 0.1);
+		}
+		@include icons.pitch-toggle;
+	}
+
 	.yttweak-speed-slider {
 		display: none;
 		position: absolute;

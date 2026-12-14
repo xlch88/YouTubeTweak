@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "재생 속도에 따라 음높이 변경",
 			"sliderTitle": "재생 속도 슬라이더",
 			"title": "재생 속도",
 			"checkbox": {
 				"save": "재생 속도 기억",
 				"saveByChannel": "채널별 재생 속도 기억",
 				"keepMusicVideosAtNormalSpeed": "뮤직비디오 시작 속도 {speed}",
+				"autoPitchForMusic": "음악 동영상에서만 재생 속도에 따라 음높이 자동 조절",
 				"enable": "속도 버튼/속도 슬라이더 표시",
 				"collapse": "재생 속도 버튼 접기",
+				"showPitchButton": "‘재생 속도에 따라 음높이 변경’ 버튼 표시",
 				"enableSlider": "속도 슬라이더 사용"
 			},
 			"tips": {

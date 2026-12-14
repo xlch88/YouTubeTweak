@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Tom acompanha a velocidade",
 			"sliderTitle": "Controle deslizante de velocidade",
 			"title": "Velocidade de reprodução",
 			"checkbox": {
 				"save": "Lembrar velocidade de reprodução",
 				"saveByChannel": "Lembrar velocidade de reprodução por canal",
 				"keepMusicVideosAtNormalSpeed": "Iniciar videoclipes em velocidade {speed}",
+				"autoPitchForMusic": "Ajustar o tom à velocidade automaticamente só em vídeos de música",
 				"enable": "Mostrar botões/controle deslizante de velocidade",
 				"collapse": "Recolher botões de velocidade",
+				"showPitchButton": "Mostrar botão “Tom acompanha a velocidade”",
 				"enableSlider": "Ativar controle deslizante de velocidade"
 			},
 			"tips": {

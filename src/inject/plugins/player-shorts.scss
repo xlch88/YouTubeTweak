@@ -113,6 +113,10 @@
 			outline-offset: -3px;
 			font: inherit;
 
+			&.yttweak-pitch-toggle {
+				@include icons.pitch-toggle;
+			}
+
 			& + button::after {
 				content: "";
 				position: absolute;

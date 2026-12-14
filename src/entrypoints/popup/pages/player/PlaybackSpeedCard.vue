@@ -15,6 +15,11 @@
 				</i18n-t>
 				<DocsHelpLink anchor="player-speed-button-music" />
 			</label>
+			<SettingSwitch
+				v-model="config['player.settings.autoPitchForMusic']"
+				label-key="player.playbackSpeed.checkbox.autoPitchForMusic"
+				:disabled="!config['player.ui.enableSpeedButtons'] || !config['player.ui.showPitchButton']"
+			/>
 		</div>
 	</section>
 </template>

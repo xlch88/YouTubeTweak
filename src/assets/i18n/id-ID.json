@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Nada mengikuti kecepatan",
 			"sliderTitle": "Penggeser kecepatan",
 			"title": "Kecepatan pemutaran",
 			"checkbox": {
 				"save": "Ingat kecepatan pemutaran",
 				"saveByChannel": "Ingat kecepatan pemutaran per kanal",
 				"keepMusicVideosAtNormalSpeed": "Mulai video musik pada kecepatan {speed}",
+				"autoPitchForMusic": "Otomatis sesuaikan nada dengan kecepatan hanya untuk video musik",
 				"enable": "Tampilkan tombol/slider kecepatan",
 				"collapse": "Ciutkan tombol kecepatan",
+				"showPitchButton": "Tampilkan tombol “Nada mengikuti kecepatan”",
 				"enableSlider": "Aktifkan slider kecepatan"
 			},
 			"tips": {

@@ -1,3 +1,4 @@
+import { syncPitch } from "./util/pitch";
 import { initMusicInsights, playbackStats } from "./util/musicInsights";
 import { clearSubtitleCache, exportSubtitles } from "./util/insightsSubtitles";
 import { watchVideoId } from "@/util/watchVideoId";
@@ -345,6 +346,7 @@ const YouTubeTweakApp = {
 				}
 			}
 
+			syncPitch(activePlayer.player, activePlayer.videoStream, metadata.video);
 
 			// catch watch metadata
 			const watchMetadata = document.querySelector<HTMLElement>('ytd-watch-metadata:not([yttweak="hooked"])');

@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "गति के साथ सुर बदलें",
 			"sliderTitle": "स्पीड स्लाइडर",
 			"title": "प्लेबैक गति",
 			"checkbox": {
 				"save": "प्लेबैक गति याद रखें",
 				"saveByChannel": "हर चैनल के लिए प्लेबैक गति याद रखें",
 				"keepMusicVideosAtNormalSpeed": "संगीत वीडियो {speed} गति से शुरू करें",
+				"autoPitchForMusic": "सिर्फ़ संगीत वीडियो में गति के साथ सुर अपने आप बदलें",
 				"enable": "गति बटन/गति स्लाइडर दिखाएँ",
 				"collapse": "गति बटन समेटें",
+				"showPitchButton": "गति के साथ सुर बदलने का बटन दिखाएँ",
 				"enableSlider": "गति स्लाइडर सक्षम करें"
 			},
 			"tips": {

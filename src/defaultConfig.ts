@@ -23,6 +23,7 @@ export type PlayerNetworkSpeedUnit = "mb" | "auto";
 
 export type Config = {
 	"player.ui.enableSpeedButtons": boolean;
+	"player.ui.showPitchButton": boolean;
 	"player.ui.collapseSpeedButtons": PlayerButtonCollapseMode;
 	"player.ui.enableSpeedSlider": boolean;
 	"player.ui.speedSliderWheelMode": "speedButtons" | "custom";
@@ -56,6 +57,7 @@ export type Config = {
 	"player.settings.saveSpeed": boolean;
 	"player.settings.saveSpeedByChannel": boolean;
 	"player.settings.keepMusicVideosAtNormalSpeed": boolean;
+	"player.settings.autoPitchForMusic": boolean;
 	"player.settings.saveSubtitleStatus": boolean;
 	"player.settings.saveSubtitleStatusByChannel": boolean;
 	"player.settings.saveSubtitleLanguageByVideo": boolean;
@@ -118,6 +120,7 @@ export type Config = {
 
 const config: Config = {
 	"player.ui.enableSpeedButtons": true,
+	"player.ui.showPitchButton": true,
 	"player.ui.collapseSpeedButtons": "auto",
 	"player.ui.enableSpeedSlider": true,
 	"player.ui.speedSliderWheelMode": "speedButtons",
@@ -151,6 +154,7 @@ const config: Config = {
 	"player.settings.saveSpeed": true,
 	"player.settings.saveSpeedByChannel": true,
 	"player.settings.keepMusicVideosAtNormalSpeed": false,
+	"player.settings.autoPitchForMusic": false,
 	"player.settings.saveSubtitleStatus": true,
 	"player.settings.saveSubtitleStatusByChannel": true,
 	"player.settings.saveSubtitleLanguageByVideo": false,

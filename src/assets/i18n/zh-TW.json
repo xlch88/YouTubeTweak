@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "音調跟隨倍速",
 			"sliderTitle": "倍速滑桿",
 			"title": "播放速度",
 			"checkbox": {
 				"save": "記住播放速度",
 				"saveByChannel": "為每個頻道分別記住播放速度",
 				"keepMusicVideosAtNormalSpeed": "音樂影片載入時使用 {speed}",
+				"autoPitchForMusic": "僅音樂影片自動啟用音調跟隨倍速",
 				"enable": "顯示倍速按鈕/倍速滑桿",
 				"collapse": "摺疊倍速按鈕",
+				"showPitchButton": "顯示「音調跟隨倍速」按鈕",
 				"enableSlider": "啟用倍速滑桿"
 			},
 			"tips": {

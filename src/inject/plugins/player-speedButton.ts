@@ -1,4 +1,6 @@
+import { isMusicVideo } from "../../util/musicVideo";
 import config from "../config";
+import { createPitchButton } from "../util/pitch";
 import { activePlayer, metadata, videoPlayer } from "../mainWorld";
 import { createLogger } from "../../logger";
 import { getChannelId, touchPlayer } from "../util/helper";
@@ -28,7 +30,7 @@ let speedRevision = 0;
 
 const SLIDER_DISPLAY_MS = 500;
 const DRAG_THRESHOLD = 3;
-const SLIDER_TRACK_SIDE_OFFSET = 28;
+const SLIDER_TRACK_SIDE_OFFSET = 24;
 
 function formatSpeed(speed: number) {
 	return String(Number(speed.toFixed(4)));
@@ -42,41 +44,6 @@ function playbackVideoId() {
 	return activePlayer.player?.id === "shorts-player"
 		? activePlayer.player.getVideoData?.()?.video_id
 		: new URL(location.href).searchParams.get("v");
-}
-
-function isMusicVideo() {
-	const videoId = playbackVideoId();
-	const response = [activePlayer.player?.getPlayerResponse?.(), metadata.video].find(
-		(response) => response?.videoDetails?.videoId === videoId,
-	);
-	if (!response) return false;
-
-	const category = String(response?.microformat?.playerMicroformatRenderer?.category ?? "")
-		.trim()
-		.toLowerCase();
-	return [
-		"music",
-		"música",
-		"musica",
-		"musique",
-		"musik",
-		"müzik",
-		"muzik",
-		"музыка",
-		"музика",
-		"موسيقى",
-		"موسیقی",
-		"संगीत",
-		"সঙ্গীত",
-		"இசை",
-		"సంగీతం",
-		"เพลง",
-		"âm nhạc",
-		"音楽",
-		"음악",
-		"音乐",
-		"音樂",
-	].includes(category);
 }
 
 export function getEnabledSpeeds() {
@@ -193,6 +160,11 @@ function showSpeedSlider(keepVisible = false, hideButtons = true) {
 }
 
 function applySpeedButtonConfigState() {
+	if (speedButtonDiv) {
+		const pitchButton = speedButtonDiv.querySelector(".yttweak-pitch-toggle");
+		if (!config.get("player.ui.showPitchButton")) pitchButton?.remove();
+		else if (!pitchButton) speedButtonDiv.append(createPitchButton());
+	}
 	if (config.get("player.ui.enableSpeedButtons")) {
 		document.body.setAttribute("yttweak-enable-speed-button", config.get("player.ui.speedButtons").join(" "));
 	} else {
@@ -309,9 +281,12 @@ function getSpeedFromSliderClientX(clientX: number) {
 	const enabledSpeeds = getEnabledSpeeds();
 	if (!speedButtonDiv || enabledSpeeds.length < 2) return getCurrentPlaybackSpeed();
 
-	const rect = speedButtonDiv.getBoundingClientRect();
-	const trackLeft = rect.left + SLIDER_TRACK_SIDE_OFFSET;
-	const trackWidth = Math.max(rect.width - SLIDER_TRACK_SIDE_OFFSET * 2, 1);
+	const rect = speedButtonDiv.querySelector(".yttweak-speed-button-track")!.getBoundingClientRect();
+	return interpolateSpeed(clientX, rect.left + SLIDER_TRACK_SIDE_OFFSET, rect.width - SLIDER_TRACK_SIDE_OFFSET * 2, enabledSpeeds);
+}
+
+export function interpolateSpeed(clientX: number, trackLeft: number, width: number, enabledSpeeds: number[]) {
+	const trackWidth = Math.max(width, 1);
 	const progress = Math.min(Math.max((clientX - trackLeft) / trackWidth, 0), 1);
 	const segmentPosition = progress * (enabledSpeeds.length - 1);
 	const segmentIndex = Math.min(Math.floor(segmentPosition), enabledSpeeds.length - 2);
@@ -325,18 +300,12 @@ function getEventSpeedButton(target: EventTarget | null) {
 	return target instanceof Element ? (target.closest(".yttweak-speed-button") as HTMLSpanElement | null) : null;
 }
 
-export function handleSpeedWheel(e: WheelEvent) {
-	if (!isSpeedSliderEnabled()) return;
-
-	e.preventDefault();
-	e.stopPropagation();
-	touchPlayer();
-
+export function getWheelSpeed(speed: number, deltaY: number) {
 	const enabledSpeeds = getEnabledSpeeds();
-	const currentSpeed = clampSpeed(getCurrentPlaybackSpeed());
+	const currentSpeed = clampSpeed(speed);
 	let nextSpeed = currentSpeed;
 	if (config.get("player.ui.speedSliderWheelMode") === "speedButtons") {
-		if (e.deltaY < 0) {
+		if (deltaY < 0) {
 			nextSpeed = enabledSpeeds[enabledSpeeds.length - 1];
 			for (const speed of enabledSpeeds) {
 				if (speed > currentSpeed + 0.001) {
@@ -359,11 +328,22 @@ export function handleSpeedWheel(e: WheelEvent) {
 		nextSpeed = clampSpeed(
 			Number(
 				(
-					(e.deltaY < 0 ? Math.floor(currentSpeed / step + 0.000001) + 1 : Math.ceil(currentSpeed / step - 0.000001) - 1) * step
+					(deltaY < 0 ? Math.floor(currentSpeed / step + 0.000001) + 1 : Math.ceil(currentSpeed / step - 0.000001) - 1) * step
 				).toFixed(4),
 			),
 		);
 	}
+	return nextSpeed;
+}
+
+export function handleSpeedWheel(e: WheelEvent) {
+	if (!isSpeedSliderEnabled()) return;
+
+	e.preventDefault();
+	e.stopPropagation();
+	touchPlayer();
+
+	const nextSpeed = getWheelSpeed(getCurrentPlaybackSpeed(), e.deltaY);
 	showSpeedSlider();
 	void setPlaybackSpeed(nextSpeed, { preferredButton: findFallbackSpeedButton(nextSpeed) });
 	persistPlaybackSpeed(nextSpeed, 250);
@@ -427,12 +407,12 @@ function handleDocumentPointerUp(e: PointerEvent) {
 
 export async function setMemorySpeed() {
 	const revision = ++speedRevision;
-	if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo()) {
+	const videoId = playbackVideoId();
+	if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo(videoId, activePlayer.player?.getPlayerResponse?.(), metadata.video)) {
 		await setPlaybackSpeed(1);
 		return;
 	}
 
-	const videoId = playbackVideoId();
 	if (!videoId) return;
 
 	let speed;
@@ -513,7 +493,7 @@ export default {
 				speedSlider.append(speedSliderValue);
 				speedSlider.append(speedSliderTrack);
 				speedButtonDiv.appendChild(speedSlider);
-				speedButtonDiv.appendChild(speedButtonTrack);
+				speedButtonDiv.append(speedButtonTrack);
 				speedButtonDiv.addEventListener("wheel", handleSpeedWheel, { passive: false });
 				speedButtonDiv.addEventListener("pointerdown", handleSpeedPointerDown);
 				document.addEventListener("pointermove", handleDocumentPointerMove, true);
@@ -557,6 +537,7 @@ export default {
 			const hasUpdate =
 				oldSpeedButtons.join(",") !== newSpeedButtons.join(",") ||
 				oldConfig["player.ui.collapseSpeedButtons"] !== newConfig["player.ui.collapseSpeedButtons"] ||
+				oldConfig["player.ui.showPitchButton"] !== newConfig["player.ui.showPitchButton"] ||
 				oldConfig["player.ui.enableSpeedSlider"] !== newConfig["player.ui.enableSpeedSlider"] ||
 				oldConfig["player.ui.speedSliderWheelMode"] !== newConfig["player.ui.speedSliderWheelMode"] ||
 				oldConfig["player.ui.speedSliderStep"] !== newConfig["player.ui.speedSliderStep"] ||

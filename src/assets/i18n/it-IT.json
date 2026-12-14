@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "La tonalità segue la velocità",
 			"sliderTitle": "Cursore della velocità",
 			"title": "Velocità di riproduzione",
 			"checkbox": {
 				"save": "Ricorda velocità di riproduzione",
 				"saveByChannel": "Ricorda velocità di riproduzione per canale",
 				"keepMusicVideosAtNormalSpeed": "Avvia i video musicali a velocità {speed}",
+				"autoPitchForMusic": "Adatta automaticamente la tonalità alla velocità solo per i video musicali",
 				"enable": "Mostra pulsanti/cursore velocità",
 				"collapse": "Comprimi i pulsanti di velocità",
+				"showPitchButton": "Mostra il pulsante «La tonalità segue la velocità»",
 				"enableSlider": "Abilita cursore velocità"
 			},
 			"tips": {

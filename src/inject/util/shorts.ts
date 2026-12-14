@@ -1,3 +1,4 @@
+import { createPitchButton } from "./pitch";
 import { watchVideoId } from "@/util/watchVideoId";
 import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
 import { selectPreferredSubtitle } from "../plugins/player-subtitle-language";
@@ -184,11 +185,14 @@ export function syncShorts(enabled: boolean) {
 		speeds.push(1);
 		speeds.sort((a, b) => a - b);
 	}
-	const offset = Math.max(0, Math.min(left - 4, Math.max(speeds.indexOf(1) * 40, left + speeds.length * 40 - innerWidth + 4)));
+	const showPitch = config.get("player.ui.showPitchButton");
+	const stripWidth = (speeds.length + Number(showPitch)) * 40;
+	const offset = Math.max(0, Math.min(left - 4, Math.max(speeds.indexOf(1) * 40, left + stripWidth - innerWidth + 4)));
 	speed.style.setProperty("--speed-offset", offset + "px");
-	const changed = speed.dataset.speeds !== speeds.join();
+	const layout = [showPitch, ...speeds].join();
+	const changed = speed.dataset.speeds !== layout;
 	if (changed) {
-		speed.dataset.speeds = speeds.join();
+		speed.dataset.speeds = layout;
 		const buttons = speeds.map((value) => {
 			const button = document.createElement("button");
 			button.type = "button";
@@ -197,12 +201,15 @@ export function syncShorts(enabled: boolean) {
 			button.onclick = () => void applyPlaybackSpeed(value, { persist: true });
 			return button;
 		});
+		if (showPitch) buttons.push(createPitchButton());
 		speed.querySelector(".rates")!.replaceChildren(...buttons);
 	}
 	const rate = String(video.playbackRate);
 	if (changed || speed.dataset.rate !== rate) {
 		speed.dataset.rate = rate;
-		for (const button of speed.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.value === rate));
+		for (const button of speed.querySelectorAll<HTMLButtonElement>("button[value]")) {
+			button.setAttribute("aria-pressed", String(button.value === rate));
+		}
 	}
 	syncActionButtons(toolbar);
 }

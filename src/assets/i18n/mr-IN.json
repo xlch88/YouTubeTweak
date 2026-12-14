@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "वेगानुसार स्वर बदला",
 			"sliderTitle": "वेग स्लायडर",
 			"title": "प्लेबॅक गती",
 			"checkbox": {
 				"save": "प्लेबॅक गती लक्षात ठेवा",
 				"saveByChannel": "प्रत्येक चॅनेलसाठी प्लेबॅक गती लक्षात ठेवा",
 				"keepMusicVideosAtNormalSpeed": "संगीत व्हिडिओ {speed} वेगाने सुरू करा",
+				"autoPitchForMusic": "फक्त संगीत व्हिडिओंसाठी वेगानुसार स्वर आपोआप बदला",
 				"enable": "वेग बटणे/वेग स्लायडर दाखवा",
 				"collapse": "गती बटणे संकुचित करा",
+				"showPitchButton": "वेगानुसार स्वर बदलण्याचे बटण दाखवा",
 				"enableSlider": "वेग स्लायडर सक्षम करा"
 			},
 			"tips": {

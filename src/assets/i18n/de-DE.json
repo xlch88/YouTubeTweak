@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Tonhöhe folgt der Geschwindigkeit",
 			"sliderTitle": "Geschwindigkeitsregler",
 			"title": "Wiedergabegeschwindigkeit",
 			"checkbox": {
 				"save": "Wiedergabegeschwindigkeit merken",
 				"saveByChannel": "Wiedergabegeschwindigkeit pro Kanal merken",
 				"keepMusicVideosAtNormalSpeed": "Musikvideos mit {speed}-Geschwindigkeit starten",
+				"autoPitchForMusic": "Tonhöhe nur bei Musikvideos automatisch an die Geschwindigkeit anpassen",
 				"enable": "Geschwindigkeitsschaltflächen/Regler anzeigen",
 				"collapse": "Geschwindigkeits-Schaltflächen einklappen",
+				"showPitchButton": "Taste „Tonhöhe folgt der Geschwindigkeit“ anzeigen",
 				"enableSlider": "Geschwindigkeitsregler aktivieren"
 			},
 			"tips": {

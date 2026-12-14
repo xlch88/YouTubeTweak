@@ -2,7 +2,7 @@ import defaultConfig, { type Config } from "./defaultConfig";
 import { parseSettings } from "./util/settings";
 import { separateSettings } from "./util/settingsStorage";
 
-export type MemoryFields = { s: number; c: "0" | "1"; l: string };
+export type MemoryFields = { s: number; c: "0" | "1"; p: "0" | "1"; m: "0"; n: "1"; l: string };
 export type MemoryChange = { channelId: string; key: keyof MemoryFields; value?: number | string };
 type StorageItems = Record<string, unknown>;
 type StorageArea = {
@@ -91,7 +91,7 @@ function cleanChannelId(channelId: string) {
 }
 
 function validateField(key: string, value: unknown) {
-	if (!["s", "c", "l"].includes(key)) throw new Error("Invalid memory field");
+	if (!["s", "c", "p", "m", "n", "l"].includes(key)) throw new Error("Invalid memory field");
 	if (value === undefined) return;
 	if (key === "s") {
 		if (
@@ -100,6 +100,10 @@ function validateField(key: string, value: unknown) {
 			!(Number(value) > 0 && Number(value) <= 16)
 		)
 			throw new Error("Invalid playback speed");
+	} else if (key === "m" || key === "n") {
+		if (value !== (key === "m" ? "0" : "1")) throw new Error("Invalid pitch exception");
+	} else if (key === "p") {
+		if (value !== "0" && value !== "1") throw new Error("Invalid pitch status");
 	} else if (key === "c") {
 		if (value !== "0" && value !== "1") throw new Error("Invalid subtitle status");
 	} else {

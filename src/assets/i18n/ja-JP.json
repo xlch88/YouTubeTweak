@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "再生速度に合わせて音程を変える",
 			"sliderTitle": "再生速度スライダー",
 			"title": "再生速度",
 			"checkbox": {
 				"save": "再生速度を記憶する",
 				"saveByChannel": "チャンネルごとに再生速度を記憶する",
 				"keepMusicVideosAtNormalSpeed": "音楽動画を{speed}で開始",
+				"autoPitchForMusic": "音楽動画でのみ再生速度に合わせて音程を自動調整",
 				"enable": "再生速度ボタン/スライダーを表示する",
 				"collapse": "再生速度ボタンを折りたたむ",
+				"showPitchButton": "「再生速度に合わせて音程を変える」ボタンを表示",
 				"enableSlider": "再生速度スライダーを有効にする"
 			},
 			"tips": {

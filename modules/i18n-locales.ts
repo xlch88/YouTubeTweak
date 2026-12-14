@@ -59,6 +59,7 @@ export default defineWxtModule({
 								},
 							},
 						},
+						pitch_label: { message: localeData.player.playbackSpeed.followPitch },
 						translate_lyrics: { message: localeData.translate.watch.checkbox.lyrics },
 						filter_reveal: { message: localeData.other.filters.reveal },
 						reload_notice_on_toggle: {

@@ -72,6 +72,27 @@ function createMockMemoryEnv(options: MockStorageOptions = {}) {
 	};
 }
 
+it("channel pitch survives reload and can be removed without changing subtitle or speed memory", async () => {
+	const { service, storage } = createMockMemoryEnv();
+	await service.handle({
+		action: "set",
+		area: "sync",
+		changes: [
+			{ channelId: "channelA", key: "c", value: "1" },
+			{ channelId: "channelA", key: "s", value: 1.25 },
+			{ channelId: "channelA", key: "p", value: "1" },
+		],
+	});
+	const reloaded = createMemoryService(storage);
+	const read = { action: "get", area: "sync", channelId: "channelA", key: "p" } as const;
+	assert.equal(await reloaded.handle(read), "1");
+	assert.equal(await reloaded.handle({ ...read, channelId: "channelB" }), null);
+	await reloaded.handle({ action: "set", area: "sync", changes: [{ channelId: "channelA", key: "p" }] });
+	assert.equal(await reloaded.handle(read), null);
+	assert.equal(await reloaded.handle({ ...read, key: "c" }), "1");
+	assert.equal(await reloaded.handle({ ...read, key: "s" }), 1.25);
+});
+
 function assertCleanTables(items: StorageMap, maxTableBytes = 8100) {
 	const seenChannels = new Set<string>();
 	for (const [key, value] of Object.entries(items)) {

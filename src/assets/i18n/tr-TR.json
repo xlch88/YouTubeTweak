@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Ses perdesi hıza göre değişsin",
 			"sliderTitle": "Hız kaydırıcısı",
 			"title": "Oynatma hızı",
 			"checkbox": {
 				"save": "Oynatma hızını hatırla",
 				"saveByChannel": "Kanal başına oynatma hızını hatırla",
 				"keepMusicVideosAtNormalSpeed": "Müzik videolarını {speed} hızında başlat",
+				"autoPitchForMusic": "Ses perdesini yalnızca müzik videolarında hıza göre otomatik değiştir",
 				"enable": "Hız düğmelerini/kaydırıcısını göster",
 				"collapse": "Hız düğmelerini daralt",
+				"showPitchButton": "“Ses perdesi hıza göre değişsin” düğmesini göster",
 				"enableSlider": "Hız kaydırıcısını etkinleştir"
 			},
 			"tips": {

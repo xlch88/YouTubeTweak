@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Pic mengikut kelajuan",
 			"sliderTitle": "Peluncur kelajuan",
 			"title": "Kelajuan main balik",
 			"checkbox": {
 				"save": "Ingat kelajuan main balik",
 				"saveByChannel": "Ingat kelajuan main balik mengikut saluran",
 				"keepMusicVideosAtNormalSpeed": "Mulakan video muzik pada kelajuan {speed}",
+				"autoPitchForMusic": "Laraskan pic secara automatik mengikut kelajuan untuk video muzik sahaja",
 				"enable": "Tunjukkan butang/peluncur kelajuan",
 				"collapse": "Lipat butang kelajuan",
+				"showPitchButton": "Tunjukkan butang “Pic mengikut kelajuan”",
 				"enableSlider": "Dayakan peluncur kelajuan"
 			},
 			"tips": {

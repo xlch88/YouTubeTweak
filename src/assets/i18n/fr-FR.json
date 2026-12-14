@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "La hauteur suit la vitesse",
 			"sliderTitle": "Curseur de vitesse",
 			"title": "Vitesse de lecture",
 			"checkbox": {
 				"save": "Sauvegarder la vitesse du player",
 				"saveByChannel": "Sauvegarder les vitesses pour chaque chaîne",
 				"keepMusicVideosAtNormalSpeed": "Démarrer les clips musicaux à la vitesse {speed}",
+				"autoPitchForMusic": "Adapter automatiquement la hauteur à la vitesse uniquement pour les vidéos musicales",
 				"enable": "Afficher les boutons/le curseur de vitesse",
 				"collapse": "Replier les boutons de vitesse",
+				"showPitchButton": "Afficher le bouton « La hauteur suit la vitesse »",
 				"enableSlider": "Activer le curseur de vitesse"
 			},
 			"tips": {

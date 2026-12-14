@@ -6,6 +6,7 @@ declare module "wxt/browser" {
 			messageName:
 				| "filter_reveal"
 				| "translate_lyrics"
+				| "pitch_label"
 				| "memory_notice_save_failed"
 				| "memory_notice_quota"
 				| "reload_notice_chrome_api_offline"

@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Cao độ thay đổi theo tốc độ",
 			"sliderTitle": "Thanh trượt tốc độ",
 			"title": "Tốc độ phát",
 			"checkbox": {
 				"save": "Ghi nhớ tốc độ phát",
 				"saveByChannel": "Ghi nhớ tốc độ phát theo kênh",
 				"keepMusicVideosAtNormalSpeed": "Bắt đầu phát video âm nhạc ở tốc độ {speed}",
+				"autoPitchForMusic": "Chỉ tự động điều chỉnh cao độ theo tốc độ cho video nhạc",
 				"enable": "Hiển thị nút/thanh trượt tốc độ",
 				"collapse": "Thu gọn các nút tốc độ",
+				"showPitchButton": "Hiện nút “Cao độ thay đổi theo tốc độ”",
 				"enableSlider": "Bật thanh trượt tốc độ"
 			},
 			"tips": {

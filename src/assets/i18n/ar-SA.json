@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "تتبع طبقة الصوت سرعة التشغيل",
 			"sliderTitle": "شريط تمرير السرعة",
 			"title": "سرعة التشغيل",
 			"checkbox": {
 				"save": "تذكر سرعة التشغيل",
 				"saveByChannel": "تذكر سرعة التشغيل لكل قناة على حدة",
 				"keepMusicVideosAtNormalSpeed": "بدء تشغيل فيديوهات الموسيقى بسرعة {speed}",
+				"autoPitchForMusic": "تفعيل تتبع طبقة الصوت للسرعة تلقائيًا لمقاطع الموسيقى فقط",
 				"enable": "إظهار أزرار السرعة/شريط تمرير السرعة",
 				"collapse": "طي أزرار السرعة",
+				"showPitchButton": "إظهار زر تتبع طبقة الصوت للسرعة",
 				"enableSlider": "تفعيل شريط تمرير السرعة"
 			},
 			"tips": {

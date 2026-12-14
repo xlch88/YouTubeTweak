@@ -61,14 +61,17 @@
 			}
 		},
 		"playbackSpeed": {
+			"followPitch": "Pitch follows playback speed",
 			"sliderTitle": "Speed slider",
 			"title": "Playback speed",
 			"checkbox": {
 				"save": "Remember playback speed",
 				"saveByChannel": "Remember playback speed per channel",
 				"keepMusicVideosAtNormalSpeed": "Start music videos at {speed} speed",
+				"autoPitchForMusic": "Automatically match pitch to playback speed for music videos only",
 				"enable": "Show speed buttons/speed slider",
 				"collapse": "Collapse speed buttons",
+				"showPitchButton": "Show “Pitch follows playback speed” button",
 				"enableSlider": "Enable speed slider"
 			},
 			"tips": {

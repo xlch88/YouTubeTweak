@@ -19,6 +19,15 @@
 						<i class="icon speed" aria-hidden="true"></i>
 						<span>{{ speed }}×</span>
 					</button>
+					<button
+						v-if="config['player.ui.showPitchButton']"
+						type="button"
+						class="pitch-toggle anchor"
+						:title="$t('player.playbackSpeed.followPitch')"
+						:aria-label="$t('player.playbackSpeed.followPitch')"
+						:aria-pressed="previewPitch"
+						@click="previewPitch = !previewPitch"
+					></button>
 				</div>
 			</PlayerControlsPreview>
 		</SettingsPreview>
@@ -51,6 +60,10 @@
 					<ButtonCollapseSelect
 						v-model="config['player.ui.collapseSpeedButtons']"
 						:label="$t('player.playbackSpeed.checkbox.collapse')"
+					/>
+					<SettingSwitch
+						v-model="config['player.ui.showPitchButton']"
+						label-key="player.playbackSpeed.checkbox.showPitchButton"
 					/>
 				</fieldset>
 			</div>
@@ -106,6 +119,7 @@ import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
 import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
+const previewPitch = ref(false);
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
 const sliderAvailable = computed(() => config["player.ui.enableSpeedButtons"] && selectedSpeeds.value.length > 1);
@@ -232,6 +246,10 @@ const speedSliderWheelStepSelectValue = computed({
 		font:
 			10px/1 Arial,
 			sans-serif;
+
+		&.pitch-toggle {
+			@include icons.pitch-toggle;
+		}
 
 		.icon {
 			margin: 7px 9px 0 0;
