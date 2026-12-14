@@ -3,6 +3,27 @@ import assert from "node:assert/strict";
 
 const { monitor, reviewTime, deliverRelease } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
 
+test("Cloudflare only dispatches the main store monitor and reports rejected requests", async (t) => {
+	const { default: worker } = await import(new URL("../build/store/cron/worker.mjs", import.meta.url).href);
+	const event = { scheduledTime: 0 };
+	const env = { GITHUB_DISPATCH_TOKEN: "test-only" };
+	assert.equal(worker.fetch, undefined);
+	const dispatch = t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+		assert.equal(url, "https://api.github.com/repos/xlch88/YouTubeTweak/actions/workflows/store-monitor.yml/dispatches");
+		assert.equal(options.method, "POST");
+		assert.equal(options.redirect, "error");
+		assert.equal(new Headers(options.headers).get("Authorization"), "Bearer test-only");
+		assert.deepEqual(JSON.parse(String(options.body)), { ref: "main", inputs: { notify: true, cloudflare: true } });
+		return new Response(null, { status: 204 });
+	});
+	await assert.rejects(worker.scheduled(event, {}), /Missing GITHUB_DISPATCH_TOKEN/);
+	assert.equal(dispatch.mock.callCount(), 0);
+	await worker.scheduled(event, env);
+	dispatch.mock.mockImplementation(async () => new Response(null, { status: 403 }));
+	await assert.rejects(worker.scheduled(event, env), /HTTP 403/);
+	assert.equal(dispatch.mock.callCount(), 2);
+});
+
 test("Review duration starts at ten minutes and stops with a confirmed review", () => {
 	const pending = { state: "WAITING_FOR_REVIEW", submittedAt: new Date(0).toISOString() };
 	assert.equal(reviewTime(pending, 599999), "");

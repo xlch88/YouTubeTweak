@@ -1,12 +1,15 @@
 name: Store review monitor
+run-name: ${{ inputs.cloudflare && inputs.notify && 'Store review monitor (Cloudflare cron)' || 'Store review monitor' }}
 
 on:
-    schedule:
-        - cron: "28,58 * * * *"
     workflow_dispatch:
         inputs:
             notify:
                 description: Send Telegram notifications and record successful deliveries
+                type: boolean
+                default: false
+            cloudflare:
+                description: Mark this notification run as a scheduled check eligible for cleanup
                 type: boolean
                 default: false
 
@@ -46,7 +49,7 @@ jobs:
                   TG_TOKEN: ${{ secrets.TG_TOKEN }}
                   TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
                   TG_ALERT_CHAT_ID: ${{ secrets.TG_ALERT_CHAT_ID }}
-                  NOTIFY: ${{ github.event_name == 'schedule' || inputs.notify }}
+                  NOTIFY: ${{ inputs.notify }}
               run: |
                   if [[ "$NOTIFY" == true ]]; then
                     node build/store/monitor.mjs --notify
@@ -56,7 +59,7 @@ jobs:
 
     cleanup:
         needs: check
-        if: github.event_name == 'schedule' && needs.check.result == 'success'
+        if: needs.check.result == 'success' && inputs.cloudflare && inputs.notify
         permissions:
             actions: write
         runs-on: ubuntu-latest
@@ -69,11 +72,12 @@ jobs:
               run: |
                   set -euo pipefail
                   api="repos/$GITHUB_REPOSITORY/actions"
-                  ids=$(gh api --paginate "$api/workflows/store-monitor.yml/runs?event=schedule&branch=main&status=completed&per_page=100" |
+                  ids=$(gh api --paginate "$api/workflows/store-monitor.yml/runs?branch=main&status=completed&per_page=100" |
                     jq -sr --argjson current "$GITHUB_RUN_NUMBER" '
                       [.[].workflow_runs[] | select(
                         .path == ".github/workflows/store-monitor.yml" and
-                        .event == "schedule" and .head_branch == "main" and
+                        (.event == "schedule" or (.event == "workflow_dispatch" and .display_title == "Store review monitor (Cloudflare cron)")) and
+                        .head_branch == "main" and
                         .status == "completed" and .run_number < $current
                       )] | sort_by(.run_number) | reverse |
                       (.[] | select(.conclusion == "success") | .id),
