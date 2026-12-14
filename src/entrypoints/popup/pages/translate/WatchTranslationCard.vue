@@ -70,6 +70,12 @@
 				/>
 			</div>
 		</section>
+		<section>
+			<h2>YouTube Music</h2>
+			<div class="card">
+				<SettingSwitch v-model="config['translate.enable.lyrics']" label-key="translate.watch.checkbox.lyrics" />
+			</div>
+		</section>
 	</div>
 </template>
 <script setup lang="ts">

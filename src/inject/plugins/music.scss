@@ -1,4 +1,40 @@
 ytmusic-app {
+	.yttweak-lyrics {
+		font-size: 14px;
+		line-height: 1.6;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+
+		> div:empty {
+			height: 1.6em;
+		}
+
+		> .yttweak-lyric-translation {
+			text-decoration: underline dashed #c4c4c4 1px;
+			text-underline-offset: 3px;
+			margin-bottom: 0.35em;
+		}
+
+		&:has(> div) + yt-formatted-string.description {
+			display: none !important;
+		}
+
+		> button {
+			font: inherit;
+			color: inherit;
+			background: rgb(255 255 255 / 12%);
+			border: none;
+			border-radius: 20px;
+			cursor: pointer;
+			padding: 6px 16px;
+			margin-bottom: 12px;
+
+			&:hover {
+				background: rgb(255 255 255 / 24%);
+			}
+		}
+	}
+
 	ytmusic-comments {
 		.yttweak-comment-nickname,
 		.yttweak-comment-username {

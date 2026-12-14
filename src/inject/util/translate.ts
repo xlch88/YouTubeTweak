@@ -18,9 +18,9 @@ export function isTargetLanguage(language: string | undefined, targetLanguage: s
 export function shouldSkipAutoTranslation(language: string | undefined, targetLanguage: string) {
 	return (
 		isTargetLanguage(language, targetLanguage) ||
-		config.get("comment.neverTranslateLanguages", []).some((neverTranslateLanguage) =>
-			isTargetLanguage(language, neverTranslateLanguage),
-		)
+		config
+			.get("comment.neverTranslateLanguages", [])
+			.some((neverTranslateLanguage) => isTargetLanguage(language, neverTranslateLanguage))
 	);
 }
 
@@ -140,9 +140,7 @@ export async function googleTranslate(
 						});
 					if (batch.length > 0) batches.push(batch);
 
-					const results = await Promise.all(
-						batches.map((texts) => googleTranslate(texts, srcLang, targetLang, false)),
-					);
+					const results = await Promise.all(batches.map((texts) => googleTranslate(texts, srcLang, targetLang, false)));
 					const translations = results.flatMap(([batchTranslations]) => batchTranslations);
 					const detectedLanguages = results.flatMap(([, batchDetectedLanguages]) => batchDetectedLanguages);
 					let offset = 0;
@@ -171,4 +169,12 @@ export async function googleTranslate(
 	if (!Array.isArray(data?.[0])) throw new Error("Invalid translation response");
 
 	return [data[0], Array.isArray(data[1]) ? data[1] : []];
+}
+
+export async function translateLyricLines(lines: string[], target: string) {
+	const unique = [...new Set(lines.map((line) => line.trim()).filter(Boolean))];
+	const [translations, languages] = await googleTranslate(unique.map(escapeTextForTranslate), "auto", target);
+	if (translations.length !== unique.length) throw new Error("Incomplete lyrics translation");
+	const byLine = new Map(unique.map((line, i) => [line, translatedHtmlToText(translations[i]).trim()]));
+	return { byLine, languages };
 }

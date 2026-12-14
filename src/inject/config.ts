@@ -9,6 +9,7 @@ export default {
 	config: { ...DefaultConfig },
 	memory: {},
 	filterReveal: "",
+	translateLyrics: "",
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
@@ -56,8 +57,10 @@ export default {
 					settings: Partial<Config>;
 					memory: Record<string, any>;
 					filterReveal: string;
+					translateLyrics: string;
 				}) => {
 					this.filterReveal = result.filterReveal;
+					this.translateLyrics = result.translateLyrics;
 					this.config = { ...DefaultConfig, ...normalizeConfig(result.settings ?? {}) };
 					this.memory = result.memory ?? {};
 

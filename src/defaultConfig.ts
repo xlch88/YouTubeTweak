@@ -83,6 +83,7 @@ export type Config = {
 
 	"translate.enable.videoListTitle": boolean;
 	"translate.enable.videoTitle": boolean;
+	"translate.enable.lyrics": boolean;
 	"translate.enable.videoDescription": boolean;
 	"translate.enable.videoSummary": boolean;
 	"translate.enable.timedtext": boolean;
@@ -177,6 +178,7 @@ const config: Config = {
 
 	"translate.enable.videoListTitle": true,
 	"translate.enable.videoTitle": true,
+	"translate.enable.lyrics": true,
 	"translate.enable.videoDescription": true,
 	"translate.enable.videoSummary": true,
 	"translate.enable.timedtext": true,

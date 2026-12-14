@@ -946,6 +946,7 @@
 			"summary": "동영상 요약",
 			"title": "재생 페이지",
 			"checkbox": {
+				"lyrics": "가사 번역",
 				"videoTitle": "동영상 제목 번역",
 				"videoDescription": "동영상 설명 번역",
 				"videoSummary": "동영상 요약 번역"

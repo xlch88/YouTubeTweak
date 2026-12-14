@@ -946,6 +946,7 @@
 			"summary": "影片摘要",
 			"title": "播放頁",
 			"checkbox": {
+				"lyrics": "翻譯歌詞",
 				"videoTitle": "翻譯影片標題",
 				"videoDescription": "翻譯影片說明",
 				"videoSummary": "翻譯影片摘要"

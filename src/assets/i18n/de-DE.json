@@ -946,6 +946,7 @@
 			"summary": "Videozusammenfassung",
 			"title": "Videoseite",
 			"checkbox": {
+				"lyrics": "Songtexte übersetzen",
 				"videoTitle": "Videotitel übersetzen",
 				"videoDescription": "Videobeschreibung übersetzen",
 				"videoSummary": "Videozusammenfassung übersetzen"

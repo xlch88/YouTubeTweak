@@ -946,6 +946,7 @@
 			"summary": "Ringkasan video",
 			"title": "Halaman video",
 			"checkbox": {
+				"lyrics": "Terjemahkan lirik",
 				"videoTitle": "Terjemahkan tajuk video",
 				"videoDescription": "Terjemahkan perihalan video",
 				"videoSummary": "Terjemahkan ringkasan video"

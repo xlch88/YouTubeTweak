@@ -946,6 +946,7 @@
 			"summary": "Tóm tắt video",
 			"title": "Trang xem",
 			"checkbox": {
+				"lyrics": "Dịch lời bài hát",
 				"videoTitle": "Dịch tiêu đề video",
 				"videoDescription": "Dịch mô tả video",
 				"videoSummary": "Dịch phần tóm tắt video"

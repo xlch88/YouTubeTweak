@@ -45,6 +45,7 @@ if (music) {
 		"other.customCss.music",
 		"translate.enable.videoTitle",
 		"translate.enable.videoListTitle",
+		"translate.enable.lyrics",
 	]);
 	for (const key of Object.keys(plugins)) if (!supported.has(key)) delete plugins[key];
 }

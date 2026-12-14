@@ -946,6 +946,7 @@
 			"summary": "Video özeti",
 			"title": "İzleme sayfası",
 			"checkbox": {
+				"lyrics": "Şarkı sözlerini çevir",
 				"videoTitle": "Video başlığını çevir",
 				"videoDescription": "Video açıklamasını çevir",
 				"videoSummary": "Video özetini çevir"

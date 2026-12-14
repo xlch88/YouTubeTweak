@@ -946,6 +946,7 @@
 			"summary": "動画の概要",
 			"title": "再生ページ",
 			"checkbox": {
+				"lyrics": "歌詞を翻訳",
 				"videoTitle": "動画タイトルを翻訳する",
 				"videoDescription": "動画の説明を翻訳する",
 				"videoSummary": "動画の概要を翻訳する"

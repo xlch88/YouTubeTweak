@@ -946,6 +946,7 @@
 			"summary": "Resumo do vídeo",
 			"title": "Página do vídeo",
 			"checkbox": {
+				"lyrics": "Traduzir letras",
 				"videoTitle": "Traduzir o título do vídeo",
 				"videoDescription": "Traduzir a descrição do vídeo",
 				"videoSummary": "Traduzir o resumo do vídeo"

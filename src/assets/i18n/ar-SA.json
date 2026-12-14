@@ -946,6 +946,7 @@
 			"summary": "ملخّص الفيديو",
 			"title": "صفحة المشاهدة",
 			"checkbox": {
+				"lyrics": "ترجمة كلمات الأغنية",
 				"videoTitle": "ترجمة عنوان الفيديو",
 				"videoDescription": "ترجمة وصف الفيديو",
 				"videoSummary": "ترجمة ملخص الفيديو"

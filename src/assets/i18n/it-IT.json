@@ -946,6 +946,7 @@
 			"summary": "Riepilogo del video",
 			"title": "Pagina del video",
 			"checkbox": {
+				"lyrics": "Traduci testo",
 				"videoTitle": "Traduci il titolo del video",
 				"videoDescription": "Traduci la descrizione del video",
 				"videoSummary": "Traduci il riepilogo del video"

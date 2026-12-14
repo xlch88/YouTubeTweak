@@ -946,6 +946,7 @@
 			"summary": "สรุปวิดีโอ",
 			"title": "หน้าดูวิดีโอ",
 			"checkbox": {
+				"lyrics": "แปลเนื้อเพลง",
 				"videoTitle": "แปลชื่อวิดีโอ",
 				"videoDescription": "แปลคำอธิบายวิดีโอ",
 				"videoSummary": "แปลสรุปวิดีโอ"

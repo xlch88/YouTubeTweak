@@ -946,6 +946,7 @@
 			"summary": "خلاصه ویدیو",
 			"title": "صفحهٔ پخش",
 			"checkbox": {
+				"lyrics": "ترجمه متن ترانه",
 				"videoTitle": "ترجمه عنوان ویدیو",
 				"videoDescription": "ترجمه توضیحات ویدیو",
 				"videoSummary": "ترجمه خلاصه ویدیو"

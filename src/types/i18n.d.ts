@@ -5,6 +5,7 @@ declare module "wxt/browser" {
 		getMessage(
 			messageName:
 				| "filter_reveal"
+				| "translate_lyrics"
 				| "memory_notice_save_failed"
 				| "memory_notice_quota"
 				| "reload_notice_chrome_api_offline"

@@ -946,6 +946,7 @@
 			"summary": "Video summary",
 			"title": "Watch page",
 			"checkbox": {
+				"lyrics": "Translate lyrics",
 				"videoTitle": "Translate watch page video title",
 				"videoDescription": "Translate video description",
 				"videoSummary": "Translate video summary"
