@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Hoàn nguyên",
+			"spacing": "Khoảng trống dưới trình phát",
+			"avatar": "Hiện ảnh đại diện kênh",
+			"fixed": "Khoảng cách cố định",
+			"bottomGap": "Khoảng cách đến đáy cửa sổ (px)",
 			"checkbox": {
 				"description": "Khôi phục mô tả video cũ",
 				"compactList": "Khôi phục danh sách đề xuất cũ (hình thu nhỏ)",

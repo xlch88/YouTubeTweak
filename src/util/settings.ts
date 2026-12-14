@@ -10,6 +10,10 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 		return typeof value === "boolean" || value === "auto" || value === "hide" || value === "show";
 	}
 	switch (key) {
+		case "rollback.playerSpacing":
+			return value === "avatar" || value === "fixed";
+		case "rollback.bottomGap":
+			return integerInRange(value, 0, 1000);
 		case "player.ui.collapseSpeedButtons":
 		case "player.ui.functionButtons.collapseButtons":
 			return value === "auto" || value === "always" || value === "never";

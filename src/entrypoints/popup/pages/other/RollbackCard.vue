@@ -2,7 +2,11 @@
 	<div id="other-rollback" class="grouped-settings">
 		<SettingsPreview>
 			<YouTubePreview>
-				<div class="layout" :class="{ classic: config['rollback.description'], compact: config['rollback.compactList'] }">
+				<div
+					class="layout"
+					:class="{ classic: config['rollback.description'], compact: config['rollback.compactList'] }"
+					:style="fixedGap ? { '--preview-gap': bottomGap * 0.5 + 'px' } : undefined"
+				>
 					<div class="primary">
 						<div class="player">
 							<VideoThumbnail scene="title" />
@@ -53,11 +57,33 @@
 				</SettingSwitch>
 			</div>
 		</section>
+		<section v-if="layoutEnabled">
+			<div class="card">
+				<label class="form-item value-select">
+					<span>{{ $t("other.rollback.spacing") }}</span>
+					<select v-model="config['rollback.playerSpacing']">
+						<option value="avatar">{{ $t("other.rollback.avatar") }}</option>
+						<option value="fixed">{{ $t("other.rollback.fixed") }}</option>
+					</select>
+				</label>
+				<RangeInput
+					v-if="fixedGap"
+					id="rollback-bottom-gap"
+					:label="$t('other.rollback.bottomGap')"
+					:min="0"
+					:max="1000"
+					:value="bottomGap"
+					@input="pendingGap = $event"
+					@change="setBottomGap"
+				/>
+			</div>
+		</section>
 	</div>
 </template>
 <script setup lang="ts">
 import SettingsPreview from "../../components/SettingsPreview.vue";
-import { computed } from "vue";
+import RangeInput from "../../components/RangeInput.vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { compactNumbers, relativeTime } from "../../util/i18n";
 import SettingSwitch from "../../components/SettingSwitch.vue";
@@ -65,6 +91,14 @@ import VideoThumbnail from "../../components/VideoThumbnail.vue";
 import YouTubePreview from "../../components/YouTubePreview.vue";
 import useConfigStore from "../../util/config";
 const config = useConfigStore();
+const layoutEnabled = computed(() => config["rollback.description"] || config["rollback.compactList"]);
+const fixedGap = computed(() => layoutEnabled.value && config["rollback.playerSpacing"] === "fixed");
+const pendingGap = ref<number>();
+const bottomGap = computed(() => pendingGap.value ?? config["rollback.bottomGap"]);
+function setBottomGap(value: number) {
+	pendingGap.value = undefined;
+	config["rollback.bottomGap"] = value;
+}
 const { t } = useI18n();
 const stats = computed(
 	() => t("translate.watch.views", { count: compactNumbers.value.format(220000) }) + " · " + relativeTime.value.format(-3, "year"),
@@ -95,7 +129,7 @@ const scenes = ["lake", "sunset", "title", "sunset", "lake", "title", "lake", "s
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		height: max(0px, 100cqh - 154px);
+		height: max(40px, 100cqh - clamp(28px, 16cqh, 38px) - var(--preview-gap, 116px));
 		border-radius: 8px;
 		overflow: hidden;
 		:deep(svg) {

@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Rollback",
+			"spacing": "Ruang di bawah pemutar",
+			"avatar": "Tampilkan avatar channel",
+			"fixed": "Jarak tetap",
+			"bottomGap": "Jarak ke tepi bawah jendela (px)",
 			"checkbox": {
 				"description": "Pulihkan deskripsi video lama",
 				"compactList": "Pulihkan daftar rekomendasi ringkas (thumbnail kecil)",

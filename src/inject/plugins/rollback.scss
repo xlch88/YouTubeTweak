@@ -1,7 +1,7 @@
 body:is(.yttweak-rollback-compact-recommendations, .yttweak-rollback-description)
 	ytd-watch-flexy[is-two-columns_][default-two-column-layout]:not([fixed-panel-expanded]) {
 	// 12px above the title, 8px above the 40px avatar and 4px below it.
-	--ytd-watch-flexy-space-below-player: calc(var(--yttweak-watch-title-height, 28px) + 64px) !important;
+	--ytd-watch-flexy-space-below-player: var(--yttweak-bottom-gap, calc(var(--yttweak-watch-title-height, 28px) + 64px)) !important;
 
 	// Wide but short windows can fit less than YouTube's 480px minimum.
 	&[flexy-large-window_]:not([is-extra-wide-video_]) {

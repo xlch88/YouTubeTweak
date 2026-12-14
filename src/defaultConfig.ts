@@ -113,6 +113,8 @@ export type Config = {
 	"rollback.description": boolean;
 	"rollback.compactList": boolean;
 	"rollback.titleFont": boolean;
+	"rollback.playerSpacing": "avatar" | "fixed";
+	"rollback.bottomGap": number;
 	"other.customCss.enable": boolean;
 	"other.customCss.music": boolean;
 	"other.customCss.value": string;
@@ -217,6 +219,8 @@ const config: Config = {
 	"rollback.description": false,
 	"rollback.compactList": false,
 	"rollback.titleFont": false,
+	"rollback.playerSpacing": "avatar",
+	"rollback.bottomGap": 92,
 	"other.customCss.enable": false,
 	"other.customCss.music": false,
 	"other.customCss.value": "",

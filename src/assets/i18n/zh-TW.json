@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "還原",
+			"spacing": "播放器下方留白",
+			"avatar": "顯示頻道頭像",
+			"fixed": "固定距離",
+			"bottomGap": "播放器距視窗底部 (px)",
 			"checkbox": {
 				"description": "還原舊版影片說明",
 				"compactList": "還原舊版推薦清單（小縮圖）",

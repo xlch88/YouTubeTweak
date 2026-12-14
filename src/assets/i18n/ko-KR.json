@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "롤백",
+			"spacing": "플레이어 아래 여백",
+			"avatar": "채널 아이콘 표시",
+			"fixed": "고정 간격",
+			"bottomGap": "창 하단까지의 거리 (px)",
 			"checkbox": {
 				"description": "이전 동영상 설명 복원",
 				"compactList": "이전 추천 목록 복원 (작은 썸네일)",

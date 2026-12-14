@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "回退",
+			"spacing": "播放器下方留白",
+			"avatar": "显示频道头像",
+			"fixed": "固定距离",
+			"bottomGap": "播放器距窗口底部 (px)",
 			"checkbox": {
 				"description": "恢复旧版视频描述",
 				"compactList": "恢复旧版推荐列表（小图）",

@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Ripristino",
+			"spacing": "Spazio sotto il lettore",
+			"avatar": "Mostra avatar del canale",
+			"fixed": "Distanza fissa",
+			"bottomGap": "Distanza dal bordo inferiore della finestra (px)",
 			"checkbox": {
 				"description": "Ripristina la vecchia descrizione del video",
 				"compactList": "Ripristina i consigli compatti (miniature piccole)",

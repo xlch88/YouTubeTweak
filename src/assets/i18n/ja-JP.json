@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "ロールバック",
+			"spacing": "プレーヤー下の余白",
+			"avatar": "チャンネルアイコンを表示",
+			"fixed": "固定距離",
+			"bottomGap": "ウィンドウ下端までの距離 (px)",
 			"checkbox": {
 				"description": "以前の動画説明欄に戻す",
 				"compactList": "以前のおすすめ一覧に戻す（小さいサムネイル）",

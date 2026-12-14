@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Rollback",
+			"spacing": "Abstand unter dem Player",
+			"avatar": "Kanalbild anzeigen",
+			"fixed": "Fester Abstand",
+			"bottomGap": "Abstand zum unteren Fensterrand (px)",
 			"checkbox": {
 				"description": "Alte Videobeschreibung wiederherstellen",
 				"compactList": "Kompakte Empfehlungen wiederherstellen (kleine Vorschaubilder)",

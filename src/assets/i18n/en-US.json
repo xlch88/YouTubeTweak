@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Rollback",
+			"spacing": "Space below the player",
+			"avatar": "Show channel avatar",
+			"fixed": "Fixed distance",
+			"bottomGap": "Player to bottom of window (px)",
 			"checkbox": {
 				"description": "Restore the old video description",
 				"compactList": "Restore compact recommendations (small thumbnails)",

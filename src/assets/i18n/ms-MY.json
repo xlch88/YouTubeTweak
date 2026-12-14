@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Gulung balik",
+			"spacing": "Ruang di bawah pemain",
+			"avatar": "Tunjukkan avatar saluran",
+			"fixed": "Jarak tetap",
+			"bottomGap": "Jarak ke bahagian bawah tetingkap (px)",
 			"checkbox": {
 				"description": "Pulihkan perihalan video lama",
 				"compactList": "Pulihkan senarai cadangan padat (lakaran kecil)",

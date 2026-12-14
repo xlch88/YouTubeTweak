@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Retour arrière",
+			"spacing": "Espace sous le lecteur",
+			"avatar": "Afficher l’avatar de la chaîne",
+			"fixed": "Distance fixe",
+			"bottomGap": "Distance au bas de la fenêtre (px)",
 			"checkbox": {
 				"description": "Rétablir l’ancienne description de la vidéo",
 				"compactList": "Rétablir les recommandations compactes (petites vignettes)",

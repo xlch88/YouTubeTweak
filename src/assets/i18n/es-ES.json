@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Reversión",
+			"spacing": "Espacio bajo el reproductor",
+			"avatar": "Mostrar avatar del canal",
+			"fixed": "Distancia fija",
+			"bottomGap": "Distancia al borde inferior de la ventana (px)",
 			"checkbox": {
 				"description": "Restaurar la descripción anterior del vídeo",
 				"compactList": "Restaurar las recomendaciones compactas (miniaturas pequeñas)",

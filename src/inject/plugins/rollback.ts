@@ -37,8 +37,14 @@ function syncPlayerSize(metadata: Element | null) {
 	if (!metadata) return;
 	const watch = metadata.closest<HTMLElement>("ytd-watch-flexy");
 	if (!watch) return;
-	if (config.get("rollback.compactList") || config.get("rollback.description")) {
-		panelObserver.observe(watch, { attributeFilter: ["fixed-panel-expanded"] });
+	const enabled = config.get("rollback.compactList") || config.get("rollback.description");
+	if (enabled) panelObserver.observe(watch, { attributeFilter: ["fixed-panel-expanded"] });
+	if (enabled && config.get("rollback.playerSpacing") === "fixed") {
+		watch.style.setProperty("--yttweak-bottom-gap", `${config.get("rollback.bottomGap")}px`);
+	} else {
+		watch.style.removeProperty("--yttweak-bottom-gap");
+	}
+	if (enabled && config.get("rollback.playerSpacing") === "avatar") {
 		metadataObserver.observe(metadata);
 	} else {
 		watch.style.removeProperty("--yttweak-watch-title-height");
@@ -134,6 +140,16 @@ export default {
 		initWatchMetadata: syncCompactList,
 		enable: syncCompactList,
 		disable: syncCompactList,
+		configUpdate(previous, next) {
+			if (
+				(next["rollback.compactList"] || next["rollback.description"]) &&
+				(previous["rollback.playerSpacing"] !== next["rollback.playerSpacing"] ||
+					previous["rollback.bottomGap"] !== next["rollback.bottomGap"])
+			) {
+				syncPlayerSize(document.querySelector("ytd-watch-metadata"));
+			}
+			return false;
+		},
 	},
 	"rollback.titleFont": bodyClass("yttweak-rollback-title-font"),
 } as Record<string, Plugin>;

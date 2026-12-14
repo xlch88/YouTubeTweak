@@ -367,6 +367,10 @@
 		},
 		"rollback": {
 			"title": "Geri alma",
+			"spacing": "Oynatıcının altındaki boşluk",
+			"avatar": "Kanal resmini göster",
+			"fixed": "Sabit mesafe",
+			"bottomGap": "Pencerenin alt kenarına uzaklık (px)",
 			"checkbox": {
 				"description": "Eski video açıklamasını geri getir",
 				"compactList": "Eski öneri listesini geri getir (küçük resimler)",
