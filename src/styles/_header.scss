@@ -1,0 +1,271 @@
+header {
+	position: sticky;
+	z-index: 5;
+	top: 0;
+	background: var(--nav);
+	backdrop-filter: blur(18px);
+	border-bottom: 1px solid color-mix(in srgb, var(--line) 68%, transparent);
+
+	.wrap,
+	nav,
+	.tools,
+	nav a,
+	summary,
+	button {
+		display: flex;
+		align-items: center;
+	}
+
+	.wrap {
+		height: 76px;
+		justify-content: space-between;
+	}
+
+	nav {
+		gap: clamp(16px, 8vw - 74px, 36px);
+		font-size: 15px;
+		font-weight: 550;
+		color: var(--copy);
+
+		a {
+			gap: 4px;
+			padding-block: 10px;
+			white-space: nowrap;
+
+			&:hover {
+				color: var(--accent);
+			}
+		}
+
+		.out {
+			width: 15px;
+			height: 15px;
+		}
+	}
+
+	.tools {
+		justify-content: flex-end;
+		gap: 12px;
+
+		button {
+			justify-content: center;
+			width: 38px;
+			height: 38px;
+			border-radius: 50%;
+
+			&:hover {
+				background: var(--wash);
+			}
+		}
+	}
+
+	.language {
+		position: relative;
+
+		summary {
+			gap: 8px;
+			font-size: 14px;
+			font-weight: 530;
+			padding-block: 10px;
+
+			&:hover {
+				color: var(--accent);
+			}
+
+			.globe {
+				width: 19px;
+				height: 19px;
+			}
+
+			.down {
+				width: 15px;
+				height: 15px;
+			}
+		}
+
+		&[open] .down {
+			transform: rotate(180deg);
+		}
+
+		div {
+			position: absolute;
+			top: calc(100% + 8px);
+			right: 0;
+			width: 164px;
+			padding: 6px;
+			background: var(--surface);
+			border-radius: 14px;
+			box-shadow: 0 12px 36px #1e1a3720;
+			border: 1px solid var(--line);
+		}
+
+		a {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 9px 12px;
+			border-radius: 8px;
+			font-size: 14px;
+
+			&:hover {
+				background: var(--wash);
+			}
+
+			&[aria-current] {
+				color: var(--accent);
+				font-weight: 650;
+			}
+		}
+	}
+
+	#theme {
+		position: relative;
+		margin-left: 8px;
+
+		&::before {
+			content: "";
+			position: absolute;
+			left: -6px;
+			height: 19px;
+			border-left: 1px solid var(--line);
+		}
+
+		&[aria-pressed="false"] .sun,
+		&[aria-pressed="true"] .moon {
+			display: none;
+		}
+	}
+
+	#menu {
+		display: none;
+
+		&[aria-expanded="false"] .close,
+		&[aria-expanded="true"] .menu {
+			display: none;
+		}
+	}
+
+	@media (max-width: 1080px) {
+		.brand {
+			font-size: 20px;
+			gap: 7px;
+		}
+	}
+
+	@media (max-width: 1100px) {
+		.wrap {
+			height: 66px;
+		}
+
+		nav {
+			position: absolute;
+			top: 100%;
+			inset-inline: 0;
+			display: none;
+			align-items: stretch;
+			flex-direction: column;
+			gap: 0;
+			padding: 12px 6% 18px;
+			background: var(--surface);
+			box-shadow: 0 14px 26px #16102d14;
+
+			a {
+				padding-block: 13px;
+			}
+		}
+
+		&:has(#menu[aria-expanded="true"]) nav,
+		#menu {
+			display: flex;
+		}
+
+		.tools {
+			gap: 4px;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.wrap {
+			height: 60px;
+		}
+
+		.brand {
+			font-size: 17px;
+			letter-spacing: -0.7px;
+
+			img {
+				width: 34px;
+				height: 34px;
+			}
+		}
+
+		.language summary {
+			padding: 10px;
+
+			span {
+				position: absolute;
+				clip-path: inset(50%);
+			}
+
+			.down {
+				display: none;
+			}
+		}
+
+		#theme {
+			margin-left: 0;
+
+			&::before {
+				display: none;
+			}
+		}
+
+		.tools {
+			gap: 0;
+
+			button {
+				width: 34px;
+			}
+		}
+	}
+}
+
+.language-hint {
+	position: fixed;
+	z-index: 6;
+	right: max(16px, env(safe-area-inset-right), 2vw);
+	bottom: max(16px, env(safe-area-inset-bottom), 2vw);
+	display: flex;
+	align-items: center;
+	max-width: calc(100% - 32px);
+	padding: 5px;
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: var(--glass);
+	box-shadow: 0 8px 32px #1f19301c, 0 2px 6px #1f19300a;
+
+	a, button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 42px;
+		border-radius: 13px;
+		&:hover { background: var(--wash); }
+	}
+
+	a {
+		gap: 9px;
+		padding: 6px 14px;
+		font-size: 15px;
+		font-weight: 650;
+		color: var(--accent);
+		.arrow { transition: transform 0.18s; }
+		&:hover .arrow { transform: translateX(3px); }
+	}
+
+	button {
+		flex: 0 0 42px;
+		color: var(--quiet);
+		&:hover { color: var(--ink); }
+	}
+}

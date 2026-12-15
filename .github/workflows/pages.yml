@@ -1,0 +1,96 @@
+name: Build and deploy Pages
+on:
+  workflow_call:
+    inputs:
+      safari:
+        type: boolean
+        default: false
+
+concurrency:
+  group: website-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - name: Resolve upstream revisions
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=xlch88/YouTubeTweak
+          main=$(gh api "repos/$repo/commits/main" --jq .sha)
+          website=$(gh api "repos/$repo/commits/website" --jq .sha)
+          release=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          echo "website=$website" >> "$GITHUB_OUTPUT"
+          echo "YTT_RELEASE=${release#v}" >> "$GITHUB_ENV"
+          echo "$main $website $release" > revision.txt
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && curl -fsSL --max-time 15 https://xlch88.github.io/YouTweak/revision.txt | cmp -s - revision.txt; then
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.source.outputs.publish
+        with:
+          repository: xlch88/YouTubeTweak
+          ref: ${{ steps.source.outputs.main }}
+          path: extension
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.source.outputs.publish
+        with:
+          repository: xlch88/YouTubeTweak
+          ref: ${{ steps.source.outputs.website }}
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: steps.source.outputs.publish
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            extension/package-lock.json
+            site/package-lock.json
+      - name: Build popup and test static pages
+        if: steps.source.outputs.publish
+        env:
+          YTT_SOURCE_DIR: ${{ github.workspace }}/extension
+          YTT_BRAND: ${{ inputs.safari && 'safari' || 'chrome' }}
+          YTT_SITE_URL: ${{ vars.YTT_SITE_URL || format('https://xlch88.github.io/{0}/', github.event.repository.name) }}
+          npm_config_registry: https://registry.npmjs.org
+          npm_config_replace_registry_host: always
+        run: |
+          cd extension
+          npm ci --include=dev --no-audit --no-fund
+          npm run build:demo
+          cp -R .output/demo ../site/public/demo
+          cd ../site
+          npm ci --include=dev --no-audit --no-fund
+          npm test
+          cp ../revision.txt dist/
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        if: steps.source.outputs.publish
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

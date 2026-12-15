@@ -1,0 +1,23 @@
+{
+	"name": "youtube-tweak-website",
+	"version": "3.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "tsc --noEmit && vite build",
+		"build:dev": "tsc --noEmit && vite build --mode development",
+		"test": "npm run build && node --test test/*.test.mjs"
+	},
+	"devDependencies": {
+		"@browser-logos/chrome": "^2",
+		"@browser-logos/edge": "^2",
+		"@browser-logos/firefox": "^3",
+		"@browser-logos/safari": "^2",
+		"@fontsource-variable/inter": "^5",
+		"@types/node": "^26.6.11",
+		"marked": "^18.4.2",
+		"sass": "^1.108.2",
+		"typescript": "6.0.3",
+		"vite": "^8.4.0"
+	}
+}

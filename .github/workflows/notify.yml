@@ -1,0 +1,16 @@
+name: Refresh website
+on:
+  push:
+    branches: [website]
+
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    if: github.repository == 'xlch88/YouTubeTweak'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main

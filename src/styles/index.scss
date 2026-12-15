@@ -1,0 +1,20 @@
+@use "feed";
+@use "sections";
+@use "features";
+@use "demo";
+@use "documents";
+@use "base";
+@use "header";
+@use "hero";
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+	}
+}
