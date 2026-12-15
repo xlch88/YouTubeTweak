@@ -405,6 +405,7 @@ async function save(confirmed = false) {
 		if (confirmed) localStorage.setItem("experimentWarningAccepted", "1");
 		if (request !== revision) return;
 		for (const key of Object.keys(changes)) delete edits[key];
+		if (import.meta.env.MODE === "demo") return load();
 		if ((await browser.tabs.get(tab.id)).url !== tab.url || request !== revision) return;
 		await browser.tabs.reload(tab.id);
 		window.close();

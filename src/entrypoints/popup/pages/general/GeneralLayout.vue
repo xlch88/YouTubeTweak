@@ -60,7 +60,7 @@
 								/></svg
 							>{{ $t("general.preferences") }}<i v-if="warningFetchHooker" :title="$t('general.warning.tips.title')" />
 						</button>
-						<button @click="page = 'manage'">
+						<button v-if="!demo" @click="page = 'manage'">
 							<svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 10h18" /></svg>{{ $t("general.manage") }}
 						</button>
 					</div>
@@ -112,7 +112,7 @@
 							<b>{{ $t("general.warning.tips.title") }}</b><br />{{ $t("general.warning.tips.fetchHooker") }}
 						</div>
 					</template>
-					<ConfigCard v-else />
+					<ConfigCard v-else-if="!demo" />
 				</div>
 			</Transition>
 		</div>
@@ -162,10 +162,9 @@ const waitUpdate = ref("");
 </script>
 <script setup lang="ts">
 import { toastKey } from "../../util/feedback";
-import { inject, computed, shallowRef, watch } from "vue";
+import { inject, computed, defineAsyncComponent, shallowRef, watch } from "vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
-import ConfigCard from "./ConfigCard.vue";
 import { locales, setLocale } from "../../util/i18n";
 import { useI18n } from "vue-i18n";
 import { branding, params } from "../../util/popup";
@@ -174,7 +173,9 @@ import Modal from "../../components/Modal.vue";
 
 import { CHANGELOG_URL, READ_CHANGELOG_VERSION_STORAGE_KEY, compareVersions, markChangelogVersionRead } from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
-const page = usePanel("general", ["", "preferences", "manage"] as const);
+const demo = import.meta.env.MODE === "demo";
+const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
+const page = usePanel("general", demo ? (["", "preferences"] as const) : (["", "preferences", "manage"] as const));
 const container = ref<HTMLElement>();
 const restoreScroll = useScrollPosition(container, () => "general." + page.value);
 const config = useConfigStore();
@@ -198,9 +199,11 @@ async function requestUpdateCheck() {
 
 	checking.value = true;
 	try {
+		const animation = new Promise<void>((resolve) => window.setTimeout(resolve, 1050));
+		if (demo) return await animation;
 		const [check] = await Promise.allSettled([
 			Promise.resolve().then(() => browser.runtime.requestUpdateCheck()),
-			new Promise((resolve) => window.setTimeout(resolve, 1050)),
+			animation,
 		]);
 		if (check.status === "rejected") throw check.reason;
 		const result = check.value as {
@@ -334,7 +337,7 @@ watch([changelogModalVisible, loading], ([open, pending]) => {
 	} else if (!noticePending) return;
 	// Closing the automatic notice also dismisses it while the request is pending.
 	noticePending = false;
-	markChangelogVersionRead().catch((error) => console.warn("Failed to dismiss the changelog notice:", error));
+	if (!demo) markChangelogVersionRead().catch((error) => console.warn("Failed to dismiss the changelog notice:", error));
 });
 void loadChangelog();
 if (params.get("changelog") === "1") {

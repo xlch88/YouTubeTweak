@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-browser="%DEMO_BROWSER%">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="referrer" content="no-referrer" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.yttweak.com/v1/changelog https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json; base-uri 'none'; form-action 'none'"
+		/>
+		<title>%DEMO_NAME% · Demo</title>
+		<style>
+			html {
+				min-height: 100%;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="loading"></div>
+		<div id="app"></div>
+		<script type="module" src="./main.ts"></script>
+	</body>
+</html>

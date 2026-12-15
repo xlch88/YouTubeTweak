@@ -41,8 +41,9 @@
 				</button>
 			</div>
 			<div class="actions">
+				<span v-if="demo" class="demo-label">Demo</span>
 				<button
-					v-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
+					v-else-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
 					:disabled="opening"
 					class="item open-window"
 					:title="$t('openWindow')"
@@ -75,24 +76,27 @@ import { canOpenSettingsWindow } from "@/util/settingsWindow";
 import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
 import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
-import Installed from "./pages/installed.vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
 
+const demo = import.meta.env.MODE === "demo";
+const Installed = demo ? null : defineAsyncComponent(() => import("./pages/installed.vue"));
 const GeneralLayout = defineAsyncComponent(() => import("./pages/general/GeneralLayout.vue"));
 const { message, show } = useFeedback(1500);
 const { t } = useI18n();
-const ready = ref(false);
+const ready = ref(demo);
 provide(toastKey, show);
 const InsightsLayout = defineAsyncComponent(() => import("./pages/insights/InsightsLayout.vue"));
-const popupOpenedAt = Date.now();
-cleanupLanguageVersionsCache();
 const activeTab = getActiveTab();
-void activeTab
-	.then((tab) => {
-		const videoId = watchVideoId(tab?.url);
-		if (videoId) renewLanguageVersionsCache(videoId, popupOpenedAt);
-	})
-	.catch((error) => console.warn("Unable to renew language versions cache for the active tab:", error));
+if (!demo) {
+	const popupOpenedAt = Date.now();
+	cleanupLanguageVersionsCache();
+	void activeTab
+		.then((tab) => {
+			const videoId = watchVideoId(tab?.url);
+			if (videoId) renewLanguageVersionsCache(videoId, popupOpenedAt);
+		})
+		.catch((error) => console.warn("Unable to renew language versions cache for the active tab:", error));
+}
 
 type Tab = keyof typeof panels | "insights" | "general";
 const tabs: Record<Tab, { icon: string; viewBox: string; filled?: boolean; strokeWidth?: number }> = {
@@ -129,9 +133,10 @@ function tabClick(key: Tab) {
 	tab.value = key;
 	localStorage.setItem("tab", key);
 }
-const action = params.get("action") || "popup";
+const action = demo ? "popup" : params.get("action") || "popup";
 
-const isPopup = !params.has("sourceWindow") && window === window.top && browser.extension?.getViews?.({ type: "popup" })?.includes(window);
+const isPopup =
+	!demo && !params.has("sourceWindow") && window === window.top && browser.extension?.getViews?.({ type: "popup" })?.includes(window);
 
 const opening = ref(false);
 async function openWindow() {
@@ -155,7 +160,7 @@ async function openWindow() {
 	}
 }
 
-if (params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.getCurrent) {
+if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.getCurrent) {
 	const current = browser.windows.getCurrent().catch(() => null);
 	let lastSource = activeTab;
 	void current.then((win) => {
@@ -190,7 +195,7 @@ if (params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.get
 	onBeforeUnmount(() => browser.runtime.onMessage.removeListener(onSource));
 }
 
-if (action === "popup") {
+if (!demo && action === "popup") {
 	const config = useConfigStore();
 	// A toolbar click can race window creation or a background restart.
 	void (async () => {
@@ -312,6 +317,15 @@ header {
 		&.actions {
 			margin-inline-start: auto;
 			padding-inline-end: 8px;
+
+			.demo-label {
+				color: var(--settings-badge);
+				background: var(--settings-badge-bg);
+				border-radius: 6px;
+				padding: 3px 7px;
+				font-size: 11px;
+				font-weight: 600;
+			}
 		}
 	}
 

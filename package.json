@@ -10,6 +10,7 @@
 		"dev:safari": "LOCAL_DEV_HTTPS=1 wxt -b safari",
 		"cert:local-dev": "bash build/local-dev-cert.sh",
 		"build": "vue-tsc --noEmit && wxt build && tsx build/chrome-crx3.ts",
+		"build:demo": "vite build --mode demo --config build/demo/vite.config.ts",
 		"build:edge": "vue-tsc --noEmit && wxt zip -b edge",
 		"build:firefox": "vue-tsc --noEmit && wxt zip -b firefox",
 		"build:safari": "vue-tsc --noEmit && wxt zip -b safari",
