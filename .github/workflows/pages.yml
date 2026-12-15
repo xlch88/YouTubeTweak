@@ -10,6 +10,9 @@ concurrency:
   group: website-pages
   cancel-in-progress: false
 
+env:
+  SITE_HOST: ${{ inputs.safari && 'pineapple.yttweak.com' || 'yttweak.com' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,6 +21,9 @@ jobs:
       contents: read
     outputs:
       publish: ${{ steps.source.outputs.publish }}
+      website: ${{ steps.source.outputs.website }}
+      revision: ${{ steps.source.outputs.revision }}
+      pages: ${{ steps.snapshot.outputs.pages }}
     steps:
       - name: Resolve upstream revisions
         id: source
@@ -32,7 +38,8 @@ jobs:
           echo "website=$website" >> "$GITHUB_OUTPUT"
           echo "YTT_RELEASE=${release#v}" >> "$GITHUB_ENV"
           echo "$main $website $release" > revision.txt
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && curl -fsSL --max-time 15 https://xlch88.github.io/YouTweak/revision.txt | cmp -s - revision.txt; then
+          echo "revision=$(cat revision.txt)" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && curl -fsSL --max-time 15 "https://$SITE_HOST/revision.txt" | cmp -s - revision.txt; then
             exit 0
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -64,7 +71,7 @@ jobs:
         env:
           YTT_SOURCE_DIR: ${{ github.workspace }}/extension
           YTT_BRAND: ${{ inputs.safari && 'safari' || 'chrome' }}
-          YTT_SITE_URL: ${{ vars.YTT_SITE_URL || format('https://xlch88.github.io/{0}/', github.event.repository.name) }}
+          YTT_SITE_URL: ${{ vars.YTT_SITE_URL || format('https://{0}/', env.SITE_HOST) }}
           npm_config_registry: https://registry.npmjs.org
           npm_config_replace_registry_host: always
         run: |
@@ -76,6 +83,11 @@ jobs:
           npm ci --include=dev --no-audit --no-fund
           npm test
           cp ../revision.txt dist/
+      - name: Prepare IndexNow verification file and page hashes
+        id: snapshot
+        if: steps.source.outputs.publish
+        working-directory: site
+        run: node scripts/indexnow.mjs prepare "$SITE_HOST" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         if: steps.source.outputs.publish
         with:
@@ -94,3 +106,37 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+  indexnow:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: xlch88/YouTubeTweak
+          ref: ${{ needs.build.outputs.website }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .indexnow.json
+          key: indexnow-${{ env.SITE_HOST }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-${{ env.SITE_HOST }}-
+      - name: Submit changed pages to IndexNow
+        id: notify
+        env:
+          REVISION: ${{ needs.build.outputs.revision }}
+          PAGES: ${{ needs.build.outputs.pages }}
+        run: node scripts/indexnow.mjs submit "$SITE_HOST"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.notify.outputs.accepted == 'true'
+        with:
+          path: .indexnow.json
+          key: indexnow-${{ env.SITE_HOST }}-${{ github.run_id }}-${{ github.run_attempt }}
