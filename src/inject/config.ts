@@ -15,6 +15,7 @@ export default {
 	musicSpeed: "",
 	musicGain: "",
 	pitchLabel: "",
+	miniPlayerReturn: "",
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
@@ -71,6 +72,7 @@ export default {
 						musicSpeed: string;
 						musicGain: string;
 						pitchLabel: string;
+						miniPlayerReturn: string;
 						translateLyrics: string;
 						retryTranslation: string;
 					}) => {
@@ -82,6 +84,7 @@ export default {
 						this.musicSpeed = result.musicSpeed;
 						this.musicGain = result.musicGain;
 						this.pitchLabel = result.pitchLabel;
+						this.miniPlayerReturn = result.miniPlayerReturn;
 						this.config = mergeSettings(result.settings);
 						this.memory = result.memory ?? {};
 

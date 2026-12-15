@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Boyut ve konum",
 			"title": "Mini oynatıcı",
+			"returnToPlayer": "Ana oynatıcıya dön",
 			"checkbox": {
-				"enable": "Kaydırırken mini oynatıcıyı göster"
+				"enable": "Kaydırırken mini oynatıcıyı göster",
+				"showReturnButton": "“Ana oynatıcıya dön” düğmesini göster"
 			},
 			"select": {
 				"size": "Boyut",

@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Taille et position",
 			"title": "Mini-lecteur",
+			"returnToPlayer": "Revenir au lecteur principal",
 			"checkbox": {
-				"enable": "Afficher le mini-lecteur au défilement"
+				"enable": "Afficher le mini-lecteur au défilement",
+				"showReturnButton": "Afficher le bouton « Revenir au lecteur principal »"
 			},
 			"select": {
 				"size": "Taille",

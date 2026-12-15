@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "크기 및 위치",
 			"title": "미니 플레이어",
+			"returnToPlayer": "기본 플레이어로 돌아가기",
 			"checkbox": {
-				"enable": "스크롤 시 미니 플레이어 표시"
+				"enable": "스크롤 시 미니 플레이어 표시",
+				"showReturnButton": "‘기본 플레이어로 돌아가기’ 버튼 표시"
 			},
 			"select": {
 				"size": "크기",

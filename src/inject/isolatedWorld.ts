@@ -76,6 +76,7 @@ export default function isolatedWorld() {
 							musicSpeed: browser.i18n.getMessage("music_speed"),
 							musicGain: browser.i18n.getMessage("music_gain"),
 							pitchLabel: browser.i18n.getMessage("pitch_label"),
+							miniPlayerReturn: browser.i18n.getMessage("mini_player_return"),
 						}
 					: { settings },
 			);

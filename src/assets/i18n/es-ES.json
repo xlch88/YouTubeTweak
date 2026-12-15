@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Tamaño y posición",
 			"title": "Minirreproductor",
+			"returnToPlayer": "Volver al reproductor principal",
 			"checkbox": {
-				"enable": "Mostrar el minirreproductor al desplazarse"
+				"enable": "Mostrar el minirreproductor al desplazarse",
+				"showReturnButton": "Mostrar el botón «Volver al reproductor principal»"
 			},
 			"select": {
 				"size": "Tamaño",

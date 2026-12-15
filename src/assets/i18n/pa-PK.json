@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "سائز تے جگہ",
 			"title": "منی پلیئر",
+			"returnToPlayer": "مین پلیئر تے واپس جاؤ",
 			"checkbox": {
-				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ"
+				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ",
+				"showReturnButton": "«مین پلیئر تے واپس جاؤ» بٹن وکھاؤ"
 			},
 			"select": {
 				"size": "سائز",

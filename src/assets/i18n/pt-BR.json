@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Tamanho e posição",
 			"title": "Mini player",
+			"returnToPlayer": "Voltar ao player principal",
 			"checkbox": {
-				"enable": "Exibir miniplayer ao rolar"
+				"enable": "Exibir miniplayer ao rolar",
+				"showReturnButton": "Mostrar botão “Voltar ao player principal”"
 			},
 			"select": {
 				"size": "Tamanho",

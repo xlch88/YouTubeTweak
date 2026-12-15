@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Ukuran dan posisi",
 			"title": "Pemutar mini",
+			"returnToPlayer": "Kembali ke pemutar utama",
 			"checkbox": {
-				"enable": "Tampilkan pemutar mini saat menggulir"
+				"enable": "Tampilkan pemutar mini saat menggulir",
+				"showReturnButton": "Tampilkan tombol “Kembali ke pemutar utama”"
 			},
 			"select": {
 				"size": "Ukuran",

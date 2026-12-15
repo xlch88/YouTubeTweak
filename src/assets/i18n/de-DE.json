@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Größe und Position",
 			"title": "Miniplayer",
+			"returnToPlayer": "Zurück zum Hauptplayer",
 			"checkbox": {
-				"enable": "Miniplayer beim Scrollen anzeigen"
+				"enable": "Miniplayer beim Scrollen anzeigen",
+				"showReturnButton": "Schaltfläche „Zurück zum Hauptplayer“ anzeigen"
 			},
 			"select": {
 				"size": "Größe",

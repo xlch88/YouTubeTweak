@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Saiz dan kedudukan",
 			"title": "Pemain mini",
+			"returnToPlayer": "Kembali ke pemain utama",
 			"checkbox": {
-				"enable": "Tunjukkan pemain mini semasa menatal"
+				"enable": "Tunjukkan pemain mini semasa menatal",
+				"showReturnButton": "Tunjukkan butang “Kembali ke pemain utama”"
 			},
 			"select": {
 				"size": "Saiz",

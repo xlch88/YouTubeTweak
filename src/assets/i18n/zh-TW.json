@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "大小與位置",
 			"title": "迷你播放器",
+			"returnToPlayer": "返回主播放器",
 			"checkbox": {
-				"enable": "捲動時顯示迷你播放器"
+				"enable": "捲動時顯示迷你播放器",
+				"showReturnButton": "顯示「返回主播放器」按鈕"
 			},
 			"select": {
 				"size": "大小",

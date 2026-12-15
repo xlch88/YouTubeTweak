@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Kích thước và vị trí",
 			"title": "Trình phát mini",
+			"returnToPlayer": "Quay lại trình phát chính",
 			"checkbox": {
-				"enable": "Hiện trình phát mini khi cuộn"
+				"enable": "Hiện trình phát mini khi cuộn",
+				"showReturnButton": "Hiện nút “Quay lại trình phát chính”"
 			},
 			"select": {
 				"size": "Kích thước",

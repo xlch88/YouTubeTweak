@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "サイズと位置",
 			"title": "ミニプレーヤー",
+			"returnToPlayer": "メインプレーヤーに戻る",
 			"checkbox": {
-				"enable": "スクロール時にミニプレーヤーを表示"
+				"enable": "スクロール時にミニプレーヤーを表示",
+				"showReturnButton": "「メインプレーヤーに戻る」ボタンを表示"
 			},
 			"select": {
 				"size": "サイズ",

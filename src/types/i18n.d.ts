@@ -10,6 +10,7 @@ declare module "wxt/browser" {
 				| "music_speed"
 				| "music_gain"
 				| "pitch_label"
+				| "mini_player_return"
 				| "memory_notice_save_failed"
 				| "memory_notice_quota"
 				| "reload_notice_chrome_api_offline"

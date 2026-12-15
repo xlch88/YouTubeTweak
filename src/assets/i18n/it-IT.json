@@ -176,8 +176,10 @@
 		"miniPlayer": {
 			"layoutTitle": "Dimensioni e posizione",
 			"title": "Mini player",
+			"returnToPlayer": "Torna al lettore principale",
 			"checkbox": {
-				"enable": "Mostra il mini player durante lo scorrimento"
+				"enable": "Mostra il mini player durante lo scorrimento",
+				"showReturnButton": "Mostra il pulsante “Torna al lettore principale”"
 			},
 			"select": {
 				"size": "Dimensione",
