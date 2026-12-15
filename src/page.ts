@@ -1,17 +1,10 @@
-import { appName, content, isSafari } from "./content.ts";
+import { appName, content, isSafari, repo, productLogo, stores } from "./content.ts";
 import { renderFeatures } from "./showcase.ts";
 import { renderDocument } from "./documents.ts";
 import { icon } from "./icons.ts";
+import { renderMetadata, type Section } from "./seo/metadata.ts";
 
-const repo = "https://github.com/xlch88/YouTubeTweak";
-const productLogo = isSafari ? "assets/img/logo_apple.svg" : "assets/img/logo.svg";
 const primaryBrowser = isSafari ? "Safari" : "Chrome";
-export const stores = {
-	Chrome: "https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi",
-	Edge: "https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg",
-	Firefox: "https://addons.mozilla.org/firefox/addon/youtube-tweak/",
-	Safari: "https://apps.apple.com/us/app/youtweak/id6788401713",
-};
 
 function renderHome(lang: keyof typeof content, version: string) {
 	const t = content[lang];
@@ -168,11 +161,10 @@ function renderHome(lang: keyof typeof content, version: string) {
 	</main>`;
 }
 
-export function renderPage(lang: keyof typeof content, version: string, section: "home" | "changelog" | "functions" | "privacy", changelogApi: string) {
+export function renderPage(lang: keyof typeof content, version: string, section: Section, changelogApi: string, markdown: string) {
 	const t = content[lang];
 	const root = section === "home" ? "./" : "../";
 	const home = section === "home" ? "" : root + t.file;
-	const title = section !== "home" ? { changelog: t.nav.changelog, functions: t.help, privacy: t.privacy }[section] + " · " + appName : t.title;
 	let body: string;
 	if (section === "home") {
 		body = renderHome(lang, version);
@@ -182,7 +174,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 			<p role="status"></p><button type="button" hidden></button>
 			<noscript><a href="https://github.com/xlch88/YouTubeTweak/blob/main/CHANGELOG.md">CHANGELOG.md</a></noscript></main>`;
 	} else {
-		body = renderDocument(lang, section);
+		body = renderDocument(lang, markdown);
 	}
 
 	const logo = `<a class="brand" href="${home || "#top"}"><img width="44" height="44" src="${root}${productLogo}" alt="">${appName}</a>`;
@@ -191,15 +183,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>${title}</title>
-	<meta name="description" content="${t.intro}">
-	<meta property="og:type" content="website">
-	<meta property="og:title" content="${title}">
-	<meta property="og:description" content="${t.intro}">
-	<meta property="og:image" content="${new URL("assets/img/coast.webp", process.env.YTT_SITE_URL || "https://yttweak.com/").href}">
-	${Object.entries(content)
-		.map(([code, page]) => `<link rel="alternate" hreflang="${code}" href="./${page.file}">`)
-		.join("\n\t")}
+	${renderMetadata(lang, section, version)}
 	<link rel="icon" type="image/svg+xml" href="${root}${productLogo}">
 	<link rel="stylesheet" href="${root}assets/style/style.css">
 	<script src="${root}assets/script/main.js" defer></script>

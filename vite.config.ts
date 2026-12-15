@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
-import { appName, content, isSafari } from "./src/content.ts";
-import { renderPage, stores } from "./src/page.ts";
-import { readSource } from "./src/documents.ts";
+import { appName, content, isSafari, stores } from "./src/content.ts";
+import { renderPage } from "./src/page.ts";
+import { languages, sections } from "./src/seo/metadata.ts";
+import { discoveryFiles } from "./src/seo/discovery.ts";
+import { readMarkdown, readSource } from "./src/documents.ts";
 import site from "./package.json" with { type: "json" };
 
 export default defineConfig(({ mode }) => ({
@@ -39,21 +41,32 @@ export default defineConfig(({ mode }) => ({
 					type: "asset",
 					fileName: "demo/index.html",
 					source: demo
+						.replace("</head>", '<meta name="robots" content="noindex, follow"></head>')
 						.replace(/data-browser="[^"]*"/, `data-browser="${isSafari ? "safari" : "chrome"}"`)
 						.replace(/<title>.*?<\/title>/, `<title>${appName} · Demo</title>`),
 				});
 				const changelogApi = mode === "development" || mode === "dev"
 					? "https://api.local.yttweak.com/v1/changelog"
 					: "https://api.yttweak.com/v1/changelog";
-				for (const lang of Object.keys(content) as (keyof typeof content)[]) {
+				const version = process.env.YTT_RELEASE || site.version;
+				const docs: Record<string, string> = {};
+				for (const lang of languages) {
 					const file = content[lang].file || "index.html";
-					for (const section of ["home", "functions", "privacy", "changelog"] as const) {
+					for (const section of sections) {
+						let markdown = "";
+						if (section === "functions" || section === "privacy") {
+							markdown = readMarkdown(lang, section);
+							docs[section + "/" + file.replace(/\.html$/, ".md")] = markdown;
+						}
 						this.emitFile({
 							type: "asset",
 							fileName: section === "home" ? file : section + "/" + file,
-							source: renderPage(lang, process.env.YTT_RELEASE || site.version, section, changelogApi),
+							source: renderPage(lang, version, section, changelogApi, markdown),
 						});
 					}
+				}
+				for (const [fileName, source] of Object.entries(discoveryFiles(docs, version))) {
+					this.emitFile({ type: "asset", fileName, source });
 				}
 				for (const name of Object.keys(stores)) {
 					const fileName = name.toLowerCase() + ".svg";

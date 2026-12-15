@@ -1,13 +1,21 @@
 export const isSafari = process.env.YTT_BRAND === "safari";
 export const appName = isSafari ? "YouTweak" : "YouTube Tweak";
 
+export const repo = "https://github.com/xlch88/YouTubeTweak";
+export const productLogo = isSafari ? "assets/img/logo_apple.svg" : "assets/img/logo.svg";
+export const stores = {
+	Chrome: "https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi",
+	Edge: "https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg",
+	Firefox: "https://addons.mozilla.org/firefox/addon/youtube-tweak/",
+	Safari: "https://apps.apple.com/us/app/youtweak/id6788401713",
+};
+
 export const content = {
 	"zh-CN": {
 		file: "zh.html",
 		language: "简体中文",
 		switchLanguage: "切换到简体中文",
 		dismissLanguage: "关闭语言提示",
-		title: `${appName} · 让 YouTube 更合你心意`,
 		nav: { features: "功能亮点", install: "安装指南", faq: "常见问题", changelog: "更新日志" },
 		menu: "导航菜单",
 		theme: "深色模式",
@@ -91,7 +99,6 @@ export const content = {
 		language: "English",
 		switchLanguage: "Switch to English",
 		dismissLanguage: "Dismiss language suggestion",
-		title: `${appName} · Your YouTube, your way`,
 		nav: { features: "Features", install: "Installation", faq: "FAQ", changelog: "Changelog" },
 		menu: "Menu",
 		theme: "Dark mode",
@@ -202,7 +209,6 @@ export const content = {
 		language: "日本語",
 		switchLanguage: "日本語に切り替える",
 		dismissLanguage: "言語の提案を閉じる",
-		title: `${appName} · YouTube をもっと自分好みに`,
 		nav: { features: "主な機能", install: "導入方法", faq: "よくある質問", changelog: "更新履歴" },
 		menu: "メニュー",
 		theme: "ダークモード",
