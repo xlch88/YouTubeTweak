@@ -1,8 +1,8 @@
 import { watchVideoId } from "../../../util/watchVideoId";
 import { addSegment, type Onset, type Segment } from "./tempo";
-import { videoPlayer } from "../../shared/player";
+import type { videoPlayer } from "../../shared/player";
 
-async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number) {
+async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number, signal: AbortSignal) {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
 	let i = 4;
 	function vint() {
@@ -45,6 +45,10 @@ async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number) {
 		},
 		error() {},
 	});
+	function close() {
+		if (decoder.state !== "closed") decoder.close();
+	}
+	signal.addEventListener("abort", close, { once: true });
 	try {
 		decoder.configure({ codec: "opus", sampleRate: 48000, numberOfChannels: 2 });
 		while (i < data.length) {
@@ -67,17 +71,36 @@ async function decodeCluster(data: Uint8Array<ArrayBuffer>, offset: number) {
 		await decoder.flush();
 		return frames;
 	} finally {
-		if (decoder.state !== "closed") decoder.close();
+		signal.removeEventListener("abort", close);
+		close();
 	}
 }
 
-export function observeAudio(signal: AbortSignal) {
+// Another extension may wrap our hook. In that case leave a passive forwarder without player or buffer references.
+function interceptAppend(signal: AbortSignal, collect: ((buffer: SourceBuffer, data: BufferSource) => void) | undefined) {
+	const append = SourceBuffer.prototype.appendBuffer;
+	function observe(this: SourceBuffer, data: BufferSource) {
+		const result = append.call(this, data);
+		collect?.(this, data);
+		return result;
+	}
+	SourceBuffer.prototype.appendBuffer = observe;
+	signal.addEventListener(
+		"abort",
+		() => {
+			collect = undefined;
+			if (SourceBuffer.prototype.appendBuffer === observe) SourceBuffer.prototype.appendBuffer = append;
+		},
+		{ once: true },
+	);
+}
+
+export function observeAudio(signal: AbortSignal, player: typeof videoPlayer.player) {
+	const pending = new Set<number>();
 	const segments: Segment[] = [];
 	let videoId = "";
 	const partial = new WeakMap<SourceBuffer, { id: string; data: Uint8Array<ArrayBuffer>; used: number; offset: number }>();
-	const append = window.SourceBuffer?.prototype.appendBuffer;
 	function collect(buffer: SourceBuffer, bytes: Uint8Array) {
-		const player = videoPlayer.player ?? document.querySelector<NonNullable<typeof videoPlayer.player>>("#movie_player");
 		const id = player?.getVideoData?.()?.video_id;
 		if (!player || !id || player.classList.contains("ad-showing") || id !== watchVideoId(location.href)) return;
 		if (id !== videoId) {
@@ -107,9 +130,10 @@ export function observeAudio(signal: AbortSignal) {
 		partial.delete(buffer);
 
 		const { data, offset } = part;
-		setTimeout(() => {
+		const task = window.setTimeout(() => {
+			pending.delete(task);
 			if (signal.aborted || id !== videoId) return;
-			void decodeCluster(data, offset)
+			void decodeCluster(data, offset, signal)
 				.then((features) => {
 					if (features && !signal.aborted && id === videoId) addSegment(segments, features);
 				})
@@ -117,25 +141,25 @@ export function observeAudio(signal: AbortSignal) {
 					/* Unsupported Opus packet. The live analyser remains connected. */
 				});
 		}, 0);
+		pending.add(task);
 	}
-	function observe(this: SourceBuffer, data: BufferSource) {
-		const result = append.call(this, data);
-		try {
-			if (signal.aborted) return result;
-			const bytes = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
-			if (partial.has(this) || bytes[0] === 31) collect(this, bytes);
-		} catch {
-			partial.delete(this);
-		}
-		return result;
-	}
-
-	if (typeof append === "function" && typeof AudioDecoder !== "undefined") {
-		SourceBuffer.prototype.appendBuffer = observe;
+	if (typeof window.SourceBuffer?.prototype.appendBuffer === "function" && typeof AudioDecoder !== "undefined") {
+		interceptAppend(signal, (buffer, data) => {
+			try {
+				const bytes = ArrayBuffer.isView(data)
+					? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+					: new Uint8Array(data);
+				if (partial.has(buffer) || bytes[0] === 31) collect(buffer, bytes);
+			} catch {
+				partial.delete(buffer);
+			}
+		});
 		signal.addEventListener(
 			"abort",
 			() => {
-				if (SourceBuffer.prototype.appendBuffer === observe) SourceBuffer.prototype.appendBuffer = append;
+				for (const task of pending) window.clearTimeout(task);
+				pending.clear();
+				segments.length = 0;
 			},
 			{ once: true },
 		);

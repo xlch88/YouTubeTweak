@@ -3,7 +3,7 @@ import { mergeSettings } from "../util/settings";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 import { applyMessages } from "./i18n";
-import type { InjectMessages } from "../../build/injectMessages";
+import type { CoreMessages } from "../../build/injectMessages";
 
 const logger = createLogger("config");
 
@@ -61,7 +61,7 @@ export default {
 				const id = wirelessRedstone.send(
 					"getConfig",
 					["settings", "memory", "messages"],
-					(result: { settings: Partial<Config>; memory: Record<string, any>; messages: InjectMessages }) => {
+					(result: { settings: Partial<Config>; memory: Record<string, any>; messages: CoreMessages }) => {
 						if (!result || typeof result !== "object") return;
 						clearTimeout(timeout);
 						applyMessages(result.messages);

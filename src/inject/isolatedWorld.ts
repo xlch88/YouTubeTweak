@@ -29,7 +29,48 @@ export default function isolatedWorld() {
 		}
 	}
 
+	let pending: HTMLScriptElement | undefined;
 	Object.assign(wirelessRedstone.handlers, {
+		async loadMetronome(request: string | null) {
+			if (window !== window.top || location.hostname !== "www.youtube.com") return;
+			pending?.remove();
+			pending = undefined;
+			if (typeof request !== "string" || !request || location.pathname !== "/watch") return;
+			let script: HTMLScriptElement | undefined;
+			function finish(error?: unknown) {
+				if (pending !== script) return;
+				pending = undefined;
+				script?.remove();
+				if (error !== undefined) {
+					document.dispatchEvent(new Event("yttweak-metronome-" + request));
+					logger.warn("Failed to load metronome script", error);
+				}
+			}
+			try {
+				script = document.createElement("script");
+				pending = script;
+				const { settings } = await config;
+				if (pending !== script) return;
+				if (!settings["other.widgets.metronome"] || location.pathname !== "/watch") return finish();
+				script.src = browser.runtime.getURL("/metronome.js");
+				script.dataset.request = request;
+				const labels: Record<string, string> = {};
+				for (const key of __METRONOME_KEYS__) {
+					try {
+						const value = browser.i18n.getMessage(key);
+						if (value?.trim()) labels[key] = value;
+					} catch (error) {
+						logger.warn("Using fallback translation for", key, error);
+					}
+				}
+				script.dataset.messages = JSON.stringify(labels);
+				script.onload = () => finish();
+				script.onerror = (event) => finish(event);
+				document.head.append(script);
+			} catch (error) {
+				finish(error ?? "Script injection failed");
+			}
+		},
 		async memoryRequest(request: MemoryRequest, reply: (result: MemoryReply) => void) {
 			try {
 				if (!["get", "set", "delete"].includes(request?.action)) throw new Error("Invalid page memory operation");

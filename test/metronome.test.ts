@@ -131,7 +131,7 @@ test("audio prefetch forwards original buffers and releases its hook on disable"
 	});
 	const original = BufferStub.prototype.appendBuffer;
 	const controller = new AbortController();
-	const segmentsFor = observeAudio(controller.signal);
+	const segmentsFor = observeAudio(controller.signal, null);
 	assert.notEqual(BufferStub.prototype.appendBuffer, original);
 	const buffer = new BufferStub();
 	const data = new Uint8Array([0, 0, 0, 32]);
@@ -143,4 +143,69 @@ test("audio prefetch forwards original buffers and releases its hook on disable"
 	assert.equal(segmentsFor("second").length, 0);
 	controller.abort();
 	assert.equal(BufferStub.prototype.appendBuffer, original);
+});
+
+test("closing during WebM prefetch cancels queued work and closes a flushing decoder", (t) => {
+	let queued: (() => void) | undefined;
+	let decoding = false;
+	class BufferStub {
+		timestampOffset = 0;
+		appendBuffer(data: Uint8Array) {
+			return data;
+		}
+	}
+	class Decoder {
+		reject?: () => void;
+		configure() {}
+		flush() {
+			decoding = true;
+			return new Promise((_, reject) => (this.reject = reject));
+		}
+		close() {
+			decoding = false;
+			this.reject?.();
+		}
+	}
+	const globals = {
+		SourceBuffer: BufferStub,
+		AudioDecoder: Decoder,
+		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
+		window: {
+			SourceBuffer: BufferStub,
+			setTimeout(callback: () => void) {
+				queued = callback;
+				return 1;
+			},
+			clearTimeout() {
+				queued = undefined;
+			},
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const controller = new AbortController();
+	observeAudio(controller.signal, {
+		getVideoData: () => ({ video_id: "AAAAAAAAAAA" }),
+		getStatsForNerds: () => ({ codecs: "opus" }),
+		classList: { contains: () => false },
+	} as unknown as Parameters<typeof observeAudio>[1]);
+	const buffer = new BufferStub();
+	const cluster = new Uint8Array([31, 67, 182, 117, 144, 129, 142, ...Array(14).fill(0)]);
+	assert.equal(buffer.appendBuffer(cluster), cluster);
+	assert.ok(queued);
+	queued();
+	assert.ok(decoding);
+	buffer.appendBuffer(cluster);
+	const wrapped = BufferStub.prototype.appendBuffer;
+	BufferStub.prototype.appendBuffer = function (data) {
+		return wrapped.call(this, data);
+	};
+	const laterHook = BufferStub.prototype.appendBuffer;
+	controller.abort();
+	assert.equal(decoding, false);
+	assert.equal(BufferStub.prototype.appendBuffer, laterHook);
+	assert.equal(buffer.appendBuffer(cluster), cluster);
+	assert.equal(queued, undefined);
 });

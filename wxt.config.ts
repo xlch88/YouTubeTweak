@@ -1,4 +1,4 @@
-import { injectMessages } from "./build/injectMessages";
+import { coreMessages, metronomeMessages } from "./build/injectMessages";
 import en from "./src/assets/i18n/en-US.json";
 import { defineConfig } from "wxt";
 import vueDevTools from "vite-plugin-vue-devtools";
@@ -130,6 +130,7 @@ export default defineConfig({
 				: {}),
 			default_locale: browser === "edge" ? "en" : "zh_CN",
 			permissions: ["storage", "tabs"],
+			web_accessible_resources: [{ resources: ["metronome.js"], matches: ["https://www.youtube.com/*"] }],
 			// Chromium cannot load an extension page in a private window in spanning mode.
 			...(browser === "chrome" || browser === "edge" ? { incognito: "split" as const } : {}),
 			host_permissions: ["*://*.youtube.com/*"],
@@ -184,7 +185,9 @@ export default defineConfig({
 				: {}),
 		},
 		define: {
-			__INJECT_MESSAGES__: JSON.stringify(injectMessages(en)),
+			__INJECT_MESSAGES__: JSON.stringify(coreMessages(en)),
+			__METRONOME_MESSAGES__: JSON.stringify(metronomeMessages(en)),
+			__METRONOME_KEYS__: JSON.stringify(Object.keys(metronomeMessages(en))),
 			__APP_INFO__: JSON.stringify({
 				...getBuildInfo(),
 				version: pkg.version,

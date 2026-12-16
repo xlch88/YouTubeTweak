@@ -348,6 +348,114 @@ test("Music polling adds late captions once without resending the same player re
 	assert.equal((await read({ videoId: "BBBBBBBBBBB", needCaptions: true })).video, video);
 });
 
+test("metronome loads only on watch pages and cancels late scripts", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/", () => null);
+	Object.assign(window, { top: window });
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: wire } = await import("../src/inject/wirelessRedstone");
+	const { default: plugins } = await import("../src/inject/plugins/other-metronome");
+	const widget = plugins["other.widgets.metronome"];
+	const previous = { ...videoPlayer };
+	Object.assign(videoPlayer, { player: new Control(), videoStream: Object.assign(video, { isConnected: true }) });
+	t.after(() => {
+		widget.disable();
+		Object.assign(videoPlayer, previous);
+	});
+	const requests: (string | null)[] = [];
+	t.mock.method(wire, "send", (action: string, request: string | null) => {
+		assert.equal(action, "loadMetronome");
+		requests.push(request);
+	});
+	const player = new AbortController();
+	widget.initPlayer(player.signal);
+	widget.videoSrcChange();
+	widget.enable();
+	location.href = "https://www.youtube.com/shorts/AAAAAAAAAAA";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.equal(requests.length, 0);
+	location.href = "https://www.youtube.com/watch?v=AAAAAAAAAAA";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	widget.videoSrcChange();
+	assert.equal(requests.length, 1);
+	const stale = "yttweak-metronome-" + requests[0];
+	assert.equal(getEventListeners(document, stale).length, 1);
+	widget.disable();
+	assert.equal(requests[1], null);
+	assert.equal(getEventListeners(document, stale).length, 0);
+	assert.equal(getEventListeners(player.signal, "abort").length, 0);
+	widget.enable();
+	assert.notEqual(requests[2], requests[0]);
+	player.abort();
+	assert.equal(requests[3], null);
+	assert.equal(getEventListeners(document, "yttweak-metronome-" + requests[2]).length, 0);
+	widget.disable();
+	assert.equal(getEventListeners(document, "yt-navigate-finish").length, 0);
+});
+
+test("metronome retries once per video, ignores stale responses and cancels backoff on teardown", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const timers = new Map<number, () => void>();
+	Object.assign(window, {
+		top: window,
+		setTimeout(callback: () => void, delay: number) {
+			assert.equal(timers.size, 0);
+			timers.set(delay, callback);
+			return delay;
+		},
+		clearTimeout: (id: number) => timers.delete(id),
+	});
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: wire } = await import("../src/inject/wirelessRedstone");
+	const { default: plugins } = await import("../src/inject/plugins/other-metronome");
+	const widget = plugins["other.widgets.metronome"];
+	const previous = { ...videoPlayer };
+	Object.assign(videoPlayer, { player: new Control(), videoStream: Object.assign(video, { isConnected: true }) });
+	t.after(() => {
+		widget.disable();
+		Object.assign(videoPlayer, previous);
+	});
+	const requests: string[] = [];
+	t.mock.method(wire, "send", (_: string, id: string | null) => {
+		if (id) requests.push("yttweak-metronome-" + id);
+	});
+	const player = new AbortController();
+	widget.initPlayer(player.signal);
+	widget.enable();
+	timers.get(10000)!();
+	assert.equal(getEventListeners(document, requests[0]).length, 0);
+	widget.videoSrcChange();
+	assert.equal(requests.length, 1);
+	timers.get(1000)!();
+	assert.equal(requests.length, 2);
+	document.dispatchEvent(new Event(requests[0]));
+	assert.ok(timers.has(10000));
+	document.dispatchEvent(new Event(requests[1]));
+	widget.videoSrcChange();
+	widget.initPlayer(player.signal);
+	assert.equal(requests.length, 2);
+	assert.equal(timers.size, 0);
+	assert.equal(document.body.children.length, 1);
+	document.body.children[0].children[1].dispatchEvent(new Event("click"));
+	assert.equal(document.body.children.length, 0);
+	assert.equal(requests.length, 3);
+	document.dispatchEvent(new Event(requests[2]));
+	assert.ok(timers.has(1000));
+	widget.disable();
+	assert.equal(timers.size, 0);
+	widget.enable();
+	document.dispatchEvent(new Event(requests[3]));
+	assert.ok(timers.has(1000));
+	location.href = "https://www.youtube.com/";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.equal(timers.size, 0);
+	location.href = "https://www.youtube.com/watch?v=BBBBBBBBBBB";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	document.dispatchEvent(new Event(requests[4]));
+	assert.ok(timers.has(1000));
+	player.abort();
+	assert.equal(timers.size, 0);
+});
+
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
 	const a = installPage(t, "https://www.youtube.com/", () => null);
 	const b = new Control();
