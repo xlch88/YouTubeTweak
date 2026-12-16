@@ -937,7 +937,42 @@
 				"noThanks": "Tidak, terima kasih"
 			}
 		},
-		"privacyPolicy": "Kebijakan Privasi"
+		"telemetry": {
+			"title": "Statistik Penggunaan",
+			"noticeDesc": "Ini proyek gratis dan sumber terbuka; saya ingin tahu kira-kira berapa banyak penggunanya dan fitur apa yang paling penting. Tidak ada data statistik penggunaan yang dikirim sebelum Anda mengaktifkannya sendiri. Kami tidak pernah mengumpulkan riwayat tontonan, ID video, akun, memori tersimpan, atau kata filter, dan Anda bisa mengubahnya kapan saja di pengaturan Umum.",
+			"intro": "Ini proyek gratis dan sumber terbuka. Statistik penggunaan membantu mengetahui jumlah pengguna dan fitur mana yang perlu diprioritaskan. Tidak ada data statistik penggunaan yang dikirim sebelum Anda mengaktifkannya sendiri, dan kami tidak pernah mengumpulkan riwayat tontonan, ID video, akun YouTube, atau memori lokal.",
+			"dnsHint": "Statistik memakai domain terpisah {domain}, sehingga Anda bisa memblokirnya kapan saja lewat DNS atau pemblokir iklan tanpa mengganggu fitur apa pun.",
+			"privacyPolicy": "Kebijakan Privasi",
+			"saved": "Preferensi statistik tersimpan",
+			"saveFailed": "Gagal menyimpan preferensi. Silakan coba lagi.",
+			"loadFailed": "Pengaturan statistik penggunaan tidak dapat dimuat. Silakan coba lagi.",
+			"incognitoNotice": "Jendela pribadi/samaran tidak pernah mengirim statistik penggunaan apa pun.",
+			"firefoxDeniedTitle": "Izin Pengumpulan Data Firefox Nonaktif",
+			"firefoxDeniedDesc": "Anda menonaktifkan izin data teknis dan interaksi di pengelola pengaya Firefox. Statistik penggunaan saat ini dijeda.",
+			"firefoxGrant": "Berikan izin",
+			"firefoxDeniedToast": "Izin pengumpulan data Firefox tidak diberikan. Statistik penggunaan tetap nonaktif.",
+			"levels": {
+				"0": {
+					"title": "Terima kasih, tidak untuk sekarang",
+					"desc": "Tidak ada statistik penggunaan yang akan dikirim sama sekali. Semua fitur tetap gratis sepenuhnya.",
+					"result": "Tidak ada informasi statistik yang akan dikirim. Terima kasih telah menggunakan {appName}, semoga membuat pengalaman YouTube Anda lebih baik!"
+				},
+				"1": {
+					"title": "Saya bersedia berbagi info dasar",
+					"desc": "Hanya mengirim pengenal statistik acak, versi ekstensi, browser, OS, dan bahasa antarmuka — tanpa riwayat tontonan atau pengaturan.",
+					"result": "Terima kasih atas dukungannya! Mengetahui banyak orang memakai ekstensi gratis ini menjadi semangat untuk terus memperbaruinya."
+				},
+				"2": {
+					"title": "Saya juga bersedia berbagi pengaturan fitur",
+					"desc": "Selain info dasar, juga mengirim pengaturan fitur yang telah disaring dan dibersihkan (tanpa memori, kata filter, atau CSS kustom) untuk membantu menentukan prioritas.",
+					"result": "Terima kasih banyak! Masukan pengaturan Anda langsung membantu kami menyempurnakan fitur yang paling disukai lebih dulu."
+				}
+			},
+			"preview": {
+				"title": "Pratinjau data persis yang dikirim pada mode saat ini (JSON)",
+				"disabled": "Statistik penggunaan sedang nonaktif. Tidak ada permintaan statistik yang dikirim."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Ekstensi berhasil dipasang!",

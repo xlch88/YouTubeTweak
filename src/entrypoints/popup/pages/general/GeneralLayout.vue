@@ -63,6 +63,11 @@
 						<button v-if="!demo" @click="page = 'manage'">
 							<svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 10h18" /></svg>{{ $t("general.manage") }}
 						</button>
+						<button @click="openTelemetryPage">
+							<svg viewBox="0 0 24 24">
+								<path d="M4 19h16M7 15v-4m5 4V6m5 9v-6" /></svg
+							>{{ $t("general.telemetry.title") }}<i v-if="showTelemetryBadge" class="telemetry-dot" />
+						</button>
 					</div>
 					<div class="links">
 						<a href="https://github.com/xlch88/YouTubeTweak" target="_blank" rel="noopener noreferrer"
@@ -76,7 +81,7 @@
 						<a :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24">
 								<path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /></svg
-							>{{ $t("general.privacyPolicy") }}</a
+							>{{ $t("general.telemetry.privacyPolicy") }}</a
 						>
 					</div>
 				</div>
@@ -85,7 +90,7 @@
 						<button @click="page = ''" :aria-label="$t('tabs.general.title')">
 							<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
 						</button>
-						<h2>{{ $t("general." + page) }}</h2>
+						<h2>{{ $t(page === "telemetry" ? "general.telemetry.title" : "general." + page) }}</h2>
 					</div>
 					<template v-if="page === 'preferences'">
 						<div class="card">
@@ -117,6 +122,7 @@
 							<b>{{ $t("general.warning.tips.title") }}</b><br />{{ $t("general.warning.tips.fetchHooker") }}
 						</div>
 					</template>
+					<TelemetryCard v-else-if="page === 'telemetry'" />
 					<ConfigCard v-else-if="!demo" />
 				</div>
 			</Transition>
@@ -174,9 +180,10 @@ const waitUpdate = ref("");
 </script>
 <script setup lang="ts">
 import { toastKey } from "../../util/feedback";
-import { inject, computed, defineAsyncComponent, shallowRef, watch } from "vue";
+import { inject, computed, defineAsyncComponent, onBeforeUnmount, shallowRef, watch } from "vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
+import TelemetryCard from "./TelemetryCard.vue";
 import { locales, setLocale } from "../../util/i18n";
 import { useI18n } from "vue-i18n";
 import { branding, params } from "../../util/popup";
@@ -195,10 +202,11 @@ import {
 	type ChangelogRelease,
 	type ChangelogResponse,
 } from "@/util/versionNotice";
+import { TELEMETRY_STORAGE_KEY, isExtensionIncognito, normalizeTelemetryState } from "@/util/telemetry";
 import useConfigStore from "../../util/config";
 const demo = import.meta.env.MODE === "demo";
 const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
-const page = usePanel("general", demo ? (["", "preferences"] as const) : (["", "preferences", "manage"] as const));
+const page = usePanel("general", demo ? (["", "preferences", "telemetry"] as const) : (["", "preferences", "manage", "telemetry"] as const));
 const container = ref<HTMLElement>();
 const restoreScroll = useScrollPosition(container, () => "general." + page.value);
 const config = useConfigStore();
@@ -207,6 +215,37 @@ const { t, locale } = useI18n();
 const APP_INFO = window.__APP_INFO__;
 
 const warningFetchHooker = computed(() => config["translate.enable.timedtext"] || config["other.premiumLogo.enable"]);
+const showTelemetryBadge = ref(true);
+
+function syncTelemetryBadge(raw: unknown) {
+	showTelemetryBadge.value = !normalizeTelemetryState(raw).menuBadgeSeen;
+}
+
+browser.storage.local
+	.get(TELEMETRY_STORAGE_KEY)
+	.then((data) => {
+		syncTelemetryBadge(data[TELEMETRY_STORAGE_KEY]);
+	})
+	.catch(() => {});
+
+const onTelemetryStorageChanged = (changes: Record<string, { newValue?: unknown }>, area: string) => {
+	if (area === "local" && TELEMETRY_STORAGE_KEY in changes) {
+		syncTelemetryBadge(changes[TELEMETRY_STORAGE_KEY]?.newValue);
+	}
+};
+browser.storage.onChanged.addListener(onTelemetryStorageChanged);
+onBeforeUnmount(() => {
+	browser.storage.onChanged.removeListener(onTelemetryStorageChanged);
+});
+
+function openTelemetryPage() {
+	page.value = "telemetry";
+	if (showTelemetryBadge.value && !isExtensionIncognito()) {
+		showTelemetryBadge.value = false;
+		void browser.runtime.sendMessage({ type: "telemetry:markMenuSeen", incognito: false }).catch(() => {});
+	}
+}
+
 const toast = inject(toastKey)!;
 
 if (!demo) {
@@ -702,6 +741,13 @@ if (params.get("changelog") === "1") {
 				height: 6px;
 				background: var(--settings-warning);
 				border-radius: 50%;
+
+				&.telemetry-dot {
+					width: 8px;
+					height: 8px;
+					background: #f59e0b;
+					box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+				}
 			}
 			&:after {
 				content: "";

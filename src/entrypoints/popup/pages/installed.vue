@@ -11,6 +11,51 @@
 			<p>{{ $t("installed.line1") }}</p>
 			<p>{{ $t("installed.line2") }}</p>
 			<p>{{ $t("installed.line3") }}</p>
+
+			<div ref="setupContainer" class="telemetry-setup">
+				<h2>{{ $t("general.telemetry.title") }}</h2>
+				<p class="telemetry-desc">{{ $t("general.telemetry.noticeDesc") }}</p>
+				<div v-if="isIncognito" class="telemetry-status warning" role="status">
+					{{ $t("general.telemetry.incognitoNotice") }}
+				</div>
+				<div v-if="loadFailed" class="telemetry-status warning" role="alert">
+					{{ $t("general.telemetry.loadFailed") }}
+					<button type="button" @click="refreshState">{{ $t("other.experiments.retry") }}</button>
+				</div>
+				<div v-else-if="snapshot?.firefoxPermission === 'denied' && currentLevel" class="telemetry-status warning" role="alert">
+					{{ $t("general.telemetry.firefoxDeniedDesc") }}
+					<button type="button" :disabled="saving || isIncognito" @click="selectLevel(currentLevel)">
+						{{ $t("general.telemetry.firefoxGrant") }}
+					</button>
+				</div>
+				<div class="telemetry-options" role="radiogroup" :aria-label="$t('general.telemetry.title')">
+					<button
+						v-for="level in telemetryLevels"
+						:key="level"
+						type="button"
+						role="radio"
+						class="telemetry-option"
+						:class="{ active: snapshot?.state.decided && currentLevel === level }"
+						:aria-checked="!!snapshot?.state.decided && currentLevel === level"
+						:disabled="saving || isIncognito || !snapshot || (loadFailed && level !== 0)"
+						@click="selectLevel(level)"
+					>
+						<strong>{{ $t(`general.telemetry.levels.${level}.title`) }}</strong>
+						<span>{{ $t(`general.telemetry.levels.${level}.desc`) }}</span>
+					</button>
+				</div>
+				<p
+					v-if="statusMessage"
+					class="telemetry-status"
+					:class="{ warning: statusWarning, muted: !statusWarning && currentLevel === 0 }"
+					role="status"
+				>
+					{{ statusMessage }}
+				</p>
+				<a class="telemetry-privacy" :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer">
+					{{ $t("general.telemetry.privacyPolicy") }} ↗
+				</a>
+			</div>
 		</div>
 
 		<div id="arrow">
@@ -100,8 +145,10 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import { branding } from "../util/popup";
-import { markChangelogVersionRead } from "@/util/versionNotice";
+import { telemetryLevels, useTelemetry } from "../util/useTelemetry";
+import { PRIVACY_POLICY_URL, markChangelogVersionRead } from "@/util/versionNotice";
 
 const APP_INFO = window.__APP_INFO__;
 const installedHint = (() => {
@@ -116,7 +163,9 @@ const installedHint = (() => {
 	return "default";
 })();
 
-console.log(installedHint);
+const setupContainer = ref<HTMLElement | null>(null);
+const { snapshot, currentLevel, isIncognito, loadFailed, saving, statusMessage, statusWarning, refreshState, selectLevel } =
+	useTelemetry(setupContainer);
 
 markChangelogVersionRead().catch(() => {});
 </script>
@@ -125,20 +174,22 @@ markChangelogVersionRead().catch(() => {});
 .installed {
 	text-align: center;
 	display: flex;
-	width: 100dvw;
-	height: 100dvh;
+	width: 100%;
+	min-height: 100dvh;
+	padding: 36px 16px 48px;
+	box-sizing: border-box;
 	flex-direction: column;
 	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: center;
 
 	img {
-		width: 150px;
-		height: 150px;
+		width: 132px;
+		height: 132px;
 	}
 
 	p {
-		margin: 10px 0;
+		margin: 8px 0;
 		text-align: center;
 
 		&.title {
@@ -149,10 +200,120 @@ markChangelogVersionRead().catch(() => {});
 
 		&.version {
 			font-size: 15px;
-			margin-bottom: 50px;
+			margin-bottom: 28px;
 
 			span {
 				color: rgba(#000, 0.5);
+			}
+		}
+	}
+
+	.telemetry-setup {
+		position: relative;
+		width: min(520px, 100%);
+		margin-top: 24px;
+		padding: 18px 20px;
+		border-radius: 16px;
+		background: var(--settings-surface);
+		box-shadow: 0 8px 28px var(--settings-shadow-soft);
+		text-align: start;
+		box-sizing: border-box;
+
+		h2 {
+			margin: 0 0 6px;
+			font-size: 16px;
+			font-weight: 700;
+		}
+
+		.telemetry-desc {
+			margin: 0 0 14px;
+			text-align: start;
+			font-size: 12.5px;
+			line-height: 1.6;
+			color: var(--settings-muted);
+		}
+
+		.telemetry-options {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+
+			.telemetry-option {
+				display: flex;
+				flex-direction: column;
+				gap: 3px;
+				width: 100%;
+				padding: 11px 14px;
+				border: 1.5px solid var(--settings-divider);
+				border-radius: 12px;
+				background: var(--settings-subtle);
+				color: var(--settings-text);
+				text-align: start;
+				font: inherit;
+				cursor: pointer;
+				transition:
+					border-color 0.15s ease,
+					background 0.15s ease;
+
+				&:hover:not(:disabled) {
+					border-color: var(--settings-accent);
+				}
+
+				&.active {
+					border-color: var(--settings-highlight);
+					background: var(--settings-accent-soft);
+				}
+
+				&:disabled {
+					opacity: 0.6;
+					cursor: progress;
+				}
+
+				strong {
+					font-size: 13.5px;
+					font-weight: 650;
+				}
+
+				span {
+					font-size: 12px;
+					color: var(--settings-muted);
+					line-height: 1.5;
+				}
+			}
+		}
+
+		.telemetry-status {
+			margin: 12px 0 0;
+			padding: 10px 12px;
+			border-radius: 10px;
+			background: linear-gradient(135deg, var(--settings-accent-soft), #fff0f6);
+			text-align: start;
+			font-size: 12.5px;
+			font-weight: 550;
+			line-height: 1.55;
+			color: var(--settings-text);
+
+			&.muted {
+				background: var(--settings-subtle);
+				color: var(--settings-muted);
+			}
+
+			&.warning {
+				background: var(--settings-warning-soft);
+				color: var(--settings-warning);
+			}
+		}
+
+		.telemetry-privacy {
+			display: inline-block;
+			margin-top: 12px;
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--settings-accent-ink);
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
 			}
 		}
 	}

@@ -1,4 +1,6 @@
+import useConfigStore from "@/entrypoints/popup/util/config";
 import type { SubtitleRequest } from "@/util/subtitleExport";
+import { buildTelemetryPayload, type TelemetryLevel } from "@/util/telemetry";
 import { getBranding } from "../branding";
 
 // The static site can select the matching popup without rebuilding the extension.
@@ -36,13 +38,50 @@ type Request =
 	| { action: "getInsightsLanguageVersion"; payload: { videoId: string; language: string } }
 	| { action: "exportSubtitles"; payload: SubtitleRequest };
 
+let level: TelemetryLevel = 0;
+let menuBadgeSeen = false;
+
 export const demoBrowser = {
 	storage: {
-		local: { get: async () => ({}) },
+		local: { get: async () => ({ telemetryState: { menuBadgeSeen } }) },
 		onChanged: { addListener() {}, removeListener() {} },
 	},
 	runtime: {
 		getManifest: () => __APP_INFO__,
+		async sendMessage(
+			message:
+				| { type: "telemetry:setLevel"; level: TelemetryLevel }
+				| {
+						type: "telemetry:getState" | "telemetry:getPreview" | "telemetry:markMenuSeen";
+				  },
+		) {
+			switch (message.type) {
+				case "telemetry:markMenuSeen":
+					menuBadgeSeen = true;
+					return;
+				case "telemetry:getState":
+					return { state: { level, clientId: "demo" }, firefoxPermission: "unsupported", incognito: false };
+				case "telemetry:setLevel":
+					level = message.level;
+					return {
+						ok: true,
+						snapshot: { state: { level, clientId: "demo" }, firefoxPermission: "unsupported", incognito: false },
+					};
+				case "telemetry:getPreview": {
+					if (!level) return null;
+					return buildTelemetryPayload({
+						level,
+						settings: level === 2 ? useConfigStore().$state : undefined,
+						clientId: "demo",
+						extVersion: __APP_INFO__.version,
+						locale: document.documentElement.lang,
+						trigger: "consent",
+						browser: demoBranding.isSafari ? "safari" : "chrome",
+						os: "other",
+					});
+				}
+			}
+		},
 	},
 	i18n: {},
 	tabs: {

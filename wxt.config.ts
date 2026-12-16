@@ -147,7 +147,7 @@ export default defineConfig({
 					strict_min_version: "88.0",
 					data_collection_permissions: {
 						required: ["websiteContent", "browsingActivity"],
-						optional: [],
+						optional: ["technicalAndInteraction"],
 					},
 				},
 			},

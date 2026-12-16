@@ -937,7 +937,42 @@
 				"noThanks": "Não, obrigado"
 			}
 		},
-		"privacyPolicy": "Política de Privacidade"
+		"telemetry": {
+			"title": "Estatísticas de uso",
+			"noticeDesc": "Este é um projeto gratuito e de código aberto; gostaria de saber quantas pessoas o usam e quais recursos importam mais. Nenhum dado de uso é enviado antes de você ativar voluntariamente. Nunca coletamos histórico, IDs de vídeo, contas, memória ou filtros, e você pode alterar isso a qualquer momento em Geral.",
+			"intro": "Este é um projeto gratuito e de código aberto. As estatísticas de uso ajudam a entender quantas pessoas usam a extensão e quais recursos priorizar. Nenhum dado de uso é enviado antes de você ativar voluntariamente, e nunca coletamos histórico, IDs de vídeo, contas do YouTube ou memória local.",
+			"dnsHint": "As estatísticas usam o domínio dedicado {domain}; você também pode bloqueá-lo via DNS ou bloqueador a qualquer momento sem afetar nenhum recurso.",
+			"privacyPolicy": "Política de Privacidade",
+			"saved": "Preferência de estatísticas salva",
+			"saveFailed": "Falha ao salvar a preferência. Tente novamente.",
+			"loadFailed": "Não foi possível carregar as configurações de estatísticas de uso. Tente novamente.",
+			"incognitoNotice": "Janelas privadas/anônimas nunca enviam estatísticas de uso.",
+			"firefoxDeniedTitle": "Permissão de coleta do Firefox desativada",
+			"firefoxDeniedDesc": "Você desativou a permissão de dados técnicos e de interação no Firefox. As estatísticas de uso estão pausadas.",
+			"firefoxGrant": "Conceder permissão",
+			"firefoxDeniedToast": "A permissão do Firefox não foi concedida. As estatísticas de uso continuam desativadas.",
+			"levels": {
+				"0": {
+					"title": "Não, obrigado, agora não",
+					"desc": "Nenhuma estatística de uso será enviada. Todos os recursos continuam totalmente gratuitos.",
+					"result": "Nenhuma informação estatística será enviada. Obrigado por usar o {appName} — esperamos que ele melhore sua experiência no YouTube!"
+				},
+				"1": {
+					"title": "Posso compartilhar informações básicas",
+					"desc": "Envia apenas um identificador estatístico aleatório, versão, navegador, sistema e idioma — sem histórico nem configurações.",
+					"result": "Obrigado pelo apoio! Saber que tanta gente usa esta extensão gratuita é o que motiva novas atualizações."
+				},
+				"2": {
+					"title": "Também posso compartilhar ajustes de recursos",
+					"desc": "Além do básico, envia configurações de recursos filtradas e higienizadas (sem memória, filtros ou CSS personalizado) para orientar prioridades.",
+					"result": "Muito obrigado! Seu feedback de configurações nos ajuda diretamente a aprimorar primeiro os recursos mais usados."
+				}
+			},
+			"preview": {
+				"title": "Ver os dados exatos enviados no modo atual (JSON)",
+				"disabled": "As estatísticas de uso estão desativadas. Nenhuma solicitação será enviada."
+			}
+		}
 	},
 	"installed": {
 		"title": "Extensão instalada com sucesso!",

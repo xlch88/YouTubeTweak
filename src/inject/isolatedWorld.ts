@@ -1,9 +1,62 @@
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
 import { watchSettings } from "@/util/settingsStorage";
+import { TELEMETRY_PAGE_HEARTBEAT_INTERVAL_MS, isExtensionIncognito } from "@/util/telemetry";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 
 const logger = createLogger("IsolatedWorld");
+
+function initTelemetryPageHeartbeat() {
+	if (
+		window !== window.top ||
+		isExtensionIncognito() ||
+		typeof browser?.runtime?.sendMessage !== "function" ||
+		typeof window.setInterval !== "function"
+	) {
+		return;
+	}
+
+	let lastPingAt = 0;
+	let timer: number | undefined;
+
+	const stop = () => {
+		if (timer !== undefined) {
+			window.clearInterval(timer);
+			timer = undefined;
+		}
+		if (typeof document !== "undefined") {
+			document.removeEventListener("visibilitychange", onVisible);
+		}
+		window.removeEventListener?.("pagehide", stop);
+	};
+
+	const ping = () => {
+		if (!browser?.runtime?.id) {
+			stop();
+			return;
+		}
+		lastPingAt = Date.now();
+		void browser.runtime.sendMessage({ type: "telemetry:pageHeartbeat", incognito: false }).catch(() => {});
+	};
+
+	const onTimer = () => {
+		if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+		ping();
+	};
+
+	const onVisible = () => {
+		if (document.visibilityState === "visible" && Date.now() - lastPingAt >= TELEMETRY_PAGE_HEARTBEAT_INTERVAL_MS) {
+			ping();
+		}
+	};
+
+	ping();
+	timer = window.setInterval(onTimer, TELEMETRY_PAGE_HEARTBEAT_INTERVAL_MS);
+	if (typeof document !== "undefined") {
+		document.addEventListener("visibilitychange", onVisible);
+	}
+	window.addEventListener?.("pagehide", stop, { once: true });
+}
 
 export default function isolatedWorld() {
 	if (!["www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(location.host)) return;
@@ -98,6 +151,7 @@ export default function isolatedWorld() {
 			try {
 				const result = await browser.runtime.sendMessage({
 					type: "memoryRequest",
+					incognito: isExtensionIncognito(),
 					request: { action: "patchSettings", settings: data.settings },
 				});
 				if (!isMemoryReply(result) || !result.ok || result.value !== true) throw new Error(result?.error || "Settings save failed");
@@ -121,6 +175,7 @@ export default function isolatedWorld() {
 		},
 	});
 	if (window === window.top) {
+		initTelemetryPageHeartbeat();
 		browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 			// Recovery must also work if the page's experiment bootstrap failed.
 			if (message?.action === "resetExperimentFlags" && message.origin === location.origin) {

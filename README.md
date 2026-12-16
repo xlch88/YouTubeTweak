@@ -26,9 +26,9 @@ YouTube Tweak is licensed under the [GNU General Public License version 3 only](
 We make the following commitments:
 
 - **No commercialization** — absolutely no ads, paid features, or premium tiers;
-- **No trackers** — no data collection, analytics, or background reporting of any kind;
-- **No access to personal information** — all settings, caches, and preferences are stored locally in your browser;
-- **Full user control** — every feature can be enabled or disabled at your discretion.
+- **Opt-in usage statistics only** — no usage statistics are sent until you explicitly opt in; only if you choose to share basic info (or also filtered and sanitized feature settings) will minimal data be sent to the dedicated domain `analytics.yttweak.com`, which can be turned off or DNS-blocked anytime without affecting any feature;
+- **No access to personal information** — we never collect watch history, video IDs, accounts, saved channel/video memory, custom filter keywords, or custom CSS code;
+- **Full user control** — every feature can be enabled or disabled at your discretion. See our [Privacy Policy](https://yttweak.com/privacy) for details.
 
 Our goal is simple: bring YouTube back to a pure video-watching experience instead of a playground for ads and algorithms.
 

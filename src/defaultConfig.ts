@@ -311,6 +311,8 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	delete normalizedConfig["other.playerNetworkSpeed.enable"];
 
 	delete normalizedConfig["other.antiAD.enableVideo"];
+	delete normalizedConfig["yttweak.telemetryLevel"];
+	delete normalizedConfig["yttweak.telemetryClientId"];
 	return normalizedConfig as Partial<Config>;
 }
 

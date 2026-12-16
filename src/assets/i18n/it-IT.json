@@ -937,7 +937,42 @@
 				"noThanks": "No, grazie"
 			}
 		},
-		"privacyPolicy": "Informativa sulla privacy"
+		"telemetry": {
+			"title": "Statistiche di utilizzo",
+			"noticeDesc": "È un progetto gratuito e open source e mi piacerebbe capire quante persone lo usano e quali funzioni contano di più. Nessun dato di utilizzo viene inviato finché non lo attivi esplicitamente. Non raccogliamo mai cronologia, ID video, account, memoria salvata o parole filtrate; puoi cambiare scelta in qualsiasi momento in Generali.",
+			"intro": "È un progetto gratuito e open source. Le statistiche di utilizzo aiutano a capire quante persone usano l'estensione e quali funzioni migliorare per prime. Nessun dato di utilizzo viene inviato prima della tua attivazione esplicita, e non raccogliamo mai cronologia, ID video, account YouTube o memoria locale.",
+			"dnsHint": "Le statistiche usano il dominio dedicato {domain}, che puoi bloccare in qualsiasi momento via DNS o ad-blocker senza influire su alcuna funzione.",
+			"privacyPolicy": "Informativa sulla privacy",
+			"saved": "Preferenza sulle statistiche salvata",
+			"saveFailed": "Salvataggio non riuscito. Riprova.",
+			"loadFailed": "Impossibile caricare le impostazioni delle statistiche di utilizzo. Riprova.",
+			"incognitoNotice": "Le finestre private/in incognito non inviano mai statistiche di utilizzo.",
+			"firefoxDeniedTitle": "Autorizzazione raccolta dati Firefox disattivata",
+			"firefoxDeniedDesc": "Hai disattivato l'autorizzazione per i dati tecnici e di interazione in Firefox. Le statistiche di utilizzo sono in pausa.",
+			"firefoxGrant": "Concedi autorizzazione",
+			"firefoxDeniedToast": "Autorizzazione Firefox non concessa. Le statistiche di utilizzo restano disattivate.",
+			"levels": {
+				"0": {
+					"title": "No grazie, non ora",
+					"desc": "Non verrà inviata alcuna statistica di utilizzo. Tutte le funzioni restano completamente gratuite.",
+					"result": "Non verrà inviata alcuna informazione statistica. Grazie per aver scelto {appName}, speriamo renda la tua esperienza su YouTube migliore!"
+				},
+				"1": {
+					"title": "Posso condividere le informazioni di base",
+					"desc": "Invia solo un identificatore statistico casuale, versione, browser, sistema operativo e lingua — nessuna cronologia né impostazioni.",
+					"result": "Grazie per il supporto! Sapere che così tante persone usano questa estensione gratuita ci motiva a continuare."
+				},
+				"2": {
+					"title": "Condivido volentieri anche le impostazioni",
+					"desc": "Oltre alle info di base, invia impostazioni delle funzioni filtrate e depurate (senza memoria, filtri o CSS personalizzato) per guidare le priorità.",
+					"result": "Grazie mille! Il tuo riscontro sulle impostazioni ci aiuta direttamente a rifinire le funzioni più amate."
+				}
+			},
+			"preview": {
+				"title": "Anteprima dei dati esatti inviati nella modalità attuale (JSON)",
+				"disabled": "Le statistiche di utilizzo sono disattivate. Non verrà inviata alcuna richiesta."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Estensione installata con successo!",

@@ -1,6 +1,7 @@
 ﻿import { computed } from "vue";
 import { createI18n } from "vue-i18n";
 import en from "@/assets/i18n/en-US.json";
+import { UI_LOCALE_STORAGE_KEY, isExtensionIncognito } from "@/util/telemetry";
 
 const i18n = createI18n<[typeof en], string>({
 	locale: "en-US",
@@ -59,7 +60,7 @@ export function resolveLocale(saved: string | null, languages: readonly string[]
 
 export async function initI18n() {
 	const lang = import.meta.env?.MODE === "demo" && new URLSearchParams(location.search).get("lang");
-	await setLocale(resolveLocale(localStorage.getItem("lang"), lang ? [lang, ...window.navigator.languages] : window.navigator.languages));
+	await setLocale(resolveLocale(localStorage.getItem("lang"), lang ? [lang, ...navigator.languages] : navigator.languages));
 	return i18n;
 }
 
@@ -91,4 +92,7 @@ export async function setLocale(requested: string) {
 	document.documentElement.lang = locale;
 	document.documentElement.dir = new Intl.Locale(locale).maximize().script === "Arab" ? "rtl" : "ltr";
 	localStorage.setItem("lang", locale);
+	if (import.meta.env?.MODE !== "demo" && !isExtensionIncognito() && typeof browser !== "undefined" && browser.storage?.local?.set) {
+		browser.storage.local.set({ [UI_LOCALE_STORAGE_KEY]: locale }).catch(() => {});
+	}
 }

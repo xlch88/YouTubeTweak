@@ -4,6 +4,7 @@ const isDevBuild = typeof __IS_DEV__ !== "undefined" && __IS_DEV__;
 
 export const READ_CHANGELOG_VERSION_STORAGE_KEY = "readChangelogVersion";
 export const API_BASE_URL = isDevBuild ? "https://api.local.yttweak.com" : "https://api.yttweak.com";
+export const ANALYTICS_BASE_URL = isDevBuild ? "https://analytics.local.yttweak.com" : "https://analytics.yttweak.com";
 export const PRIVACY_POLICY_URL = "https://yttweak.com/privacy";
 export const CHANGELOG_URL = `${API_BASE_URL}/v1/changelog`;
 export const FALLBACK_CHANGELOG_URL =
