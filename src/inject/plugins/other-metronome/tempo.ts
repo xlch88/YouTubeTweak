@@ -1,6 +1,8 @@
+import { trackBeats } from "./tracker";
+
 export type Onset = [time: number, flux: number, bass: number];
 type BeatGrid = [tempo: number, score: number, phase: number];
-export type Segment = { start: number; end: number; features: Onset[]; result: BeatGrid | null; grid?: BeatGrid };
+export type Segment = { start: number; end: number; features: Onset[]; result: BeatGrid | null; grid?: BeatGrid; beats?: number[] };
 
 // Compound meters count dotted quarters, with the lights showing individual eighth notes.
 export const meters: Record<string, { count: number; unit: number; accents: number[] }> = {
@@ -17,6 +19,88 @@ export const meters: Record<string, { count: number; unit: number; accents: numb
 	"12/8": { count: 12, unit: 3, accents: [3, 6, 9] },
 };
 
+// Dense high-frequency attacks can bury the pulse. Compare the bass envelope
+// with delayed copies over six beats, using media time even for irregular live samples.
+function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
+	if (reference && (reference[0] <= 105 || reference[0] > 180)) return null;
+	const start = frames[0][0];
+	const length = Math.round((frames.at(-1)![0] - start) * 100) + 1;
+	if (length < 800 || length > 6000) return null;
+	const bass = new Float64Array(length);
+	for (let i = 0, j = 0; i < length; i++) {
+		while (j + 1 < frames.length && frames[j + 1][0] - start <= (i + 0.5) / 100) j++;
+		bass[i] = frames[j][2];
+	}
+	const rise = bass.map((value, i) => (i < 4 ? 0 : Math.max(0, value - bass[i - 4])));
+	const mean = rise.reduce((sum, value) => sum + value, 0) / length;
+	const centered = rise.map((value) => value - mean);
+	const energy = centered.reduce((sum, value) => sum + value * value, 0);
+	if (!energy) return null;
+
+	// A dense intro can lock the onset detector at half speed. Require
+	// repeated bass accents at all three subdivisions, not just the midpoint.
+	if (reference) {
+		for (let part = 1; part <= 3; part++) {
+			let support = 0;
+			for (let beat = 0; beat < 5; beat++) {
+				const lag = Math.round(((beat + part / 4) * 6000) / reference[0]);
+				for (let i = lag; i < length; i++) support += centered[i] * centered[i - lag];
+			}
+			if (support < 5 * 0.08 * energy) return null;
+		}
+		return [reference[0] * 2, reference[1], reference[2]];
+	}
+
+	// At 100 Hz, six beats at 70 BPM span 514 samples. Include the
+	// neighbours of the shortest lag (17 samples at 360 BPM).
+	const correlation = new Float64Array(516);
+	for (let lag = 16; lag < correlation.length; lag++) {
+		let sum = 0;
+		for (let i = lag; i < length; i++) sum += centered[i] * centered[i - lag];
+		correlation[lag] = sum / energy;
+	}
+	function pulseScore(bpm: number, count: number) {
+		let score = 0;
+		for (let beat = 1; beat <= count; beat++) {
+			const lag = Math.round((beat * 6000) / bpm);
+			score += (correlation[lag - 1] + 2 * correlation[lag] + correlation[lag + 1]) / 4;
+		}
+		return score;
+	}
+	let tempo = 0,
+		best = 0;
+	for (let bpm = 70; bpm <= 360; bpm += 0.25) {
+		const score = pulseScore(bpm, 6);
+		if (score > best) {
+			best = score;
+			tempo = bpm;
+		}
+	}
+	// Require an average correlation of 0.08 and express it on the same
+	// confidence scale as a supported onset fit (12 at the cutoff).
+	const threshold = 6 * 0.08;
+	if (best < threshold) return null;
+	// Fast candidates often share rounded lags. Resolve close neighbours
+	// over twice as many beats before folding the phase.
+	if (tempo > 210) {
+		const center = tempo;
+		let strongest = pulseScore(center, 12);
+		for (let bpm = center - 2; bpm <= Math.min(360, center + 2); bpm += 0.25) {
+			const score = pulseScore(bpm, 12);
+			if (score > strongest) {
+				strongest = score;
+				tempo = bpm;
+			}
+		}
+	}
+	const period = 6000 / tempo;
+	const bins = new Float64Array(Math.round(period));
+	for (let i = 0; i < length; i++) bins[Math.round((i * bins.length) / period) % bins.length] += rise[i];
+	const peak = Math.max(...bins);
+	if (peak < (1.5 * mean * length) / bins.length) return null;
+	return [tempo, (12 * best) / threshold, start + (bins.indexOf(peak) * period) / bins.length / 100];
+}
+
 // Fold onset peaks into one period. A narrow triangular window tolerates timer jitter.
 export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 	if (frames.length < 8) return null;
@@ -24,7 +108,8 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 	const end = frames.at(-1)![0];
 	const mean = frames.reduce((s, f) => s + f[1], 0) / frames.length;
 	const peaks = frames.filter(([, x], i) => x > mean * (live ? 1.5 : 2.2) && x > frames[i - 1]?.[1] && x >= frames[i + 1]?.[1]);
-	if (end - start < 6 || peaks.length < 8) return null;
+	if (end - start < 6) return null;
+	if (peaks.length < 8) return live ? bassPulse(frames) : null;
 	let best: BeatGrid | null = null;
 	let contrast = 0;
 	for (let k = 280; k <= 840; k++) {
@@ -43,18 +128,21 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 		}
 	}
 	// A busy but unmetered passage also scores highly. Demand a peak above its own background.
-	return contrast >= (end - start < 15 ? 1.8 : 1.3) ? best : null;
+	if (!best || contrast < (end - start < 15 ? 1.8 : 1.3)) return live ? bassPulse(frames) : null;
+	return live ? (bassPulse(frames, best) ?? best) : best;
 }
 // Compare the decoded grid with nearby attacks in the actual playback graph.
 // Give each beat one vote so a single loud hit cannot pull the clock away.
-export function playbackOffset(frames: Onset[], phase: number, period: number) {
+export function playbackOffset(frames: Onset[], phase: number, period: number, beats?: number[], fallback = 0) {
 	const votes: number[] = [];
-	let beat = -Infinity, peak = 0;
+	let beat = -Infinity,
+		peak = 0;
 	for (let i = frames.length - 1; i >= 0; i--) {
 		const [time, flux] = frames[i];
 		if (time < frames[frames.length - 1][0] - 8) break;
 		const n = Math.round((time - phase) / period);
-		const delta = time - phase - n * period;
+		const expected = phase + n * period;
+		const delta = time - expected - beatShift(beats, expected, period);
 		if (Math.abs(delta) > 0.055 || !flux) continue;
 		if (beat !== n) {
 			beat = n;
@@ -65,10 +153,10 @@ export function playbackOffset(frames: Onset[], phase: number, period: number) {
 			votes[votes.length - 1] = delta;
 		}
 	}
-	if (votes.length < 8) return 0;
+	if (votes.length < 8) return fallback;
 	votes.sort((a, b) => a - b);
 	const median = votes[Math.floor(votes.length / 2)];
-	return votes.filter((v) => Math.abs(v - median) < 0.015).length >= votes.length * 0.6 ? median : 0;
+	return votes.filter((v) => Math.abs(v - median) < 0.015).length >= votes.length * 0.6 ? median : fallback;
 }
 
 // Compare repeated accents on the beat grid. Penalize longer multiples of a simpler pattern.
@@ -158,6 +246,58 @@ function refineAttack(frames: Onset[], grid: BeatGrid): BeatGrid {
 	return Math.abs(shift) < 0.35 ? [tempo, score, phase + shift * period] : grid;
 }
 
+// Interpolate between adjacent tracked beats for subdivisions and the pendulum.
+// Outside the measured range the regular grid takes over within one beat.
+export function beatShift(beats: number[] | undefined, time: number, period: number) {
+	if (!beats) return 0;
+	const position = (time - beats[0]) / period;
+	const i = Math.floor(position);
+	const left = beats[i] === undefined ? 0 : beats[i] - beats[0] - i * period;
+	const right = beats[i + 1] === undefined ? 0 : beats[i + 1] - beats[0] - (i + 1) * period;
+	return left + (right - left) * (position - i);
+}
+
+// Compare concentration around both clocks, allowing the same range of constant
+// offsets for each. A sharp peak on the regular grid means tracking adds jitter.
+export function preferTrackedBeats(frames: Onset[], beats: number[], period: number) {
+	const regular = new Float64Array(13);
+	const tracked = new Float64Array(13);
+	for (const [time, flux] of frames) {
+		const i = Math.round((time - beats[0]) / period);
+		if (beats[i] === undefined) continue;
+		const fixedDelta = (time - beats[0] - i * period) * 100;
+		const trackedDelta = (time - beats[i]) * 100;
+		// 10 ms bins spanning +/-60 ms, with a triangular 20 ms kernel.
+		for (let j = -6; j <= 6; j++) {
+			regular[j + 6] += flux * Math.max(0, 2 - Math.abs(fixedDelta - j));
+			tracked[j + 6] += flux * Math.max(0, 2 - Math.abs(trackedDelta - j));
+		}
+	}
+	return Math.max(...tracked) > Math.max(...regular) * 1.03;
+}
+
+function fitWindow(frames: Onset[], reference: BeatGrid): { grid: BeatGrid; beats?: number[] } {
+	const track = trackBeats(frames);
+	if (!track) return { grid: reference };
+	const [tempo, score, phase] = reference;
+	const period = 60 / tempo;
+	let beats = track.beats;
+	if (Math.abs(track.tempo / 2 - tempo) < 1) {
+		const parity = Math.abs(Math.round(((beats[0] - phase) * 2) / period)) % 2;
+		beats = beats.filter((_, i) => i % 2 === parity);
+	} else if (Math.abs(track.tempo - tempo) >= 2) return { grid: reference };
+	// A competing subdivision or a drifting path must not displace a reliable clock.
+	if (beats.some((t, j) => Math.abs(t - beats[0] - j * period) > period * 0.3)) return { grid: reference };
+	const cycles = (beats[0] - phase) / period;
+	const shift = (cycles - Math.round(cycles)) * period;
+	if (!track.strongBass) {
+		if (Math.abs(shift) > period * 0.25) return { grid: reference };
+		// Preserve the calibrated attack while retaining beat-to-beat timing.
+		beats = beats.map((t) => t - shift);
+	}
+	return { grid: [tempo, score, beats[0]], beats };
+}
+
 // Compare both sides of a quiet passage. A single fill or subdivision can dominate a short clip.
 export function addSegment(queue: Segment[], features: Onset[]) {
 	if (features.length < 100) return;
@@ -175,7 +315,7 @@ export function addSegment(queue: Segment[], features: Onset[]) {
 	while (right + 1 < ordered.length && Math.abs(ordered[right + 1].start - ordered[right].end) < 0.05) right++;
 	if (left === right) return;
 	// Each new cluster only invalidates windows containing it. Reuse the same fit at the edges.
-	const fits = new Map<number, BeatGrid | null>();
+	const fits = new Map<number, ReturnType<typeof fitWindow> | null>();
 	for (let i = Math.max(left, index - 4); i <= Math.min(right, index + 4); i++) {
 		const from = Math.max(left, Math.min(i - 2, right - 4));
 		if (index < from || index >= from + 5) continue;
@@ -185,15 +325,33 @@ export function addSegment(queue: Segment[], features: Onset[]) {
 			const grid = detectTempo(frames);
 			const supported =
 				grid && grid[1] > 11 && (window.length >= 5 || window.some((s) => s.result && Math.abs(s.result[0] - grid[0]) < 1));
-			fits.set(from, supported && grid ? refineAttack(frames, grid) : null);
+			const pulse = bassPulse(frames, supported && grid ? grid : undefined);
+			if (!pulse && supported && grid) {
+				fits.set(from, fitWindow(frames, refineAttack(frames, grid)));
+			} else {
+				// Don't run the rejected broadband onsets through the tracker again.
+				const prior = ordered[i - 1]?.grid;
+				if (pulse && i > left && prior && prior[0] === pulse[0]) pulse[2] = prior[2];
+				fits.set(from, pulse ? { grid: pulse } : null);
+			}
 		}
-		const grid = fits.get(from);
-		if (!grid) continue;
+		const fit = fits.get(from);
+		if (!fit) continue;
+		const { grid, beats } = fit;
 		// A sparse intro can establish half time. Reconsider it when the next three clips
 		// independently agree with the longer fit, then propagate that pulse forward.
-		const refitIntro = i === left && window.length === 5 && window.slice(2).every((s) => s.result && Math.abs(s.result[0] - grid[0]) < 1);
+		const refitIntro =
+			i === left && window.length === 5 && window.slice(2).every((s) => s.result && Math.abs(s.result[0] - grid[0]) < 1);
 		const prior = i > left ? ordered[i - 1].grid : refitIntro ? undefined : ordered[i].grid;
-		ordered[i].grid = alignPulse(grid, prior, ordered[i].start);
+		const aligned = alignPulse(grid, prior, ordered[i].start);
+		const segment = ordered[i];
+		segment.grid = aligned;
+		let timestamps = aligned === grid ? beats : undefined;
+		if (beats && aligned[0] === grid[0] / 2) {
+			const parity = Math.abs(Math.round(((aligned[2] - beats[0]) * grid[0]) / 60)) % 2;
+			timestamps = beats.filter((_, j) => j % 2 === parity);
+		}
+		segment.beats = timestamps && preferTrackedBeats(segment.features, timestamps, 60 / aligned[0]) ? timestamps : undefined;
 	}
 }
 
@@ -202,15 +360,17 @@ export function alignPulse(grid: BeatGrid, previous: BeatGrid | undefined, time:
 	if (!previous) return grid;
 	const [tempo, score, phase] = grid;
 	const [old, , origin] = previous;
-	// Keep the same beat after a seek into a passage dominated by offbeats.
-	if (tempo === old) {
-		const cycles = ((phase - origin) * tempo) / 60;
-		return Math.abs(cycles - Math.round(cycles)) > 0.35 ? [tempo, score, origin] : grid;
-	}
-	if (Math.abs(tempo / 2 - old) >= 1 && Math.abs(tempo * 2 - old) >= 1) return grid;
+	// Only the bass detector can establish a pulse beyond the onset search range.
+	// Don't fold its faster result back into an earlier half-time estimate.
+	if (tempo > 210 && Math.abs(tempo / 2 - old) < 1) return grid;
+	let speed = tempo;
+	if (Math.abs(tempo / 2 - old) < 1) speed = tempo / 2;
+	else if (Math.abs(tempo * 2 - old) < 1) speed = tempo * 2;
+	else if (tempo !== old) return grid;
 	const predicted = origin + (Math.round(((time - origin) * old) / 60) * 60) / old;
 	const observed = phase + (Math.round(((predicted - phase) * tempo) / 60) * 60) / tempo;
-	const speed = tempo > old ? tempo / 2 : tempo * 2;
 	const aligned = observed + (Math.round(((predicted - observed) * speed) / 60) * 60) / speed;
-	return [speed, score, aligned];
+	// Check for offbeats after folding half/double time too, so seeking keeps the same pulse.
+	if (Math.abs(aligned - predicted) > (0.35 * 60) / speed) return [old, score, origin];
+	return speed === tempo ? grid : [speed, score, aligned];
 }

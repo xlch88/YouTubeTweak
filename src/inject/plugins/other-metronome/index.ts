@@ -3,7 +3,7 @@ import { watchVideoId } from "../../../util/watchVideoId";
 import type { AudioChain } from "../../shared/audio";
 import type { videoPlayer } from "../../shared/player";
 import { createPanel } from "./panel";
-import { alignPulse, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "./tempo";
+import { alignPulse, beatShift, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "./tempo";
 import { createTicks } from "./ticks";
 import { observeAudio } from "./webm";
 
@@ -104,6 +104,8 @@ export function mount(
 	};
 	first.onclick = () => {
 		if (!bpm) return;
+		click?.stop();
+		beats = undefined;
 		origin = video.currentTime;
 		offset = 0;
 		manualStart = true;
@@ -121,6 +123,7 @@ export function mount(
 
 	function reset() {
 		click?.stop();
+		beats = undefined;
 		frames.length = 0;
 		prev.fill(0);
 		resetMeter();
@@ -132,6 +135,8 @@ export function mount(
 		arm.style.transform = "";
 	}
 	let buffered = false;
+	let calibration = 0;
+	let beats: number[] | undefined;
 	let activeDot: Element | undefined;
 	function update() {
 		const t = video.currentTime,
@@ -152,7 +157,8 @@ export function mount(
 		while (frames[0][0] < t - 44) frames.shift();
 		if (t - checked >= (bpm ? 1 : 0.5)) {
 			checked = t;
-			const cached = segments.find((s) => s.start <= t && t < s.end)?.grid;
+			const segment = segments.find((s) => s.start <= t && t < s.end);
+			const cached = segment?.grid;
 			// A short live sample can miss alternate beats. Allow a longer fit to correct it.
 			let result =
 				cached ??
@@ -169,6 +175,7 @@ export function mount(
 				const [tempo, , phase] = result;
 				if (!bpm || Math.abs(tempo - bpm) >= 2) {
 					click?.stop();
+					calibration = 0;
 					bpm = tempo;
 					origin = phase;
 					resetMeter();
@@ -177,12 +184,21 @@ export function mount(
 					const beat = Math.round(((t - origin) * bpm) / 60);
 					const predicted = origin + (beat * 60) / bpm;
 					const observed = phase + (Math.round(((predicted - phase) * tempo) / 60) * 60) / tempo;
+					// Limit the change in actual click time, including any change of beat map.
+					const transition =
+						!manualStart && beats !== segment?.beats
+							? beatShift(beats, predicted, 60 / bpm) - beatShift(segment?.beats, observed, 60 / tempo)
+							: 0;
 					bpm += (cached ? 1 : 0.45) * (tempo - bpm);
+					// A weak passage has no new timing information. Keep the last
+					// measured offset until the playback graph provides a better one.
+					calibration = cached && !manualStart ? playbackOffset(frames, phase, 60 / tempo, segment?.beats, calibration) : 0;
 					// A syncopated fill must not move the next click by half a beat.
-					const error = observed - predicted + (cached && !manualStart ? playbackOffset(frames, phase, 60 / tempo) : 0);
+					const error = observed - predicted - transition + calibration;
 					const correction = manualStart || Math.abs(error) > (0.35 * 60) / bpm ? 0 : Math.max(-0.018, Math.min(0.018, error));
-					origin = predicted + correction - (beat * 60) / bpm;
+					origin = predicted + transition + correction - (beat * 60) / bpm;
 				}
+				beats = manualStart ? undefined : segment?.beats;
 				if (!meter.value && !manualStart) {
 					const guess = guessMeter(frames, origin, 60 / (bpm * factor));
 					const key = guess ? guess.signature + ":" + guess.offset : "";
@@ -206,8 +222,9 @@ export function mount(
 			}
 			return;
 		}
-		const period = 60 / (bpm * factor);
-		const beat = (t - origin) / period;
+		const basePeriod = 60 / bpm;
+		const period = basePeriod / factor;
+		const beat = (t - origin - beatShift(beats, t, basePeriod)) / period;
 		const { count, unit, accents } = meters[signature];
 		const parts = +division.value || unit;
 		const position = (beat - offset) * unit;
@@ -234,10 +251,12 @@ export function mount(
 			activeDot = dots.children[active];
 			activeDot.classList.add("on");
 		}
-		const n = Math.ceil(((renderTime - origin) * parts) / period);
-		const delay = (origin + (n * period) / parts - renderTime) / rate;
-		if (sound && +volume.value && delay < Math.min(0.065, (period / rate / parts) * 0.8) && renderTime >= next) {
-			next = origin + ((n + 0.35) / parts) * period;
+		const n = Math.ceil(((renderTime - origin - beatShift(beats, renderTime, basePeriod)) * parts) / period);
+		const target = origin + (n * period) / parts;
+		const whenInVideo = target + beatShift(beats, target, basePeriod);
+		const delay = (whenInVideo - renderTime) / rate;
+		if (sound && +volume.value && delay >= 0 && delay < Math.min(0.065, (period / rate / parts) * 0.8) && renderTime >= next) {
+			next = whenInVideo + (0.35 * period) / parts;
 			const when = ctx.currentTime + delay;
 			const index = ((((n / parts - offset) * unit) % count) + count) % count;
 			const accent = index === 0;

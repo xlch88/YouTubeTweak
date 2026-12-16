@@ -1,8 +1,74 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addSegment, alignPulse, detectTempo, guessMeter, playbackOffset, type Onset, type Segment } from "../src/inject/plugins/other-metronome/tempo";
+import {
+	addSegment,
+	alignPulse,
+	beatShift,
+	detectTempo,
+	guessMeter,
+	playbackOffset,
+	preferTrackedBeats,
+	type Onset,
+	type Segment,
+} from "../src/inject/plugins/other-metronome/tempo";
 import { mergeSettings } from "../src/util/settings";
 import { observeAudio } from "../src/inject/plugins/other-metronome/webm";
+import { trackBeats } from "../src/inject/plugins/other-metronome/tracker";
+
+test("consistent bass attacks between bright transients select the alternate pulse", () => {
+	const frames: Onset[] = Array.from({ length: 2000 }, (_, i) => [i / 100, 0, 0]);
+	for (let i = 5; i < frames.length; i += 50) {
+		frames[i][1] = 3;
+		for (let j = i + 25; j < i + 35; j++) frames[j][2] = 1;
+	}
+	const result = trackBeats(frames);
+	assert.ok(result);
+	assert.equal(result.strongBass, true);
+	assert.ok(Math.abs(result.beats[0] - 0.3) < 0.01);
+	const queue: Segment[] = [];
+	addSegment(queue, frames.slice(0, 1000));
+	addSegment(queue, frames.slice(1000));
+	assert.equal(queue[1].beats, undefined);
+	assert.equal(queue[1].grid?.[2], result.beats[0]);
+});
+
+test("follow timing changes only when the attacks move with them", () => {
+	const beats = Array.from({ length: 20 }, (_, i) => 0.06 + i * 0.5 + (i % 2) * 0.03);
+	const frames = pulseTrain(0, 120);
+	assert.equal(preferTrackedBeats(frames, beats, 0.5), false);
+	for (let i = 56; i < frames.length; i += 100) {
+		frames[i + 3][1] = frames[i][1];
+		frames[i][1] = 0;
+	}
+	assert.equal(preferTrackedBeats(frames, beats, 0.5), true);
+	assert.equal(playbackOffset(frames.slice(0, 300), 0.06, 0.5, beats, 0.025), 0.025);
+});
+
+test("subdivisions follow tracked beat times and return to the regular grid beyond the window", () => {
+	const beats = [30, 30.52, 31.01];
+	assert.ok(Math.abs(beatShift(beats, 30.5, 0.5) - 0.02) < 1e-6);
+	assert.ok(Math.abs(beatShift(beats, 30.75, 0.5) - 0.015) < 1e-6);
+	assert.equal(beatShift(beats, 31.5, 0.5), 0);
+	assert.equal(beatShift(undefined, 30.5, 0.5), 0);
+});
+
+test("track absolute timestamps and interpolate a missing attack across tempos", () => {
+	for (const bpm of [80, 120, 135, 140, 160, 183, 200]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [30 + i / 100, 0, 0]);
+		const expected: number[] = [];
+		for (let i = 0; ; i++) {
+			const frame = frames[Math.round((i * 6000) / bpm) + 7];
+			if (!frame) break;
+			expected.push(frame[0]);
+			if (i !== 16) frame[1] = i % 4 === 0 ? 2 : 1;
+		}
+		const result = trackBeats(frames);
+		assert.ok(result);
+		assert.ok(Math.abs(result.tempo - bpm) < 0.1);
+		assert.equal(result.beats.length, expected.length);
+		assert.ok(result.beats.every((time, i) => Math.abs(time - expected[i]) < 0.01));
+	}
+});
 
 function pulseTrain(start: number, bpm: number, beatsPerBar = 4): Onset[] {
 	const frames: Onset[] = Array.from({ length: 1000 }, (_, i) => [start + i / 100, 0, 0]);
@@ -25,11 +91,61 @@ test("short or silent audio cannot lock the clock", () => {
 	assert.equal(detectTempo(Array.from({ length: 1000 }, (_, i) => [i / 100, 0, 0])), null);
 });
 
+test("a regular bass pulse survives dense broadband attacks after a seek", () => {
+	const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => {
+		const phase = (i * 135) % 6000;
+		return [30 + i / 100, 1 + (i % 3) * 0.1, phase < 1200 ? 1 : 0];
+	});
+	const queue: Segment[] = [];
+	for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
+	assert.ok(queue.every((s) => !s.result && s.grid && Math.abs(s.grid[0] - 135) < 0.5));
+	const live = detectTempo(frames.slice(400, 1900), true);
+	assert.ok(live && Math.abs(live[0] - 135) < 0.5);
+	assert.equal(
+		detectTempo(
+			frames.map(([time, flux]) => [time, flux, 1]),
+			true,
+		),
+		null,
+	);
+});
+
+test("dense bass pulses above 210 BPM are not forced into half time", () => {
+	for (const tempo of [270, 300, 320]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [
+			30 + i / 100,
+			1 + (i % 3) * 0.1,
+			(i * tempo) % 6000 < 1200 ? 1 : 0,
+		]);
+		const queue: Segment[] = [];
+		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
+		assert.ok(queue.every((s) => s.grid && Math.abs(s.grid[0] - tempo) <= 0.5));
+	}
+});
+
+test("a half-speed intro cannot mask a supported fast pulse, including after seeking", () => {
+	for (const parts of [2, 4]) {
+		const queue: Segment[] = [];
+		for (let start = 0; start < 60; start += 10) {
+			const frames: Onset[] = Array.from({ length: 1000 }, (_, i) => {
+				const tick = (start * 100 + i) * 135;
+				return [start + i / 100, tick % 6000 < 135 ? 2 : 0, tick % (6000 / parts) < 540 ? 1 : 0];
+			});
+			addSegment(queue, frames);
+			if (queue.length > 1) assert.ok(queue.every((s) => Math.abs(s.grid![0] - (135 * parts) / 2) < 1));
+		}
+	}
+	assert.equal(alignPulse([270, 19, 30.14], [135, 25, 0.34], 34)[0], 270);
+});
+
 test("double-time subdivisions preserve the established pulse and beat parity", () => {
 	const [tempo, , phase] = alignPulse([160, 20, 0], [80, 22, 0.375], 90);
 	assert.equal(tempo, 80);
 	assert.ok(Math.abs(phase - 90.375) < 0.001);
 	assert.equal(alignPulse([70, 22, 0.3], [140, 25, 0.3], 30)[0], 140);
+	// A half-time fit on the offbeat must not shift the cached click after seeking.
+	assert.deepEqual(alignPulse([80, 19, 10.281], [160, 22, 0.351], 30), [160, 19, 0.351]);
+	assert.deepEqual(alignPulse([160, 21, 40.291], [160, 19, 0.351], 60), [160, 21, 0.351]);
 	assert.equal(alignPulse([126, 23, 0.1], [140, 20, 0.3], 40)[0], 126);
 });
 
