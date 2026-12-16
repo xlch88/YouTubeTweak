@@ -45,8 +45,11 @@ class Control extends EventTarget {
 			if (nested) return nested;
 		}
 	}
-	querySelectorAll() {
-		return [];
+	matches(selector: string) {
+		return selector.split(", ").includes("." + this.className);
+	}
+	querySelectorAll(selector: string) {
+		return this.children.filter((child) => child.matches(selector));
 	}
 	closest() {
 		return null;
@@ -60,7 +63,16 @@ class Control extends EventTarget {
 }
 
 function installPage(t: import("node:test").TestContext, url: string, querySelector: (selector: string) => unknown) {
+	const frames = new Map<number, FrameRequestCallback>();
+	let frameId = 0;
 	const globals = {
+		requestAnimationFrame(callback: FrameRequestCallback) {
+			frames.set(++frameId, callback);
+			return frameId;
+		},
+		cancelAnimationFrame(id: number) {
+			frames.delete(id);
+		},
 		__IS_DEV__: false,
 		location: new URL(url),
 		innerWidth: 1200,
@@ -82,8 +94,68 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	t.after(() => {
 		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
 	});
-	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true });
+	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true, frames });
 }
+
+test("collapse follows late native controls at a fixed player width and stops on detach", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { watchPlayerControlLayout, shouldCollapsePlayerControls } = await import("../src/inject/util/playerControlCollapse");
+	const controls = new Control();
+	const left = new Control();
+	left.className = "ytp-left-controls";
+	const right = new Control();
+	right.className = "ytp-right-controls";
+	let width = 0;
+	right.getBoundingClientRect = () => ({ ...controls.getBoundingClientRect(), width });
+	controls.append(left);
+	const observed = new Set<Control>();
+	let resize!: () => void, change!: () => void;
+	Object.assign(globalThis, {
+		MutationObserver: class {
+			constructor(callback: () => void) {
+				change = callback;
+			}
+			observe() {}
+			disconnect() {}
+		},
+		ResizeObserver: class {
+			constructor(callback: () => void) {
+				resize = callback;
+			}
+			observe(element: Control) {
+				observed.add(element);
+			}
+			disconnect() {
+				observed.clear();
+			}
+		},
+	});
+	Object.assign(videoPlayer, { controls, videoStream: video });
+	t.after(() => {
+		videoPlayer.controls = videoPlayer.videoStream = null;
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+	});
+	const binding = new AbortController();
+	const states: boolean[] = [];
+	watchPlayerControlLayout(binding.signal, () => states.push(shouldCollapsePlayerControls("auto")));
+	controls.append(right);
+	change();
+	assert.ok(observed.has(right));
+	for (width of [0, 510, 100]) {
+		resize();
+		video.dispatchEvent(new Event("canplay"));
+		assert.equal(video.frames.size, 1);
+		for (const callback of video.frames.values()) callback(0);
+		video.frames.clear();
+	}
+	assert.deepEqual(states, [false, true, false]);
+	resize();
+	binding.abort();
+	assert.equal(observed.size, 0);
+	assert.equal(video.frames.size, 0);
+});
 
 test("watch startup restores before buffering, survives a player move and never overwrites a manual choice", async (t) => {
 	const id = "AAAAAAAAAAA";

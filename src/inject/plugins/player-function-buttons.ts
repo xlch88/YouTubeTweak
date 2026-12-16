@@ -4,7 +4,7 @@ import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
 import { activePlayer, videoPlayer } from "../shared/player";
 import { touchPlayer } from "../util/helper";
-import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
+import { shouldCollapsePlayerControls, watchPlayerControlLayout } from "../util/playerControlCollapse";
 
 const logger = createLogger("player-function-buttons");
 
@@ -15,7 +15,6 @@ export let yttBtnBox: HTMLDivElement | null = null;
 let yttBtnRotate: HTMLSpanElement | null = null;
 let yttBtnMirror: HTMLSpanElement | null = null;
 let yttBtnScreenshot: HTMLSpanElement | null = null;
-let functionButtonResizeObserver: ResizeObserver | null = null;
 
 export let rotation = 0;
 export let isMirror = false;
@@ -398,15 +397,8 @@ export default {
 		},
 	},
 	"player.ui.functionButtons.collapseButtons": {
-		setup() {
-			window.addEventListener("resize", applyFunctionButtonCollapseState);
-		},
 		initPlayer(signal) {
-			signal.addEventListener("abort", () => functionButtonResizeObserver?.disconnect(), { once: true });
-			if (videoPlayer.controls) {
-				functionButtonResizeObserver = new ResizeObserver(applyFunctionButtonCollapseState);
-				functionButtonResizeObserver.observe(videoPlayer.controls);
-			}
+			watchPlayerControlLayout(signal, applyFunctionButtonCollapseState);
 			applyFunctionButtonCollapseState();
 		},
 		videoSrcChange() {

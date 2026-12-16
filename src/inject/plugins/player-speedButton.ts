@@ -6,7 +6,7 @@ import { createPitchButton } from "../util/pitch";
 import { activePlayer, metadata, shortsPlayer, videoPlayer } from "../shared/player";
 import { createLogger } from "../../logger";
 import { getChannelId, touchPlayer } from "../util/helper";
-import { shouldCollapsePlayerControls } from "../util/playerControlCollapse";
+import { shouldCollapsePlayerControls, watchPlayerControlLayout } from "../util/playerControlCollapse";
 
 import type { Plugin } from "../types";
 import memory from "../memory";
@@ -25,7 +25,6 @@ let hasDraggedSpeedSlider = false;
 let dragStartX = 0;
 let dragStartSpeedButton: HTMLSpanElement | null = null;
 let suppressNextSpeedClick = false;
-let speedButtonResizeObserver: ResizeObserver | null = null;
 let speedMemoryTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingSpeedMemory: MemoryChange[] = [];
 let speedRevision = 0;
@@ -424,7 +423,6 @@ function mountSpeedButtonStrip() {
 export default {
 	"player.ui.enableSpeedButtons": {
 		setup() {
-			window.addEventListener("resize", applySpeedButtonConfigState);
 			window.addEventListener("pagehide", flushPlaybackSpeed);
 			document.addEventListener("yt-navigate-start", () => {
 				speedRevision++;
@@ -492,11 +490,7 @@ export default {
 			}
 
 			mountSpeedButtonStrip();
-			signal.addEventListener("abort", () => speedButtonResizeObserver?.disconnect(), { once: true });
-			if (videoPlayer.controls) {
-				speedButtonResizeObserver = new ResizeObserver(applySpeedButtonConfigState);
-				speedButtonResizeObserver.observe(videoPlayer.controls);
-			}
+			watchPlayerControlLayout(signal, applySpeedButtonConfigState);
 			applySpeedButtonConfigState();
 		},
 		videoSrcChange() {

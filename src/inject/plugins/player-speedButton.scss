@@ -224,7 +224,8 @@ div.yttweak-speed-buttons {
 		}
 	}
 
-	&.yttweak-measure-speed-buttons-collapsed {
+	// Measurement must override the current collapse and hover rules.
+	body[yttweak-enable-speed-button] &.yttweak-measure-speed-buttons-collapsed {
 		.yttweak-speed-button-track {
 			gap: 0;
 			transition: none;
@@ -241,7 +242,7 @@ div.yttweak-speed-buttons {
 		}
 	}
 
-	&.yttweak-measure-speed-buttons-expanded {
+	body[yttweak-enable-speed-button] &.yttweak-measure-speed-buttons-expanded {
 		.yttweak-speed-button-track {
 			gap: 4px;
 			transition: none;
