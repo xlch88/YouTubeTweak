@@ -3,10 +3,10 @@ import config from "../config";
 import { ensureAudioChain, type AudioChain } from "../shared/audio";
 import { videoPlayer } from "../shared/player";
 import type { Plugin, MetronomeLabels } from "../types";
-import { createPanel } from "../util/metronome/panel";
-import { alignPulse, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "../util/metronome/tempo";
-import { createTicks } from "../util/metronome/ticks";
-import { observeAudio } from "../util/metronome/webm";
+import { createPanel } from "./other-metronome/panel";
+import { alignPulse, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "./other-metronome/tempo";
+import { createTicks } from "./other-metronome/ticks";
+import { observeAudio } from "./other-metronome/webm";
 
 let enabled: AbortController | undefined;
 let binding: AbortController | undefined;
@@ -71,11 +71,10 @@ export default {
 
 function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType<typeof observeAudio>, signal: AbortSignal) {
 	const { video, context: ctx, source } = chain;
-	const { panel, close, label, status, arm, dots, volume, meter, division, speed, first, mute, preview } = createPanel(text, signal);
-	close.onclick = () => {
+	const { panel, label, status, arm, dots, volume, meter, division, speed, first, mute, preview } = createPanel(text, signal, () => {
 		disable();
 		config.set("other.widgets.metronome", false);
-	};
+	});
 	let videoId = "",
 		segments: Segment[] = [];
 

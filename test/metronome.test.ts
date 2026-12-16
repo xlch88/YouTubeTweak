@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addSegment, alignPulse, detectTempo, guessMeter, playbackOffset, type Onset, type Segment } from "../src/inject/util/metronome/tempo";
+import { addSegment, alignPulse, detectTempo, guessMeter, playbackOffset, type Onset, type Segment } from "../src/inject/plugins/other-metronome/tempo";
 import { mergeSettings } from "../src/util/settings";
-import { observeAudio } from "../src/inject/util/metronome/webm";
+import { observeAudio } from "../src/inject/plugins/other-metronome/webm";
 
 function pulseTrain(start: number, bpm: number, beatsPerBar = 4): Onset[] {
 	const frames: Onset[] = Array.from({ length: 1000 }, (_, i) => [start + i / 100, 0, 0]);

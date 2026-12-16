@@ -1,17 +1,11 @@
+@use "../util/floatingWindow";
+
 .yttweak-metronome {
 	--brass: linear-gradient(90deg, #a37543, #ffebad 45%, #b17d41);
-	position: fixed;
-	right: min(22px, 3vw);
-	top: min(78px, 6vh);
-	z-index: 2147483646;
-	box-sizing: border-box;
 	width: min(268px, 94vw);
-	max-height: 91vh;
-	overflow: auto;
 	font: 13px system-ui;
 	color: #f6e5c6;
 	text-align: center;
-	padding: 16px;
 	border-radius: 22px;
 	border: 1px solid #796246;
 	background: radial-gradient(ellipse at top, #39322b, #1d1b1b 65%);
@@ -19,32 +13,29 @@
 		0 15px 50px #0009,
 		inset 0 0 0 4px #211e1c,
 		inset 0 0 0 5px #574636;
-	&[hidden] {
-		display: none;
-	}
-	header,
 	footer,
 	nav {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 6px;
-	}
-	button,
-	select {
-		font: 600 13px system-ui;
-		cursor: pointer;
-		background: linear-gradient(#403932, #302b27);
-		color: #f7e7ce;
-		border: 1px solid #594a3b;
-		border-radius: 9px;
-		padding: 7px 10px;
-		box-shadow: 0 2px 3px #0004;
-		&:hover {
-			filter: brightness(1.35);
-		}
-		&:focus-visible {
-			outline: 2px solid #ffdda0;
+
+		button,
+		select {
+			font: 600 13px system-ui;
+			cursor: pointer;
+			background: linear-gradient(#403932, #302b27);
+			color: #f7e7ce;
+			border: 1px solid #594a3b;
+			border-radius: 9px;
+			padding: 7px 10px;
+			box-shadow: 0 2px 3px #0004;
+			&:hover {
+				filter: brightness(1.35);
+			}
+			&:focus-visible {
+				outline: 2px solid #ffdda0;
+			}
 		}
 	}
 	header {
@@ -53,15 +44,8 @@
 			bold 13px Georgia,
 			serif;
 		color: #dcbc88;
-		cursor: move;
-		touch-action: none;
-		user-select: none;
-		button {
-			font: 20px system-ui;
-			background: none;
-			border: 0;
-			box-shadow: none;
-			padding: 0 5px;
+		&::before {
+			content: "♩";
 		}
 	}
 	strong,
