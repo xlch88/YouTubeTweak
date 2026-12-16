@@ -1,0 +1,15 @@
+.ytp-volume-area {
+	.yttweak-volume-balance {
+		position: absolute;
+		top: calc(50% - 13px);
+		left: calc(50% + 4px);
+		transform: translateY(-50%) scale(0.8);
+		transform-origin: left center;
+		font: 400 12px/1 Roboto, Arial, sans-serif;
+		font-variant-numeric: tabular-nums;
+		color: white;
+		text-shadow: 0 1px 2px #000;
+		direction: ltr;
+		white-space: nowrap;
+	}
+}

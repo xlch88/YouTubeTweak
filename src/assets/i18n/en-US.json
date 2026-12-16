@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Picture-in-picture",
+		"volume_balance_title": "Volume normalization enabled\nOriginal: {original}\nNormalized: {balanced}",
 		"booster_wheel": "Scroll to adjust the boost level",
 		"top": "Top",
 		"unavailable_shorts": "Unavailable in Shorts",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Other",
 			"checkbox": {
+				"volumeBalance": "Normalize volume",
 				"nonStop": "Disable automatic video pausing"
 			},
 			"tips": {
+				"volumeBalance": "If YouTube provides no loudness data, analyzing the full audio track uses extra data.",
 				"nonStop": "prompt: \"Video paused. Continue watching?\""
 			}
 		}

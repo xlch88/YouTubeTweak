@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "画中画",
+		"volume_balance_title": "已启用音量均衡\n原音量: {original}\n均衡后: {balanced}",
 		"booster_wheel": "滚动鼠标滚轮调节增强倍率",
 		"top": "顶部",
 		"unavailable_shorts": "Shorts 不支持此功能",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "其他",
 			"checkbox": {
+				"volumeBalance": "音量均衡",
 				"nonStop": "禁用自动暂停视频"
 			},
 			"tips": {
+				"volumeBalance": "自动平衡不同视频的音量。仅在 YouTube 未提供响度且没有缓存时加载完整音轨，会额外消耗流量。",
 				"nonStop": "避免出现“视频已暂停，继续播放？”的提示。"
 			}
 		}

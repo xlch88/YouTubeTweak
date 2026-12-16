@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Pencere içinde pencere",
+		"volume_balance_title": "Ses dengeleme etkin\nOrijinal ses düzeyi: {original}\nDengelenmiş ses düzeyi: {balanced}",
 		"booster_wheel": "Ses kazancını fare tekerleğiyle ayarlayın",
 		"top": "Başa dön",
 		"unavailable_shorts": "Shorts'ta kullanılamaz",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Diğer",
 			"checkbox": {
+				"volumeBalance": "Ses düzeyini eşitle",
 				"nonStop": "Videonun otomatik duraklatılmasını devre dışı bırak"
 			},
 			"tips": {
+				"volumeBalance": "YouTube ses yüksekliği verisi sağlamazsa ses parçasının tamamı analiz edilir ve ek veri kullanılır.",
 				"nonStop": "istem: \"Video duraklatıldı. İzlemeye devam edilsin mi?\""
 			}
 		}

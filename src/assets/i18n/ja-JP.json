@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "ピクチャー イン ピクチャー",
+		"volume_balance_title": "音量の均一化が有効です\n元の音量: {original}\n調整後: {balanced}",
 		"booster_wheel": "ホイールで音量の増幅率を調整",
 		"top": "先頭",
 		"unavailable_shorts": "ショート動画では使用できません",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "その他",
 			"checkbox": {
+				"volumeBalance": "音量の均一化",
 				"nonStop": "動画の自動一時停止を無効にする"
 			},
 			"tips": {
+				"volumeBalance": "YouTube にラウドネス情報がない場合のみ、音声全体を解析するため通信量が増えます。",
 				"nonStop": "「動画が一時停止しました。視聴を続けますか？」という表示"
 			}
 		}

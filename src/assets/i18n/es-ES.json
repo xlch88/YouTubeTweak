@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Imagen en imagen",
+		"volume_balance_title": "Normalización de volumen activada\nOriginal: {original}\nNormalizado: {balanced}",
 		"booster_wheel": "Ajusta la amplificación con la rueda del ratón",
 		"top": "Inicio",
 		"unavailable_shorts": "No disponible en Shorts",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Otros",
 			"checkbox": {
+				"volumeBalance": "Normalizar volumen",
 				"nonStop": "Desactivar la pausa automática del video"
 			},
 			"tips": {
+				"volumeBalance": "Si YouTube no ofrece datos de sonoridad, se analiza toda la pista de audio, lo que consume datos adicionales.",
 				"nonStop": "aviso: \"Video en pausa. ¿Quieres seguir viéndolo?\""
 			}
 		}

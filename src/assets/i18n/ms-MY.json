@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Gambar dalam gambar",
+		"volume_balance_title": "Penormalan kelantangan diaktifkan\nKelantangan asal: {original}\nSelepas penormalan: {balanced}",
 		"booster_wheel": "Skrol roda tetikus untuk melaraskan tahap penguatan",
 		"top": "Atas",
 		"unavailable_shorts": "Tidak tersedia dalam Shorts",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Lain-lain",
 			"checkbox": {
+				"volumeBalance": "Seimbangkan kelantangan",
 				"nonStop": "Lumpuhkan jeda video automatik"
 			},
 			"tips": {
+				"volumeBalance": "Jika YouTube tidak memberikan maklumat kelantangan, analisis keseluruhan trek audio menggunakan data tambahan.",
 				"nonStop": "gesaan: \"Video dijeda. Teruskan menonton?\""
 			}
 		}

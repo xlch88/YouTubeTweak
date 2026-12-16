@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Gambar dalam gambar",
+		"volume_balance_title": "Normalisasi volume aktif\nVolume asli: {original}\nSetelah normalisasi: {balanced}",
 		"booster_wheel": "Gulir roda tetikus untuk mengatur tingkat penguatan",
 		"top": "Atas",
 		"unavailable_shorts": "Tidak tersedia di Shorts",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Lainnya",
 			"checkbox": {
+				"volumeBalance": "Samakan volume",
 				"nonStop": "Nonaktifkan jeda video otomatis"
 			},
 			"tips": {
+				"volumeBalance": "Jika YouTube tidak menyediakan data kenyaringan, analisis seluruh trek audio menggunakan data tambahan.",
 				"nonStop": "prompt: \"Video dijeda. Lanjut menonton?\""
 			}
 		}

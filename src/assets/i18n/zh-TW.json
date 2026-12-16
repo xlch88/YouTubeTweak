@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "子母畫面",
+		"volume_balance_title": "已啟用音量均衡\n原音量: {original}\n均衡後: {balanced}",
 		"booster_wheel": "捲動滑鼠滾輪調整增強倍率",
 		"top": "頂端",
 		"unavailable_shorts": "Shorts 不支援此功能",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "其他",
 			"checkbox": {
+				"volumeBalance": "音量平衡",
 				"nonStop": "停用影片自動暫停"
 			},
 			"tips": {
+				"volumeBalance": "自動平衡不同影片的音量。僅在 YouTube 未提供響度且沒有快取時載入完整音軌，會額外消耗流量。",
 				"nonStop": "避免出現「影片已暫停，繼續播放？」的提示。"
 			}
 		}

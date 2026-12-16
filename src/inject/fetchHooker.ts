@@ -6,6 +6,8 @@ export type Hook = {
 };
 
 export default {
+	requestObservers: new Set<(url: string, input: RequestInfo | URL, init?: RequestInit) => void>(),
+	initializedWindow: undefined as Window | undefined,
 	hooks: {} as Record<string, Hook>,
 	addHook(name: string, hook: Hook) {
 		localStorage.setItem("YTTweak-EnableFetchHooker", "1");
@@ -13,6 +15,7 @@ export default {
 	},
 
 	init() {
+		if (this.initializedWindow === window) return;
 		const originalFetch = window.fetch;
 
 		Object.defineProperty(window, "fetch", {
@@ -21,6 +24,7 @@ export default {
 				try {
 					const input = args[0];
 					url = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+					if (url) for (const observe of this.requestObservers) observe(url, input, args[1]);
 				} catch (error) {
 					console.warn("Unable to read fetch URL for hooks:", error);
 				}
@@ -88,5 +92,6 @@ export default {
 			configurable: true,
 			enumerable: true,
 		});
+		this.initializedWindow = window;
 	},
 };

@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "화면 속 화면",
+		"volume_balance_title": "음량 평준화 사용 중\n원래 음량: {original}\n조정 후: {balanced}",
 		"booster_wheel": "마우스 휠로 음량 증폭 배율 조절",
 		"top": "맨 위",
 		"unavailable_shorts": "Shorts에서는 사용할 수 없습니다",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "기타",
 			"checkbox": {
+				"volumeBalance": "음량 균일화",
 				"nonStop": "동영상 자동 일시중지를 비활성화합니다"
 			},
 			"tips": {
+				"volumeBalance": "YouTube에 음량 정보가 없을 때만 전체 오디오를 분석하며 추가 데이터가 사용됩니다.",
 				"nonStop": "\"동영상이 일시중지되었습니다. 계속 시청하시겠습니까?\" 안내"
 			}
 		}

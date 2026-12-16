@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Hình trong hình",
+		"volume_balance_title": "Đã bật cân bằng âm lượng\nÂm lượng gốc: {original}\nSau khi cân bằng: {balanced}",
 		"booster_wheel": "Cuộn chuột để điều chỉnh mức khuếch đại",
 		"top": "Đầu trang",
 		"unavailable_shorts": "Không hỗ trợ trên Shorts",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Khác",
 			"checkbox": {
+				"volumeBalance": "Cân bằng âm lượng",
 				"nonStop": "Tắt tự động tạm dừng video"
 			},
 			"tips": {
+				"volumeBalance": "Nếu YouTube không cung cấp thông tin độ lớn âm thanh, việc phân tích toàn bộ bản âm thanh sẽ tốn thêm dữ liệu.",
 				"nonStop": "nhắc: \"Video đã tạm dừng, tiếp tục xem?\""
 			}
 		}

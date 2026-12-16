@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Bild im Bild",
+		"volume_balance_title": "Lautstärkeausgleich aktiviert\nOriginal: {original}\nAngepasst: {balanced}",
 		"booster_wheel": "Verstärkung mit dem Mausrad einstellen",
 		"top": "Seitenanfang",
 		"unavailable_shorts": "In Shorts nicht verfügbar",
@@ -257,9 +258,11 @@
 		"other": {
 			"title": "Sonstiges",
 			"checkbox": {
+				"volumeBalance": "Lautstärke angleichen",
 				"nonStop": "Automatisches Pausieren des Videos deaktivieren"
 			},
 			"tips": {
+				"volumeBalance": "Nur wenn YouTube keine Lautheitsdaten liefert, wird die gesamte Tonspur analysiert. Das verbraucht zusätzliches Datenvolumen.",
 				"nonStop": "Hinweis: \"Video pausiert. Weiter ansehen?\""
 			}
 		}

@@ -71,6 +71,7 @@ export type Config = {
 	"player.settings.shortsCaptionsBottom": boolean;
 	"player.settings.subtitleLanguages": string[];
 	"player.settings.nonStop": boolean;
+	"player.settings.volumeBalance": boolean;
 	"player.settings.volumeBooster": boolean;
 	"player.settings.allowVolumeReduction": boolean;
 	"player.settings.volumeBoosterMultiplier": number;
@@ -178,6 +179,7 @@ const config: Config = {
 	"player.settings.shortsCaptionsBottom": true,
 	"player.settings.subtitleLanguages": [],
 	"player.settings.nonStop": true,
+	"player.settings.volumeBalance": false,
 	"player.settings.volumeBooster": false,
 	"player.settings.allowVolumeReduction": false,
 	"player.settings.volumeBoosterMultiplier": 2,

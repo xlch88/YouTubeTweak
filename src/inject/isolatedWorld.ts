@@ -1,6 +1,7 @@
 import { i18n } from "./i18n";
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
 import { watchSettings } from "@/util/settingsStorage";
+import { watchVideoId } from "../util/watchVideoId";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
 
@@ -31,6 +32,24 @@ export default function isolatedWorld() {
 
 	let pending: HTMLScriptElement | undefined;
 	Object.assign(wirelessRedstone.handlers, {
+		async trackLoudness(data: { key: string; lufs?: number }, reply: (value: number | null) => void) {
+			const id = watchVideoId(location.href);
+			if (!id || typeof data?.key !== "string" || !data.key.startsWith(id + ":") || data.key.length > 160) return reply(null);
+			// Bound local storage to 64 buckets of 16 tracks. Never expose other videos to the page.
+			const bucket = "trackLoudness.v1." + id[0];
+			try {
+				const stored = (await browser.storage.local.get(bucket))[bucket];
+				const entries = new Map<string, number>(Array.isArray(stored) ? stored : []);
+				if (data.lufs === undefined) return reply(entries.get(data.key) ?? null);
+				if (!Number.isFinite(data.lufs) || data.lufs < -70 || data.lufs > 12) return reply(null);
+				entries.delete(data.key);
+				entries.set(data.key, data.lufs);
+				await browser.storage.local.set({ [bucket]: [...entries].slice(-16) });
+			} catch (error) {
+				logger.warn("Track loudness cache unavailable:", error);
+				reply(null);
+			}
+		},
 		async loadMetronome(request: string | null) {
 			if (window !== window.top || location.hostname !== "www.youtube.com") return;
 			pending?.remove();
