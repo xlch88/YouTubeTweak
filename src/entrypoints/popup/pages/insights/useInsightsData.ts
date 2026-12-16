@@ -131,7 +131,7 @@ export function useInsightsData() {
 			activeVideoId.value = videoId;
 			videoPreview.value = {
 				title: tab.title?.replace(/\s*-\s*YouTube$/i, "") || videoId,
-				thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+				thumbnail: import.meta.env.MODE === "demo" ? "" : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
 			};
 			tabResolved.value = true;
 			// The popup can open before the content script or the current player is ready.

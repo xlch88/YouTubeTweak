@@ -10,6 +10,11 @@ const useConfigStore = defineStore("config", {
 export default useConfigStore;
 
 export async function saveSettings(settings: Partial<Config>, memory: { memoryChunk?: unknown; localMemoryChunk?: unknown } = {}) {
+	// Editors that save explicitly should behave like the in-memory v-model controls.
+	if (import.meta.env?.MODE === "demo") {
+		useConfigStore().$patch((state) => Object.assign(state, settings));
+		return;
+	}
 	const request: MemoryRequest = { action: "patchSettings", settings, ...memory };
 	const reply: unknown = await browser.runtime.sendMessage({ type: "memoryRequest", request });
 	if (!isMemoryReply(reply)) throw new Error("Missing or invalid settings response from background");

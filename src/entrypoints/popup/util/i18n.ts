@@ -58,7 +58,8 @@ export function resolveLocale(saved: string | null, languages: readonly string[]
 }
 
 export async function initI18n() {
-	await setLocale(resolveLocale(localStorage.getItem("lang"), window.navigator.languages));
+	const lang = import.meta.env?.MODE === "demo" && new URLSearchParams(location.search).get("lang");
+	await setLocale(resolveLocale(localStorage.getItem("lang"), lang ? [lang, ...window.navigator.languages] : window.navigator.languages));
 	return i18n;
 }
 
