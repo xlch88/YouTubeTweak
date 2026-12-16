@@ -1,3 +1,4 @@
+import { i18n } from "../src/inject/i18n";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -12,16 +13,24 @@ import wirelessRedstone from "../src/inject/wirelessRedstone";
 test("the player sends field patches and accepts sync updates during local edits", async (t) => {
 	Object.assign(globalThis, { __IS_DEV__: false });
 	const { default: player } = await import("../src/inject/config");
+	const fallback = { ...i18n };
 	t.after(() => {
 		delete wirelessRedstone.handlers.configUpdate;
 		Reflect.deleteProperty(globalThis, "__IS_DEV__");
 		player.onUpdate = null;
+		Object.assign(i18n, fallback);
 	});
 	const writes: { settings: Partial<Config>; reply: (ok: boolean) => void }[] = [];
 	let stored: Partial<Config> | undefined;
 	t.mock.method(wirelessRedstone, "send", (type: string, data: { settings: Partial<Config> }, reply: (result: unknown) => void) => {
-		if (type === "getConfig") reply({ settings: stored });
-		else if (type === "setConfig") writes.push({ settings: data.settings, reply });
+		if (type === "getConfig") {
+			if (stored && writes.length) {
+				assert.deepEqual(data, ["settings"]);
+				return reply({ settings: stored });
+			}
+			assert.deepEqual(data, ["settings", "memory", "messages"]);
+			reply({ settings: stored, messages: { rotate: "旋转视频", mirror: "", screenshot: 42, unknown: "ignore" } });
+		} else if (type === "setConfig") writes.push({ settings: data.settings, reply });
 	});
 	const malformed = {
 		"player.ui.speedButtons": {},
@@ -32,6 +41,7 @@ test("the player sends field patches and accepts sync updates during local edits
 	};
 	stored = malformed as unknown as Partial<Config>;
 	await player.init();
+	assert.deepEqual(i18n, { ...fallback, rotate: "旋转视频" });
 	assert.deepEqual(player.getAll(), mergeSettings(malformed));
 	assert.deepEqual(player.get("player.ui.speedButtons"), defaults["player.ui.speedButtons"]);
 	assert.deepEqual(player.get("comment.neverTranslateLanguages"), defaults["comment.neverTranslateLanguages"]);

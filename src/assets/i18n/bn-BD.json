@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "কোয়ালিটি লক, স্পিড বোতাম, মন্তব্য টুল ও কম বিভ্রান্তিসহ ভিডিও ওয়েবসাইট উন্নত করুন।"
 	},
+	"inject": {
+		"pip": "পিকচার ইন পিকচার",
+		"booster_wheel": "শব্দ বৃদ্ধির মাত্রা বদলাতে মাউসের চাকা ঘোরান",
+		"top": "উপরে",
+		"unavailable_shorts": "Shorts-এ উপলভ্য নয়",
+		"hold": "চেপে রাখুন",
+		"loop": "পুনরাবৃত্তি",
+		"live": "লাইভ",
+		"reset": "রিসেট হয়েছে",
+		"hidden": "লুকানো",
+		"shown": "দৃশ্যমান",
+		"none": "নেই",
+		"controls": "নিয়ন্ত্রণ",
+		"volume": "ভলিউম",
+		"screenshot_generating": "স্ক্রিনশট তৈরি হচ্ছে…",
+		"screenshot_failed": "স্ক্রিনশট তৈরি করা যায়নি।",
+		"screenshot_save": "সংরক্ষণ করতে Ctrl+S চাপুন",
+		"close_floating_player": "ভাসমান প্লেয়ার বন্ধ করুন",
+		"extension_unavailable": "এক্সটেনশনের সাথে সংযোগ করা যায়নি।"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak মেমরি পড়তে বা সংরক্ষণ করতে পারেনি, অনুগ্রহ করে আবার চেষ্টা করুন।",
 		"quota": "YouTubeTweak মেমরি সংরক্ষণ ব্যর্থ হয়েছে: সিঙ্ক স্টোরেজ ক্ষমতা বা লেখার সীমা পূর্ণ হয়েছে, অনুগ্রহ করে পরে আবার চেষ্টা করুন; সমস্যাটি থেকে গেলে আগে ব্যাকআপ হিসেবে সেটিংস এক্সপোর্ট করুন।"
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "ভিডিও জুম",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

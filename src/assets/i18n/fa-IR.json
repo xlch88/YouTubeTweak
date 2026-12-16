@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "بهبود وب‌سایت‌های ویدیویی با قفل کیفیت، دکمه سرعت، ابزار نظر و صفحه‌ای خلوت‌تر."
 	},
+	"inject": {
+		"pip": "تصویر در تصویر",
+		"booster_wheel": "میزان تقویت صدا را با چرخ ماوس تنظیم کنید",
+		"top": "بالای صفحه",
+		"unavailable_shorts": "در Shorts در دسترس نیست",
+		"hold": "نگه داشتن",
+		"loop": "تکرار",
+		"live": "زنده",
+		"reset": "بازنشانی شد",
+		"hidden": "پنهان",
+		"shown": "نمایان",
+		"none": "هیچ‌کدام",
+		"controls": "کنترل‌ها",
+		"volume": "بلندی صدا",
+		"screenshot_generating": "در حال ایجاد تصویر صفحه…",
+		"screenshot_failed": "ایجاد تصویر صفحه ممکن نشد.",
+		"screenshot_save": "برای ذخیره Ctrl+S را فشار دهید",
+		"close_floating_player": "بستن پخش‌کنندهٔ شناور",
+		"extension_unavailable": "اتصال به افزونه ممکن نشد."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak نتوانست حافظه را بخواند یا ذخیره کند؛ لطفاً دوباره تلاش کنید.",
 		"quota": "ذخیره حافظه YouTubeTweak ناموفق بود: ظرفیت فضای ذخیره‌سازی همگام‌سازی یا محدودیت تعداد نوشتن تکمیل شده است. لطفاً بعداً دوباره تلاش کنید؛ اگر این مشکل ادامه داشت، ابتدا از تنظیمات خود خروجی پشتیبان بگیرید."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "بزرگ‌نمایی ویدیو",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

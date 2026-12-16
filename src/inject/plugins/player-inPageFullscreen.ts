@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
@@ -98,8 +99,8 @@ function mountInPageFullscreenButton() {
 		inPageFullscreenButton = document.createElement("button");
 		inPageFullscreenButton.type = "button";
 		inPageFullscreenButton.className = `ytp-button ${BUTTON_CLASS}`;
-		inPageFullscreenButton.title = "In-page fullscreen";
-		inPageFullscreenButton.setAttribute("aria-label", "Toggle in-page fullscreen");
+		inPageFullscreenButton.title = i18n.in_page_fullscreen;
+		inPageFullscreenButton.setAttribute("aria-label", i18n.toggle_in_page_fullscreen);
 		inPageFullscreenButton.setAttribute("aria-pressed", "false");
 
 		const iconFrame = document.createElement("span");

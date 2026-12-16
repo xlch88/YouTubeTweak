@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "화질 고정, 속도 버튼, 댓글 도구, 방해 요소 숨기기로 동영상 웹사이트를 더 편하게."
 	},
+	"inject": {
+		"pip": "화면 속 화면",
+		"booster_wheel": "마우스 휠로 음량 증폭 배율 조절",
+		"top": "맨 위",
+		"unavailable_shorts": "Shorts에서는 사용할 수 없습니다",
+		"hold": "길게 누르기",
+		"loop": "반복 재생",
+		"live": "실시간",
+		"reset": "초기화됨",
+		"hidden": "숨김",
+		"shown": "표시",
+		"none": "없음",
+		"controls": "컨트롤",
+		"volume": "볼륨",
+		"screenshot_generating": "스크린샷 생성 중…",
+		"screenshot_failed": "스크린샷을 생성할 수 없습니다.",
+		"screenshot_save": "Ctrl+S로 저장",
+		"close_floating_player": "플로팅 플레이어 닫기",
+		"extension_unavailable": "확장 프로그램에 연결할 수 없습니다."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak에서 메모리를 읽거나 저장하지 못했습니다. 다시 시도하세요.",
 		"quota": "YouTubeTweak 메모리 저장에 실패했습니다. 동기화 저장 공간 또는 쓰기 횟수 제한에 도달했습니다. 잠시 후 다시 시도하고, 문제가 계속되면 먼저 설정을 내보내 백업하세요."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "동영상 확대/축소",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

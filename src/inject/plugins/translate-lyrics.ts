@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import type { Plugin } from "../types";
 import { getTargetLanguage, shouldSkipAutoTranslation, translateLyricLines } from "../util/translate";
@@ -38,7 +39,7 @@ async function updateLyrics() {
 	const lines = text.split(/\r\n?|\n/);
 	const button = document.createElement("button");
 	button.type = "button";
-	button.textContent = config.translateLyrics || "Translate lyrics";
+	button.textContent = i18n.translate_lyrics;
 
 	try {
 		const { byLine, languages } = await translateLyricLines(lines, target, controller.signal);

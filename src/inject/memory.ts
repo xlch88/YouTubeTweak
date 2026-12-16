@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import type { MemoryChange, MemoryFields, MemoryReply, MemoryRequest } from "@/memory";
 import wirelessRedstone from "./wirelessRedstone";
 
@@ -5,19 +6,16 @@ function requestMemory(request: MemoryRequest): Promise<unknown> {
 	return new Promise((resolve, reject) => {
 		const timer = setTimeout(() => {
 			if (callbackId) delete wirelessRedstone.callbackStack[callbackId];
-			reject(new Error("YouTubeTweak: Memory save could not be confirmed. Please try again."));
+			reject(new Error(i18n.memory_notice_save_failed));
 		}, 10000);
 		const callbackId = wirelessRedstone.send("memoryRequest", request, (reply: MemoryReply) => {
 			clearTimeout(timer);
 			if (reply?.ok) resolve(reply.value);
 			else {
 				console.error("[YTTweak] Memory request failed:", reply);
-				const detail = !reply?.ok && reply?.error ? reply.error.replace(/^Error:\s*/, "") : "";
-				const message =
-					reply?.message && detail && reply.message !== detail
-						? `${reply.message} (${detail})`
-						: reply?.message || detail || "Memory request failed";
-				reject(new Error(message));
+				const detail = typeof reply?.error === "string" ? reply.error.replace(/^Error:\s*/, "").trim() : "";
+				const message = /quota/i.test(detail) ? i18n.memory_notice_quota : i18n.memory_notice_save_failed;
+				reject(new Error(detail && detail !== message ? `${message} (${detail})` : message));
 			}
 		});
 	});
@@ -51,6 +49,7 @@ export default {
 			const dismiss = document.createElement("button");
 			dismiss.type = "button";
 			dismiss.textContent = "×";
+			dismiss.setAttribute("aria-label", i18n.close);
 			dismiss.onclick = () => notice.remove();
 			notice.replaceChildren(message, dismiss);
 			return false;

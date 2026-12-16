@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { createPitchButton } from "./pitch";
 import { watchVideoId } from "@/util/watchVideoId";
 import { scheduleSubtitleRestore } from "../plugins/player-subtitle";
@@ -32,7 +33,7 @@ function syncActionButtons(bar: HTMLElement) {
 	if (rotate.dataset.value !== angle) {
 		if (rotate.dataset.value) animateIcon(rotate, { transform: ["rotate(-90deg)", "rotate(0deg)"] });
 		rotate.dataset.value = angle;
-		rotate.title = "Rotate Video · " + angle;
+		rotate.title = i18n.rotate + " · " + angle;
 	}
 	const mirror = bar.querySelector<HTMLButtonElement>(".mirror")!;
 	if (mirror.getAttribute("aria-pressed") !== String(isMirror)) mirror.setAttribute("aria-pressed", String(isMirror));
@@ -43,7 +44,7 @@ function syncActionButtons(bar: HTMLElement) {
 		if (boost.dataset.value) animateIcon(boost, { transform: ["scale(1)", "scale(1.22)", "scale(1)"] });
 		boost.setAttribute("aria-pressed", enabled);
 		boost.dataset.value = value;
-		boost.title = "Volume booster · " + value;
+		boost.title = i18n.music_gain + " · " + value;
 		boost.setAttribute("aria-label", boost.title);
 	}
 }
@@ -72,10 +73,10 @@ function createToolbar() {
 	bar.append(speed, actions);
 
 	for (const [name, title, action] of [
-		["rotate", "Rotate Video", () => rotateVideo()],
-		["mirror", "Mirror Video", toggleMirrorVideo],
-		["screenshot", "Download current video frame", captureVideoScreenshot],
-		["volume-booster", "Toggle volume booster", toggleVolumeBooster],
+		["rotate", i18n.rotate, () => rotateVideo()],
+		["mirror", i18n.mirror, toggleMirrorVideo],
+		["screenshot", i18n.capture_frame, captureVideoScreenshot],
+		["volume-booster", i18n.toggle_booster, toggleVolumeBooster],
 	] as const) {
 		const button = document.createElement("button");
 		button.type = "button";

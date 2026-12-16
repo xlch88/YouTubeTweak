@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Mejora los sitios de vídeo con bloqueo de calidad, botones de velocidad, comentarios y menos distracciones."
 	},
+	"inject": {
+		"pip": "Imagen en imagen",
+		"booster_wheel": "Ajusta la amplificación con la rueda del ratón",
+		"top": "Inicio",
+		"unavailable_shorts": "No disponible en Shorts",
+		"hold": "Mantener pulsado",
+		"loop": "Bucle",
+		"live": "En directo",
+		"reset": "Restablecido",
+		"hidden": "Ocultos",
+		"shown": "Visibles",
+		"none": "Ninguno",
+		"controls": "Controles",
+		"volume": "Volumen",
+		"screenshot_generating": "Generando captura…",
+		"screenshot_failed": "No se pudo generar la captura.",
+		"screenshot_save": "Pulsa Ctrl+S para guardar",
+		"close_floating_player": "Cerrar el reproductor flotante",
+		"extension_unavailable": "No se pudo conectar con la extensión."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak no pudo leer ni guardar la memoria. Por favor, inténtalo de nuevo.",
 		"quota": "Error al guardar la memoria de YouTubeTweak: se alcanzó el límite de almacenamiento sincronizado o de escrituras. Inténtalo más tarde; si el problema persiste, exporta primero tu configuración como copia de seguridad."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Zoom de vídeo",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

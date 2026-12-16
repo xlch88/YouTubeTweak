@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
 import { watchSettings } from "@/util/settingsStorage";
 import { createLogger } from "../logger";
@@ -15,12 +16,18 @@ export default function isolatedWorld() {
 		(newValue) => wirelessRedstone.send("configUpdate", { settings: { newValue } }),
 		(error) => logger.error("Failed to load settings, retrying:", error),
 	);
-	const reloadNoticeMessages = {
-		chromeApiOffline: browser.i18n.getMessage("reload_notice_chrome_api_offline", __APP_BRANDING__.compactName),
-		reloadOnToggle: browser.i18n.getMessage("reload_notice_on_toggle"),
-		reloadCurrentPage: browser.i18n.getMessage("reload_notice_current_page"),
-		reloadAllYouTubePages: browser.i18n.getMessage("reload_notice_all_youtube_pages"),
-	};
+	const messages = { ...i18n };
+	for (const key of Object.keys(messages) as (keyof typeof messages)[]) {
+		try {
+			const value =
+				key === "reload_notice_chrome_api_offline"
+					? browser.i18n.getMessage(key, __APP_BRANDING__.compactName)
+					: browser.i18n.getMessage(key);
+			if (value?.trim()) messages[key] = value;
+		} catch (error) {
+			logger.warn("Using fallback translation for", key, error);
+		}
+	}
 
 	Object.assign(wirelessRedstone.handlers, {
 		async memoryRequest(request: MemoryRequest, reply: (result: MemoryReply) => void) {
@@ -29,19 +36,13 @@ export default function isolatedWorld() {
 				const result: unknown = await browser.runtime.sendMessage({ type: "memoryRequest", request });
 				if (!isMemoryReply(result))
 					throw new Error("Missing or invalid memory response from background; reload the extension and YouTube page.");
-				if (!result.ok) {
-					console.error("[YTTweak] Memory request failed:", request.action, result.error);
-					result.message = browser.i18n.getMessage(
-						/quota/i.test(result.error) ? "memory_notice_quota" : "memory_notice_save_failed",
-					);
-				}
+				if (!result.ok) console.error("[YTTweak] Memory request failed:", request.action, result.error);
 				reply(result);
 			} catch (error) {
 				console.error("[YTTweak] Memory request failed:", request?.action, error);
 				reply({
 					ok: false,
 					error: error instanceof Error ? error.message : String(error),
-					message: browser.i18n.getMessage("memory_notice_save_failed"),
 				});
 			}
 		},
@@ -65,34 +66,7 @@ export default function isolatedWorld() {
 		},
 		async getConfig(keys: string[], reply: (result: Record<string, unknown>) => void) {
 			const { settings, memory } = await config;
-			reply(
-				keys?.includes("memory")
-					? {
-							settings,
-							memory,
-							filterReveal: browser.i18n.getMessage("filter_reveal"),
-							translateLyrics: browser.i18n.getMessage("translate_lyrics"),
-							retryTranslation: browser.i18n.getMessage("retry_translation"),
-							musicSpeed: browser.i18n.getMessage("music_speed"),
-							musicGain: browser.i18n.getMessage("music_gain"),
-							pitchLabel: browser.i18n.getMessage("pitch_label"),
-							metronome: {
-								name: browser.i18n.getMessage("metronome_name"),
-								auto: browser.i18n.getMessage("metronome_auto"),
-								meter: browser.i18n.getMessage("metronome_meter"),
-								division: browser.i18n.getMessage("metronome_division"),
-								first: browser.i18n.getMessage("metronome_first"),
-								volume: browser.i18n.getMessage("metronome_volume"),
-								preview: browser.i18n.getMessage("metronome_preview"),
-								mute: browser.i18n.getMessage("metronome_mute"),
-								disable: browser.i18n.getMessage("metronome_disable"),
-								listening: browser.i18n.getMessage("metronome_listening"),
-								waiting: browser.i18n.getMessage("metronome_waiting"),
-								speed: browser.i18n.getMessage("metronome_speed"),
-							},
-						}
-					: { settings },
-			);
+			reply({ settings, ...(keys?.includes("memory") && { memory }), ...(keys?.includes("messages") && { messages }) });
 		},
 		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
 			try {
@@ -106,13 +80,6 @@ export default function isolatedWorld() {
 				logger.error("Failed to set config:", error);
 				reply(false);
 			}
-		},
-		getReloadNoticeMessages(type: "chromeApiOffline" | "reloadOnToggle", reply: (result: Record<string, string>) => void) {
-			reply({
-				message: reloadNoticeMessages[type],
-				reloadCurrentPage: reloadNoticeMessages.reloadCurrentPage,
-				reloadAllYouTubePages: reloadNoticeMessages.reloadAllYouTubePages,
-			});
 		},
 		reloadAllYouTubeTabs() {
 			browser.runtime.sendMessage({ type: "reloadAllYouTubeTabs" }).catch((e) => {

@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "क्वालिटी लॉक, स्पीड बटणे, टिप्पणी साधने आणि स्वच्छ पेजेससह व्हिडिओ वेबसाइट सुधारा."
 	},
+	"inject": {
+		"pip": "पिक्चर इन पिक्चर",
+		"booster_wheel": "आवाज वाढवण्याची पातळी माउसच्या चाकाने बदला",
+		"top": "वर",
+		"unavailable_shorts": "Shorts मध्ये उपलब्ध नाही",
+		"hold": "दाबून ठेवा",
+		"loop": "पुनरावृत्ती",
+		"live": "थेट",
+		"reset": "रीसेट केले",
+		"hidden": "लपवले",
+		"shown": "दाखवले",
+		"none": "नाही",
+		"controls": "नियंत्रणे",
+		"volume": "आवाज",
+		"screenshot_generating": "स्क्रीनशॉट तयार होत आहे…",
+		"screenshot_failed": "स्क्रीनशॉट तयार करता आला नाही.",
+		"screenshot_save": "सेव्ह करण्यासाठी Ctrl+S दाबा",
+		"close_floating_player": "फ्लोटिंग प्लेअर बंद करा",
+		"extension_unavailable": "एक्स्टेंशनशी कनेक्ट करता आले नाही."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak मेमरी वाचू किंवा जतन करू शकले नाही, कृपया पुन्हा प्रयत्न करा.",
 		"quota": "YouTubeTweak मेमरी जतन करण्यात अयशस्वी: सिंक स्टोरेज क्षमता किंवा लिहिण्याची मर्यादा पूर्ण झाली आहे. कृपया नंतर पुन्हा प्रयत्न करा; समस्या कायम राहिल्यास, प्रथम बॅकअप म्हणून सेटिंग्ज निर्यात करा."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "व्हिडिओ झूम",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Nâng cấp các trang web video với khóa chất lượng, nút tốc độ, công cụ bình luận và trang gọn hơn."
 	},
+	"inject": {
+		"pip": "Hình trong hình",
+		"booster_wheel": "Cuộn chuột để điều chỉnh mức khuếch đại",
+		"top": "Đầu trang",
+		"unavailable_shorts": "Không hỗ trợ trên Shorts",
+		"hold": "Nhấn giữ",
+		"loop": "Lặp lại",
+		"live": "Trực tiếp",
+		"reset": "Đã đặt lại",
+		"hidden": "Đã ẩn",
+		"shown": "Đã hiện",
+		"none": "Không có",
+		"controls": "Điều khiển",
+		"volume": "Âm lượng",
+		"screenshot_generating": "Đang tạo ảnh chụp…",
+		"screenshot_failed": "Không thể tạo ảnh chụp.",
+		"screenshot_save": "Nhấn Ctrl+S để lưu",
+		"close_floating_player": "Đóng trình phát nổi",
+		"extension_unavailable": "Không thể kết nối với tiện ích."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak không thể đọc hoặc lưu bộ nhớ, vui lòng thử lại.",
 		"quota": "Lưu bộ nhớ YouTubeTweak thất bại: đã đạt giới hạn dung lượng lưu trữ đồng bộ hoặc số lần ghi. Vui lòng thử lại sau; nếu sự cố vẫn tiếp diễn, hãy xuất cài đặt để sao lưu trước."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Thu phóng video",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

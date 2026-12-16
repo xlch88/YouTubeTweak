@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Tingkatkan situs video dengan kunci kualitas, tombol kecepatan, alat komentar, dan halaman lebih bersih."
 	},
+	"inject": {
+		"pip": "Gambar dalam gambar",
+		"booster_wheel": "Gulir roda tetikus untuk mengatur tingkat penguatan",
+		"top": "Atas",
+		"unavailable_shorts": "Tidak tersedia di Shorts",
+		"hold": "Tahan",
+		"loop": "Ulangi",
+		"live": "Live",
+		"reset": "Disetel ulang",
+		"hidden": "Disembunyikan",
+		"shown": "Ditampilkan",
+		"none": "Tidak ada",
+		"controls": "Kontrol",
+		"volume": "Volume",
+		"screenshot_generating": "Membuat tangkapan layar…",
+		"screenshot_failed": "Tidak dapat membuat tangkapan layar.",
+		"screenshot_save": "Tekan Ctrl+S untuk menyimpan",
+		"close_floating_player": "Tutup pemutar mengambang",
+		"extension_unavailable": "Tidak dapat terhubung ke ekstensi."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak gagal membaca atau menyimpan memori. Silakan coba lagi.",
 		"quota": "Gagal menyimpan memori YouTubeTweak: kapasitas penyimpanan sinkronisasi atau batas penulisan telah tercapai. Silakan coba lagi nanti; jika masalah berlanjut, ekspor pengaturan sebagai cadangan terlebih dahulu."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Zoom video",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

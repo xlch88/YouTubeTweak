@@ -1,8 +1,9 @@
+import { i18n } from "../i18n";
 import { watchVideoId } from "../../util/watchVideoId";
 import config from "../config";
 import { ensureAudioChain, type AudioChain } from "../shared/audio";
 import { videoPlayer } from "../shared/player";
-import type { Plugin, MetronomeLabels } from "../types";
+import type { Plugin } from "../types";
 import { createPanel } from "./other-metronome/panel";
 import { alignPulse, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "./other-metronome/tempo";
 import { createTicks } from "./other-metronome/ticks";
@@ -31,7 +32,7 @@ function disable() {
 async function sync() {
 	const { videoStream: video, player } = videoPlayer;
 	const id = watchVideoId(location.href);
-	if (!enabled || !getSegments || !config.metronome || !id || location.pathname !== "/watch" || !player || !video?.isConnected)
+	if (!enabled || !getSegments || !id || location.pathname !== "/watch" || !player || !video?.isConnected)
 		return unmount();
 	if (video === boundVideo) {
 		resetTrack?.(id);
@@ -47,7 +48,7 @@ async function sync() {
 		unmount();
 		return;
 	}
-	resetTrack = mount(chain, config.metronome, getSegments, signal);
+	resetTrack = mount(chain, getSegments, signal);
 	resetTrack(watchVideoId(location.href));
 }
 
@@ -69,9 +70,9 @@ export default {
 	},
 } satisfies Record<string, Plugin>;
 
-function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType<typeof observeAudio>, signal: AbortSignal) {
+function mount(chain: AudioChain, segmentsFor: ReturnType<typeof observeAudio>, signal: AbortSignal) {
 	const { video, context: ctx, source } = chain;
-	const { panel, label, status, arm, dots, volume, meter, division, speed, first, mute, preview } = createPanel(text, signal, () => {
+	const { panel, label, status, arm, dots, volume, meter, division, speed, first, mute, preview } = createPanel(i18n, signal, () => {
 		disable();
 		config.set("other.widgets.metronome", false);
 	});
@@ -118,7 +119,7 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 	const output = ctx.createGain();
 	output.connect(ctx.destination);
 	function updateVolume() {
-		volume.title = text.volume + " " + volume.value + "%";
+		volume.title = i18n.metronome_volume + " " + volume.value + "%";
 		output.gain.setTargetAtTime(sound ? Number(volume.value) * 0.009 : 0, ctx.currentTime, 0.004);
 	}
 	output.gain.value = 0;
@@ -143,7 +144,7 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 
 	function resetMeter() {
 		signature = meter.value || "4/4";
-		meter.options[0].textContent = text.auto + " · 4/4";
+		meter.options[0].textContent = i18n.metronome_auto + " · 4/4";
 		matches = offset = 0;
 		candidate = "";
 		manualStart = false;
@@ -180,7 +181,7 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 		checked = -1;
 		next = locked = bpm = origin = last = pendingTempo = 0;
 		label.textContent = "—";
-		status.textContent = text.waiting;
+		status.textContent = i18n.metronome_waiting;
 		dots.replaceChildren();
 		arm.style.transform = "";
 	}
@@ -194,7 +195,7 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 			next = 0;
 			if (video.seeking || t < last || t - last > 0.3) reset();
 			last = t;
-			status.textContent = text.waiting;
+			status.textContent = i18n.metronome_waiting;
 			return;
 		}
 		if (t === last) return;
@@ -239,16 +240,16 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 					if (guess && matches >= 3) {
 						signature = guess.signature;
 						offset = guess.offset;
-						meter.options[0].textContent = text.auto + " · " + signature;
+						meter.options[0].textContent = i18n.metronome_auto + " · " + signature;
 					}
 				}
 				buffered = !!cached;
 			} else if (t - locked > 5) bpm = 0;
 		}
 		if (!bpm) {
-			if (status.textContent !== text.listening) {
+			if (status.textContent !== i18n.metronome_listening) {
 				label.textContent = "—";
-				status.textContent = text.listening;
+				status.textContent = i18n.metronome_listening;
 				dots.replaceChildren();
 				arm.style.transform = "";
 			}
@@ -306,7 +307,7 @@ function mount(chain: AudioChain, text: MetronomeLabels, segmentsFor: ReturnType
 		if (!panel.hidden && !video.paused && !video.ended) {
 			last = video.currentTime;
 			timer = window.setInterval(update, 10);
-		} else status.textContent = text.waiting;
+		} else status.textContent = i18n.metronome_waiting;
 	}
 	for (const event of ["playing", "pause", "ended", "ratechange"]) video.addEventListener(event, followPlayback, { signal });
 	video.addEventListener("seeking", reset, { signal });

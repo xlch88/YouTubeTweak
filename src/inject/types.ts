@@ -1,10 +1,5 @@
 import type { Config } from "../defaultConfig";
 
-export type MetronomeLabels = Record<
-	"name" | "auto" | "meter" | "division" | "first" | "volume" | "preview" | "mute" | "disable" | "listening" | "waiting" | "speed",
-	string
->;
-
 export type Plugin = {
 	setup?: () => void;
 	enable?: () => void;

@@ -1,3 +1,4 @@
+import { i18n } from "../src/inject/i18n";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
@@ -6,6 +7,7 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 	const page = { top: {}, setTimeout, clearTimeout };
 	page.top = page;
 	const removed: string[] = [];
+	const calls: string[][] = [];
 	let receive!: (message: object, sender: object, send: (result: unknown) => void) => true | undefined;
 	let change!: (changes: object, area: string) => void;
 	const css = "other.customCss.value";
@@ -18,7 +20,15 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 		localStorage: { removeItem: (key: string) => removed.push(key) },
 		browser: {
 			runtime: { onMessage: { addListener: (cb: typeof receive) => (receive = cb) } },
-			i18n: { getMessage: () => "" },
+			i18n: {
+				getMessage: (key: string, ...args: string[]) => {
+					calls.push([key, ...args]);
+					if (key === "pip") throw new TypeError("translation unavailable");
+					if (key === "reload_notice_chrome_api_offline") return args[0] + " 已更新";
+					if (key === "rotate") return "旋转视频";
+					return "";
+				},
+			},
 			storage: {
 				onChanged: { addListener: (cb: typeof change) => (change = cb) },
 				sync: {
@@ -44,8 +54,16 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 	});
 	const { default: init } = await import("../src/inject/isolatedWorld");
 	init();
+	assert.deepEqual(
+		calls.filter((args) => args.length !== 1),
+		[["reload_notice_chrome_api_offline", "Test"]],
+	);
+	assert.ok(calls.some(([key]) => key === "pip"));
 	const settings = { "comment.nickname": true, [css]: "body{}" };
 	await wirelessRedstone.handlers.getConfig(["settings"], (result) => assert.deepEqual(result, { settings }));
+	await wirelessRedstone.handlers.getConfig(["settings", "memory", "messages"], ({ messages }) => {
+		assert.deepEqual(messages, { ...i18n, rotate: "旋转视频", reload_notice_chrome_api_offline: "Test 已更新" });
+	});
 	change({ [css]: { newValue: "p{}" } }, "sync");
 	const changed = { settings: { newValue: { ...settings, [css]: "p{}" } } };
 	assert.deepEqual(sent.mock.calls[0].arguments, ["configUpdate", changed]);

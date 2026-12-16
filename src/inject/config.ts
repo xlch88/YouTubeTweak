@@ -2,7 +2,9 @@ import DefaultConfig, { type Config } from "../defaultConfig";
 import { mergeSettings } from "../util/settings";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
-import type { MetronomeLabels } from "./types";
+import { applyMessages } from "./i18n";
+import type { InjectMessages } from "../../build/injectMessages";
+
 const logger = createLogger("config");
 
 const pending = new Map<keyof Config, Partial<Config>>();
@@ -10,13 +12,6 @@ const pending = new Map<keyof Config, Partial<Config>>();
 export default {
 	config: { ...DefaultConfig },
 	memory: {},
-	filterReveal: "",
-	translateLyrics: "",
-	retryTranslation: "",
-	musicSpeed: "",
-	musicGain: "",
-	pitchLabel: "",
-	metronome: null as MetronomeLabels | null,
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
@@ -65,27 +60,11 @@ export default {
 				}, 3000);
 				const id = wirelessRedstone.send(
 					"getConfig",
-					["settings", "memory"],
-					(result: {
-						settings: Partial<Config>;
-						memory: Record<string, any>;
-						filterReveal: string;
-						musicSpeed: string;
-						musicGain: string;
-						pitchLabel: string;
-						metronome: MetronomeLabels;
-						translateLyrics: string;
-						retryTranslation: string;
-					}) => {
+					["settings", "memory", "messages"],
+					(result: { settings: Partial<Config>; memory: Record<string, any>; messages: InjectMessages }) => {
 						if (!result || typeof result !== "object") return;
 						clearTimeout(timeout);
-						this.filterReveal = result.filterReveal;
-						this.translateLyrics = result.translateLyrics;
-						this.retryTranslation = result.retryTranslation;
-						this.musicSpeed = result.musicSpeed;
-						this.musicGain = result.musicGain;
-						this.pitchLabel = result.pitchLabel;
-						this.metronome = result.metronome;
+						applyMessages(result.messages);
 						this.config = mergeSettings(result.settings);
 						this.memory = result.memory ?? {};
 

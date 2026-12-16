@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "تحسين مواقع الفيديو: جودة ثابتة، أزرار سرعة، أدوات تعليقات، وصفحات أنظف."
 	},
+	"inject": {
+		"pip": "نافذة ضمن النافذة",
+		"booster_wheel": "اضبط مستوى تضخيم الصوت بعجلة الفأرة",
+		"top": "أعلى الصفحة",
+		"unavailable_shorts": "غير متاح في Shorts",
+		"hold": "ضغط مطوّل",
+		"loop": "تكرار",
+		"live": "مباشر",
+		"reset": "تمت إعادة الضبط",
+		"hidden": "مخفية",
+		"shown": "ظاهرة",
+		"none": "لا توجد",
+		"controls": "عناصر التحكم",
+		"volume": "مستوى الصوت",
+		"screenshot_generating": "جارٍ إنشاء لقطة الشاشة…",
+		"screenshot_failed": "تعذّر إنشاء لقطة الشاشة.",
+		"screenshot_save": "اضغط على Ctrl+S للحفظ",
+		"close_floating_player": "إغلاق المشغّل العائم",
+		"extension_unavailable": "تعذّر الاتصال بالإضافة."
+	},
 	"memoryNotice": {
 		"saveFailed": "تعذر على YouTubeTweak قراءة الذاكرة أو حفظها، يرجى إعادة المحاولة.",
 		"quota": "فشل حفظ ذاكرة YouTubeTweak: تم بلوغ حد سعة تخزين المزامنة أو عدد عمليات الكتابة، يرجى المحاولة لاحقًا؛ وإذا استمرت المشكلة، يرجى تصدير الإعدادات كنسخة احتياطية أولًا."
@@ -165,7 +185,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "تكبير الفيديو",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},

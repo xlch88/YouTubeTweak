@@ -6,12 +6,14 @@
 	align-items: center;
 	gap: 10px;
 	width: max-content;
+	max-width: calc(100vw - 24px);
+	box-sizing: border-box;
 	height: auto;
 	margin: 0 !important;
 	padding: 12px 22px;
 	overflow: visible;
 	border: 1px solid rgba(255, 255, 255, 0.16);
-	border-radius: 999px;
+	border-radius: 22px;
 	background: rgba(18, 20, 28, 0.86);
 	backdrop-filter: blur(10px);
 	-webkit-backdrop-filter: blur(10px);
@@ -22,7 +24,9 @@
 	font-weight: 650;
 	line-height: 1.2;
 	letter-spacing: 0.01em;
-	white-space: nowrap;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: center;
 	pointer-events: none;
 	user-select: none;
 	opacity: 0;
@@ -41,8 +45,10 @@
 	}
 
 	.yttweak-shortcut-osd-tag {
+		flex-shrink: 0;
+		max-width: 55%;
 		padding: 3px 9px;
-		border-radius: 999px;
+		border-radius: 12px;
 		background: rgba(194, 113, 255, 0.26);
 		color: #e8c9ff;
 		font-size: 13px;

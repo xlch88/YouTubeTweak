@@ -1,9 +1,9 @@
-import type { MetronomeLabels } from "../../types";
+import type { MetronomeMessages } from "../../../../build/injectMessages";
 import { createFloatingWindow } from "../../util/floatingWindow";
 import { meters } from "./tempo";
 
-export function createPanel(text: MetronomeLabels, signal: AbortSignal, onClose: () => void) {
-	const panel = createFloatingWindow(text.name, { signal, closeLabel: text.disable, onClose });
+export function createPanel(i18n: MetronomeMessages, signal: AbortSignal, onClose: () => void) {
+	const panel = createFloatingWindow(i18n.metronome_name, { signal, closeLabel: i18n.metronome_disable, onClose });
 	panel.classList.add("yttweak-metronome");
 
 	function button(title: string, caption = title) {
@@ -31,26 +31,26 @@ export function createPanel(text: MetronomeLabels, signal: AbortSignal, onClose:
 		actions = document.createElement("nav");
 	const meter = document.createElement("select"),
 		division = document.createElement("select");
-	meter.title = text.meter;
-	meter.setAttribute("aria-label", text.meter);
-	meter.add(new Option(text.auto + " · 4/4", ""));
+	meter.title = i18n.metronome_meter;
+	meter.setAttribute("aria-label", i18n.metronome_meter);
+	meter.add(new Option(i18n.metronome_auto + " · 4/4", ""));
 	for (const signature of Object.keys(meters)) meter.add(new Option(signature, signature));
-	division.title = text.division;
-	division.setAttribute("aria-label", text.division);
-	division.add(new Option(text.division, "0"));
+	division.title = i18n.metronome_division;
+	division.setAttribute("aria-label", i18n.metronome_division);
+	division.add(new Option(i18n.metronome_division, "0"));
 	for (let i = 1; i <= 4; i++) division.add(new Option("♩  " + "•".repeat(i), String(i)));
 	options.append(meter, division);
-	const speed = button(text.speed, "1×"),
-		first = button(text.first);
+	const speed = button(i18n.metronome_speed, "1×"),
+		first = button(i18n.metronome_first);
 	actions.append(speed, first);
 	const footer = document.createElement("footer");
-	const mute = button(text.mute, "♫"),
-		preview = button(text.preview, "▶");
+	const mute = button(i18n.metronome_mute, "♫"),
+		preview = button(i18n.metronome_preview, "▶");
 	mute.setAttribute("aria-pressed", "false");
 	const volume = document.createElement("input");
 	volume.type = "range";
 	volume.value = "30";
-	volume.setAttribute("aria-label", text.volume);
+	volume.setAttribute("aria-label", i18n.metronome_volume);
 	footer.append(mute, volume, preview);
 	panel.append(label, status, dial, dots, options, actions, footer);
 	return { panel, label, status, arm, dots, meter, division, speed, first, mute, volume, preview };

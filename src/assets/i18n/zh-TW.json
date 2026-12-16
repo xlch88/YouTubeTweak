@@ -6,6 +6,26 @@
 		"name_apple": "YouTweak",
 		"description_apple": "增強影音網站：鎖定畫質、倍速按鈕、留言工具、隱藏干擾元素。"
 	},
+	"inject": {
+		"pip": "子母畫面",
+		"booster_wheel": "捲動滑鼠滾輪調整增強倍率",
+		"top": "頂端",
+		"unavailable_shorts": "Shorts 不支援此功能",
+		"hold": "按住",
+		"loop": "循環播放",
+		"live": "直播",
+		"reset": "已重設",
+		"hidden": "已隱藏",
+		"shown": "已顯示",
+		"none": "無",
+		"controls": "控制列",
+		"volume": "音量",
+		"screenshot_generating": "正在產生螢幕截圖…",
+		"screenshot_failed": "無法產生螢幕截圖。",
+		"screenshot_save": "按 Ctrl+S 儲存",
+		"close_floating_player": "關閉浮動播放器",
+		"extension_unavailable": "無法連線至擴充功能。"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak 無法完成記憶讀寫，請重試操作。",
 		"quota": "YouTubeTweak 記憶儲存失敗：同步儲存容量或寫入次數已達限制，請稍後重試；若持續出現，請先匯出設定備份。"

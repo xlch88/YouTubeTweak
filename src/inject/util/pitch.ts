@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import memory from "../memory";
 import { isMusicVideo } from "../../util/musicVideo";
@@ -86,7 +87,7 @@ export function createPitchButton() {
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "yttweak-pitch-toggle";
-	button.title = config.pitchLabel || "Pitch follows playback speed";
+	button.title = i18n.pitch_label;
 	button.setAttribute("aria-label", button.title);
 	button.setAttribute("aria-pressed", String(current?.follow ?? false));
 	button.onpointerdown = (event) => event.stopPropagation();

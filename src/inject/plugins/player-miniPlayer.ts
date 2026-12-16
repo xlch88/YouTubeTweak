@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
@@ -343,8 +344,8 @@ function ensureCloseButton() {
 		closeButton = document.createElement("button");
 		closeButton.type = "button";
 		closeButton.className = "yttweak-mini-player-close";
-		closeButton.setAttribute("aria-label", "Dismiss floating player");
-		closeButton.title = "Dismiss floating player";
+		closeButton.setAttribute("aria-label", i18n.close_floating_player);
+		closeButton.title = i18n.close_floating_player;
 		const iconWrapper = document.createElement("span");
 		iconWrapper.setAttribute("aria-hidden", "true");
 		iconWrapper.appendChild(createCloseIcon());

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { compileFilters, normalizeFilters } from "../../util/filters";
 import config from "../config";
 import type { Plugin } from "../types";
@@ -60,7 +61,7 @@ function updateComment(comment: HTMLElement) {
 		updateComment(comment);
 	};
 	if (!button) {
-		reveal.textContent = config.filterReveal || "1 hidden comment";
+		reveal.textContent = i18n.filter_reveal;
 		target.prepend(reveal);
 	}
 }

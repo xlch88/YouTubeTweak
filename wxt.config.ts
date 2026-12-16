@@ -1,3 +1,5 @@
+import { injectMessages } from "./build/injectMessages";
+import en from "./src/assets/i18n/en-US.json";
 import { defineConfig } from "wxt";
 import vueDevTools from "vite-plugin-vue-devtools";
 import pkg from "./package.json";
@@ -182,6 +184,7 @@ export default defineConfig({
 				: {}),
 		},
 		define: {
+			__INJECT_MESSAGES__: JSON.stringify(injectMessages(en)),
 			__APP_INFO__: JSON.stringify({
 				...getBuildInfo(),
 				version: pkg.version,
