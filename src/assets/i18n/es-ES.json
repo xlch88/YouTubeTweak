@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Metrónomo",
+				"auto": "Auto",
+				"meter": "Compás",
+				"division": "Subdivisiones",
+				"first": "Primer pulso",
+				"volume": "Volumen",
+				"preview": "Probar",
+				"mute": "Silenciar",
+				"disable": "Desactivar metrónomo",
+				"listening": "Detectando tempo",
+				"waiting": "Esperando reproducción",
+				"speed": "Multiplicador",
+				"description": "Muestra un metrónomo móvil que detecta los BPM y sigue la velocidad de reproducción del vídeo."
+			}
+		},
 		"shortcuts": {
 			"title": "Atajos",
 			"tableTitle": "Atajos de teclado",

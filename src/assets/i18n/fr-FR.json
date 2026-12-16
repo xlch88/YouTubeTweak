@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Métronome",
+				"auto": "Auto",
+				"meter": "Mesure",
+				"division": "Subdivisions",
+				"first": "Temps fort",
+				"volume": "Volume",
+				"preview": "Écouter",
+				"mute": "Muet",
+				"disable": "Désactiver le métronome",
+				"listening": "Détection du tempo",
+				"waiting": "En attente de lecture",
+				"speed": "Multiplicateur",
+				"description": "Affiche un métronome déplaçable qui détecte les BPM et suit la vitesse de lecture de la vidéo."
+			}
+		},
 		"shortcuts": {
 			"title": "Raccourcis",
 			"tableTitle": "Raccourcis clavier",

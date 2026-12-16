@@ -122,6 +122,7 @@ export type Config = {
 	"other.filters.items": FilterRule[];
 	"other.shortcuts.enable": boolean;
 	"other.shortcuts.items": KeyboardShortcutItem[];
+	"other.widgets.metronome": boolean;
 
 	"yttweak.enableChromeApiStatusChecker": boolean;
 	"yttweak.disableUpdateNotice": boolean;
@@ -228,6 +229,7 @@ const config: Config = {
 	"other.filters.items": [],
 	"other.shortcuts.enable": true,
 	"other.shortcuts.items": [],
+	"other.widgets.metronome": false,
 
 	"yttweak.enableChromeApiStatusChecker": true,
 	"yttweak.disableUpdateNotice": false,

@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Виджеты",
+			"metronome": {
+				"name": "Метроном",
+				"auto": "Авто",
+				"meter": "Размер",
+				"division": "Деление доли",
+				"first": "Сильная доля",
+				"volume": "Громкость",
+				"preview": "Проверить",
+				"mute": "Без звука",
+				"disable": "Отключить метроном",
+				"listening": "Определение темпа",
+				"waiting": "Ожидание запуска",
+				"speed": "Множитель темпа",
+				"description": "Показывает на странице видео перемещаемый метроном, который определяет BPM и учитывает скорость воспроизведения."
+			}
+		},
 		"shortcuts": {
 			"title": "Горячие клавиши",
 			"tableTitle": "Горячие клавиши",

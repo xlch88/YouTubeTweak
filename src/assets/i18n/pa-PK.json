@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "ویجٹ",
+			"metronome": {
+				"name": "میٹرونوم",
+				"auto": "خودکار",
+				"meter": "تال دا نشان",
+				"division": "ونڈ",
+				"first": "پہلی ضرب",
+				"volume": "آواز",
+				"preview": "سُنو",
+				"mute": "خاموش",
+				"disable": "میٹرونوم بند کرو",
+				"listening": "تال دی پہچان",
+				"waiting": "چلن دی اُڈیک",
+				"speed": "تال دا گُنا",
+				"description": "ویڈیو دے صفحے اُتے ہل سکّن والا میٹرونوم وکھاؤ جو BPM پہچان کے ویڈیو دی رفتار نال تال ملاندا اے۔"
+			}
+		},
 		"shortcuts": {
 			"title": "شارٹ کٹس",
 			"tableTitle": "کی بورڈ شارٹ کٹس",

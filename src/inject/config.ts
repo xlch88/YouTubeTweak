@@ -2,6 +2,7 @@ import DefaultConfig, { type Config } from "../defaultConfig";
 import { mergeSettings } from "../util/settings";
 import { createLogger } from "../logger";
 import wirelessRedstone from "./wirelessRedstone";
+import type { MetronomeLabels } from "./types";
 const logger = createLogger("config");
 
 const pending = new Map<keyof Config, Partial<Config>>();
@@ -15,6 +16,7 @@ export default {
 	musicSpeed: "",
 	musicGain: "",
 	pitchLabel: "",
+	metronome: null as MetronomeLabels | null,
 	onUpdate: null as null | ((data: any) => void),
 
 	init() {
@@ -71,6 +73,7 @@ export default {
 						musicSpeed: string;
 						musicGain: string;
 						pitchLabel: string;
+						metronome: MetronomeLabels;
 						translateLyrics: string;
 						retryTranslation: string;
 					}) => {
@@ -82,6 +85,7 @@ export default {
 						this.musicSpeed = result.musicSpeed;
 						this.musicGain = result.musicGain;
 						this.pitchLabel = result.pitchLabel;
+						this.metronome = result.metronome;
 						this.config = mergeSettings(result.settings);
 						this.memory = result.memory ?? {};
 

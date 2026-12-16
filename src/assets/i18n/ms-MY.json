@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Widget",
+			"metronome": {
+				"name": "Metronom",
+				"auto": "Auto",
+				"meter": "Tanda masa",
+				"division": "Bahagian detik",
+				"first": "Detik pertama",
+				"volume": "Kelantangan",
+				"preview": "Dengar",
+				"mute": "Senyap",
+				"disable": "Matikan metronom",
+				"listening": "Mengesan tempo",
+				"waiting": "Menunggu main balik",
+				"speed": "Pengganda tempo",
+				"description": "Paparkan metronom boleh alih yang mengesan BPM dan mengikuti kelajuan main balik video."
+			}
+		},
 		"shortcuts": {
 			"title": "Pintasan",
 			"tableTitle": "Pintasan papan kekunci",

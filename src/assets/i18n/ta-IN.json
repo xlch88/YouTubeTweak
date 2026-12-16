@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "விட்ஜெட்டுகள்",
+			"metronome": {
+				"name": "தாளமானி",
+				"auto": "தானாக",
+				"meter": "தாளக் குறி",
+				"division": "உட்பிரிவு",
+				"first": "முதல் அடி",
+				"volume": "ஒலி அளவு",
+				"preview": "கேட்க",
+				"mute": "ஒலியடக்கு",
+				"disable": "தாளமானியை நிறுத்து",
+				"listening": "தாளத்தைக் கண்டறிகிறது",
+				"waiting": "இயக்கத்திற்காகக் காத்திருக்கிறது",
+				"speed": "தாள மடங்கு",
+				"description": "வீடியோ பக்கத்தில் நகர்த்தக்கூடிய தாளமானி BPM ஐக் கண்டறிந்து இயக்க வேகத்திற்கேற்பத் தாளமிடும்."
+			}
+		},
 		"shortcuts": {
 			"title": "குறுக்கு விசைகள்",
 			"tableTitle": "விசைப்பலகை குறுக்குவழிகள்",

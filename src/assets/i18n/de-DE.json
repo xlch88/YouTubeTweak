@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Metronom",
+				"auto": "Auto",
+				"meter": "Taktart",
+				"division": "Unterteilung",
+				"first": "Eins",
+				"volume": "Lautstärke",
+				"preview": "Anhören",
+				"mute": "Stumm",
+				"disable": "Metronom ausschalten",
+				"listening": "Tempo wird erkannt",
+				"waiting": "Warte auf Wiedergabe",
+				"speed": "Tempofaktor",
+				"description": "Zeigt auf Videoseiten ein verschiebbares Metronom an, das die BPM erkennt und dem Wiedergabetempo folgt."
+			}
+		},
 		"shortcuts": {
 			"title": "Tastaturkürzel",
 			"tableTitle": "Tastaturkürzel",

@@ -76,6 +76,20 @@ export default function isolatedWorld() {
 							musicSpeed: browser.i18n.getMessage("music_speed"),
 							musicGain: browser.i18n.getMessage("music_gain"),
 							pitchLabel: browser.i18n.getMessage("pitch_label"),
+							metronome: {
+								name: browser.i18n.getMessage("metronome_name"),
+								auto: browser.i18n.getMessage("metronome_auto"),
+								meter: browser.i18n.getMessage("metronome_meter"),
+								division: browser.i18n.getMessage("metronome_division"),
+								first: browser.i18n.getMessage("metronome_first"),
+								volume: browser.i18n.getMessage("metronome_volume"),
+								preview: browser.i18n.getMessage("metronome_preview"),
+								mute: browser.i18n.getMessage("metronome_mute"),
+								disable: browser.i18n.getMessage("metronome_disable"),
+								listening: browser.i18n.getMessage("metronome_listening"),
+								waiting: browser.i18n.getMessage("metronome_waiting"),
+								speed: browser.i18n.getMessage("metronome_speed"),
+							},
 						}
 					: { settings },
 			);

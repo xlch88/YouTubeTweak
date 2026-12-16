@@ -62,6 +62,11 @@ export default defineWxtModule({
 						music_speed: { message: localeData.player.playbackSpeed.title },
 						music_gain: { message: localeData.player.volumeBooster.title },
 						pitch_label: { message: localeData.player.playbackSpeed.followPitch },
+						...Object.fromEntries(
+							Object.entries(localeData.other.widgets.metronome)
+								.filter(([key]) => key !== "description")
+								.map(([key, message]) => [`metronome_${key}`, { message }]),
+						),
 						retry_translation: { message: localeData.other.experiments.retry },
 						translate_lyrics: { message: localeData.translate.watch.checkbox.lyrics },
 						filter_reveal: { message: localeData.other.filters.reveal },

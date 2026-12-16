@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Metronome",
+				"auto": "Auto",
+				"meter": "Time signature",
+				"division": "Subdivisions",
+				"first": "Downbeat",
+				"volume": "Click volume",
+				"preview": "Preview",
+				"mute": "Mute",
+				"disable": "Disable metronome",
+				"listening": "Detecting tempo",
+				"waiting": "Waiting for playback",
+				"speed": "Beat multiplier",
+				"description": "Show a draggable metronome on video pages. It detects BPM and follows playback speed."
+			}
+		},
 		"shortcuts": {
 			"title": "Shortcuts",
 			"tableTitle": "Keyboard shortcuts",

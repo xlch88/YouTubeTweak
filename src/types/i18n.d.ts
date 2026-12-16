@@ -1,4 +1,5 @@
 import "wxt/browser";
+import type { MetronomeLabels } from "../inject/types";
 
 declare module "wxt/browser" {
 	interface WxtI18n {
@@ -10,6 +11,7 @@ declare module "wxt/browser" {
 				| "music_speed"
 				| "music_gain"
 				| "pitch_label"
+				| `metronome_${keyof MetronomeLabels}`
 				| "memory_notice_save_failed"
 				| "memory_notice_quota"
 				| "reload_notice_chrome_api_offline"

@@ -1,7 +1,7 @@
 import { createLogger } from "../../logger";
 
 const logger = createLogger("player-audio");
-type AudioChain = {
+export type AudioChain = {
 	context: AudioContext;
 	source: MediaElementAudioSourceNode;
 	gain: GainNode;

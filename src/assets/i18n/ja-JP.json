@@ -398,6 +398,24 @@
 				"inject": "テキストエリアからフォーカスが外れると保存され、開いている YouTube ページに適用されます。"
 			}
 		},
+		"widgets": {
+			"title": "ウィジェット",
+			"metronome": {
+				"name": "メトロノーム",
+				"auto": "自動",
+				"meter": "拍子",
+				"division": "拍の分割",
+				"first": "頭拍",
+				"volume": "音量",
+				"preview": "試聴",
+				"mute": "ミュート",
+				"disable": "メトロノームをオフ",
+				"listening": "テンポを検出中",
+				"waiting": "再生待ち",
+				"speed": "テンポ倍率",
+				"description": "動画ページに移動可能なメトロノームを表示し、BPM を検出して再生速度に合わせて拍を刻みます。"
+			}
+		},
 		"shortcuts": {
 			"title": "ショートカット",
 			"tableTitle": "キーボードショートカット",

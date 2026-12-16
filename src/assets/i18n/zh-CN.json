@@ -398,6 +398,24 @@
 				"inject": "文本框失焦后会保存，并应用到已打开的 YouTube 页面。"
 			}
 		},
+		"widgets": {
+			"title": "小组件",
+			"metronome": {
+				"name": "节拍器",
+				"auto": "自动",
+				"meter": "拍号",
+				"division": "每拍细分",
+				"first": "首拍",
+				"volume": "节拍音量",
+				"preview": "试听",
+				"mute": "静音",
+				"disable": "关闭节拍器",
+				"listening": "正在检测节奏",
+				"waiting": "等待播放",
+				"speed": "节拍倍率",
+				"description": "在视频播放页显示可拖动的节拍器，自动检测 BPM 并跟随播放速度打拍。"
+			}
+		},
 		"shortcuts": {
 			"title": "快捷键",
 			"tableTitle": "键盘快捷键",

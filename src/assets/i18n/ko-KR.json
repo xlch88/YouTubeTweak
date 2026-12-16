@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "위젯",
+			"metronome": {
+				"name": "메트로놈",
+				"auto": "자동",
+				"meter": "박자표",
+				"division": "박자 나누기",
+				"first": "첫 박",
+				"volume": "음량",
+				"preview": "미리 듣기",
+				"mute": "음소거",
+				"disable": "메트로놈 끄기",
+				"listening": "템포 감지 중",
+				"waiting": "재생 대기 중",
+				"speed": "박자 배율",
+				"description": "동영상 페이지에서 이동 가능한 메트로놈이 BPM을 감지하고 재생 속도에 맞춰 박자를 맞춥니다."
+			}
+		},
 		"shortcuts": {
 			"title": "단축키",
 			"tableTitle": "키보드 단축키",

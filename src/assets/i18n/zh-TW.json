@@ -398,6 +398,24 @@
 				"inject": "文字框失焦後會儲存，並套用到已開啟的 YouTube 頁面。"
 			}
 		},
+		"widgets": {
+			"title": "小工具",
+			"metronome": {
+				"name": "節拍器",
+				"auto": "自動",
+				"meter": "拍號",
+				"division": "每拍細分",
+				"first": "首拍",
+				"volume": "節拍音量",
+				"preview": "試聽",
+				"mute": "靜音",
+				"disable": "關閉節拍器",
+				"listening": "正在偵測節奏",
+				"waiting": "等待播放",
+				"speed": "節拍倍率",
+				"description": "在影片播放頁顯示可拖曳的節拍器，自動偵測 BPM 並跟隨播放速度打拍。"
+			}
+		},
 		"shortcuts": {
 			"title": "快捷鍵",
 			"tableTitle": "鍵盤快捷鍵",

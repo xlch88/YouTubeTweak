@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "विजेट",
+			"metronome": {
+				"name": "मेट्रोनोम",
+				"auto": "स्वयंचलित",
+				"meter": "तालचिन्ह",
+				"division": "उपविभाग",
+				"first": "पहिली मात्रा",
+				"volume": "आवाज",
+				"preview": "ऐका",
+				"mute": "मूक",
+				"disable": "मेट्रोनोम बंद करा",
+				"listening": "ताल ओळखत आहे",
+				"waiting": "प्लेबॅकची प्रतीक्षा",
+				"speed": "ताल गुणक",
+				"description": "व्हिडिओ पृष्ठावर हलवता येणारा मेट्रोनोम दाखवा जो BPM ओळखून प्लेबॅकच्या गतीशी ताल जुळवतो."
+			}
+		},
 		"shortcuts": {
 			"title": "शॉर्टकट",
 			"tableTitle": "कीबोर्ड शॉर्टकट",

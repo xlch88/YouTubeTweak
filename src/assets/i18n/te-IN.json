@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "విడ్జెట్‌లు",
+			"metronome": {
+				"name": "మెట్రోనోమ్",
+				"auto": "ఆటో",
+				"meter": "తాళ సూచిక",
+				"division": "ఉపవిభాగం",
+				"first": "మొదటి దెబ్బ",
+				"volume": "వాల్యూమ్",
+				"preview": "వినండి",
+				"mute": "మ్యూట్",
+				"disable": "మెట్రోనోమ్ ఆపండి",
+				"listening": "తాళం గుర్తిస్తోంది",
+				"waiting": "ప్లేబ్యాక్ కోసం వేచి ఉంది",
+				"speed": "తాళ గుణకం",
+				"description": "వీడియో పేజీలో తరలించగల మెట్రోనోమ్ BPM గుర్తించి ప్లేబ్యాక్ వేగానికి అనుగుణంగా తాళం వేస్తుంది."
+			}
+		},
 		"shortcuts": {
 			"title": "షార్ట్‌కట్‌లు",
 			"tableTitle": "కీబోర్డ్ షార్ట్‌కట్‌లు",

@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "ابزارک‌ها",
+			"metronome": {
+				"name": "مترونوم",
+				"auto": "خودکار",
+				"meter": "میزان‌نما",
+				"division": "تقسیم ضرب",
+				"first": "ضرب اول",
+				"volume": "بلندی صدا",
+				"preview": "آزمایش",
+				"mute": "بی‌صدا",
+				"disable": "خاموش کردن مترونوم",
+				"listening": "تشخیص تمپو",
+				"waiting": "در انتظار پخش",
+				"speed": "ضریب ضرب",
+				"description": "مترونوم جابه‌جاشدنی در صفحهٔ ویدیو، تمپو را تشخیص می‌دهد و با سرعت پخش هماهنگ می‌شود."
+			}
+		},
 		"shortcuts": {
 			"title": "میان‌برها",
 			"tableTitle": "میانبرهای صفحه‌کلید",

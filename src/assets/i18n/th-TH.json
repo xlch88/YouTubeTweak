@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "วิดเจ็ต",
+			"metronome": {
+				"name": "เครื่องเคาะจังหวะ",
+				"auto": "อัตโนมัติ",
+				"meter": "อัตราจังหวะ",
+				"division": "แบ่งจังหวะ",
+				"first": "จังหวะแรก",
+				"volume": "ระดับเสียง",
+				"preview": "ฟังตัวอย่าง",
+				"mute": "ปิดเสียง",
+				"disable": "ปิดเครื่องเคาะจังหวะ",
+				"listening": "กำลังตรวจจับจังหวะ",
+				"waiting": "รอการเล่น",
+				"speed": "ตัวคูณจังหวะ",
+				"description": "แสดงเครื่องเคาะจังหวะที่ลากได้บนหน้าวิดีโอ ตรวจจับ BPM และปรับตามความเร็วในการเล่น"
+			}
+		},
 		"shortcuts": {
 			"title": "แป้นพิมพ์ลัด",
 			"tableTitle": "แป้นพิมพ์ลัด",

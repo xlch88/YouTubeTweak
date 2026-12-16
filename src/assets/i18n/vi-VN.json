@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Tiện ích",
+			"metronome": {
+				"name": "Máy đếm nhịp",
+				"auto": "Tự động",
+				"meter": "Số chỉ nhịp",
+				"division": "Chia phách",
+				"first": "Phách đầu",
+				"volume": "Âm lượng",
+				"preview": "Nghe thử",
+				"mute": "Tắt tiếng",
+				"disable": "Tắt máy đếm nhịp",
+				"listening": "Đang đo nhịp",
+				"waiting": "Đang chờ phát",
+				"speed": "Hệ số nhịp",
+				"description": "Hiện máy đếm nhịp có thể kéo trên trang video, tự đo BPM và theo tốc độ phát."
+			}
+		},
 		"shortcuts": {
 			"title": "Phím tắt",
 			"tableTitle": "Phím tắt",

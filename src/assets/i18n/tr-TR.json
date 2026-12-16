@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "Araçlar",
+			"metronome": {
+				"name": "Metronom",
+				"auto": "Oto",
+				"meter": "Ölçü",
+				"division": "Alt bölümler",
+				"first": "İlk vuruş",
+				"volume": "Ses düzeyi",
+				"preview": "Dinle",
+				"mute": "Sessiz",
+				"disable": "Metronomu kapat",
+				"listening": "Tempo ölçülüyor",
+				"waiting": "Oynatma bekleniyor",
+				"speed": "Tempo çarpanı",
+				"description": "Video sayfasında BPM değerini algılayan ve oynatma hızını izleyen taşınabilir bir metronom gösterir."
+			}
+		},
 		"shortcuts": {
 			"title": "Kısayollar",
 			"tableTitle": "Klavye kısayolları",

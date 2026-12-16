@@ -398,6 +398,24 @@
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
 			}
 		},
+		"widgets": {
+			"title": "الأدوات",
+			"metronome": {
+				"name": "بندول الإيقاع",
+				"auto": "تلقائي",
+				"meter": "الميزان",
+				"division": "تقسيم النبضة",
+				"first": "أول نبضة",
+				"volume": "مستوى الصوت",
+				"preview": "تجربة",
+				"mute": "كتم",
+				"disable": "إيقاف بندول الإيقاع",
+				"listening": "جارٍ تحديد الإيقاع",
+				"waiting": "بانتظار التشغيل",
+				"speed": "مضاعف الإيقاع",
+				"description": "يعرض على صفحة الفيديو بندول إيقاع قابلًا للسحب يكتشف سرعة الإيقاع ويتبع سرعة التشغيل."
+			}
+		},
 		"shortcuts": {
 			"title": "الاختصارات",
 			"tableTitle": "اختصارات لوحة المفاتيح",
