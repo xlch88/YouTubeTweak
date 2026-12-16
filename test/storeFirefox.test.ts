@@ -6,7 +6,9 @@ import sharp from "sharp";
 
 test("AMO keeps old images until all five replacements pass readback", async (t) => {
 	const { updateFirefox } = await import(new URL("../build/store/firefox.mjs", import.meta.url).href);
-	const root = await mkdtemp(resolve(".store-test-"));
+	// Keep rapid draft replacements out of the watched project root on Windows.
+	await mkdir(resolve(".output"), { recursive: true });
+	const root = await mkdtemp(resolve(".output", "store-test-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	const dir = resolve(root, "firefox");
 	await mkdir(dir);
