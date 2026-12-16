@@ -872,7 +872,8 @@
 			"error": "Impossibile caricare il registro delle modifiche. Riprova più tardi.",
 			"buttons": {
 				"view": "Visualizza registro modifiche",
-				"close": "Chiudi"
+				"close": "Chiudi",
+				"loadMore": "Carica versioni precedenti"
 			},
 			"groups": {
 				"added": "Aggiunto",
@@ -935,7 +936,8 @@
 				"sponsor": "Sponsorizza ora",
 				"noThanks": "No, grazie"
 			}
-		}
+		},
+		"privacyPolicy": "Informativa sulla privacy"
 	},
 	"installed": {
 		"title": "✅ Estensione installata con successo!",

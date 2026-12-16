@@ -872,7 +872,8 @@
 			"error": "Failed to load the changelog. Please try again later.",
 			"buttons": {
 				"view": "View changelog",
-				"close": "Close"
+				"close": "Close",
+				"loadMore": "Load earlier versions"
 			},
 			"groups": {
 				"added": "Added",
@@ -935,7 +936,8 @@
 				"sponsor": "Sponsor now",
 				"noThanks": "No, thanks"
 			}
-		}
+		},
+		"privacyPolicy": "Privacy Policy"
 	},
 	"installed": {
 		"title": "✅ Extension successfully installed!",

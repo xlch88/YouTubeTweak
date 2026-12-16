@@ -872,7 +872,8 @@
 			"error": "No se pudo cargar el registro de cambios. Inténtalo de nuevo más tarde.",
 			"buttons": {
 				"view": "Ver registro de cambios",
-				"close": "Cerrar"
+				"close": "Cerrar",
+				"loadMore": "Cargar versiones anteriores"
 			},
 			"groups": {
 				"added": "Añadido",
@@ -935,7 +936,8 @@
 				"sponsor": "Patrocinar ahora",
 				"noThanks": "No, gracias"
 			}
-		}
+		},
+		"privacyPolicy": "Política de privacidad"
 	},
 	"installed": {
 		"title": "¡Extensión instalada correctamente!",

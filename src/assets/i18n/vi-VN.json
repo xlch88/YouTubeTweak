@@ -872,7 +872,8 @@
 			"error": "Không thể tải nhật ký thay đổi. Vui lòng thử lại sau.",
 			"buttons": {
 				"view": "Xem nhật ký thay đổi",
-				"close": "Đóng"
+				"close": "Đóng",
+				"loadMore": "Tải các phiên bản cũ hơn"
 			},
 			"groups": {
 				"added": "Đã thêm",
@@ -935,7 +936,8 @@
 				"sponsor": "Tài trợ ngay",
 				"noThanks": "Không, cảm ơn"
 			}
-		}
+		},
+		"privacyPolicy": "Chính sách quyền riêng tư"
 	},
 	"installed": {
 		"title": "✅ Tiện ích đã cài đặt thành công!",

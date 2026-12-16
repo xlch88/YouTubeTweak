@@ -872,7 +872,8 @@
 			"error": "更新日誌取得失敗，請稍後再試。",
 			"buttons": {
 				"view": "查看更新日誌",
-				"close": "關閉"
+				"close": "關閉",
+				"loadMore": "載入較早版本"
 			},
 			"groups": {
 				"added": "新增",
@@ -935,7 +936,8 @@
 				"sponsor": "立即贊助",
 				"noThanks": "不用，謝謝"
 			}
-		}
+		},
+		"privacyPolicy": "隱私權政策"
 	},
 	"installed": {
 		"title": "✅ 擴充程式已經成功安裝囉！！！",

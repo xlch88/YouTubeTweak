@@ -872,7 +872,8 @@
 			"error": "Değişiklik günlüğü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
 			"buttons": {
 				"view": "Değişiklik günlüğünü görüntüle",
-				"close": "Kapat"
+				"close": "Kapat",
+				"loadMore": "Daha eski sürümleri yükle"
 			},
 			"groups": {
 				"added": "Eklendi",
@@ -935,7 +936,8 @@
 				"sponsor": "Şimdi sponsor ol",
 				"noThanks": "Hayır, teşekkürler"
 			}
-		}
+		},
+		"privacyPolicy": "Gizlilik Politikası"
 	},
 	"installed": {
 		"title": "✅ Uzantı başarıyla yüklendi!",

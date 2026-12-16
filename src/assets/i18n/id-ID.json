@@ -872,7 +872,8 @@
 			"error": "Gagal memuat catatan perubahan. Coba lagi nanti.",
 			"buttons": {
 				"view": "Lihat catatan perubahan",
-				"close": "Tutup"
+				"close": "Tutup",
+				"loadMore": "Muat versi lebih lama"
 			},
 			"groups": {
 				"added": "Ditambahkan",
@@ -935,7 +936,8 @@
 				"sponsor": "Sponsor sekarang",
 				"noThanks": "Tidak, terima kasih"
 			}
-		}
+		},
+		"privacyPolicy": "Kebijakan Privasi"
 	},
 	"installed": {
 		"title": "✅ Ekstensi berhasil dipasang!",

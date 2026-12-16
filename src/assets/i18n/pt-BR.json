@@ -872,7 +872,8 @@
 			"error": "Falha ao carregar o registro de alterações. Tente novamente mais tarde.",
 			"buttons": {
 				"view": "Ver registro de alterações",
-				"close": "Fechar"
+				"close": "Fechar",
+				"loadMore": "Carregar versões anteriores"
 			},
 			"groups": {
 				"added": "Adicionado",
@@ -935,7 +936,8 @@
 				"sponsor": "Patrocinar agora",
 				"noThanks": "Não, obrigado"
 			}
-		}
+		},
+		"privacyPolicy": "Política de Privacidade"
 	},
 	"installed": {
 		"title": "Extensão instalada com sucesso!",

@@ -872,7 +872,8 @@
 			"error": "Änderungsprotokoll konnte nicht geladen werden. Bitte versuche es später erneut.",
 			"buttons": {
 				"view": "Änderungsprotokoll anzeigen",
-				"close": "Schließen"
+				"close": "Schließen",
+				"loadMore": "Ältere Versionen laden"
 			},
 			"groups": {
 				"added": "Hinzugefügt",
@@ -935,7 +936,8 @@
 				"sponsor": "Jetzt sponsern",
 				"noThanks": "Nein, danke"
 			}
-		}
+		},
+		"privacyPolicy": "Datenschutzerklärung"
 	},
 	"installed": {
 		"title": "✅ Erweiterung erfolgreich installiert!",

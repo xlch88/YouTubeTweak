@@ -872,7 +872,8 @@
 			"error": "Échec du chargement du journal des modifications. Veuillez réessayer plus tard.",
 			"buttons": {
 				"view": "Voir le journal des modifications",
-				"close": "Fermer"
+				"close": "Fermer",
+				"loadMore": "Charger les versions précédentes"
 			},
 			"groups": {
 				"added": "Ajouts",
@@ -935,7 +936,8 @@
 				"sponsor": "Soutenir maintenant",
 				"noThanks": "Non, merci"
 			}
-		}
+		},
+		"privacyPolicy": "Politique de confidentialité"
 	},
 	"installed": {
 		"title": "✅ Extension installée avec succès !",

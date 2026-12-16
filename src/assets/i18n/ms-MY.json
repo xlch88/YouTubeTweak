@@ -872,7 +872,8 @@
 			"error": "Gagal memuatkan log perubahan. Sila cuba lagi kemudian.",
 			"buttons": {
 				"view": "Lihat log perubahan",
-				"close": "Tutup"
+				"close": "Tutup",
+				"loadMore": "Muatkan versi lebih awal"
 			},
 			"groups": {
 				"added": "Ditambah",
@@ -935,7 +936,8 @@
 				"sponsor": "Taja sekarang",
 				"noThanks": "Tidak, terima kasih"
 			}
-		}
+		},
+		"privacyPolicy": "Dasar Privasi"
 	},
 	"installed": {
 		"title": "✅ Sambungan dipasang dengan jayanya!",

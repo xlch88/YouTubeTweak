@@ -872,7 +872,8 @@
 			"error": "更新日志获取失败，请稍后再试。",
 			"buttons": {
 				"view": "查看更新日志",
-				"close": "关闭"
+				"close": "关闭",
+				"loadMore": "加载更早版本"
 			},
 			"groups": {
 				"added": "新增",
@@ -935,7 +936,8 @@
 				"sponsor": "立即赞助",
 				"noThanks": "不，谢谢"
 			}
-		}
+		},
+		"privacyPolicy": "隐私政策"
 	},
 	"installed": {
 		"title": "✅ 插件已成功安装！",
