@@ -768,24 +768,29 @@ private struct FooterLinksView: View {
     }
 
     var body: some View {
-        HStack(spacing: 9) {
-            FooterLink(L10n.t("footer.github", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak")
-            Circle()
-                .fill(separatorColor)
-                .frame(width: 3.5, height: 3.5)
-            FooterLink(L10n.t("footer.reportIssue", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak/issues")
-            Circle()
-                .fill(separatorColor)
-                .frame(width: 3.5, height: 3.5)
-            FooterLink(L10n.t("footer.functions", language: languageCode), url: localizedGitHubDocsURL(filename: "FUNCTIONS.md"))
-            Circle()
-                .fill(separatorColor)
-                .frame(width: 3.5, height: 3.5)
-            FooterLink(L10n.t("footer.changelog", language: languageCode), url: localizedGitHubDocsURL(filename: "CHANGELOG.md"))
-            Circle()
-                .fill(separatorColor)
-                .frame(width: 3.5, height: 3.5)
-            FooterLink(L10n.t("footer.website", language: languageCode), url: "https://yttweak.com")
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 9) {
+                FooterLink(L10n.t("footer.github", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak")
+                Circle()
+                    .fill(separatorColor)
+                    .frame(width: 3.5, height: 3.5)
+                FooterLink(L10n.t("footer.reportIssue", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak/issues")
+                Circle()
+                    .fill(separatorColor)
+                    .frame(width: 3.5, height: 3.5)
+                FooterLink(L10n.t("footer.functions", language: languageCode), url: localizedGitHubDocsURL(filename: "FUNCTIONS.md"))
+            }
+            HStack(spacing: 9) {
+                FooterLink(L10n.t("footer.changelog", language: languageCode), url: localizedGitHubDocsURL(filename: "CHANGELOG.md"))
+                Circle()
+                    .fill(separatorColor)
+                    .frame(width: 3.5, height: 3.5)
+                FooterLink(L10n.t("footer.website", language: languageCode), url: "https://yttweak.com")
+                Circle()
+                    .fill(separatorColor)
+                    .frame(width: 3.5, height: 3.5)
+                FooterLink(L10n.t("footer.privacy", language: languageCode), url: "https://yttweak.com/privacy")
+            }
         }
         .font(.system(size: 14))
         .fixedSize(horizontal: false, vertical: true)
