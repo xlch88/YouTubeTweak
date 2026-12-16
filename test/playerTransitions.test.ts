@@ -376,10 +376,13 @@ test("audio gain resets when switching elements, cached players reuse their sour
 		}
 	}
 	Object.assign(window, { AudioContext: Context });
-	const { ensureAudioChain, releaseAudioChain } = await import("../src/inject/shared/audio");
+	const { ensureAudioChain, releaseAudioChain, getAudioChain } = await import("../src/inject/shared/audio");
 	const first = await ensureAudioChain(Object.assign(a, { isConnected: true }) as unknown as HTMLVideoElement);
 	assert.ok(first);
 	first.gain.gain.value = 3;
+	assert.equal(getAudioChain(first.video), first);
+	assert.ok(getAudioChain(b as unknown as HTMLVideoElement));
+	assert.equal(first.gain.gain.value, 3);
 	await ensureAudioChain(Object.assign(b, { isConnected: true }) as unknown as HTMLVideoElement);
 	assert.equal(first.gain.gain.value, 1);
 	assert.equal(await ensureAudioChain(first.video), first);
