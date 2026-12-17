@@ -25,6 +25,7 @@
 		"screenshot_failed": "स्क्रीनशॉट तयार करता आला नाही.",
 		"screenshot_save": "सेव्ह करण्यासाठी Ctrl+S दाबा",
 		"close_floating_player": "फ्लोटिंग प्लेअर बंद करा",
+		"mini_player_return": "मुख्य प्लेअरवर परत जा",
 		"extension_unavailable": "एक्स्टेंशनशी कनेक्ट करता आले नाही."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "आकार आणि स्थान",
 			"title": "मिनी-प्लेयर",
 			"checkbox": {
-				"enable": "स्क्रोल करताना मिनी प्लेअर दाखवा"
+				"enable": "स्क्रोल करताना मिनी प्लेअर दाखवा",
+				"showReturnButton": "“मुख्य प्लेअरवर परत जा” बटण दाखवा"
 			},
 			"select": {
 				"size": "आकार",

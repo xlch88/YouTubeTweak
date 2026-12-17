@@ -25,6 +25,7 @@
 		"screenshot_failed": "سکرین شاٹ نہیں بن سکیا۔",
 		"screenshot_save": "محفوظ کرن لئی Ctrl+S دباؤ",
 		"close_floating_player": "تیرن والا پلیئر بند کرو",
+		"mini_player_return": "مین پلیئر تے واپس جاؤ",
 		"extension_unavailable": "ایکسٹینشن نال رابطہ نہیں ہو سکیا۔"
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "سائز تے جگہ",
 			"title": "منی پلیئر",
 			"checkbox": {
-				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ"
+				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ",
+				"showReturnButton": "«مین پلیئر تے واپس جاؤ» بٹن وکھاؤ"
 			},
 			"select": {
 				"size": "سائز",

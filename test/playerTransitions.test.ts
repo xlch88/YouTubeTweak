@@ -4,6 +4,7 @@ import { setImmediate } from "node:timers/promises";
 import { getEventListeners } from "node:events";
 
 class Control extends EventTarget {
+	title = "";
 	children: Control[] = [];
 	parentElement?: Control;
 	className = "";
@@ -590,4 +591,79 @@ test("watch Insights ignores stale player and caption data across a route change
 	assert.equal((await read("getInsightsData")).video, null);
 	assert.equal(await read("getInsightsCaptions"), null);
 	videoPlayer.player = null;
+});
+
+test("mini-player applies the return button setting live and floats again after returning", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const player = Object.assign(new Control(), {
+		toggleAttribute() {},
+		focus() {},
+		getBoundingClientRect: () => ({ width: 800, bottom: 500 - window.scrollY }),
+	});
+	Object.assign(player.style, { getPropertyPriority: () => "" });
+	Object.assign(document, {
+		documentElement: { clientWidth: 1200, clientHeight: 800 },
+		createElementNS: () => new Control(),
+		elementFromPoint: () => null,
+	});
+	Object.assign(globalThis, {
+		HTMLElement: Control,
+		MutationObserver: class {
+			disconnect() {}
+		},
+	});
+	const frames: FrameRequestCallback[] = [];
+	Object.assign(window, {
+		scrollY: 1000,
+		scrollX: 0,
+		requestAnimationFrame: (frame: FrameRequestCallback) => frames.push(frame),
+		scrollTo: (options: ScrollToOptions | number, y: number) =>
+			Object.assign(window, { scrollY: typeof options === "number" ? y : options.top }),
+	});
+	document.body.appendChild(player as unknown as HTMLElement);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const { default: plugins } = await import("../src/inject/plugins/player-miniPlayer");
+	const { i18n, applyMessages } = await import("../src/inject/i18n");
+	const { close_floating_player, mini_player_return } = i18n;
+	t.after(() => applyMessages({ close_floating_player, mini_player_return }));
+	applyMessages({ close_floating_player: "Fermer", mini_player_return: "Retour" });
+	const plugin = plugins["player.miniPlayer.enable"];
+	const original = config.config;
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "HTMLElement");
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+		config.config = original;
+		videoPlayer.player = videoPlayer.videoStream = null;
+	});
+	Object.assign(videoPlayer, { player, videoStream: video });
+	config.config = { ...original, "player.miniPlayer.enable": true };
+	const flush = () => {
+		while (frames.length) frames.shift()!(0);
+	};
+	const toggle = (show: boolean) => {
+		const previous = config.config;
+		config.config = { ...previous, "player.miniPlayer.showReturnButton": show };
+		plugin.configUpdate!(previous, config.config);
+	};
+	const button = (action: string) =>
+		player.children.find((child) => child.className.split(" ").includes("yttweak-mini-player-" + action));
+	plugin.initPlayer!(new AbortController().signal);
+	flush();
+	assert.equal(button("close")?.title, "Fermer");
+	assert.equal(button("return")?.title, "Retour");
+	toggle(false);
+	assert.ok(button("close"));
+	assert.equal(button("return"), undefined);
+	toggle(true);
+	const click = new Event("click", { cancelable: true });
+	button("return")!.dispatchEvent(click);
+	flush();
+	assert.equal(click.defaultPrevented, true);
+	assert.equal(window.scrollY, 0);
+	Object.assign(window, { scrollY: 1000 });
+	window.dispatchEvent(new Event("scroll"));
+	flush();
+	button("return")!.dispatchEvent(new Event("click"));
+	assert.equal(window.scrollY, 0);
 });

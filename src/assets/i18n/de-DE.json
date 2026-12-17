@@ -25,6 +25,7 @@
 		"screenshot_failed": "Screenshot konnte nicht erstellt werden.",
 		"screenshot_save": "Mit Strg+S speichern",
 		"close_floating_player": "Schwebenden Player schließen",
+		"mini_player_return": "Zurück zum Hauptplayer",
 		"extension_unavailable": "Keine Verbindung zur Erweiterung möglich."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Größe und Position",
 			"title": "Miniplayer",
 			"checkbox": {
-				"enable": "Miniplayer beim Scrollen anzeigen"
+				"enable": "Miniplayer beim Scrollen anzeigen",
+				"showReturnButton": "Schaltfläche „Zurück zum Hauptplayer“ anzeigen"
 			},
 			"select": {
 				"size": "Größe",

@@ -25,6 +25,7 @@
 		"screenshot_failed": "Impossibile creare lo screenshot.",
 		"screenshot_save": "Premi Ctrl+S per salvare",
 		"close_floating_player": "Chiudi il player mobile",
+		"mini_player_return": "Torna al lettore principale",
 		"extension_unavailable": "Impossibile connettersi all’estensione."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Dimensioni e posizione",
 			"title": "Mini player",
 			"checkbox": {
-				"enable": "Mostra il mini player durante lo scorrimento"
+				"enable": "Mostra il mini player durante lo scorrimento",
+				"showReturnButton": "Mostra il pulsante “Torna al lettore principale”"
 			},
 			"select": {
 				"size": "Dimensione",

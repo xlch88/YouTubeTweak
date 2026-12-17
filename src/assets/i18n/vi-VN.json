@@ -25,6 +25,7 @@
 		"screenshot_failed": "Không thể tạo ảnh chụp.",
 		"screenshot_save": "Nhấn Ctrl+S để lưu",
 		"close_floating_player": "Đóng trình phát nổi",
+		"mini_player_return": "Quay lại trình phát chính",
 		"extension_unavailable": "Không thể kết nối với tiện ích."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Kích thước và vị trí",
 			"title": "Trình phát mini",
 			"checkbox": {
-				"enable": "Hiện trình phát mini khi cuộn"
+				"enable": "Hiện trình phát mini khi cuộn",
+				"showReturnButton": "Hiện nút “Quay lại trình phát chính”"
 			},
 			"select": {
 				"size": "Kích thước",

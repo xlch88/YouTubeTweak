@@ -25,6 +25,7 @@
 		"screenshot_failed": "Could not generate the screenshot.",
 		"screenshot_save": "Press Ctrl+S to save",
 		"close_floating_player": "Close floating player",
+		"mini_player_return": "Return to main player",
 		"extension_unavailable": "Could not connect to the extension."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Size and position",
 			"title": "Mini-player",
 			"checkbox": {
-				"enable": "Show mini-player on scroll"
+				"enable": "Show mini-player on scroll",
+				"showReturnButton": "Show “Return to main player” button"
 			},
 			"select": {
 				"size": "Size",

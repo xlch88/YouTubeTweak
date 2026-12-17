@@ -25,6 +25,7 @@
 		"screenshot_failed": "No se pudo generar la captura.",
 		"screenshot_save": "Pulsa Ctrl+S para guardar",
 		"close_floating_player": "Cerrar el reproductor flotante",
+		"mini_player_return": "Volver al reproductor principal",
 		"extension_unavailable": "No se pudo conectar con la extensión."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Tamaño y posición",
 			"title": "Minirreproductor",
 			"checkbox": {
-				"enable": "Mostrar el minirreproductor al desplazarse"
+				"enable": "Mostrar el minirreproductor al desplazarse",
+				"showReturnButton": "Mostrar el botón «Volver al reproductor principal»"
 			},
 			"select": {
 				"size": "Tamaño",

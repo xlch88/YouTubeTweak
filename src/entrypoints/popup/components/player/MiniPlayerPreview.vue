@@ -63,6 +63,14 @@
 				<g class="floating">
 					<rect x="-4" y="-4" width="872" height="494" rx="23" fill="#bda8e8" />
 					<use href="#mini-video" />
+					<g transform="translate(18 18) scale(2.25)" fill="white">
+						<circle cx="12" cy="12" r="12" fill="#0e0e10bb" />
+						<path :d="closeIcon" transform="translate(5 5) scale(.58)" />
+						<g v-if="config['player.miniPlayer.showReturnButton']" transform="translate(344 0)">
+							<circle cx="12" cy="12" r="12" fill="#0e0e10bb" />
+							<path :d="returnIcon" transform="translate(5 5) scale(.58)" />
+						</g>
+					</g>
 				</g>
 			</g>
 		</svg>
@@ -86,6 +94,7 @@ import PlayerLandscape from "./PlayerLandscape.vue";
 import PineappleIcon from "../PineappleIcon.vue";
 import { branding } from "../../util/popup";
 import { computed, onActivated, onDeactivated, ref } from "vue";
+import { closeIcon, returnIcon } from "@/util/miniPlayerIcons";
 import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import useConfigStore from "../../util/config";
 

@@ -25,6 +25,7 @@
 		"screenshot_failed": "スクリーンショットを作成できませんでした。",
 		"screenshot_save": "Ctrl+S で保存",
 		"close_floating_player": "フローティングプレーヤーを閉じる",
+		"mini_player_return": "メインプレーヤーに戻る",
 		"extension_unavailable": "拡張機能に接続できませんでした。"
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "サイズと位置",
 			"title": "ミニプレーヤー",
 			"checkbox": {
-				"enable": "スクロール時にミニプレーヤーを表示"
+				"enable": "スクロール時にミニプレーヤーを表示",
+				"showReturnButton": "「メインプレーヤーに戻る」ボタンを表示"
 			},
 			"select": {
 				"size": "サイズ",

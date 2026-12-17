@@ -9,6 +9,11 @@
 				label-key="player.miniPlayer.checkbox.enable"
 				help="player-mini-player-scroll"
 			/>
+			<SettingSwitch
+				v-model="config['player.miniPlayer.showReturnButton']"
+				label-key="player.miniPlayer.checkbox.showReturnButton"
+				:disabled="!config['player.miniPlayer.enable']"
+			/>
 
 			<label class="form-item">
 				<span>{{ $t("player.miniPlayer.select.triggerOffset") }}</span>

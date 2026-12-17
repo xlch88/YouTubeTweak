@@ -25,6 +25,7 @@
 		"screenshot_failed": "无法生成截图。",
 		"screenshot_save": "按 Ctrl+S 保存",
 		"close_floating_player": "关闭悬浮播放器",
+		"mini_player_return": "返回主播放器",
 		"extension_unavailable": "无法连接到扩展。"
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "大小与位置",
 			"title": "迷你播放器",
 			"checkbox": {
-				"enable": "滚动时显示迷你播放器"
+				"enable": "滚动时显示迷你播放器",
+				"showReturnButton": "显示“返回主播放器”按钮"
 			},
 			"select": {
 				"size": "大小",

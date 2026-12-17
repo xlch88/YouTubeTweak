@@ -356,6 +356,7 @@ Suitable use cases:
 
 Configurable options:
 
+- Show the “Return to main player” button (on by default). Click the arrow in the top-right corner to scroll back to the video without changing playback.
 - Size: you can select 360×203, 420×236, 480×270, 560×315, 640×360, or 720×405. Custom dimensions set by dragging also appear here.
 - Position: you can select bottom-right, bottom-center, bottom-left, top-right, top-center, or top-left.
 - Screen margin: set horizontal X and vertical Y distances separately, in pixels, measured from the edges of the page's visible area at the selected corner. Centered positions remain horizontally centered.

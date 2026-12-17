@@ -25,6 +25,7 @@
 		"screenshot_failed": "ไม่สามารถสร้างภาพหน้าจอได้",
 		"screenshot_save": "กด Ctrl+S เพื่อบันทึก",
 		"close_floating_player": "ปิดโปรแกรมเล่นลอย",
+		"mini_player_return": "กลับไปยังโปรแกรมเล่นหลัก",
 		"extension_unavailable": "เชื่อมต่อกับส่วนขยายไม่ได้"
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "ขนาดและตำแหน่ง",
 			"title": "มินิเพลเยอร์",
 			"checkbox": {
-				"enable": "แสดงมินิเพลเยอร์เมื่อเลื่อน"
+				"enable": "แสดงมินิเพลเยอร์เมื่อเลื่อน",
+				"showReturnButton": "แสดงปุ่ม “กลับไปยังโปรแกรมเล่นหลัก”"
 			},
 			"select": {
 				"size": "ขนาด",

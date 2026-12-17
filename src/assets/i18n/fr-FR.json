@@ -25,6 +25,7 @@
 		"screenshot_failed": "Impossible de créer la capture.",
 		"screenshot_save": "Appuyez sur Ctrl+S pour enregistrer",
 		"close_floating_player": "Fermer le lecteur flottant",
+		"mini_player_return": "Revenir au lecteur principal",
 		"extension_unavailable": "Impossible de se connecter à l’extension."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Taille et position",
 			"title": "Mini-lecteur",
 			"checkbox": {
-				"enable": "Afficher le mini-lecteur au défilement"
+				"enable": "Afficher le mini-lecteur au défilement",
+				"showReturnButton": "Afficher le bouton « Revenir au lecteur principal »"
 			},
 			"select": {
 				"size": "Taille",

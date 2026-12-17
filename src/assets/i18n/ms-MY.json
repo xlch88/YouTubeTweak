@@ -25,6 +25,7 @@
 		"screenshot_failed": "Tidak dapat menjana tangkapan skrin.",
 		"screenshot_save": "Tekan Ctrl+S untuk menyimpan",
 		"close_floating_player": "Tutup pemain terapung",
+		"mini_player_return": "Kembali ke pemain utama",
 		"extension_unavailable": "Tidak dapat menyambung ke sambungan."
 	},
 	"memoryNotice": {
@@ -198,7 +199,8 @@
 			"layoutTitle": "Saiz dan kedudukan",
 			"title": "Pemain mini",
 			"checkbox": {
-				"enable": "Tunjukkan pemain mini semasa menatal"
+				"enable": "Tunjukkan pemain mini semasa menatal",
+				"showReturnButton": "Tunjukkan butang “Kembali ke pemain utama”"
 			},
 			"select": {
 				"size": "Saiz",

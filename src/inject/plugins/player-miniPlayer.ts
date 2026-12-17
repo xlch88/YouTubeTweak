@@ -1,5 +1,6 @@
-import { i18n } from "../i18n";
+import { closeIcon, returnIcon } from "@/util/miniPlayerIcons";
 import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
+import { i18n } from "../i18n";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
 
@@ -33,6 +34,7 @@ let isMiniPlayerActive = false;
 let isMiniPlayerDismissed = false;
 let currentPinnedPlayer: HTMLDivElement | null = null;
 let closeButton: HTMLButtonElement | null = null;
+let returnButton: HTMLButtonElement | null = null;
 let miniPlayerStyle: HTMLStyleElement | null = null;
 let updateFrame = 0;
 let globalListenersBound = false;
@@ -76,16 +78,28 @@ function createSvgElement(tagName: string) {
 	return document.createElementNS("http://www.w3.org/2000/svg", tagName);
 }
 
-function createCloseIcon() {
+function createMiniPlayerButton(action: "close" | "return", label: string, icon: string, onClick: () => void) {
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = `yttweak-mini-player-button yttweak-mini-player-${action}`;
+	button.setAttribute("aria-label", label);
+	button.title = label;
+	button.addEventListener("click", (event) => {
+		event.preventDefault();
+		event.stopPropagation();
+		onClick();
+	});
+
 	const svg = createSvgElement("svg");
 	svg.setAttribute("viewBox", "0 0 24 24");
 	svg.setAttribute("focusable", "false");
+	svg.setAttribute("aria-hidden", "true");
 
 	const path = createSvgElement("path");
-	path.setAttribute("d", "M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z");
+	path.setAttribute("d", icon);
 	svg.appendChild(path);
-
-	return svg;
+	button.appendChild(svg);
+	return button;
 }
 
 function clampOffset(value: number) {
@@ -334,34 +348,24 @@ function getLayoutSignature() {
 	].join(":");
 }
 
-function ensureCloseButton() {
+function ensureMiniPlayerButtons() {
 	const player = videoPlayer.player;
-	if (!player) {
+	if (!player) return;
+
+	closeButton ??= createMiniPlayerButton("close", i18n.close_floating_player, closeIcon, () => dismissScrollingMiniPlayer());
+	if (closeButton.parentElement !== player) player.appendChild(closeButton);
+
+	if (!config.get("player.miniPlayer.showReturnButton")) {
+		returnButton?.remove();
 		return;
 	}
 
-	if (!closeButton) {
-		closeButton = document.createElement("button");
-		closeButton.type = "button";
-		closeButton.className = "yttweak-mini-player-close";
-		closeButton.setAttribute("aria-label", i18n.close_floating_player);
-		closeButton.title = i18n.close_floating_player;
-		const iconWrapper = document.createElement("span");
-		iconWrapper.setAttribute("aria-hidden", "true");
-		iconWrapper.appendChild(createCloseIcon());
-		closeButton.appendChild(iconWrapper);
-		closeButton.onclick = (event) => {
-			event.preventDefault();
-			event.stopPropagation();
-			isMiniPlayerDismissed = true;
-			deactivateMiniPlayer();
-		};
-	}
-
-	if (closeButton.parentElement !== player) {
-		closeButton.remove();
-		player.appendChild(closeButton);
-	}
+	returnButton ??= createMiniPlayerButton("return", i18n.mini_player_return, returnIcon, () => {
+		if (!dismissScrollingMiniPlayer(true)) return;
+		videoPlayer.player?.focus({ preventScroll: true });
+		window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+	});
+	if (returnButton.parentElement !== player) player.appendChild(returnButton);
 }
 
 function applyMiniPlayerLayout(preview?: MiniPlayerRect) {
@@ -584,11 +588,12 @@ function activateMiniPlayer() {
 	const playerRect = player.getBoundingClientRect();
 	captionLayoutWidth = playerRect.width;
 	const captionContainer = player.querySelector(".ytp-caption-window-container");
-	if (captionContainer) captionObserver.observe(captionContainer, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+	if (captionContainer)
+		captionObserver.observe(captionContainer, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 	anchorBottomScrollY = window.scrollY + playerRect.bottom;
 	captureLayoutStyles(player);
 	currentPinnedPlayer = player;
-	ensureCloseButton();
+	ensureMiniPlayerButtons();
 	ensureDragControls();
 	applyMiniPlayerLayout();
 
@@ -710,7 +715,6 @@ function initPlayer(signal: AbortSignal) {
 	signal.addEventListener("abort", deactivateMiniPlayer, { once: true });
 	bindGlobalListeners();
 	isMiniPlayerDismissed = false;
-	ensureCloseButton();
 	videoPlayer.videoStream?.addEventListener("loadedmetadata", scheduleMiniPlayerUpdate, { signal });
 	videoPlayer.videoStream?.addEventListener("ended", scheduleMiniPlayerUpdate, { signal });
 	videoPlayer.videoStream?.addEventListener("play", scheduleMiniPlayerUpdate, { signal });
@@ -736,6 +740,9 @@ export default {
 			deactivateMiniPlayer();
 		},
 		configUpdate(oldConfig, newConfig) {
+			if (isMiniPlayerActive && oldConfig["player.miniPlayer.showReturnButton"] !== newConfig["player.miniPlayer.showReturnButton"]) {
+				ensureMiniPlayerButtons();
+			}
 			const shouldRefresh =
 				oldConfig["player.miniPlayer.enable"] !== newConfig["player.miniPlayer.enable"] ||
 				oldConfig["player.miniPlayer.size"] !== newConfig["player.miniPlayer.size"] ||
