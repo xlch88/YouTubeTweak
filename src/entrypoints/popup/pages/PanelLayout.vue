@@ -40,6 +40,7 @@
 
 <script setup lang="ts" generic="T extends { title: string; icon: string; groupTitle?: string; count?: number; component?: Component }">
 import { usePanel, useScrollPosition } from "../util/navigation";
+import { params } from "../util/popup";
 import { computed, ref, type Component } from "vue";
 
 const props = defineProps<{
@@ -54,7 +55,17 @@ const selected = usePanel(
 );
 const current = computed(() => props.panels.find((panel) => panel.title === selected.value) ?? props.panels[0]);
 useScrollPosition(sidebar, () => "sidebar." + props.tab);
-const restoreScroll = useScrollPosition(main, () => current.value.title);
+const restorePosition = useScrollPosition(main, () => current.value.title);
+function restoreScroll() {
+	restorePosition();
+	const target = params.get("target");
+	if (!target || props.tab !== "player") return;
+	const section = document.getElementById(target);
+	if (section && main.value?.contains(section)) {
+		params.delete("target");
+		section.scrollIntoView({ block: "center" });
+	}
+}
 function onScroll() {
 	const container = main.value!;
 	container.style.setProperty("--panel-scroll", Math.min(120, container.scrollTop) + "px");
@@ -74,7 +85,7 @@ function selectPanel(title: string) {
 .popup-content {
 	display: flex;
 	margin-top: 44px;
-	height: calc(100vh - 44px);
+	height: calc(var(--settings-height) - 44px);
 
 	.panel-sidebar {
 		flex: 0 0 var(--sidebar-width);

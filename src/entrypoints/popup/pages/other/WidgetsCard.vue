@@ -1,5 +1,5 @@
 <template>
-	<div id="other-widgets">
+	<div id="other-widgets" :data-settings-target="editing">
 		<Transition name="panel-slide" mode="out-in" @before-leave="(el) => el.setAttribute('inert', '')">
 			<WidgetSettings v-if="editing" :widget="editing" @back="editing = null" />
 			<div v-else class="workspace rules-workspace">
@@ -64,8 +64,10 @@ import { ref } from "vue";
 import { widgets, type WidgetKey } from "@/util/functionButtons";
 import useConfigStore from "../../util/config";
 import WidgetSettings from "./WidgetSettings.vue";
+import { params } from "../../util/popup";
 
-const editing = ref<WidgetKey | null>(null);
+const editing = ref<WidgetKey | null>(widgets.find((widget) => widget.key === params.get("target"))?.key ?? null);
+params.delete("target");
 const config = useConfigStore();
 </script>
 

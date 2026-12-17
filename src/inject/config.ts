@@ -11,6 +11,7 @@ const pending = new Map<keyof Config, Partial<Config>>();
 
 export default {
 	config: { ...DefaultConfig },
+	uiLanguage: "",
 	memory: {},
 	onUpdate: null as null | ((data: any) => void),
 
@@ -61,10 +62,11 @@ export default {
 				const id = wirelessRedstone.send(
 					"getConfig",
 					["settings", "memory", "messages"],
-					(result: { settings: Partial<Config>; memory: Record<string, any>; messages: CoreMessages }) => {
+					(result: { settings: Partial<Config>; memory: Record<string, any>; messages: CoreMessages; uiLanguage?: string }) => {
 						if (!result || typeof result !== "object") return;
 						clearTimeout(timeout);
 						applyMessages(result.messages);
+						this.uiLanguage = result.uiLanguage || "";
 						this.config = mergeSettings(result.settings);
 						this.memory = result.memory ?? {};
 

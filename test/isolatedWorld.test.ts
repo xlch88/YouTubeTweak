@@ -4,7 +4,7 @@ import { test } from "node:test";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
 
 test("the isolated bridge sends complete settings, replies asynchronously and can recover without ytcfg", async (t) => {
-	const page = { top: {}, setTimeout, clearTimeout };
+	const page = { top: {}, setTimeout, clearTimeout, addEventListener() {} };
 	page.top = page;
 	const removed: string[] = [];
 	const calls: string[][] = [];
@@ -85,7 +85,7 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 });
 
 test("metronome immediately reports invalidated extension contexts and DOM injection failures", async (t) => {
-	const page = { top: {} };
+	const page = { top: {}, addEventListener() {} };
 	page.top = page;
 	const remove = t.mock.fn();
 	const doc = Object.assign(new EventTarget(), {

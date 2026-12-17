@@ -60,7 +60,7 @@
 		<transition name="slide-fade" mode="out-in">
 			<InsightsLayout v-if="tab === 'insights'" :key="sourceRevision" />
 			<GeneralLayout v-else-if="tab === 'general'" />
-			<PanelLayout v-else :key="tab" :tab="tab" :panels="panels[tab]" />
+			<PanelLayout v-else :key="tab + sourceRevision" :tab="tab" :panels="panels[tab]" />
 		</transition>
 	</template>
 	<installed v-else-if="action === 'installed'"></installed>
@@ -127,8 +127,25 @@ const tabs: Record<Tab, { icon: string; viewBox: string; filled?: boolean; strok
 	},
 };
 
-const initialTab = [params.get("tab"), localStorage.getItem("tab")].find((key): key is Tab => !!key && Object.hasOwn(tabs, key));
-const tab = ref<Tab>(initialTab ?? "player");
+// Keep existing settings links and the last open subtitle page working after the move.
+const initialTab =
+	[params.get("tab"), localStorage.getItem("tab")].find(
+		(key): key is Tab | "subtitle" => !!key && (key === "subtitle" || Object.hasOwn(tabs, key)),
+	) ?? "player";
+const tab = ref<Tab>(initialTab === "subtitle" ? "player" : initialTab);
+const initialPanel = params.get("panel") ?? localStorage.getItem("panel." + initialTab);
+const movedPanel = new Map([
+	["player.subtitles.title", "tabs.subtitle.settings"],
+	["translate.subtitle.title", "tabs.subtitle.settings"],
+	["tabs.subtitle.translation", "player.subtitles.priority.title"],
+	["player.subtitles.style.secondary", "player.subtitles.priority.title"],
+]).get(initialPanel ?? "");
+if (initialTab === "subtitle" || (movedPanel && (initialTab === "player" || initialTab === "translate"))) {
+	if (!params.has("tab")) localStorage.setItem("tab", "player");
+	tab.value = "player";
+	params.set("tab", "player");
+	params.set("panel", movedPanel ?? initialPanel ?? "tabs.subtitle.settings");
+}
 function tabClick(key: Tab) {
 	tab.value = key;
 	localStorage.setItem("tab", key);
@@ -149,6 +166,7 @@ async function openWindow() {
 			sourceWindow: (await activeTab).windowId,
 			tab: tab.value,
 			panel: document.querySelector<HTMLElement>("[data-panel][aria-current]")?.dataset.panel,
+			target: document.querySelector<HTMLElement>("[data-settings-target]")?.dataset.settingsTarget,
 		});
 		if (!opened) throw new Error("Could not open settings window");
 		if (isPopup) window.close();
@@ -158,6 +176,34 @@ async function openWindow() {
 	} finally {
 		opening.value = false;
 	}
+}
+
+type SettingsRoute = { tab: Tab; panel: string; target?: string };
+function navigateSettings(route: SettingsRoute) {
+	params.set("tab", route.tab);
+	params.set("panel", route.panel);
+	if (route.target) params.set("target", route.target);
+	else params.delete("target");
+	history.replaceState(null, "", location.pathname + "?" + params);
+	tab.value = route.tab;
+	sourceRevision.value++;
+}
+
+if (isPopup && action === "popup") {
+	function onNavigate(message: SettingsRoute & { type: string; sourceWindow: number }, _sender: unknown, reply: (ok: boolean) => void) {
+		if (message?.type !== "navigateSettingsPopup" || !Object.hasOwn(tabs, message.tab)) return;
+		void activeTab.then(
+			(source) => {
+				if (source?.windowId !== message.sourceWindow) return reply(false);
+				navigateSettings(message);
+				reply(true);
+			},
+			() => reply(false),
+		);
+		return true;
+	}
+	browser.runtime.onMessage.addListener(onNavigate);
+	onBeforeUnmount(() => browser.runtime.onMessage.removeListener(onNavigate));
 }
 
 if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.getCurrent) {
@@ -172,7 +218,7 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 			})
 			.catch(() => {});
 	});
-	function onSource(message: { type: string; id: number; sourceWindow: number }) {
+	function onSource(message: { type: string; id: number; sourceWindow: number; tab?: Tab; panel?: string; target?: string }) {
 		if (message?.type !== "settingsSource") return;
 		void current.then(async (win) => {
 			if (!win || message.id !== win.id) return;
@@ -180,6 +226,10 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 			const previous = lastSource;
 			const next = getActiveTab();
 			lastSource = next;
+			if (message.tab && Object.hasOwn(tabs, message.tab) && message.panel) {
+				navigateSettings({ tab: message.tab, panel: message.panel, target: message.target });
+				return;
+			}
 			const [before, after] = await Promise.all([previous.catch(() => undefined), next.catch(() => undefined)]);
 			if (next !== lastSource || (before && before.id === after?.id && before.url === after?.url)) return;
 			if (tab.value === "insights") {
@@ -214,7 +264,9 @@ if (!demo && action === "popup") {
 	})();
 }
 
-if (!isPopup) {
+if (branding.isSafari && !demo && action === "popup" && !params.has("sourceWindow") && window === window.top) {
+	document.body.classList.add("safari-popup");
+} else if (!isPopup) {
 	document.body.style.width = "initial";
 	document.body.style.height = "initial";
 }
@@ -361,6 +413,10 @@ header {
 			padding: 4px 10px;
 			border-radius: 6px;
 			@include selection.menu-transition;
+			@media (min-width: 726px) and (max-width: 900px) {
+				padding-inline: 6px;
+				gap: 4px;
+			}
 			@media (max-width: 725px) {
 				padding-inline: 8px;
 			}

@@ -1,4 +1,5 @@
 import { i18n } from "./i18n";
+import { buttonSettings } from "../util/functionButtons";
 import { isMemoryReply, type MemoryRequest, type MemoryReply } from "@/memory";
 import { watchSettings } from "@/util/settingsStorage";
 import { watchVideoId } from "../util/watchVideoId";
@@ -126,7 +127,15 @@ export default function isolatedWorld() {
 		},
 		async getConfig(keys: string[], reply: (result: Record<string, unknown>) => void) {
 			const { settings, memory } = await config;
-			reply({ settings, ...(keys?.includes("memory") && { memory }), ...(keys?.includes("messages") && { messages }) });
+			reply({
+				settings,
+				...(keys?.includes("memory") && { memory }),
+				...(keys?.includes("messages") && { messages, uiLanguage: browser.i18n.getUILanguage?.() }),
+			});
+		},
+		async openSettings(data: { tab: string; panel: string }, reply: (result: boolean) => void) {
+			if (!data || !navigator.userActivation?.isActive || window !== window.top) return reply(false);
+			reply(await browser.runtime.sendMessage({ type: "openSettings", tab: data.tab, panel: data.panel }).catch(() => false));
 		},
 		async setConfig(data: { settings: unknown }, reply: (result: boolean) => void) {
 			try {
@@ -148,6 +157,20 @@ export default function isolatedWorld() {
 		},
 	});
 	if (window === window.top) {
+		window.addEventListener(
+			"contextmenu",
+			(event) => {
+				if (!event.isTrusted || !(event.target instanceof Element)) return;
+				const route = buttonSettings(event.target);
+				if (!route) return;
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				browser.runtime
+					.sendMessage({ type: "openSettings", ...route })
+					.catch((error) => logger.error("Failed to open settings:", error));
+			},
+			true,
+		);
 		browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 			// Recovery must also work if the page's experiment bootstrap failed.
 			if (message?.action === "resetExperimentFlags" && message.origin === location.origin) {

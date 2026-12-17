@@ -79,18 +79,25 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 		{ id: 3, type: "popup", incognito: false, tabs: [{ url: page + "?action=installed" }] },
 	];
 	const toolbar = new Map<number | undefined, string>();
-	const activations: { id: number; sourceWindow: number }[] = [];
+	const activations: { type: string; id: number; sourceWindow: number }[] = [];
+	let popupOpen = false;
 	let clicked!: (tab: { windowId: number }) => void;
 	let removed!: (id: number) => void;
 	let changed!: (change: object, area: string) => void;
-	let message!: (request: object, sender: { url: string }, respond: (result: boolean) => void) => boolean;
+	type Listener = (
+		request: object,
+		sender: { url: string; frameId?: number; tab?: { windowId: number } },
+		respond: (result: boolean) => void,
+	) => boolean;
+	const listeners: Listener[] = [];
 	let read = false;
 	const api = {
 		runtime: {
 			getURL: () => page,
 			getManifest: () => ({ version: "2.1.0" }),
-			onMessage: { addListener: (listener: typeof message) => (message = listener) },
+			onMessage: { addListener: (listener: Listener) => listeners.push(listener) },
 			sendMessage: async (msg: (typeof activations)[number]) => {
+				if (msg.type === "navigateSettingsPopup") return popupOpen;
 				activations.push(msg);
 			},
 		},
@@ -128,12 +135,53 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 	});
 	initSettingsWindows(true);
 	const open = (sourceWindow: number) =>
-		new Promise<boolean>((resolve) => message({ type: "openSettingsWindow", create: true, sourceWindow }, { url: page }, resolve));
+		new Promise<boolean>((resolve) =>
+			listeners.some((message) => message({ type: "openSettingsWindow", create: true, sourceWindow }, { url: page }, resolve)),
+		);
+	const route = { type: "openSettings", tab: "player", panel: "player.subtitles.priority.title" };
+	const widget = { type: "openSettings", tab: "other", panel: "other.widgets.title", target: "other.widgets.club" };
+	const fromPlayer = (request = route) =>
+		new Promise<boolean>((resolve) =>
+			listeners.some((message) =>
+				message(request, { url: "https://www.youtube.com/watch?v=test", frameId: 0, tab: { windowId: 1 } }, resolve),
+			),
+		);
+	let opened = "";
+	Object.assign(api.action, {
+		openPopup: async () => {
+			opened = toolbar.get(1)!;
+		},
+	});
+	assert.equal(await fromPlayer(), true);
+	assert.equal(opened, page + "?tab=player&panel=player.subtitles.priority.title");
+	popupOpen = true;
+	assert.equal(await fromPlayer(widget), true);
+	assert.equal(opened, page + "?tab=player&panel=player.subtitles.priority.title");
+	popupOpen = false;
+	let attempts = 0;
+	Object.assign(api.action, {
+		openPopup: async () => {
+			if (++attempts === 1) throw new Error("Failed to open popup.");
+			opened = toolbar.get(1)!;
+		},
+	});
+	assert.equal(await fromPlayer(widget), true);
+	assert.equal(attempts, 2);
+	assert.equal(opened, page + "?tab=other&panel=other.widgets.title&target=other.widgets.club");
+	assert.match(toolbar.get(1)!, /changelog=1/);
+	assert.equal(windows.length, 3);
+	Reflect.deleteProperty(api.action, "openPopup");
+	assert.equal(await fromPlayer(), true);
+	assert.ok(windows[3].tabs?.[0].url.includes("sourceWindow=1&tab=player&panel=player.subtitles.priority.title"));
+	assert.equal(await fromPlayer(), true);
+	assert.deepEqual(activations.pop(), { ...route, type: "settingsSource", id: 4, sourceWindow: 1 });
+	assert.equal(await fromPlayer(widget), true);
+	assert.deepEqual(activations.pop(), { ...widget, type: "settingsSource", id: 4, sourceWindow: 1 });
 	assert.deepEqual(await Promise.all([open(1), open(1), open(1)]), [true, true, true]);
 	assert.equal(windows.length, 4);
 	assert.equal(toolbar.get(1), "");
 	assert.match(toolbar.get(2)!, /changelog=1/);
-	assert.equal(activations.length, 2);
+	assert.equal(activations.length, 3);
 	assert.ok(activations.every((msg) => msg.id === 4));
 	await open(2);
 	assert.equal(windows.length, 5);

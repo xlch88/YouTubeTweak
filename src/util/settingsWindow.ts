@@ -63,7 +63,7 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 		return open;
 	}
 
-	async function openSettings(sourceWindow: number, create: boolean, tab?: string, panel?: string) {
+	async function openSettings(sourceWindow: number, create: boolean, tab?: string, panel?: string, target?: string) {
 		if (!create && !windows.size) return false;
 		const source = await browser.windows.get(sourceWindow);
 		const open = await findWindows();
@@ -72,7 +72,9 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 			const minimized = open.find((win) => win.id === id)?.state === "minimized";
 			try {
 				await browser.windows.update(id, minimized ? { state: "normal", focused: true } : { focused: true });
-				await browser.runtime.sendMessage({ type: "settingsSource", id, sourceWindow }).catch(() => {});
+				await browser.runtime
+					.sendMessage({ type: "settingsSource", id, sourceWindow, tab, panel, ...(target && { target }) })
+					.catch(() => {});
 				return true;
 			} catch (error) {
 				// Only replace a closed window. Focus can also fail for a window which still exists.
@@ -85,6 +87,7 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 		url.searchParams.set("sourceWindow", String(sourceWindow));
 		if (tab) url.searchParams.set("tab", tab);
 		if (panel) url.searchParams.set("panel", panel);
+		if (target) url.searchParams.set("target", target);
 		const win = await browser.windows.create({
 			url: url.href,
 			type: "popup",
@@ -112,6 +115,54 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 			void enqueue(syncToolbar);
 		}
 	});
+	browser.runtime.onMessage?.addListener((message, sender, sendResponse) => {
+		if (message?.type !== "openSettings") return;
+		// Page scripts can reach the bridge. Only navigate our own popup in the sender's window.
+		const sourceWindow = sender.tab?.windowId;
+		const { tab, panel, target } = message;
+		if (
+			sourceWindow == null ||
+			sender.frameId !== 0 ||
+			!/^https:\/\/(www|music)\.youtube\.com\//.test(sender.url ?? "") ||
+			(target != null && (typeof target !== "string" || !/^[\w.-]+$/.test(target))) ||
+			typeof tab !== "string" ||
+			!/^[a-z]+$/.test(tab) ||
+			typeof panel !== "string" ||
+			!/^[\w.]+$/.test(panel)
+		)
+			return;
+		enqueue(async () => {
+			if (supported && (await openSettings(sourceWindow, false, tab, panel, target))) return true;
+			if (action?.openPopup && action.setPopup) {
+				// A right click can leave Chrome's previous toolbar popup open.
+				const navigate = () =>
+					browser.runtime.sendMessage({ type: "navigateSettingsPopup", sourceWindow, tab, panel, target }).catch(() => false);
+				if ((await navigate()) === true) return true;
+				const url = new URL(page);
+				url.searchParams.set("tab", tab);
+				url.searchParams.set("panel", panel);
+				if (target) url.searchParams.set("target", target);
+				try {
+					await action.setPopup({ popup: url.href, ...(firefox && { windowId: sourceWindow }) });
+					try {
+						await action.openPopup({ windowId: sourceWindow });
+					} catch {
+						// The old popup may still be mounting or closing.
+						await new Promise((resolve) => setTimeout(resolve, 120));
+						if ((await navigate()) === true) return true;
+						await action.openPopup({ windowId: sourceWindow });
+					}
+					return true;
+				} catch (error) {
+					console.warn("Could not open toolbar popup:", error);
+				} finally {
+					await updateToolbar().catch((error) => console.warn("Could not restore toolbar popup:", error));
+				}
+			}
+			return supported && openSettings(sourceWindow, true, tab, panel, target);
+		}).then(sendResponse, () => sendResponse(false));
+		return true;
+	});
 	if (!supported) return;
 	browser.windows.onRemoved.addListener((id) => {
 		void enqueue(async () => {
@@ -133,8 +184,9 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 	browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 		if (message?.type !== "openSettingsWindow" || !Number.isInteger(message.sourceWindow) || sender.url?.split(/[?#]/)[0] !== page)
 			return;
-		enqueue(() => openSettings(message.sourceWindow, message.create === true, message.tab, message.panel)).then(sendResponse, () =>
-			sendResponse(false),
+		enqueue(() => openSettings(message.sourceWindow, message.create === true, message.tab, message.panel, message.target)).then(
+			sendResponse,
+			() => sendResponse(false),
 		);
 		return true;
 	});
