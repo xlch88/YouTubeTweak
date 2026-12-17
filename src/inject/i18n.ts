@@ -1,8 +1,8 @@
 import { coreMessages, type CoreMessages } from "../../build/injectMessages";
 import en from "../assets/i18n/en-US.json";
 
-// WXT embeds only the selected English strings. Unbundled tests use the same selection.
-export const i18n = typeof __INJECT_MESSAGES__ === "undefined" ? coreMessages(en) : __INJECT_MESSAGES__;
+// WXT freezes define values at startup. Recompute the keys during development for hot-added widgets.
+export const i18n = typeof __INJECT_MESSAGES__ === "undefined" || __IS_DEV__ ? coreMessages(en) : __INJECT_MESSAGES__;
 
 export function applyMessages(messages?: Partial<CoreMessages>) {
 	if (!messages) return;

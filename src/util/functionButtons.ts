@@ -7,6 +7,27 @@ export const widgets = (
 	...rest,
 	id,
 	key: `other.widgets.${id}` as const,
+	button: `player.ui.functionButtons.${id}` as const,
+	message: `widget_${id}` as const,
 }));
 
 export type WidgetKey = (typeof widgets)[number]["key"];
+export type WidgetButton = (typeof widgets)[number]["button"];
+
+export const functionButtons = [
+	{ icon: "rotate", key: "player.ui.functionButtons.enableRotateButton", label: "player.functionButtons.checkbox.enableRotateButton" },
+	{ icon: "mirror", key: "player.ui.functionButtons.enableMirrorButton", label: "player.functionButtons.checkbox.enableMirrorButton" },
+	{
+		icon: "screenshot",
+		key: "player.ui.functionButtons.enableScreenshotButton",
+		label: "player.functionButtons.checkbox.enableScreenshotButton",
+	},
+	{ icon: "volume-booster", key: "player.ui.enableVolumeBooster", label: "player.volumeBooster.checkbox.showControl" },
+	...widgets.map((widget) => ({ icon: widget.id, key: widget.button, label: widget.key + ".name", path: widget.icon })),
+] as const;
+
+export type ButtonId = (typeof functionButtons)[number]["icon"];
+
+export function buttonOrder(saved: readonly ButtonId[]) {
+	return [...new Set([...saved, ...functionButtons.map((item) => item.icon)])];
+}

@@ -1,3 +1,4 @@
+import { widgets } from "../../util/functionButtons";
 import { adjacentSpeed, clampSpeed, getEnabledSpeeds, getWheelSpeed, interpolateSpeed } from "../shared/speed";
 import { watchVideoId } from "../../util/watchVideoId";
 import { isMusicVideo } from "../../util/musicVideo";
@@ -533,6 +534,7 @@ export default {
 				oldConfig["player.ui.speedSliderWheelMode"] !== newConfig["player.ui.speedSliderWheelMode"] ||
 				oldConfig["player.ui.speedSliderStep"] !== newConfig["player.ui.speedSliderStep"] ||
 				oldConfig["player.ui.functionButtons.collapseButtons"] !== newConfig["player.ui.functionButtons.collapseButtons"] ||
+				widgets.some(({ button }) => oldConfig[button] !== newConfig[button]) ||
 				oldConfig["player.ui.functionButtons.enableRotateButton"] !== newConfig["player.ui.functionButtons.enableRotateButton"] ||
 				oldConfig["player.ui.functionButtons.enableMirrorButton"] !== newConfig["player.ui.functionButtons.enableMirrorButton"] ||
 				oldConfig["player.ui.functionButtons.enableScreenshotButton"] !==

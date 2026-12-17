@@ -1,6 +1,6 @@
 <template>
 	<div class="grouped-settings">
-		<SettingsPreview compact hint="click">
+		<SettingsPreview compact hint="drag">
 			<PlayerControlsPreview>
 				<template v-for="(items, position) in groups" :key="position" #[position]>
 					<div
@@ -11,14 +11,22 @@
 							v-for="item in items"
 							:key="item.key"
 							type="button"
-							:class="{ highlight: highlighted === item.icon }"
 							:title="$t(item.label)"
 							:aria-label="$t(item.label)"
 							:aria-pressed="config[item.key]"
-							v-on="highlightEvents(item.icon)"
+							v-on="buttonEvents(item.icon)"
+							:draggable="item.icon !== 'in-page-fullscreen'"
+							:class="{
+								highlight: highlighted === item.icon,
+								dragging: dragging === item.icon,
+								target: target === item.icon,
+							}"
 							@click="config[item.key] = !config[item.key]"
 						>
-							<i class="icon" :class="item.icon" aria-hidden="true"></i>
+							<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path :d="item.path" />
+							</svg>
+							<i v-else class="icon" :class="item.icon" aria-hidden="true"></i>
 						</button>
 					</div>
 				</template>
@@ -33,14 +41,20 @@
 						:key="item.key"
 						:for="item.key"
 						class="form-item button-option"
-						:class="{ highlight: highlighted === item.icon }"
-						v-on="highlightEvents(item.icon)"
+						v-on="buttonEvents(item.icon)"
+						:draggable="item.icon !== 'in-page-fullscreen'"
+						:class="{ highlight: highlighted === item.icon, dragging: dragging === item.icon, target: target === item.icon }"
 					>
-						<i class="icon" :class="item.icon" aria-hidden="true"></i>
+						<svg v-if="'path' in item" class="widget-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.path" /></svg>
+						<i v-else class="icon" :class="item.icon" aria-hidden="true"></i>
 						<span>{{ $t(item.label) }}</span>
 						<DocsHelpLink
+							v-if="!('path' in item)"
 							:anchor="item.icon === 'volume-booster' ? 'player-volume-booster-gain' : 'player-function-buttons-' + item.icon"
 						/>
+						<svg v-if="item.icon !== 'in-page-fullscreen'" class="grip" viewBox="0 0 10 16" aria-hidden="true">
+							<path d="M3 3h.1M7 3h.1M3 8h.1M7 8h.1M3 13h.1M7 13h.1" />
+						</svg>
 						<input :id="item.key" type="checkbox" v-model="config[item.key]" />
 					</label>
 				</PlayerButtonGrid>
@@ -75,7 +89,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { buttonOrder, functionButtons, type ButtonId } from "@/util/functionButtons";
 import { volumeMultipliers } from "@/util/volumeBooster";
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import ButtonCollapseSelect from "../../components/player/ButtonCollapseSelect.vue";
@@ -100,38 +115,85 @@ function setVolumeReduction(enabled: boolean) {
 	} else config["player.settings.allowVolumeReduction"] = enabled;
 }
 
-const groups = {
-	left: [
-		{
-			icon: "rotate",
-			key: "player.ui.functionButtons.enableRotateButton",
-			label: "player.functionButtons.checkbox.enableRotateButton",
+const dragging = ref<ButtonId>();
+const target = ref<ButtonId>();
+const order = computed(() => buttonOrder(config["player.ui.functionButtons.order"]));
+const groups = computed(
+	() =>
+		({
+			left: order.value.map((id) => functionButtons.find((item) => item.icon === id)!),
+			beforeFullscreen: [
+				{
+					icon: "in-page-fullscreen",
+					key: "player.ui.inPageFullscreen",
+					label: "player.functionButtons.checkbox.inPageFullscreen",
+				},
+			],
+		}) as const,
+);
+const buttons = computed(() => [...groups.value.left, ...groups.value.beforeFullscreen]);
+
+function buttonEvents(id: ButtonId | "in-page-fullscreen") {
+	const events = highlightEvents(id);
+	if (id === "in-page-fullscreen") return events;
+	return {
+		...events,
+		dragstart(event: DragEvent) {
+			if (!event.dataTransfer) return;
+			event.dataTransfer.effectAllowed = "move";
+			event.dataTransfer.setData("text/plain", id);
+			dragging.value = id;
 		},
-		{
-			icon: "mirror",
-			key: "player.ui.functionButtons.enableMirrorButton",
-			label: "player.functionButtons.checkbox.enableMirrorButton",
+		dragover(event: DragEvent) {
+			if (!dragging.value) return;
+			event.preventDefault();
+			target.value = id === dragging.value ? undefined : id;
 		},
-		{
-			icon: "screenshot",
-			key: "player.ui.functionButtons.enableScreenshotButton",
-			label: "player.functionButtons.checkbox.enableScreenshotButton",
+		drop(event: DragEvent) {
+			if (!dragging.value || dragging.value === id) return;
+			event.preventDefault();
+			const next = order.value.filter((item) => item !== dragging.value);
+			next.splice(order.value.indexOf(id), 0, dragging.value);
+			config["player.ui.functionButtons.order"] = next;
+			dragging.value = target.value = undefined;
 		},
-		{
-			icon: "volume-booster",
-			key: "player.ui.enableVolumeBooster",
-			label: "player.volumeBooster.checkbox.showControl",
+		dragend() {
+			dragging.value = target.value = undefined;
 		},
-	],
-	beforeFullscreen: [
-		{ icon: "in-page-fullscreen", key: "player.ui.inPageFullscreen", label: "player.functionButtons.checkbox.inPageFullscreen" },
-	],
-} as const;
-const buttons = [...groups.left, ...groups.beforeFullscreen];
+	};
+}
 </script>
 
 <style lang="scss" scoped>
 @use "../../../../assets/player-icons" as icons;
+.widget-icon,
+.grip {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+.grip {
+	position: absolute;
+	inset-inline-start: 6px;
+	top: 8px;
+	width: 10px;
+	height: 16px;
+	opacity: 0.55;
+}
+[draggable="true"] {
+	cursor: grab;
+	&.dragging {
+		opacity: 0.4;
+	}
+	&.target {
+		outline: 2px solid var(--settings-accent);
+		outline-offset: -2px;
+	}
+}
 .button-group {
 	.in-page-fullscreen {
 		width: 24px;

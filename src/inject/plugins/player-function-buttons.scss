@@ -57,6 +57,26 @@
 			}
 		}
 
+		&.yttweak-widget-button {
+			color: white;
+			&[aria-pressed="true"] {
+				background-color: rgb(255 255 255 / 13%);
+			}
+			&::before,
+			&::after {
+				content: none;
+			}
+			svg {
+				width: 21px;
+				height: 21px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+		}
+
 		&.yttweak-function-button-mirror {
 			&::after {
 				font-weight: bolder;

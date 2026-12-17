@@ -1,3 +1,4 @@
+import { widgets } from "../src/util/functionButtons";
 import type en from "../src/assets/i18n/en-US.json";
 
 // New injection-only strings go in locale.inject. Reuse popup strings here without duplicating translations.
@@ -14,6 +15,10 @@ export function coreMessages(locale: typeof en) {
 	const shortcuts = locale.other?.shortcuts?.actions;
 	return {
 		...locale.inject,
+		...(Object.fromEntries(widgets.map(({ message, id }) => [message, locale.other?.widgets?.[id]?.name])) as Record<
+			(typeof widgets)[number]["message"],
+			string
+		>),
 		memory_notice_save_failed: locale.memoryNotice?.saveFailed,
 		memory_notice_quota: locale.memoryNotice?.quota,
 		reload_notice_chrome_api_offline: locale.reloadNotice?.chromeApiOffline,

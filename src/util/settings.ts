@@ -1,3 +1,4 @@
+import { functionButtons } from "./functionButtons";
 import { barStyles, paletteOptions } from "./visualizer";
 import { volumeMultipliers } from "./volumeBooster";
 import defaults, { normalizeConfig, speedOptions, VideoQuality, type Config } from "../defaultConfig";
@@ -11,6 +12,12 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 		return typeof value === "boolean" || value === "auto" || value === "hide" || value === "show";
 	}
 	switch (key) {
+		case "player.ui.functionButtons.order":
+			return (
+				Array.isArray(value) &&
+				new Set(value).size === value.length &&
+				value.every((id) => functionButtons.some((item) => item.icon === id))
+			);
 		case "other.widgets.club.style":
 			return barStyles.some((style) => style === value);
 		case "other.widgets.club.palette":

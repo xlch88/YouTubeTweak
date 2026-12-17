@@ -1,3 +1,5 @@
+import { buttonOrder, widgets } from "../../util/functionButtons";
+import wirelessRedstone from "../wirelessRedstone";
 import { i18n } from "../i18n";
 import config from "../config";
 import { createLogger } from "../../logger";
@@ -290,6 +292,12 @@ export function updateFunctionButtonCollapseAnchor() {
 	if (!yttBtnBox) return;
 
 	const buttons = Array.from(yttBtnBox.querySelectorAll<HTMLSpanElement>(":scope > span"));
+	const order = buttonOrder(config.get("player.ui.functionButtons.order"));
+	for (const button of buttons) {
+		const index = order.findIndex((id) => button.classList.contains("yttweak-function-button-" + id));
+		button.style.order = String(index);
+	}
+	buttons.sort((a, b) => Number(a.style.order) - Number(b.style.order));
 	const firstVisibleButton = buttons.find((button) => getComputedStyle(button).display !== "none");
 	buttons.forEach((button) => {
 		button.classList.toggle("yttweak-function-button-collapse-anchor", button === firstVisibleButton);
@@ -310,7 +318,64 @@ export function updateFuncBtnStatus(enable = true) {
 	applyFunctionButtonCollapseState();
 }
 
+const widgetButtons = widgets.map(({ key, button, id, icon, message }) => {
+	let control: HTMLSpanElement | undefined;
+	function refresh() {
+		if (!control) return;
+		control.style.display = config.get(button) ? "flex" : "none";
+		control.setAttribute("aria-pressed", String(config.get(key)));
+	}
+	const plugin: Plugin = {
+		initPlayer() {
+			createBox();
+			if (!yttBtnBox || control) return;
+			control = document.createElement("span");
+			control.className = "yttweak-function-button-" + id + " yttweak-widget-button";
+			control.title = i18n[message];
+			control.setAttribute("aria-label", i18n[message]);
+			control.setAttribute("role", "button");
+			control.tabIndex = 0;
+			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			svg.setAttribute("viewBox", "0 0 24 24");
+			const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+			path.setAttribute("d", icon);
+			svg.append(path);
+			control.append(svg);
+			control.onclick = (event) => {
+				event.stopPropagation();
+				event.preventDefault();
+				touchPlayer();
+				// Wait for storage confirmation so the isolated loader sees the new state too.
+				wirelessRedstone.send("setConfig", { settings: { [key]: !config.get(key) } });
+			};
+			control.onkeydown = (event) => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				event.preventDefault();
+				event.stopPropagation();
+				if (!event.repeat) control?.click();
+			};
+			yttBtnBox.appendChild(control);
+			refresh();
+			updateFunctionButtonCollapseAnchor();
+		},
+		enable() {
+			refresh();
+			updateFuncBtnStatus(true);
+		},
+		disable() {
+			refresh();
+			updateFuncBtnStatus(false);
+		},
+		configUpdate(previous, next) {
+			if (previous[key] !== next[key]) refresh();
+			return false;
+		},
+	};
+	return [button, plugin] as const;
+});
+
 export default {
+	...Object.fromEntries(widgetButtons),
 	"player.ui.functionButtons.enableRotateButton": {
 		initPlayer() {
 			createBox();
@@ -406,6 +471,7 @@ export default {
 		},
 		configUpdate(oldConfig, newConfig) {
 			const hasUpdate =
+				oldConfig["player.ui.functionButtons.order"] !== newConfig["player.ui.functionButtons.order"] ||
 				oldConfig["player.ui.functionButtons.collapseButtons"] !== newConfig["player.ui.functionButtons.collapseButtons"] ||
 				oldConfig["player.ui.collapseSpeedButtons"] !== newConfig["player.ui.collapseSpeedButtons"] ||
 				oldConfig["player.ui.speedButtons"]?.join(",") !== newConfig["player.ui.speedButtons"]?.join(",") ||

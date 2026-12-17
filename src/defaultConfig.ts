@@ -1,3 +1,4 @@
+import { widgets, type WidgetButton, type ButtonId } from "./util/functionButtons";
 import type { barStyles, paletteOptions } from "./util/visualizer";
 import { normalizeFilters, type FilterRule } from "./util/filters";
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
@@ -24,7 +25,8 @@ export type PlayerNetworkSpeedUnit = "mb" | "auto";
 
 export type { WidgetKey } from "./util/functionButtons";
 
-export type Config = {
+export type Config = Record<WidgetButton, boolean> & {
+	"player.ui.functionButtons.order": ButtonId[];
 	"player.ui.enableSpeedButtons": boolean;
 	"player.ui.showPitchButton": boolean;
 	"player.ui.collapseSpeedButtons": PlayerButtonCollapseMode;
@@ -141,6 +143,8 @@ export type Config = {
 };
 
 const config: Config = {
+	...(Object.fromEntries(widgets.map(({ button }) => [button, false])) as Record<WidgetButton, boolean>),
+	"player.ui.functionButtons.order": [],
 	"player.ui.enableSpeedButtons": true,
 	"player.ui.showPitchButton": true,
 	"player.ui.collapseSpeedButtons": "auto",
