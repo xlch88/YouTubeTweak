@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "子母畫面",
+		"volume_balance": "音量平衡",
 		"volume_balance_title": "已啟用音量均衡\n原音量: {original}\n均衡後: {balanced}",
 		"booster_wheel": "捲動滑鼠滾輪調整增強倍率",
 		"top": "頂端",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "最大音量",
 			"title": "音量增強器",
 			"checkbox": {
 				"showControl": "音量增強器",
 				"enableByDefault": "預設啟用音量增強",
-				"allowReduction": "允許使用滾輪將音量降低至 0.25×",
-				"maxVolume": "最大音量時關閉統一音量 (真·100%音量)"
+				"allowReduction": "允許使用滾輪將音量降低至 0.25×"
 			},
 			"select": {
 				"multiplier": "增強級別"

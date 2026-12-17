@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Gambar dalam gambar",
+		"volume_balance": "Normalisasi",
 		"volume_balance_title": "Normalisasi volume aktif\nVolume asli: {original}\nSetelah normalisasi: {balanced}",
 		"booster_wheel": "Gulir roda tetikus untuk mengatur tingkat penguatan",
 		"top": "Atas",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Volume maksimum",
 			"title": "Penguat volume",
 			"checkbox": {
 				"showControl": "Penguat volume",
 				"enableByDefault": "Aktifkan penguat secara default",
-				"allowReduction": "Izinkan roda mouse menurunkan volume hingga 0,25×",
-				"maxVolume": "Nonaktifkan equalizer di volume maksimum (benar 100%)"
+				"allowReduction": "Izinkan roda mouse menurunkan volume hingga 0,25×"
 			},
 			"select": {
 				"multiplier": "Tingkat penguatan"

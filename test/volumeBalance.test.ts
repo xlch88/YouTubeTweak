@@ -19,8 +19,9 @@ test("native volume label follows track gain, including the boost limit", () => 
 	assert.equal(-40 + balanceDb(-40), -26);
 });
 
-test("volume balance is opt-in and respects saved settings", () => {
-	assert.equal(mergeSettings({})["player.settings.volumeBalance"], false);
+test("volume balance defaults to enabled and respects saved settings", () => {
+	assert.equal(mergeSettings({})["player.settings.volumeBalance"], true);
+	assert.equal(mergeSettings({ "player.settings.volumeBalance": false })["player.settings.volumeBalance"], false);
 	assert.equal(mergeSettings({ "player.settings.volumeBalance": true })["player.settings.volumeBalance"], true);
 });
 

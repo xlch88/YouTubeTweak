@@ -512,25 +512,6 @@ Default: `Off` | Version: `v3.1.0 (2026-12-14)`
 
 Turn this on under Player → Extension features. The inactive boost button shows 1.0×. Scroll down over the button to reduce the volume below its original level, down to 0.25×.
 
-<a name="player-other-max-volume"></a>
-
-### Use True 100% Volume at Maximum Volume
-
-Default: `On` | Version: `v1.0.0 (2025-05-19)`
-
-After enabling this, when YouTube's volume bar is at 100%, the extension ensures the video element itself is also at a true full-volume state.
-
-Suitable use cases:
-
-- YouTube shows full volume, but the actual sound is still low.
-- You want to ensure the player is not additionally reducing volume.
-
-Notes:
-
-- This feature only intervenes when YouTube's volume bar is at 100%.
-- This is not extra volume amplification; if you need volume above 100%, use "Volume Booster".
-- When active, the volume slider uses a noticeable color indicator.
-
 <a name="player-button-display"></a>
 
 ## Built-in buttons

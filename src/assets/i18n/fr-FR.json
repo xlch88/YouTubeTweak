@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Image dans l’image",
+		"volume_balance": "Normaliser",
 		"volume_balance_title": "Normalisation du volume activée\nVolume initial: {original}\nVolume normalisé: {balanced}",
 		"booster_wheel": "Réglez l’amplification avec la molette",
 		"top": "Haut de page",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Volume maximal",
 			"title": "Amplificateur de volume",
 			"checkbox": {
 				"showControl": "Amplificateur de volume",
 				"enableByDefault": "Activer l’amplificateur par défaut",
-				"allowReduction": "Autoriser la réduction du volume jusqu’à 0,25× avec la molette",
-				"maxVolume": "Désactiver l'equalizer quand le son est à son niveau maximal (100% en vrai)"
+				"allowReduction": "Autoriser la réduction du volume jusqu’à 0,25× avec la molette"
 			},
 			"select": {
 				"multiplier": "Niveau d’amplification"

@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Pencere içinde pencere",
+		"volume_balance": "Ses eşitle",
 		"volume_balance_title": "Ses dengeleme etkin\nOrijinal ses düzeyi: {original}\nDengelenmiş ses düzeyi: {balanced}",
 		"booster_wheel": "Ses kazancını fare tekerleğiyle ayarlayın",
 		"top": "Başa dön",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Maksimum ses düzeyi",
 			"title": "Ses yükseltici",
 			"checkbox": {
 				"showControl": "Ses yükseltici",
 				"enableByDefault": "Yükselticiyi varsayılan olarak etkinleştir",
-				"allowReduction": "Fare tekerleğiyle sesi 0,25× düzeyine kadar azaltmaya izin ver",
-				"maxVolume": "Maksimum seste ekolayzeri devre dışı bırak (gerçek 100%)"
+				"allowReduction": "Fare tekerleğiyle sesi 0,25× düzeyine kadar azaltmaya izin ver"
 			},
 			"select": {
 				"multiplier": "Yükseltme seviyesi"

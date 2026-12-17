@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "نافذة ضمن النافذة",
+		"volume_balance": "توازن الصوت",
 		"volume_balance_title": "تم تفعيل موازنة الصوت\nالصوت الأصلي: {original}\nبعد الموازنة: {balanced}",
 		"booster_wheel": "اضبط مستوى تضخيم الصوت بعجلة الفأرة",
 		"top": "أعلى الصفحة",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "الحد الأقصى للصوت",
 			"title": "معزز الصوت",
 			"checkbox": {
 				"showControl": "معزز الصوت",
 				"enableByDefault": "تفعيل المعزز افتراضيًا",
-				"allowReduction": "السماح بخفض الصوت بعجلة الماوس حتى 0.25×",
-				"maxVolume": "تعطيل معادل الصوت عند الحد الأقصى (100% حقيقي)"
+				"allowReduction": "السماح بخفض الصوت بعجلة الماوس حتى 0.25×"
 			},
 			"select": {
 				"multiplier": "مستوى التعزيز"

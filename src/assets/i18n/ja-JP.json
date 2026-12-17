@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "ピクチャー イン ピクチャー",
+		"volume_balance": "音量均一化",
 		"volume_balance_title": "音量の均一化が有効です\n元の音量: {original}\n調整後: {balanced}",
 		"booster_wheel": "ホイールで音量の増幅率を調整",
 		"top": "先頭",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "最大音量",
 			"title": "音量ブースター",
 			"checkbox": {
 				"showControl": "音量ブースター",
 				"enableByDefault": "デフォルトでブースターを有効化",
-				"allowReduction": "マウスホイールで音量を0.25倍まで下げられるようにする",
-				"maxVolume": "音量最大時に音量均衡を無効化（真の100％音量）"
+				"allowReduction": "マウスホイールで音量を0.25倍まで下げられるようにする"
 			},
 			"select": {
 				"multiplier": "ブーストレベル"

@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Imagen en imagen",
+		"volume_balance": "Normalizar",
 		"volume_balance_title": "Normalización de volumen activada\nOriginal: {original}\nNormalizado: {balanced}",
 		"booster_wheel": "Ajusta la amplificación con la rueda del ratón",
 		"top": "Inicio",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Volumen máximo",
 			"title": "Potenciador de volumen",
 			"checkbox": {
 				"showControl": "Potenciador de volumen",
 				"enableByDefault": "Activar por defecto",
-				"allowReduction": "Permitir bajar el volumen hasta 0,25× con la rueda del ratón",
-				"maxVolume": "Desactivar el ecualizador al volumen máximo (100% real)"
+				"allowReduction": "Permitir bajar el volumen hasta 0,25× con la rueda del ratón"
 			},
 			"select": {
 				"multiplier": "Nivel de potenciación"

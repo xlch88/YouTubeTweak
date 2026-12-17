@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "画中画",
+		"volume_balance": "音量均衡",
 		"volume_balance_title": "已启用音量均衡\n原音量: {original}\n均衡后: {balanced}",
 		"booster_wheel": "滚动鼠标滚轮调节增强倍率",
 		"top": "顶部",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "最大音量",
 			"title": "音量增强",
 			"checkbox": {
 				"showControl": "音量增强",
 				"enableByDefault": "默认开启",
-				"allowReduction": "允许滚轮将音量降低至 0.25×",
-				"maxVolume": "最大音量时关闭音量均衡(真正100%音量)"
+				"allowReduction": "允许滚轮将音量降低至 0.25×"
 			},
 			"select": {
 				"multiplier": "增强级别"

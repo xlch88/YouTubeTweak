@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Picture-in-picture",
+		"volume_balance": "Normalizar",
 		"volume_balance_title": "Normalização de volume ativada\nVolume original: {original}\nVolume normalizado: {balanced}",
 		"booster_wheel": "Ajuste a amplificação com a roda do mouse",
 		"top": "Topo",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Volume máximo",
 			"title": "Amplificador de volume",
 			"checkbox": {
 				"showControl": "Amplificador de volume",
 				"enableByDefault": "Ativar por padrão",
-				"allowReduction": "Permitir reduzir o volume até 0,25× com a roda do mouse",
-				"maxVolume": "Desativar equalizador no volume máximo (100% real)"
+				"allowReduction": "Permitir reduzir o volume até 0,25× com a roda do mouse"
 			},
 			"select": {
 				"multiplier": "Nível de amplificação"

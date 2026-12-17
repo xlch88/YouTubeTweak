@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "تصویر در تصویر",
+		"volume_balance": "توازن صدا",
 		"volume_balance_title": "یکسان‌سازی بلندی صدا فعال است\nصدای اصلی: {original}\nپس از تنظیم: {balanced}",
 		"booster_wheel": "میزان تقویت صدا را با چرخ ماوس تنظیم کنید",
 		"top": "بالای صفحه",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "حداکثر صدا",
 			"title": "تقویت‌کننده صدا",
 			"checkbox": {
 				"showControl": "تقویت‌کننده صدا",
 				"enableByDefault": "فعال‌سازی تقویت‌کننده به‌صورت پیش‌فرض",
-				"allowReduction": "کاهش صدا تا ۰٫۲۵ برابر با چرخ ماوس",
-				"maxVolume": "غیرفعال کردن اکولایزر در حداکثر صدا (۱۰۰٪ واقعی)"
+				"allowReduction": "کاهش صدا تا ۰٫۲۵ برابر با چرخ ماوس"
 			},
 			"select": {
 				"multiplier": "سطح تقویت"

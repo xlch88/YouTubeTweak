@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Hình trong hình",
+		"volume_balance": "Cân âm",
 		"volume_balance_title": "Đã bật cân bằng âm lượng\nÂm lượng gốc: {original}\nSau khi cân bằng: {balanced}",
 		"booster_wheel": "Cuộn chuột để điều chỉnh mức khuếch đại",
 		"top": "Đầu trang",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Âm lượng tối đa",
 			"title": "Bộ tăng âm lượng",
 			"checkbox": {
 				"showControl": "Bộ tăng âm lượng",
 				"enableByDefault": "Bật bộ tăng âm theo mặc định",
-				"allowReduction": "Cho phép giảm âm lượng xuống 0,25× bằng con lăn chuột",
-				"maxVolume": "Tắt bộ cân bằng ở âm lượng tối đa (đúng 100%)"
+				"allowReduction": "Cho phép giảm âm lượng xuống 0,25× bằng con lăn chuột"
 			},
 			"select": {
 				"multiplier": "Mức tăng âm"

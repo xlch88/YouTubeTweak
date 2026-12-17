@@ -52,7 +52,6 @@ export type Config = {
 	"player.miniPlayer.position": MiniPlayerPosition;
 	"player.miniPlayer.offset": number | { x: number; y: number };
 	"player.miniPlayer.triggerOffset": number;
-	"player.settings.maxVolume": boolean;
 	"player.settings.lockQuality": boolean;
 	"player.settings.lockQuality.value": keyof typeof VideoQuality;
 	"music.speed": boolean;
@@ -161,7 +160,6 @@ const config: Config = {
 	"player.miniPlayer.position": "bottom-right",
 	"player.miniPlayer.offset": 16,
 	"player.miniPlayer.triggerOffset": 48,
-	"player.settings.maxVolume": true,
 	"player.settings.lockQuality": false,
 	"player.settings.lockQuality.value": "hd1080",
 	"music.speed": true,
@@ -181,7 +179,7 @@ const config: Config = {
 	"player.settings.shortsCaptionsBottom": true,
 	"player.settings.subtitleLanguages": [],
 	"player.settings.nonStop": true,
-	"player.settings.volumeBalance": false,
+	"player.settings.volumeBalance": true,
 	"player.settings.volumeBooster": false,
 	"player.settings.allowVolumeReduction": false,
 	"player.settings.volumeBoosterMultiplier": 2,
@@ -241,6 +239,7 @@ const config: Config = {
 
 export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unknown>) {
 	const normalizedConfig = { ...rawConfig } as Record<string, unknown>;
+	delete normalizedConfig["player.settings.maxVolume"];
 	if ("rollback.playerUI" in normalizedConfig) {
 		const layout = normalizedConfig["rollback.playerUI"];
 		const compact = layout === true || layout === "2026-06-12";

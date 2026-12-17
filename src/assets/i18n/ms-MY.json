@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Gambar dalam gambar",
+		"volume_balance": "Imbang bunyi",
 		"volume_balance_title": "Penormalan kelantangan diaktifkan\nKelantangan asal: {original}\nSelepas penormalan: {balanced}",
 		"booster_wheel": "Skrol roda tetikus untuk melaraskan tahap penguatan",
 		"top": "Atas",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Kelantangan maksimum",
 			"title": "Penguat volum",
 			"checkbox": {
 				"showControl": "Penguat volum",
 				"enableByDefault": "Dayakan penguat secara lalai",
-				"allowReduction": "Benarkan roda tetikus mengurangkan kelantangan hingga 0.25×",
-				"maxVolume": "Nyahaktif penyama pada volum maksimum (100% sebenar)"
+				"allowReduction": "Benarkan roda tetikus mengurangkan kelantangan hingga 0.25×"
 			},
 			"select": {
 				"multiplier": "Tahap penguatan"

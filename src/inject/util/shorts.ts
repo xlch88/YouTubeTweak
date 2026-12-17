@@ -20,7 +20,6 @@ import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBoo
 import { setQuality } from "../plugins/player-lockQuality";
 
 let toolbar: HTMLDivElement | undefined;
-let originalVolume: number | undefined;
 
 function animateIcon(button: HTMLButtonElement, frames: PropertyIndexedKeyframes) {
 	if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -111,13 +110,6 @@ export function syncShorts(enabled: boolean) {
 	const player = enabled ? document.querySelector<NonNullable<typeof shortsPlayer.player>>("ytd-shorts #shorts-player") : null;
 	const video = player?.querySelector("video");
 	const rect = player?.getBoundingClientRect();
-	if (
-		originalVolume !== undefined &&
-		(video !== shortsPlayer.videoStream || !rect?.width || !rect.height || !config.get("player.settings.maxVolume"))
-	) {
-		if (shortsPlayer.videoStream?.volume === 1) shortsPlayer.videoStream.volume = originalVolume;
-		originalVolume = undefined;
-	}
 	if (!player || !video || !rect?.width || !rect.height) {
 		if (shortsPlayer.player) {
 			toolbar?.remove();
@@ -139,12 +131,6 @@ export function syncShorts(enabled: boolean) {
 		shortsPlayer.pending = id ? { id, attempts: 0, speed: true, subtitles: true, quality: true } : null;
 		resetVideoRotationAndMirror();
 	}
-	if (config.get("player.settings.maxVolume") && player.getVolume?.() === 100) {
-		if (video.volume !== 1) {
-			originalVolume = video.volume;
-			video.volume = 1;
-		}
-	} else originalVolume = undefined;
 
 	const pending = shortsPlayer.pending;
 	if (

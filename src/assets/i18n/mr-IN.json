@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "पिक्चर इन पिक्चर",
+		"volume_balance": "आवाज समतोल",
 		"volume_balance_title": "आवाज संतुलन सुरू आहे\nमूळ आवाज: {original}\nसंतुलनानंतर: {balanced}",
 		"booster_wheel": "आवाज वाढवण्याची पातळी माउसच्या चाकाने बदला",
 		"top": "वर",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "कमाल आवाज",
 			"title": "व्हॉल्यूम बूस्टर",
 			"checkbox": {
 				"showControl": "व्हॉल्यूम बूस्टर",
 				"enableByDefault": "बूस्टर डीफॉल्टने सक्षम करा",
-				"allowReduction": "माउस व्हीलने आवाज 0.25× पर्यंत कमी करू द्या",
-				"maxVolume": "कमाल आवाजावर इक्वलायझर निष्क्रिय करा (खरे 100%)"
+				"allowReduction": "माउस व्हीलने आवाज 0.25× पर्यंत कमी करू द्या"
 			},
 			"select": {
 				"multiplier": "बूस्ट स्तर"

@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "Bild im Bild",
+		"volume_balance": "Normierung",
 		"volume_balance_title": "Lautstärkeausgleich aktiviert\nOriginal: {original}\nAngepasst: {balanced}",
 		"booster_wheel": "Verstärkung mit dem Mausrad einstellen",
 		"top": "Seitenanfang",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "Maximale Lautstärke",
 			"title": "Lautstärkeverstärker",
 			"checkbox": {
 				"showControl": "Lautstärkeverstärker",
 				"enableByDefault": "Booster standardmäßig aktivieren",
-				"allowReduction": "Lautstärke per Mausrad bis auf 0,25× senken",
-				"maxVolume": "Equalizer bei maximaler Lautstärke deaktivieren (echte 100 %)"
+				"allowReduction": "Lautstärke per Mausrad bis auf 0,25× senken"
 			},
 			"select": {
 				"multiplier": "Verstärkungsstufe"

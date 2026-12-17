@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "पिक्चर इन पिक्चर",
+		"volume_balance": "आवाज़ संतुलन",
 		"volume_balance_title": "वॉल्यूम संतुलन चालू है\nमूल वॉल्यूम: {original}\nसंतुलन के बाद: {balanced}",
 		"booster_wheel": "आवाज़ बढ़ाने का स्तर माउस व्हील से बदलें",
 		"top": "सबसे ऊपर",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "अधिकतम वॉल्यूम",
 			"title": "वॉल्यूम बूस्टर",
 			"checkbox": {
 				"showControl": "वॉल्यूम बूस्टर",
 				"enableByDefault": "बूस्टर को डिफ़ॉल्ट रूप से चालू करें",
-				"allowReduction": "माउस व्हील से आवाज़ 0.25× तक कम करने दें",
-				"maxVolume": "अधिकतम ध्वनि पर इक्वलाइज़र अक्षम करें (सच्चा 100%)"
+				"allowReduction": "माउस व्हील से आवाज़ 0.25× तक कम करने दें"
 			},
 			"select": {
 				"multiplier": "बूस्ट स्तर"

@@ -21,6 +21,7 @@ type Track = {
 	phase: "waiting" | "reading" | "measuring" | "metadata" | "done";
 	lufs?: number;
 	label?: HTMLSpanElement;
+	labelSize?: ResizeObserver;
 	correct?: (value: number) => void;
 };
 let active: Track | undefined;
@@ -48,6 +49,7 @@ function capture(url: string, input: RequestInfo | URL, init?: RequestInit) {
 }
 
 function reset() {
+	active?.labelSize?.disconnect();
 	active?.label?.remove();
 	active?.controller.abort();
 	active = undefined;
@@ -63,17 +65,39 @@ function renderBalance(track: Track) {
 		track.phase === "measuring" ||
 		(track.phase === "waiting" && !track.key && !videoPlayer.videoStream?.readyState);
 	if (!loading && lufs === undefined) {
+		track.labelSize?.disconnect();
 		track.label?.remove();
 		return;
 	}
 	const label = (track.label ??= document.createElement("span"));
 	if (label.parentElement !== button) {
 		label.className = "yttweak-volume-balance";
+		label.dataset.name = i18n.volume_balance;
 		label.setAttribute("aria-hidden", "true");
+		const multiplier = document.createElement("span");
+		label.replaceChildren(multiplier);
 		button.append(label);
+
+		// The volume slider animates next to the timestamp. Reserve the multiplier first.
+		const area = button.closest(".ytp-volume-area")!;
+		const time = area.closest(".ytp-left-controls")?.querySelector(".ytp-time-contents, .ytp-time-display .ytp-time-current");
+		track.labelSize?.disconnect();
+		track.labelSize = new ResizeObserver(() => {
+			const icon = button.getBoundingClientRect();
+			const timeLeft = time?.getBoundingClientRect().left;
+			const end = timeLeft && timeLeft > icon.left ? timeLeft : area.getBoundingClientRect().right;
+			const available = Math.max(0, end - icon.left - 4);
+			const left = Math.max(0, Math.min(icon.width / 2 + 4, available - multiplier.getBoundingClientRect().width));
+			label.style.left = left + "px";
+			label.style.setProperty("--balance-width", available - left + "px");
+		});
+		if (time) track.labelSize.observe(time);
+		track.labelSize.observe(area);
+		track.labelSize.observe(button);
+		track.labelSize.observe(multiplier);
 	}
 	const text = loading || lufs === undefined ? "..." : balanceLabel(lufs);
-	if (label.textContent !== text) label.textContent = text;
+	if (label.textContent !== text) label.firstElementChild!.textContent = text;
 	label.title = i18n.volume_balance_title
 		.replace("{original}", lufs === undefined ? "..." : lufs.toFixed(2) + " LUFS")
 		.replace("{balanced}", lufs === undefined ? "..." : (lufs + balanceDb(lufs)).toFixed(2) + " LUFS");

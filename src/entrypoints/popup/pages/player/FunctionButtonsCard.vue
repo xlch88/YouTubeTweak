@@ -71,11 +71,6 @@
 			</div>
 			<p>{{ $t("player.volumeBooster.tips.control") }}</p>
 		</section>
-		<section>
-			<div id="player-other-max-volume" class="card">
-				<SettingSwitch v-model="config['player.settings.maxVolume']" label-key="player.volumeBooster.checkbox.maxVolume" />
-			</div>
-		</section>
 	</div>
 </template>
 

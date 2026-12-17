@@ -8,6 +8,7 @@
 	},
 	"inject": {
 		"pip": "تصویر وچ تصویر",
+		"volume_balance": "آواز دا توازن",
 		"volume_balance_title": "ਆਵਾਜ਼ ਸੰਤੁਲਨ ਚਾਲੂ ਹੈ\nਮੂਲ ਆਵਾਜ਼: {original}\nਸੰਤੁਲਨ ਤੋਂ ਬਾਅਦ: {balanced}",
 		"booster_wheel": "آواز ودھاؤن دی سطح بدلن لئی ماؤس دا پہیہ گھماؤ",
 		"top": "اُتے",
@@ -117,13 +118,11 @@
 			}
 		},
 		"volumeBooster": {
-			"maxVolumeTitle": "ودھ توں ودھ والیوم",
 			"title": "والیوم بوسٹر",
 			"checkbox": {
 				"showControl": "والیوم بوسٹر",
 				"enableByDefault": "بوسٹر نوں پہلے توں چالو کرو",
-				"allowReduction": "ਮਾਊਸ ਵ੍ਹੀਲ ਨਾਲ ਆਵਾਜ਼ 0.25× ਤੱਕ ਘਟਾਉਣ ਦਿਓ",
-				"maxVolume": "وَدھ توں وادھ آواز اُتے ایکو لائزر بند کرو (اصلی 100%)"
+				"allowReduction": "ਮਾਊਸ ਵ੍ਹੀਲ ਨਾਲ ਆਵਾਜ਼ 0.25× ਤੱਕ ਘਟਾਉਣ ਦਿਓ"
 			},
 			"select": {
 				"multiplier": "بوسٹ سطح"
