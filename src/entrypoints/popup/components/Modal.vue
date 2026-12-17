@@ -52,7 +52,7 @@ dialog {
 	width: min(92vw, 860px);
 	height: fit-content;
 	margin: auto;
-	max-height: min(95vh, 720px);
+	max-height: min(var(--settings-height) * 0.95, 720px);
 	max-width: 96vw;
 	padding: 0;
 	border: 0;

@@ -1,6 +1,6 @@
 <template>
-	<div class="settings-preview" :class="{ compact, collapsed }">
-		<button type="button" class="preview-toggle" :aria-expanded="!collapsed" @click="toggle">
+	<div class="settings-preview" :class="{ compact, collapsed, pinned }">
+		<button v-if="!pinned" type="button" class="preview-toggle" :aria-expanded="!collapsed" @click="toggle">
 			<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
 				<rect x="2.5" y="4" width="19" height="14" rx="2.5" />
 				<path d="M8 21h8M12 18v3m-2-13 5 3-5 3z" />
@@ -12,7 +12,12 @@
 		</button>
 		<Transition name="disclosure">
 			<div v-show="!collapsed" :inert="collapsed" class="preview-body">
-				<div class="preview-stage" :class="{ video }">
+				<div
+					class="preview-stage"
+					:class="{ video }"
+					:role="pinned ? 'group' : undefined"
+					:aria-label="pinned ? $t('preview.title') : undefined"
+				>
 					<slot />
 				</div>
 			</div>
@@ -23,21 +28,23 @@
 <script lang="ts">
 import { ref } from "vue";
 
-const collapsed = ref(localStorage.getItem("previewCollapsed") === "1");
+const previewCollapsed = ref(localStorage.getItem("previewCollapsed") === "1");
 </script>
 
 <script setup lang="ts">
-defineProps<{ compact?: boolean; video?: boolean; hint?: "click" | "drag" }>();
+import { computed } from "vue";
+const props = defineProps<{ compact?: boolean; video?: boolean; pinned?: boolean; hint?: "click" | "drag" }>();
+const collapsed = computed(() => !props.pinned && previewCollapsed.value);
 
 function toggle() {
-	collapsed.value = !collapsed.value;
-	localStorage.setItem("previewCollapsed", collapsed.value ? "1" : "0");
+	previewCollapsed.value = !previewCollapsed.value;
+	localStorage.setItem("previewCollapsed", previewCollapsed.value ? "1" : "0");
 }
 </script>
 
 <style lang="scss">
 main:has(> .grouped-settings > .settings-preview) {
-	--preview-size: clamp(120px, 100vh - 112px, 240px);
+	--preview-size: clamp(120px, var(--settings-height) - 112px, 240px);
 	--preview-min: 120px;
 	--preview-shrink: clamp(0px, var(--panel-scroll, 0px), var(--preview-size) - var(--preview-min));
 	--preview-height: calc(var(--preview-size) - var(--preview-shrink));
@@ -75,7 +82,9 @@ main:has(> .grouped-settings > .settings-preview) {
 	padding: 8px 14px 10px;
 	background: var(--settings-bg);
 	@media (max-height: 260px) {
-		position: relative;
+		&:not(.pinned) {
+			position: relative;
+		}
 	}
 
 	// Give the space taken off the preview back to the scroll range.

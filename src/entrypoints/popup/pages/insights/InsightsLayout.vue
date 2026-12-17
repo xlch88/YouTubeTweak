@@ -765,7 +765,7 @@ const flags = computed<InsightFlag[]>(() => {
 	display: flex;
 	flex-direction: column;
 	margin-top: 44px;
-	height: calc(100vh - 44px);
+	height: calc(var(--settings-height) - 44px);
 	background: var(--settings-surface);
 	color: var(--settings-text);
 	font-size: 13px;

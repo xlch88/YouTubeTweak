@@ -206,7 +206,7 @@ const { t, locale } = useI18n();
 
 const APP_INFO = window.__APP_INFO__;
 
-const warningFetchHooker = computed(() => config["translate.enable.timedtext"] || config["other.premiumLogo.enable"]);
+const warningFetchHooker = computed(() => config["player.settings.secondaryEnabled"] || config["player.settings.subtitleLanguages"].some(code => code.endsWith(":translate")) || config["other.premiumLogo.enable"]);
 const toast = inject(toastKey)!;
 
 if (!demo) {
@@ -457,7 +457,7 @@ if (params.get("changelog") === "1") {
 #general-about {
 	display: grid;
 	grid-template-columns: 40% minmax(0, 1fr);
-	height: calc(100vh - 44px);
+	height: calc(var(--settings-height) - 44px);
 	margin-top: 44px;
 	overflow: auto;
 	background:
@@ -497,7 +497,7 @@ if (params.get("changelog") === "1") {
 		position: sticky;
 		top: 0;
 		align-self: start;
-		height: calc(100vh - 44px);
+		height: calc(var(--settings-height) - 44px);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;

@@ -53,6 +53,7 @@
 }
 
 body {
+	--settings-height: 100vh;
 	background: var(--settings-bg);
 	color: var(--settings-text);
 	margin: 0;
@@ -63,6 +64,12 @@ body {
 	width: 800px;
 	height: 600px;
 	font-family: system-ui, Roboto, Arial, sans-serif;
+
+	// Safari can keep the initial 64px viewport height after opening the toolbar popover.
+	&.safari-popup {
+		--settings-height: 600px;
+		height: var(--settings-height);
+	}
 
 	&:has(#app > header) {
 		overflow: hidden;
@@ -269,13 +276,9 @@ select:where(:not([multiple]):is(:not([size]), [size="1"])) {
 	}
 
 	@supports (appearance: base-select) {
+		appearance: base-select;
+		box-sizing: border-box;
 		align-items: center;
-
-		&,
-		&::picker(select) {
-			appearance: base-select;
-			box-sizing: border-box;
-		}
 
 		&:enabled {
 			cursor: pointer;
@@ -294,10 +297,13 @@ select:where(:not([multiple]):is(:not([size]), [size="1"])) {
 		}
 
 		&::picker(select) {
+			// Keep this separate: production minification drops the picker from the grouped rule.
+			appearance: base-select;
+			box-sizing: border-box;
 			width: max-content;
 			min-width: anchor-size(width);
 			max-width: calc(100vw - 24px);
-			max-height: min(360px, 60vh);
+			max-height: min(360px, var(--settings-height) * 0.6);
 			margin-block: 3px;
 			padding: 3px;
 			border: 1px solid var(--settings-border);

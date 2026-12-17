@@ -348,7 +348,7 @@ async function configModalSubmit() {
 	}
 }
 .config-dialog {
-	--modal-height: min(90vh, 720px);
+	--modal-height: min(var(--settings-height) * 0.9, 720px);
 }
 textarea {
 	flex: 1;

@@ -12,8 +12,8 @@
 			v-model="query"
 			type="search"
 			autofocus
-			:placeholder="$t('translate.common.search')"
-			:aria-label="$t('translate.common.search')"
+			:placeholder="searchLabel || $t('translate.common.search')"
+			:aria-label="searchLabel || $t('translate.common.search')"
 			@keydown.down.prevent="list?.querySelector('button')?.focus()"
 			@keydown.enter.prevent="!$event.isComposing && list?.querySelector('button')?.click()"
 		/>
@@ -28,13 +28,16 @@
 					emit('select', item.code);
 				"
 			>
-				<span
-					>{{ item.name }} <small v-if="item.native && item.native !== item.name" dir="auto">{{ item.native }}</small></span
-				>
-				<small v-if="item.code !== 'auto'">{{ item.code }}</small>
+				<slot name="option" :item="item">
+					<span
+						>{{ item.name }} <small v-if="item.native && item.native !== item.name" dir="auto">{{ item.native }}</small></span
+					>
+					<small v-if="item.code !== 'auto'">{{ item.code }}</small>
+				</slot>
 			</button>
-			<p v-if="!filtered.length" role="status">{{ $t("translate.common.empty") }}</p>
+			<p v-if="!filtered.length" role="status">{{ emptyLabel || $t("translate.common.empty") }}</p>
 		</div>
+		<slot name="footer" />
 	</Modal>
 </template>
 <script setup lang="ts">
@@ -42,10 +45,12 @@ import Modal from "./Modal.vue";
 import { computed, ref, nextTick, onDeactivated, watch } from "vue";
 const props = defineProps<{
 	label: string;
+	searchLabel?: string;
+	emptyLabel?: string;
 	selected?: string;
 	items: { code: string; name: string; native?: string; aliases?: string }[];
 }>();
-const emit = defineEmits<{ select: [code: string] }>();
+const emit = defineEmits<{ open: []; select: [code: string] }>();
 const opened = ref(false);
 const list = ref<HTMLElement>();
 const search = ref<HTMLInputElement>();
@@ -65,6 +70,7 @@ onDeactivated(() => (opened.value = false));
 async function open() {
 	query.value = "";
 	opened.value = true;
+	emit("open");
 	await nextTick();
 	search.value?.focus();
 	list.value?.scrollTo(0, 0);
@@ -104,7 +110,7 @@ button {
 }
 .picker {
 	width: 388px;
-	--modal-height: min(420px, 80vh);
+	--modal-height: min(420px, var(--settings-height) * 0.8);
 
 	.results {
 		overflow: auto;
