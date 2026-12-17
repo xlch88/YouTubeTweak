@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Enhance video websites with quality lock, speed buttons, comment tools, and cleaner pages."
 	},
+	"inject": {
+		"pip": "Picture-in-picture",
+		"booster_wheel": "Scroll to adjust the boost level",
+		"top": "Top",
+		"unavailable_shorts": "Unavailable in Shorts",
+		"hold": "Hold",
+		"loop": "Loop",
+		"live": "Live",
+		"reset": "Reset",
+		"hidden": "Hidden",
+		"shown": "Shown",
+		"none": "None",
+		"controls": "Controls",
+		"volume": "Volume",
+		"screenshot_generating": "Generating screenshot…",
+		"screenshot_failed": "Could not generate the screenshot.",
+		"screenshot_save": "Press Ctrl+S to save",
+		"close_floating_player": "Close floating player",
+		"mini_player_return": "Return to main player",
+		"extension_unavailable": "Could not connect to the extension."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak could not read or save memory. Please try the operation again.",
 		"quota": "YouTubeTweak could not save memory: sync storage or write limits were reached. Try again later; if this persists, export your settings as a backup."
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "Size and position",
 			"title": "Mini-player",
-			"returnToPlayer": "Return to main player",
 			"checkbox": {
 				"enable": "Show mini-player on scroll",
 				"showReturnButton": "Show “Return to main player” button"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Metronome",
+				"auto": "Auto",
+				"meter": "Time signature",
+				"division": "Subdivisions",
+				"first": "Downbeat",
+				"volume": "Click volume",
+				"preview": "Preview",
+				"mute": "Mute",
+				"disable": "Disable metronome",
+				"listening": "Detecting tempo",
+				"waiting": "Waiting for playback",
+				"speed": "Beat multiplier",
+				"description": "Show a draggable metronome on video pages. It detects BPM and follows playback speed."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "Failed to load the changelog. Please try again later.",
 			"buttons": {
 				"view": "View changelog",
-				"close": "Close"
+				"close": "Close",
+				"loadMore": "Load earlier versions"
 			},
 			"groups": {
 				"added": "Added",
@@ -919,7 +958,8 @@
 				"sponsor": "Sponsor now",
 				"noThanks": "No, thanks"
 			}
-		}
+		},
+		"privacyPolicy": "Privacy Policy"
 	},
 	"installed": {
 		"title": "✅ Extension successfully installed!",

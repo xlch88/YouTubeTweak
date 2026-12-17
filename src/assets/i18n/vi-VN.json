@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Nâng cấp các trang web video với khóa chất lượng, nút tốc độ, công cụ bình luận và trang gọn hơn."
 	},
+	"inject": {
+		"pip": "Hình trong hình",
+		"booster_wheel": "Cuộn chuột để điều chỉnh mức khuếch đại",
+		"top": "Đầu trang",
+		"unavailable_shorts": "Không hỗ trợ trên Shorts",
+		"hold": "Nhấn giữ",
+		"loop": "Lặp lại",
+		"live": "Trực tiếp",
+		"reset": "Đã đặt lại",
+		"hidden": "Đã ẩn",
+		"shown": "Đã hiện",
+		"none": "Không có",
+		"controls": "Điều khiển",
+		"volume": "Âm lượng",
+		"screenshot_generating": "Đang tạo ảnh chụp…",
+		"screenshot_failed": "Không thể tạo ảnh chụp.",
+		"screenshot_save": "Nhấn Ctrl+S để lưu",
+		"close_floating_player": "Đóng trình phát nổi",
+		"mini_player_return": "Quay lại trình phát chính",
+		"extension_unavailable": "Không thể kết nối với tiện ích."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak không thể đọc hoặc lưu bộ nhớ, vui lòng thử lại.",
 		"quota": "Lưu bộ nhớ YouTubeTweak thất bại: đã đạt giới hạn dung lượng lưu trữ đồng bộ hoặc số lần ghi. Vui lòng thử lại sau; nếu sự cố vẫn tiếp diễn, hãy xuất cài đặt để sao lưu trước."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Thu phóng video",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "Kích thước và vị trí",
 			"title": "Trình phát mini",
-			"returnToPlayer": "Quay lại trình phát chính",
 			"checkbox": {
 				"enable": "Hiện trình phát mini khi cuộn",
 				"showReturnButton": "Hiện nút “Quay lại trình phát chính”"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "Tiện ích",
+			"metronome": {
+				"name": "Máy đếm nhịp",
+				"auto": "Tự động",
+				"meter": "Số chỉ nhịp",
+				"division": "Chia phách",
+				"first": "Phách đầu",
+				"volume": "Âm lượng",
+				"preview": "Nghe thử",
+				"mute": "Tắt tiếng",
+				"disable": "Tắt máy đếm nhịp",
+				"listening": "Đang đo nhịp",
+				"waiting": "Đang chờ phát",
+				"speed": "Hệ số nhịp",
+				"description": "Hiện máy đếm nhịp có thể kéo trên trang video, tự đo BPM và theo tốc độ phát."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "Không thể tải nhật ký thay đổi. Vui lòng thử lại sau.",
 			"buttons": {
 				"view": "Xem nhật ký thay đổi",
-				"close": "Đóng"
+				"close": "Đóng",
+				"loadMore": "Tải các phiên bản cũ hơn"
 			},
 			"groups": {
 				"added": "Đã thêm",
@@ -919,7 +958,8 @@
 				"sponsor": "Tài trợ ngay",
 				"noThanks": "Không, cảm ơn"
 			}
-		}
+		},
+		"privacyPolicy": "Chính sách quyền riêng tư"
 	},
 	"installed": {
 		"title": "✅ Tiện ích đã cài đặt thành công!",

@@ -2,6 +2,54 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import defaults from "../src/defaultConfig";
 
+test("loadstart captures the temporary watch player once and ignores previews and Shorts", async (t) => {
+	const globals = {
+		document: Object.assign(new EventTarget(), {
+			querySelector: (selector: string) => (selector === "#player-api #movie_player" && available ? player : null),
+		}),
+		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
+		HTMLVideoElement: EventTarget,
+		HTMLMediaElement: { HAVE_FUTURE_DATA: 3 },
+		MutationObserver: class {
+			observe() {}
+			disconnect() {}
+		},
+		__IS_DEV__: false,
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	let available = false;
+	let preview = true;
+	const left = { parentElement: {} };
+	const video = Object.assign(new EventTarget(), { readyState: 0, closest: () => player });
+	const load = Object.defineProperty(new Event("loadstart"), "target", { value: video });
+	const loaded = Object.defineProperty(new Event("loadedmetadata"), "target", { value: video });
+	const player = {
+		closest: () => (preview ? {} : null),
+		querySelector: (s: string) => (s === ".video-stream" ? video : left),
+	};
+	const { trackWatchPlayer } = await import("../src/inject/shared/watchPlayer");
+	const initPlayer = t.mock.fn();
+	const sync = trackWatchPlayer({ probe: { initPlayer } });
+	available = true;
+	document.dispatchEvent(load);
+	preview = false;
+	location.pathname = "/shorts/AAAAAAAAAAA";
+	document.dispatchEvent(load);
+	assert.equal(initPlayer.mock.callCount(), 0);
+	location.pathname = "/watch";
+	for (let i = 0; i < 100; i++) {
+		document.dispatchEvent(load);
+		document.dispatchEvent(loaded);
+	}
+	assert.equal(initPlayer.mock.callCount(), 1);
+	available = false;
+	sync();
+	assert.equal(initPlayer.mock.calls[0].arguments[0].aborted, true);
+});
+
 test("related changes never re-enable a disabled plugin or dispatch a toggle twice", async (t) => {
 	Object.assign(globalThis, { __IS_DEV__: false });
 	t.after(() => {

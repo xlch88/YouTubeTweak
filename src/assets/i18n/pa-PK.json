@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "کوالٹی لاک، رفتار بٹن، تبصرہ ٹولز تے صاف صفحیاں نال ویڈیو ویب سائٹ نوں بہتر بناؤ۔"
 	},
+	"inject": {
+		"pip": "تصویر وچ تصویر",
+		"booster_wheel": "آواز ودھاؤن دی سطح بدلن لئی ماؤس دا پہیہ گھماؤ",
+		"top": "اُتے",
+		"unavailable_shorts": "Shorts وچ دستیاب نئیں",
+		"hold": "دبائی رکھو",
+		"loop": "دہراؤ",
+		"live": "لائیو",
+		"reset": "ری سیٹ ہو گیا",
+		"hidden": "لُکے ہوئے",
+		"shown": "وکھائی دے رہے نیں",
+		"none": "کوئی نئیں",
+		"controls": "کنٹرول",
+		"volume": "آواز",
+		"screenshot_generating": "سکرین شاٹ بنایا جا رہیا اے…",
+		"screenshot_failed": "سکرین شاٹ نہیں بن سکیا۔",
+		"screenshot_save": "محفوظ کرن لئی Ctrl+S دباؤ",
+		"close_floating_player": "تیرن والا پلیئر بند کرو",
+		"mini_player_return": "مین پلیئر تے واپس جاؤ",
+		"extension_unavailable": "ایکسٹینشن نال رابطہ نہیں ہو سکیا۔"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak میموری پڑھ یا محفوظ نہیں کر سکیا، مہربانی کر کے دوبارہ کوشش کرو۔",
 		"quota": "YouTubeTweak میموری محفوظ کرن وچ ناکام رہیا: سنک سٹوریج دی گنجائش یا لکھن دی حد پوری ہو گئی اے، مہربانی کر کے بعد وچ دوبارہ کوشش کرو؛ جے ایہہ مسئلہ جاری رہے تاں پہلاں بیک اپ لئی سیٹنگز ایکسپورٹ کر لوو۔"
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "ویڈیو زوم",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "سائز تے جگہ",
 			"title": "منی پلیئر",
-			"returnToPlayer": "مین پلیئر تے واپس جاؤ",
 			"checkbox": {
 				"enable": "سکرول کردے ویلے منی پلیئر وکھاؤ",
 				"showReturnButton": "«مین پلیئر تے واپس جاؤ» بٹن وکھاؤ"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "ویجٹ",
+			"metronome": {
+				"name": "میٹرونوم",
+				"auto": "خودکار",
+				"meter": "تال دا نشان",
+				"division": "ونڈ",
+				"first": "پہلی ضرب",
+				"volume": "آواز",
+				"preview": "سُنو",
+				"mute": "خاموش",
+				"disable": "میٹرونوم بند کرو",
+				"listening": "تال دی پہچان",
+				"waiting": "چلن دی اُڈیک",
+				"speed": "تال دا گُنا",
+				"description": "ویڈیو دے صفحے اُتے ہل سکّن والا میٹرونوم وکھاؤ جو BPM پہچان کے ویڈیو دی رفتار نال تال ملاندا اے۔"
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "چینج لاگ لوڈ نئیں ہو سکیا۔ تھوڑا بعد دوبارہ کوشش کرو۔",
 			"buttons": {
 				"view": "چینج لاگ ویکھو",
-				"close": "بند کرو"
+				"close": "بند کرو",
+				"loadMore": "پہلے ورژن لوڈ کرو"
 			},
 			"groups": {
 				"added": "شامل کیتا",
@@ -919,7 +958,8 @@
 				"sponsor": "ہن سپانسر کرو",
 				"noThanks": "نہیں، شکریہ"
 			}
-		}
+		},
+		"privacyPolicy": "رازداری دی پالیسی"
 	},
 	"installed": {
 		"title": "ایکسٹینشن کامیابی نال انسٹال ہو گئی!",

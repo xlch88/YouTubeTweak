@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import { createPitchButton, syncPitch } from "./pitch";
 import type { videoPlayer } from "../shared/player";
@@ -93,7 +94,7 @@ export function syncMusicPlayer() {
 	if (speed && rates.length) {
 		const group = document.createElement("div");
 		group.className = "speed";
-		current.title = config.musicSpeed || "Playback speed";
+		current.title = i18n.music_speed;
 		current.setAttribute("aria-expanded", "false");
 		track.className = "rates";
 		track.setAttribute("role", "group");
@@ -161,7 +162,7 @@ export function syncMusicPlayer() {
 	if (speed && config.get("music.showPitchButton")) controls.append(createPitchButton());
 	if (gain) {
 		booster.className = "gain";
-		booster.title = config.musicGain || "Volume boost";
+		booster.title = i18n.music_gain;
 		booster.onclick = () => {
 			multiplier = multiplier === 1 ? preset : 1;
 			void applyGain();

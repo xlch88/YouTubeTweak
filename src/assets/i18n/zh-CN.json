@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "增强视频网站：锁定画质、倍速按钮、评论工具、隐藏干扰元素。"
 	},
+	"inject": {
+		"pip": "画中画",
+		"booster_wheel": "滚动鼠标滚轮调节增强倍率",
+		"top": "顶部",
+		"unavailable_shorts": "Shorts 不支持此功能",
+		"hold": "按住",
+		"loop": "循环播放",
+		"live": "直播",
+		"reset": "已重置",
+		"hidden": "已隐藏",
+		"shown": "已显示",
+		"none": "无",
+		"controls": "控制栏",
+		"volume": "音量",
+		"screenshot_generating": "正在生成截图…",
+		"screenshot_failed": "无法生成截图。",
+		"screenshot_save": "按 Ctrl+S 保存",
+		"close_floating_player": "关闭悬浮播放器",
+		"mini_player_return": "返回主播放器",
+		"extension_unavailable": "无法连接到扩展。"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak 无法完成记忆读写，请重试操作。",
 		"quota": "YouTubeTweak 记忆保存失败：同步存储容量或写入次数已达到限制，请稍后重试；若持续出现，请先导出配置备份。"
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "大小与位置",
 			"title": "迷你播放器",
-			"returnToPlayer": "返回主播放器",
 			"checkbox": {
 				"enable": "滚动时显示迷你播放器",
 				"showReturnButton": "显示“返回主播放器”按钮"
@@ -398,6 +418,24 @@
 			"placeholder": "/* 注入到 YouTube 的 CSS */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "文本框失焦后会保存，并应用到已打开的 YouTube 页面。"
+			}
+		},
+		"widgets": {
+			"title": "小组件",
+			"metronome": {
+				"name": "节拍器",
+				"auto": "自动",
+				"meter": "拍号",
+				"division": "每拍细分",
+				"first": "首拍",
+				"volume": "节拍音量",
+				"preview": "试听",
+				"mute": "静音",
+				"disable": "关闭节拍器",
+				"listening": "正在检测节奏",
+				"waiting": "等待播放",
+				"speed": "节拍倍率",
+				"description": "在视频播放页显示可拖动的节拍器，自动检测 BPM 并跟随播放速度打拍。"
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "更新日志获取失败，请稍后再试。",
 			"buttons": {
 				"view": "查看更新日志",
-				"close": "关闭"
+				"close": "关闭",
+				"loadMore": "加载更早版本"
 			},
 			"groups": {
 				"added": "新增",
@@ -919,7 +958,8 @@
 				"sponsor": "立即赞助",
 				"noThanks": "不，谢谢"
 			}
-		}
+		},
+		"privacyPolicy": "隐私政策"
 	},
 	"installed": {
 		"title": "✅ 插件已成功安装！",

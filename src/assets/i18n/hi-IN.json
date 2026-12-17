@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "क्वालिटी लॉक, स्पीड बटन, कमेंट टूल और साफ पेजों से वीडियो वेबसाइट बेहतर बनाएं।"
 	},
+	"inject": {
+		"pip": "पिक्चर इन पिक्चर",
+		"booster_wheel": "आवाज़ बढ़ाने का स्तर माउस व्हील से बदलें",
+		"top": "सबसे ऊपर",
+		"unavailable_shorts": "Shorts में उपलब्ध नहीं",
+		"hold": "दबाकर रखें",
+		"loop": "दोहराएँ",
+		"live": "लाइव",
+		"reset": "रीसेट किया गया",
+		"hidden": "छिपे हुए",
+		"shown": "दिख रहे हैं",
+		"none": "कोई नहीं",
+		"controls": "कंट्रोल",
+		"volume": "वॉल्यूम",
+		"screenshot_generating": "स्क्रीनशॉट बनाया जा रहा है…",
+		"screenshot_failed": "स्क्रीनशॉट नहीं बनाया जा सका।",
+		"screenshot_save": "सेव करने के लिए Ctrl+S दबाएँ",
+		"close_floating_player": "फ़्लोटिंग प्लेयर बंद करें",
+		"mini_player_return": "मुख्य प्लेयर पर वापस जाएँ",
+		"extension_unavailable": "एक्सटेंशन से कनेक्ट नहीं हो सका।"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak मेमोरी पढ़ने या सहेजने में विफल रहा, कृपया पुनः प्रयास करें।",
 		"quota": "YouTubeTweak मेमोरी सहेजने में विफल रहा: सिंक स्टोरेज क्षमता या लिखने की सीमा पूरी हो गई है। कृपया बाद में पुनः प्रयास करें; यदि समस्या बनी रहती है, तो पहले बैकअप के रूप में सेटिंग्स निर्यात करें।"
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "वीडियो ज़ूम",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "आकार और स्थिति",
 			"title": "मिनी-प्लेयर",
-			"returnToPlayer": "मुख्य प्लेयर पर वापस जाएँ",
 			"checkbox": {
 				"enable": "स्क्रॉल करने पर मिनी प्लेयर दिखाएँ",
 				"showReturnButton": "“मुख्य प्लेयर पर वापस जाएँ” बटन दिखाएँ"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "विजेट",
+			"metronome": {
+				"name": "मेट्रोनोम",
+				"auto": "अपने आप",
+				"meter": "ताल चिह्न",
+				"division": "उपविभाजन",
+				"first": "पहली ताल",
+				"volume": "आवाज़",
+				"preview": "सुनें",
+				"mute": "म्यूट",
+				"disable": "मेट्रोनोम बंद करें",
+				"listening": "ताल की पहचान",
+				"waiting": "प्लेबैक की प्रतीक्षा",
+				"speed": "ताल गुणक",
+				"description": "वीडियो पेज पर खिसकाया जा सकने वाला मेट्रोनोम दिखाएँ जो BPM पहचानकर प्लेबैक गति के साथ ताल देता है।"
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "चेंजलॉग लोड करने में विफल। कृपया बाद में फिर कोशिश करें।",
 			"buttons": {
 				"view": "चेंजलॉग देखें",
-				"close": "बंद करें"
+				"close": "बंद करें",
+				"loadMore": "पुराने संस्करण लोड करें"
 			},
 			"groups": {
 				"added": "जोड़ा गया",
@@ -919,7 +958,8 @@
 				"sponsor": "अभी प्रायोजित करें",
 				"noThanks": "नहीं, धन्यवाद"
 			}
-		}
+		},
+		"privacyPolicy": "गोपनीयता नीति"
 	},
 	"installed": {
 		"title": "एक्सटेंशन सफलतापूर्वक स्थापित हुआ!",

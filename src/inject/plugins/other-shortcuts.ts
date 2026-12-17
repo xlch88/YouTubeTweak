@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { watchVideoId } from "@/util/watchVideoId";
 import config from "../config";
 import { metadata, shortsPlayer, activePlayer as videoPlayer } from "../shared/player";
@@ -66,7 +67,7 @@ function formatNumber(value: number) {
 }
 
 function formatQualityLabel(quality: string) {
-	if (quality === "auto") return "Auto";
+	if (quality === "auto") return i18n.auto_quality;
 	const option = SHORTCUT_QUALITY_OPTIONS.find((item) => item.value === quality);
 	return option ? option.label.replace(/\s*\(.*?\)/, "") : quality;
 }
@@ -246,7 +247,7 @@ function setPlayerVolume(targetVolume: number) {
 		video.volume = clamped / 100;
 		if (clamped > 0) video.muted = false;
 	}
-	showOsd(`${clamped}%`, { tag: "VOL" });
+	showOsd(`${clamped}%`, { tag: i18n.volume });
 }
 
 function applyQuality(targetQuality: string) {
@@ -256,7 +257,7 @@ function applyQuality(targetQuality: string) {
 	if (targetQuality === "auto") {
 		player.setPlaybackQualityRange?.("auto");
 		player.setPlaybackQuality?.("auto");
-		showOsd("Auto", { tag: "HD" });
+		showOsd(i18n.auto_quality, { tag: i18n.quality });
 		return;
 	}
 
@@ -270,7 +271,7 @@ function applyQuality(targetQuality: string) {
 	if (!resolved) return;
 	player.setPlaybackQuality?.(resolved);
 	player.setPlaybackQualityRange?.(resolved);
-	showOsd(formatQualityLabel(resolved), { tag: "HD" });
+	showOsd(formatQualityLabel(resolved), { tag: i18n.quality });
 }
 
 function stepQuality(direction: 1 | -1) {
@@ -287,7 +288,7 @@ function stepQuality(direction: 1 | -1) {
 	const target = ordered[nextIndex];
 	player.setPlaybackQuality?.(target);
 	player.setPlaybackQualityRange?.(target);
-	showOsd(formatQualityLabel(target), { tag: "HD" });
+	showOsd(formatQualityLabel(target), { tag: i18n.quality });
 }
 
 async function copyText(text: string) {
@@ -333,7 +334,7 @@ async function copyCurrentVideoUrl(withTimestamp: boolean) {
 			withTimestamp && videoPlayer.videoStream
 				? ` @ ${secToMMDD(Math.max(0, Math.floor(videoPlayer.videoStream.currentTime || 0)))}`
 				: "";
-		showOsd(`URL${timeLabel}`, { tag: "COPY" });
+		showOsd(`URL${timeLabel}`, { tag: i18n.copied });
 	}
 }
 
@@ -356,7 +357,7 @@ function toggleCommentsScroll() {
 	if (window.scrollY > 220) {
 		dismissScrollingMiniPlayer(true);
 		window.scrollTo({ top: 0, behavior: "smooth" });
-		showOsd("↑ Top");
+		showOsd("↑ " + i18n.top);
 		return;
 	}
 
@@ -365,7 +366,7 @@ function toggleCommentsScroll() {
 		const mastheadHeight = document.querySelector<HTMLElement>("#masthead-container")?.getBoundingClientRect().height || 56;
 		const targetTop = Math.max(0, window.scrollY + comments.getBoundingClientRect().top - mastheadHeight - 12);
 		window.scrollTo({ top: targetTop, behavior: "smooth" });
-		showOsd("↓ Comments");
+		showOsd("↓ " + i18n.comments);
 	}
 }
 
@@ -406,7 +407,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 	const value = normalizeShortcutValue(item.action, item.value);
 
 	if (shortsPlayer.player && item.action.startsWith("view.zoom")) {
-		showOsd("Unavailable in Shorts", { tag: "ZOOM" });
+		showOsd(i18n.unavailable_shorts, { tag: i18n.zoom });
 		return;
 	}
 	if (shortsPlayer.pending && item.action.startsWith("quality.")) shortsPlayer.pending.quality = false;
@@ -453,7 +454,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 			const restoreSpeed = getCurrentPlaybackSpeed();
 			activeHold = { mainCode: event.code, restoreSpeed, targetSpeed };
 			const applied = await applyPlaybackSpeed(targetSpeed, { persist: false });
-			showOsd(`${formatNumber(applied)}×`, { tag: "HOLD", sticky: true });
+			showOsd(`${formatNumber(applied)}×`, { tag: i18n.hold, sticky: true });
 			return;
 		}
 
@@ -493,7 +494,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		case "playback.toggleLoop": {
 			if (!video) return;
 			video.loop = !video.loop;
-			showOsd(video.loop ? "ON" : "OFF", { tag: "LOOP" });
+			showOsd(video.loop ? i18n.enabled : i18n.off, { tag: i18n.loop });
 			return;
 		}
 		case "playback.jumpToLive": {
@@ -508,7 +509,7 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 					else video.currentTime = duration;
 				}
 			}
-			showOsd("LIVE");
+			showOsd(i18n.live);
 			return;
 		}
 		case "playback.prevVideo": {
@@ -536,10 +537,10 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 			if (muted) {
 				player.unMute ? player.unMute() : (video.muted = false);
 				const volume = Math.round(typeof player.getVolume === "function" ? player.getVolume() : video.volume * 100);
-				showOsd(`${volume}%`, { tag: "VOL" });
+				showOsd(`${volume}%`, { tag: i18n.volume });
 			} else {
 				player.mute ? player.mute() : (video.muted = true);
-				showOsd("MUTE", { tag: "VOL" });
+				showOsd(i18n.mute, { tag: i18n.volume });
 			}
 			return;
 		}
@@ -560,23 +561,23 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 			return;
 		case "audio.boosterToggle": {
 			const result = await toggleVolumeBooster();
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : "OFF", { tag: "BOOST" });
+			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
 			return;
 		}
 		case "audio.boosterUp": {
 			const result = adjustVolumeBooster(1);
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : "OFF", { tag: "BOOST" });
+			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
 			return;
 		}
 		case "audio.boosterDown": {
 			const result = adjustVolumeBooster(-1);
-			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : "OFF", { tag: "BOOST" });
+			showOsd(result.enabled ? `${formatNumber(result.multiplier)}×` : i18n.off, { tag: i18n.music_gain });
 			return;
 		}
 
 		case "view.toggleInPageFullscreen": {
 			const active = toggleInPageFullscreen();
-			if (active !== null) showOsd(active ? "ON" : "OFF", { tag: "WEB FULL" });
+			if (active !== null) showOsd(active ? i18n.enabled : i18n.off, { tag: i18n.in_page_fullscreen });
 			return;
 		}
 		case "view.toggleFullscreen": {
@@ -601,10 +602,10 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 			try {
 				if (document.pictureInPictureElement) {
 					await document.exitPictureInPicture();
-					showOsd("OFF", { tag: "PiP" });
+					showOsd(i18n.off, { tag: i18n.pip });
 				} else if (typeof video.requestPictureInPicture === "function") {
 					await video.requestPictureInPicture();
-					showOsd("ON", { tag: "PiP" });
+					showOsd(i18n.enabled, { tag: i18n.pip });
 				}
 			} catch (error) {
 				logger.warn("Picture-in-picture toggle failed:", error);
@@ -619,62 +620,62 @@ async function executeShortcut(item: KeyboardShortcutItem, event: KeyboardEvent)
 		}
 		case "view.rotateCW": {
 			const angle = rotateVideo(90);
-			showOsd(`${angle}°`, { tag: "ROTATE" });
+			showOsd(`${angle}°`, { tag: i18n.rotate });
 			return;
 		}
 		case "view.rotateCCW": {
 			const angle = rotateVideo(-90);
-			showOsd(`${angle}°`, { tag: "ROTATE" });
+			showOsd(`${angle}°`, { tag: i18n.rotate });
 			return;
 		}
 		case "view.toggleMirror": {
 			const mirrored = toggleMirrorVideo();
-			showOsd(mirrored ? "ON" : "OFF", { tag: "MIRROR" });
+			showOsd(mirrored ? i18n.enabled : i18n.off, { tag: i18n.mirror });
 			return;
 		}
 		case "view.zoomIn": {
 			const zoom = adjustVideoZoom(1, 0.25);
-			showOsd(`${formatNumber(zoom)}×`, { tag: "ZOOM" });
+			showOsd(`${formatNumber(zoom)}×`, { tag: i18n.zoom });
 			return;
 		}
 		case "view.zoomOut": {
 			const zoom = adjustVideoZoom(-1, 0.25);
-			showOsd(`${formatNumber(zoom)}×`, { tag: "ZOOM" });
+			showOsd(`${formatNumber(zoom)}×`, { tag: i18n.zoom });
 			return;
 		}
 		case "view.zoomReset": {
 			const zoom = resetVideoZoom();
-			showOsd(`${formatNumber(zoom)}×`, { tag: "ZOOM" });
+			showOsd(`${formatNumber(zoom)}×`, { tag: i18n.zoom });
 			return;
 		}
 		case "view.resetTransform": {
 			resetVideoRotationAndMirror();
 			if (!shortsPlayer.player) resetVideoZoom();
-			showOsd("RESET");
+			showOsd(i18n.reset);
 			return;
 		}
 		case "view.screenshot": {
 			const captured = captureVideoScreenshot();
-			if (captured) showOsd("OK", { tag: "SHOT" });
+			if (captured) showOsd("✓", { tag: i18n.screenshot });
 			return;
 		}
 		case "view.toggleControls": {
 			if (!player) return;
 			const hidden = player.classList.toggle(HIDE_CONTROLS_CLASS);
 			if (!hidden) touchPlayer();
-			showOsd(hidden ? "HIDDEN" : "SHOWN", { tag: "UI" });
+			showOsd(hidden ? i18n.hidden : i18n.shown, { tag: i18n.controls });
 			return;
 		}
 
 		case "subtitle.toggle": {
 			const isOn = toggleSubtitlesWithMemory();
-			if (isOn !== null) showOsd(isOn ? "ON" : "OFF", { tag: "CC" });
+			if (isOn !== null) showOsd(isOn ? i18n.enabled : i18n.off, { tag: i18n.subtitles });
 			return;
 		}
 		case "subtitle.cycleTrack": {
 			const result = cycleSubtitleTrack();
 			if (!result) return;
-			showOsd(result.hasTracks ? result.label : "NONE", { tag: "CC" });
+			showOsd(result.hasTracks ? result.label : i18n.none, { tag: i18n.subtitles });
 			return;
 		}
 

@@ -2,6 +2,36 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
 import { createMemoryService, isMemoryReply, isMemoryStorageKey, PartialImportError, type MemoryChange } from "../src/memory";
 import { readSettings } from "../src/util/settingsStorage";
+import memory from "../src/inject/memory";
+import wirelessRedstone from "../src/inject/wirelessRedstone";
+import { i18n } from "../src/inject/i18n";
+
+it("shows localized memory errors with the original detail exactly once", async (t) => {
+	let shown = "";
+	const notice = {
+		replaceChildren(message: { textContent: string }) {
+			shown = message.textContent;
+		},
+	};
+	Object.assign(globalThis, { document: { getElementById: () => notice, createElement: () => ({ setAttribute() {} }) } });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "document");
+	});
+	t.mock.method(console, "error", () => {});
+	let error = "";
+	t.mock.method(wirelessRedstone, "send", (_type: string, _request: unknown, reply: (value: unknown) => void) => {
+		reply({ ok: false, error });
+	});
+	for (const [reason, expected] of [
+		["Error: QUOTA_BYTES", i18n.memory_notice_quota + " (QUOTA_BYTES)"],
+		["Background unavailable", i18n.memory_notice_save_failed + " (Background unavailable)"],
+		[i18n.memory_notice_save_failed, i18n.memory_notice_save_failed],
+	]) {
+		error = reason;
+		assert.equal(await memory.setMany([{ channelId: "test", key: "s", value: 2 }]), false);
+		assert.equal(shown, expected);
+	}
+});
 
 type StorageMap = Record<string, unknown>;
 type AreaName = "sync" | "local";
@@ -173,7 +203,7 @@ describe("memory utility helpers", () => {
 		assert.equal(isMemoryReply({ ok: true, value: null }), true);
 		assert.equal(isMemoryReply({ ok: true, value: undefined }), true);
 		assert.equal(isMemoryReply({ ok: false, error: "boom" }), true);
-		assert.equal(isMemoryReply({ ok: false, error: "boom", message: "friendly" }), true);
+		assert.equal(isMemoryReply({ ok: false, error: "boom", syncApplied: true }), true);
 
 		assert.equal(isMemoryReply(null), false);
 		assert.equal(isMemoryReply(undefined), false);

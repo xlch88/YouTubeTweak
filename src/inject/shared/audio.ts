@@ -1,7 +1,7 @@
 import { createLogger } from "../../logger";
 
 const logger = createLogger("player-audio");
-type AudioChain = {
+export type AudioChain = {
 	context: AudioContext;
 	source: MediaElementAudioSourceNode;
 	gain: GainNode;
@@ -25,6 +25,13 @@ async function resumeActiveContext() {
 	}
 }
 
+function syncResumeListeners() {
+	for (const event of ["pointerdown", "keydown", "touchstart"]) {
+		if (context?.state === "suspended") window.addEventListener(event, resumeActiveContext, true);
+		else window.removeEventListener(event, resumeActiveContext, true);
+	}
+}
+
 export function releaseAudioChain() {
 	if (!activeAudioChain) return;
 	// A detached video can be reinserted. Its source cannot be recreated, even after closing the context.
@@ -36,16 +43,10 @@ export function releaseAudioChain() {
 	activeAudioChain = null;
 }
 
-export async function ensureAudioChain(video: HTMLVideoElement | null) {
-	if (!video) return null;
-	if (activeAudioChain?.video !== video) releaseAudioChain();
-
+// Analysers can tap a source without claiming or resetting the booster's active gain.
+export function getAudioChain(video: HTMLVideoElement) {
 	const cachedChain = audioChains.get(video);
-	if (cachedChain) {
-		activeAudioChain = cachedChain;
-		await resumeActiveContext();
-		return cachedChain;
-	}
+	if (cachedChain) return cachedChain;
 
 	try {
 		if (!context) {
@@ -53,7 +54,8 @@ export async function ensureAudioChain(video: HTMLVideoElement | null) {
 				window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 			if (!AudioContextClass) return null;
 			context = new AudioContextClass();
-			for (const event of ["pointerdown", "keydown", "touchstart"]) window.addEventListener(event, resumeActiveContext, true);
+			context.onstatechange = syncResumeListeners;
+			syncResumeListeners();
 		}
 		const source = context.createMediaElementSource(video);
 		const gain = context.createGain();
@@ -69,11 +71,20 @@ export async function ensureAudioChain(video: HTMLVideoElement | null) {
 		};
 
 		audioChains.set(video, chain);
-		activeAudioChain = chain;
-		await resumeActiveContext();
 		return chain;
 	} catch (error) {
 		logger.error("Failed to initialize the volume booster audio chain:", error);
 		return null;
 	}
+}
+
+export async function ensureAudioChain(video: HTMLVideoElement | null) {
+	if (!video) return null;
+	if (activeAudioChain?.video !== video) releaseAudioChain();
+	const chain = getAudioChain(video);
+	if (chain) {
+		activeAudioChain = chain;
+		await resumeActiveContext();
+	}
+	return chain;
 }

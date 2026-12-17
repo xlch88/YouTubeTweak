@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Tingkatkan situs video dengan kunci kualitas, tombol kecepatan, alat komentar, dan halaman lebih bersih."
 	},
+	"inject": {
+		"pip": "Gambar dalam gambar",
+		"booster_wheel": "Gulir roda tetikus untuk mengatur tingkat penguatan",
+		"top": "Atas",
+		"unavailable_shorts": "Tidak tersedia di Shorts",
+		"hold": "Tahan",
+		"loop": "Ulangi",
+		"live": "Live",
+		"reset": "Disetel ulang",
+		"hidden": "Disembunyikan",
+		"shown": "Ditampilkan",
+		"none": "Tidak ada",
+		"controls": "Kontrol",
+		"volume": "Volume",
+		"screenshot_generating": "Membuat tangkapan layar…",
+		"screenshot_failed": "Tidak dapat membuat tangkapan layar.",
+		"screenshot_save": "Tekan Ctrl+S untuk menyimpan",
+		"close_floating_player": "Tutup pemutar mengambang",
+		"mini_player_return": "Kembali ke pemutar utama",
+		"extension_unavailable": "Tidak dapat terhubung ke ekstensi."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak gagal membaca atau menyimpan memori. Silakan coba lagi.",
 		"quota": "Gagal menyimpan memori YouTubeTweak: kapasitas penyimpanan sinkronisasi atau batas penulisan telah tercapai. Silakan coba lagi nanti; jika masalah berlanjut, ekspor pengaturan sebagai cadangan terlebih dahulu."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Zoom video",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "Ukuran dan posisi",
 			"title": "Pemutar mini",
-			"returnToPlayer": "Kembali ke pemutar utama",
 			"checkbox": {
 				"enable": "Tampilkan pemutar mini saat menggulir",
 				"showReturnButton": "Tampilkan tombol “Kembali ke pemutar utama”"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "Widget",
+			"metronome": {
+				"name": "Metronom",
+				"auto": "Otomatis",
+				"meter": "Birama",
+				"division": "Subdivisi",
+				"first": "Ketukan awal",
+				"volume": "Volume",
+				"preview": "Pratinjau",
+				"mute": "Bisukan",
+				"disable": "Matikan metronom",
+				"listening": "Mendeteksi tempo",
+				"waiting": "Menunggu pemutaran",
+				"speed": "Pengali tempo",
+				"description": "Menampilkan metronom yang dapat digeser, mendeteksi BPM, dan mengikuti kecepatan pemutaran video."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "Gagal memuat catatan perubahan. Coba lagi nanti.",
 			"buttons": {
 				"view": "Lihat catatan perubahan",
-				"close": "Tutup"
+				"close": "Tutup",
+				"loadMore": "Muat versi lebih lama"
 			},
 			"groups": {
 				"added": "Ditambahkan",
@@ -919,7 +958,8 @@
 				"sponsor": "Sponsor sekarang",
 				"noThanks": "Tidak, terima kasih"
 			}
-		}
+		},
+		"privacyPolicy": "Kebijakan Privasi"
 	},
 	"installed": {
 		"title": "✅ Ekstensi berhasil dipasang!",

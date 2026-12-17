@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
@@ -90,7 +91,7 @@ function getScreenshotFileName(video: HTMLVideoElement) {
 function prepareScreenshotWindowDocument(screenshotWindow: Window) {
 	const screenshotDocument = screenshotWindow.document;
 	screenshotWindow.stop();
-	screenshotDocument.title = __APP_BRANDING__.isSafari ? "Video screenshot - Ctrl+S to save" : "YouTube screenshot - Ctrl+S to save";
+	screenshotDocument.title = i18n.screenshot + " · " + i18n.screenshot_save;
 
 	const head = screenshotDocument.head || screenshotDocument.documentElement.appendChild(screenshotDocument.createElement("head"));
 	const body = screenshotDocument.body || screenshotDocument.documentElement.appendChild(screenshotDocument.createElement("body"));
@@ -154,7 +155,7 @@ function openScreenshotWindow() {
 		return null;
 	}
 
-	showScreenshotWindowMessage(screenshotWindow, "Generating screenshot...");
+	showScreenshotWindowMessage(screenshotWindow, i18n.screenshot_generating);
 	screenshotWindow.focus();
 
 	return screenshotWindow;
@@ -173,7 +174,7 @@ function showScreenshotBlob(screenshotWindow: Window | null, blob: Blob, fileNam
 		const image = screenshotWindow.document.createElement("img");
 		image.src = imageUrl;
 		image.alt = fileName;
-		image.title = "Press Ctrl+S to save";
+		image.title = i18n.screenshot_save;
 		body.appendChild(image);
 		screenshotWindow.addEventListener(
 			"keydown",
@@ -230,7 +231,7 @@ function downloadCurrentVideoFrame() {
 		canvas.toBlob((blob) => {
 			if (!blob) {
 				logger.warn("Failed to export video screenshot.");
-				showScreenshotWindowMessage(screenshotWindow, "Failed to generate screenshot.");
+				showScreenshotWindowMessage(screenshotWindow, i18n.screenshot_failed);
 				return;
 			}
 
@@ -239,7 +240,7 @@ function downloadCurrentVideoFrame() {
 		return true;
 	} catch (error) {
 		logger.error("Failed to capture video screenshot:", error);
-		showScreenshotWindowMessage(screenshotWindow, "Failed to generate screenshot.");
+		showScreenshotWindowMessage(screenshotWindow, i18n.screenshot_failed);
 		return false;
 	}
 }
@@ -318,7 +319,7 @@ export default {
 			if (!yttBtnRotate) {
 				yttBtnRotate = document.createElement("span");
 				yttBtnRotate.className = "yttweak-function-button-rotate";
-				yttBtnRotate.title = "Rotate Video";
+				yttBtnRotate.title = i18n.rotate;
 				yttBtnRotate.setAttribute("text", `${rotation}`);
 				yttBtnRotate.onclick = () => {
 					rotateVideo(90);
@@ -347,7 +348,7 @@ export default {
 			if (!yttBtnMirror) {
 				yttBtnMirror = document.createElement("span");
 				yttBtnMirror.className = "yttweak-function-button-mirror";
-				yttBtnMirror.title = "Mirror Video";
+				yttBtnMirror.title = i18n.mirror;
 				yttBtnMirror.setAttribute("text", `➡`);
 				yttBtnMirror.onclick = () => {
 					toggleMirrorVideo();
@@ -375,9 +376,9 @@ export default {
 			if (!yttBtnScreenshot) {
 				yttBtnScreenshot = document.createElement("span");
 				yttBtnScreenshot.className = "yttweak-function-button-screenshot";
-				yttBtnScreenshot.title = "Download current video frame";
+				yttBtnScreenshot.title = i18n.capture_frame;
 				yttBtnScreenshot.setAttribute("role", "button");
-				yttBtnScreenshot.setAttribute("aria-label", "Download current video frame");
+				yttBtnScreenshot.setAttribute("aria-label", i18n.capture_frame);
 				yttBtnScreenshot.onclick = (event) => {
 					event.preventDefault();
 					event.stopPropagation();

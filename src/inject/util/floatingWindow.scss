@@ -1,0 +1,45 @@
+.yttweak-floating-window {
+	position: fixed;
+	right: min(22px, 3vw);
+	top: min(78px, 6vh);
+	z-index: 2147483646;
+	box-sizing: border-box;
+	max-width: 94vw;
+	max-height: 91vh;
+	overflow: auto;
+	background: #222;
+	color: #fff;
+	padding: 16px;
+	border-radius: 12px;
+
+	&[hidden] {
+		display: none;
+	}
+
+	> header {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		cursor: move;
+		touch-action: none;
+		user-select: none;
+
+		> button {
+			margin-inline-start: auto;
+			cursor: pointer;
+			color: inherit;
+			font: 20px system-ui;
+			background: none;
+			border: 0;
+			box-shadow: none;
+			padding: 0 5px;
+
+			&:hover {
+				filter: brightness(1.35);
+			}
+			&:focus-visible {
+				outline: 2px solid currentColor;
+			}
+		}
+	}
+}

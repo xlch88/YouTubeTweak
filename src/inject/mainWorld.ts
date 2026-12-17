@@ -66,7 +66,7 @@ const YouTubeTweakApp = {
 			await config.init();
 		} catch (error) {
 			logger.error("Configuration unavailable", error);
-			showReloadNotice("chromeApiOffline");
+			showReloadNotice("unavailable");
 			return false;
 		}
 		this.initPlugins();

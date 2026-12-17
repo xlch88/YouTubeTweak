@@ -4,6 +4,7 @@ import { setImmediate } from "node:timers/promises";
 import { getEventListeners } from "node:events";
 
 class Control extends EventTarget {
+	title = "";
 	children: Control[] = [];
 	parentElement?: Control;
 	className = "";
@@ -84,6 +85,100 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	});
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true });
 }
+
+test("watch startup restores before buffering, survives a player move and never overwrites a manual choice", async (t) => {
+	const id = "AAAAAAAAAAA";
+	let embedded = false;
+	let ad = false;
+	let owner = id;
+	const controls = new Control();
+	const left = Object.assign(new Control(), { parentElement: controls });
+	const video = Object.assign(
+		installPage(t, "https://www.youtube.com/watch?v=" + id, (s) =>
+			s === (embedded ? "ytd-player #movie_player" : "#player-api #movie_player") ? player : null,
+		),
+		{ readyState: 0, src: "blob:first", isConnected: true },
+	);
+	const player = Object.assign(new Control(), {
+		classList: { contains: (name: string) => ad && name === "ad-showing" },
+		querySelector: (s: string) => (s === ".video-stream" ? video : left),
+		getVideoData: () => ({ video_id: id }),
+		getPlayerResponse: () => ({
+			videoDetails: { videoId: owner },
+			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "https://www.youtube.com/@artist", category: "Games" } },
+		}),
+		setPlaybackRate(rate: number) {
+			video.playbackRate = rate;
+		},
+	});
+	class Observer {
+		observe() {}
+		disconnect() {}
+	}
+	Object.assign(globalThis, { MutationObserver: Observer, ResizeObserver: Observer });
+	const { trackWatchPlayer } = await import("../src/inject/shared/watchPlayer");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: speed, applyPlaybackSpeed } = await import("../src/inject/plugins/player-speedButton");
+	const { default: config } = await import("../src/inject/config");
+	const { default: memory } = await import("../src/inject/memory");
+	const previous = config.config;
+	config.config = { ...previous, "player.ui.showPitchButton": false, "player.ui.collapseSpeedButtons": "always" };
+	t.after(() => {
+		config.config = previous;
+		videoPlayer.player = videoPlayer.controls = videoPlayer.videoStream = null;
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+	});
+	const reads = t.mock.method(memory, "get", async (channel: string): Promise<number | null> => (channel ? null : 1.5));
+	const ready = t.mock.fn();
+	const sync = trackWatchPlayer({ ...speed, probe: { videoSrcChange: ready } });
+	await setImmediate();
+	assert.equal(video.playbackRate, 1.5);
+	assert.equal(controls.children.length, 1);
+	embedded = true;
+	for (let i = 0; i < 100; i++) {
+		video.dispatchEvent(new Event("loadedmetadata"));
+		sync();
+	}
+	assert.equal(ready.mock.callCount(), 0);
+	assert.equal(reads.mock.callCount(), 2);
+	video.playbackRate = 1;
+	video.readyState = 3;
+	video.dispatchEvent(new Event("canplay"));
+	assert.equal(video.playbackRate, 1.5);
+	assert.equal(ready.mock.callCount(), 1);
+	assert.equal(controls.children.length, 1);
+	assert.equal(reads.mock.callCount(), 2);
+
+	video.readyState = 0;
+	video.src = "blob:second";
+	owner = "BBBBBBBBBBB";
+	video.dispatchEvent(new Event("loadedmetadata"));
+	owner = id;
+	ad = true;
+	video.dispatchEvent(new Event("loadedmetadata"));
+	assert.equal(reads.mock.callCount(), 2);
+	ad = false;
+	video.dispatchEvent(new Event("loadedmetadata"));
+	await applyPlaybackSpeed(2);
+	await setImmediate();
+	video.readyState = 3;
+	sync();
+	await setImmediate();
+	assert.equal(video.playbackRate, 2);
+	assert.equal(reads.mock.callCount(), 3);
+
+	// A late channel read must not change the next video, even when YouTube reuses the element.
+	video.readyState = 1;
+	const delayed = Promise.withResolvers<number>();
+	reads.mock.mockImplementationOnce(() => delayed.promise);
+	video.dispatchEvent(new Event("loadedmetadata"));
+	location.search = "?v=CCCCCCCCCCC";
+	delayed.resolve(1.75);
+	await setImmediate();
+	assert.equal(reads.mock.callCount(), 4);
+	assert.equal(video.playbackRate, 2);
+});
 
 test("Shorts waits for matching channel, category and quality, and respects manual speed", async (t) => {
 	let id = "BBBBBBBBBBB";
@@ -254,6 +349,114 @@ test("Music polling adds late captions once without resending the same player re
 	assert.equal((await read({ videoId: "BBBBBBBBBBB", needCaptions: true })).video, video);
 });
 
+test("metronome loads only on watch pages and cancels late scripts", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/", () => null);
+	Object.assign(window, { top: window });
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: wire } = await import("../src/inject/wirelessRedstone");
+	const { default: plugins } = await import("../src/inject/plugins/other-metronome");
+	const widget = plugins["other.widgets.metronome"];
+	const previous = { ...videoPlayer };
+	Object.assign(videoPlayer, { player: new Control(), videoStream: Object.assign(video, { isConnected: true }) });
+	t.after(() => {
+		widget.disable();
+		Object.assign(videoPlayer, previous);
+	});
+	const requests: (string | null)[] = [];
+	t.mock.method(wire, "send", (action: string, request: string | null) => {
+		assert.equal(action, "loadMetronome");
+		requests.push(request);
+	});
+	const player = new AbortController();
+	widget.initPlayer(player.signal);
+	widget.videoSrcChange();
+	widget.enable();
+	location.href = "https://www.youtube.com/shorts/AAAAAAAAAAA";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.equal(requests.length, 0);
+	location.href = "https://www.youtube.com/watch?v=AAAAAAAAAAA";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	widget.videoSrcChange();
+	assert.equal(requests.length, 1);
+	const stale = "yttweak-metronome-" + requests[0];
+	assert.equal(getEventListeners(document, stale).length, 1);
+	widget.disable();
+	assert.equal(requests[1], null);
+	assert.equal(getEventListeners(document, stale).length, 0);
+	assert.equal(getEventListeners(player.signal, "abort").length, 0);
+	widget.enable();
+	assert.notEqual(requests[2], requests[0]);
+	player.abort();
+	assert.equal(requests[3], null);
+	assert.equal(getEventListeners(document, "yttweak-metronome-" + requests[2]).length, 0);
+	widget.disable();
+	assert.equal(getEventListeners(document, "yt-navigate-finish").length, 0);
+});
+
+test("metronome retries once per video, ignores stale responses and cancels backoff on teardown", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const timers = new Map<number, () => void>();
+	Object.assign(window, {
+		top: window,
+		setTimeout(callback: () => void, delay: number) {
+			assert.equal(timers.size, 0);
+			timers.set(delay, callback);
+			return delay;
+		},
+		clearTimeout: (id: number) => timers.delete(id),
+	});
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: wire } = await import("../src/inject/wirelessRedstone");
+	const { default: plugins } = await import("../src/inject/plugins/other-metronome");
+	const widget = plugins["other.widgets.metronome"];
+	const previous = { ...videoPlayer };
+	Object.assign(videoPlayer, { player: new Control(), videoStream: Object.assign(video, { isConnected: true }) });
+	t.after(() => {
+		widget.disable();
+		Object.assign(videoPlayer, previous);
+	});
+	const requests: string[] = [];
+	t.mock.method(wire, "send", (_: string, id: string | null) => {
+		if (id) requests.push("yttweak-metronome-" + id);
+	});
+	const player = new AbortController();
+	widget.initPlayer(player.signal);
+	widget.enable();
+	timers.get(10000)!();
+	assert.equal(getEventListeners(document, requests[0]).length, 0);
+	widget.videoSrcChange();
+	assert.equal(requests.length, 1);
+	timers.get(1000)!();
+	assert.equal(requests.length, 2);
+	document.dispatchEvent(new Event(requests[0]));
+	assert.ok(timers.has(10000));
+	document.dispatchEvent(new Event(requests[1]));
+	widget.videoSrcChange();
+	widget.initPlayer(player.signal);
+	assert.equal(requests.length, 2);
+	assert.equal(timers.size, 0);
+	assert.equal(document.body.children.length, 1);
+	document.body.children[0].children[1].dispatchEvent(new Event("click"));
+	assert.equal(document.body.children.length, 0);
+	assert.equal(requests.length, 3);
+	document.dispatchEvent(new Event(requests[2]));
+	assert.ok(timers.has(1000));
+	widget.disable();
+	assert.equal(timers.size, 0);
+	widget.enable();
+	document.dispatchEvent(new Event(requests[3]));
+	assert.ok(timers.has(1000));
+	location.href = "https://www.youtube.com/";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.equal(timers.size, 0);
+	location.href = "https://www.youtube.com/watch?v=BBBBBBBBBBB";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	document.dispatchEvent(new Event(requests[4]));
+	assert.ok(timers.has(1000));
+	player.abort();
+	assert.equal(timers.size, 0);
+});
+
 test("audio gain resets when switching elements, cached players reuse their source", async (t) => {
 	const a = installPage(t, "https://www.youtube.com/", () => null);
 	const b = new Control();
@@ -282,10 +485,13 @@ test("audio gain resets when switching elements, cached players reuse their sour
 		}
 	}
 	Object.assign(window, { AudioContext: Context });
-	const { ensureAudioChain, releaseAudioChain } = await import("../src/inject/shared/audio");
+	const { ensureAudioChain, releaseAudioChain, getAudioChain } = await import("../src/inject/shared/audio");
 	const first = await ensureAudioChain(Object.assign(a, { isConnected: true }) as unknown as HTMLVideoElement);
 	assert.ok(first);
 	first.gain.gain.value = 3;
+	assert.equal(getAudioChain(first.video), first);
+	assert.ok(getAudioChain(b as unknown as HTMLVideoElement));
+	assert.equal(first.gain.gain.value, 3);
 	await ensureAudioChain(Object.assign(b, { isConnected: true }) as unknown as HTMLVideoElement);
 	assert.equal(first.gain.gain.value, 1);
 	assert.equal(await ensureAudioChain(first.video), first);
@@ -346,6 +552,10 @@ test("mini-player applies the return button setting live and floats again after 
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
 	const { default: plugins } = await import("../src/inject/plugins/player-miniPlayer");
+	const { i18n, applyMessages } = await import("../src/inject/i18n");
+	const { close_floating_player, mini_player_return } = i18n;
+	t.after(() => applyMessages({ close_floating_player, mini_player_return }));
+	applyMessages({ close_floating_player: "Fermer", mini_player_return: "Retour" });
 	const plugin = plugins["player.miniPlayer.enable"];
 	const original = config.config;
 	t.after(() => {
@@ -368,7 +578,8 @@ test("mini-player applies the return button setting live and floats again after 
 		player.children.find((child) => child.className.split(" ").includes("yttweak-mini-player-" + action));
 	plugin.initPlayer!(new AbortController().signal);
 	flush();
-	assert.ok(button("return"));
+	assert.equal(button("close")?.title, "Fermer");
+	assert.equal(button("return")?.title, "Retour");
 	toggle(false);
 	assert.ok(button("close"));
 	assert.equal(button("return"), undefined);

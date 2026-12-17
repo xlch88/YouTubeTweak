@@ -2,6 +2,47 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { canOpenSettingsWindow, initSettingsWindows } from "../src/util/settingsWindow";
+import { MAJOR_UPDATE_VERSIONS, markChangelogVersionRead, syncVersionNoticeBadge } from "../src/util/versionNotice";
+
+test("only explicitly marked unread releases override disabled update notices", async (t) => {
+	let version = "99.0.0";
+	let disabled = true;
+	let badge = "";
+	const local = { readChangelogVersion: "98.0.0" };
+	Object.assign(globalThis, {
+		browser: {
+			runtime: { getManifest: () => ({ version }) },
+			storage: {
+				local: { get: async () => local, set: async (data: object) => Object.assign(local, data) },
+				sync: { get: async () => ({ settings: { "yttweak.disableUpdateNotice": disabled } }) },
+			},
+			action: {
+				setBadgeText: async ({ text }: { text: string }) => (badge = text),
+				setBadgeBackgroundColor: async () => {},
+			},
+		},
+	});
+	t.after(() => {
+		MAJOR_UPDATE_VERSIONS.delete("99.0.0");
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	assert.equal(await syncVersionNoticeBadge(), "popup.html");
+	assert.equal(badge, "");
+	MAJOR_UPDATE_VERSIONS.add("99.0.0");
+	assert.equal(await syncVersionNoticeBadge(), "popup.html?action=popup&tab=general&changelog=1");
+	assert.equal(badge, "new");
+	await markChangelogVersionRead();
+	assert.equal(await syncVersionNoticeBadge(), "popup.html");
+	assert.equal(badge, "");
+	version = "99.0.0.1";
+	assert.equal(await syncVersionNoticeBadge(), "popup.html");
+	version = "99.0.1";
+	assert.equal(await syncVersionNoticeBadge(), "popup.html");
+	assert.equal(badge, "");
+	disabled = false;
+	assert.match(await syncVersionNoticeBadge(), /changelog=1/);
+	assert.equal(badge, "new");
+});
 
 test("missing or partial window APIs leave the toolbar popup usable", async (t) => {
 	const toolbar: string[] = [];

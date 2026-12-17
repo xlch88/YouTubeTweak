@@ -26,6 +26,8 @@ git log --oneline "$base..HEAD"
 
 ## 2. 准备发布内容
 
+仅当明确指定本次为大版本提醒时，在 `src/util/versionNotice.ts` 的 `MAJOR_UPDATE_VERSIONS` 集合中列入本次三段版本号（不带 `v`）。该版本即使禁用更新提示也会显示 `new`，点击图标后打开更新日志。未指定时不添加，不根据版本号变化自动推断。
+
 1. 按 [功能说明](functions.md) 核对本版功能，按 [界面翻译](translate_i18n.md) 补齐 `src/assets/i18n/*.json`。缺少整条 key 时先按中文母版补上，再翻译。
 2. 将 `package.json`、`package-lock.json` 顶层及其根包版本同步为指定版本，保留依赖锁定结果。此时不要创建标签。
 3. 将 `$base` 和 `$version` 传给 [更新日志流程](changelog.md)，整理中文更新日志和 `changelog.json`。按 [文档翻译](translate.md) 同步英文、日文及多语言 JSON。已有本版条目时就地核对，避免重复追加。

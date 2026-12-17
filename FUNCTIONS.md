@@ -1517,12 +1517,12 @@ Notes:
 
 Default: `Off` | Version: `v1.2.1 (2026-07-21)`
 
-After enabling this, the extension no longer uses the `new` badge on the extension icon to remind you to read new version notes, and clicking the extension icon no longer automatically opens the changelog because of unread notes.
+Regular updates no longer show a `new` badge or open the changelog when you click the extension icon. Selected major releases still show the badge and open the changelog on click. Viewing or dismissing the changelog clears the reminder.
 
 Suitable use cases:
 
-- You do not want the extension icon to display a marker for new version notes.
-- You want each click on the extension icon to open the settings page you normally use.
+- You want to hide badges for regular updates.
+- You want to open your usual settings directly after regular updates.
 
 Notes:
 

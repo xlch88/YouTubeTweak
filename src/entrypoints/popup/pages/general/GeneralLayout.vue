@@ -9,7 +9,7 @@
 			</div>
 			<time dir="ltr">{{ APP_INFO.build }}</time>
 			<button
-				v-if="!waitUpdate"
+				v-if="demo || !waitUpdate"
 				class="check"
 				type="button"
 				:aria-busy="checking"
@@ -36,14 +36,14 @@
 							<h2>{{ $t("general.changelog.title") }}</h2>
 							<button @click="showChangelog('manual')">{{ $t("general.about.link.changelog") }} ›</button>
 						</div>
-						<div v-if="loading" role="status">{{ $t("general.changelog.loading") }}</div>
-						<div v-else-if="loadError" class="load-error" role="alert">
-							{{ $t(loadError) }}
-							<button @click="loadChangelog">{{ $t("other.experiments.retry") }}</button>
+						<div v-if="summaryLoading" role="status">{{ $t("general.changelog.loading") }}</div>
+						<div v-else-if="summaryError" class="load-error" role="alert">
+							{{ $t(summaryError) }}
+							<button @click="loadSummaryChangelog">{{ $t("other.experiments.retry") }}</button>
 						</div>
 						<div class="highlights" v-else-if="recent">
 							<div class="entry" v-for="group in recent.groups.slice(0, 3)" :key="group.type">
-								<strong :class="group.type">{{ $t("general.changelog.groups." + group.type) }}</strong>
+								<strong :class="group.badge">{{ $t("general.changelog.groups." + group.badge) }}</strong>
 								<div>
 									<b v-if="group.items[0].scope">{{ group.items[0].scope }}</b>
 									<p :title="group.items[0].text">{{ group.items[0].text }}</p>
@@ -72,6 +72,11 @@
 						<a href="https://github.com/xlch88/YouTubeTweak/issues" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24"><path d="M6 18H3V4h18v14h-9l-6 4zM8 9h8m-8 4h5" /></svg
 							>{{ $t("general.about.link.issue") }}</a
+						>
+						<a :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer"
+							><svg viewBox="0 0 24 24">
+								<path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /></svg
+							>{{ $t("general.privacyPolicy") }}</a
 						>
 					</div>
 				</div>
@@ -121,25 +126,24 @@
 				><span class="subtitle">{{ changelogModalSubtitle }}</span
 				><a :href="changelogGithubUrl" target="_blank" rel="noopener noreferrer">CHANGELOG.md ↗</a></template
 			>
-			<div v-if="loading" role="status">{{ $t("general.changelog.loading") }}</div>
-			<div v-else-if="loadError" class="load-error" role="alert">
-				{{ $t(loadError) }}
-				<button @click="loadChangelog">{{ $t("other.experiments.retry") }}</button>
+			<div v-if="modalLoading" role="status">{{ $t("general.changelog.loading") }}</div>
+			<div v-else-if="modalError" class="load-error" role="alert">
+				{{ $t(modalError) }}
+				<button @click="loadModalChangelog">{{ $t("other.experiments.retry") }}</button>
 			</div>
 			<template v-else-if="changelogReleases.length">
 				<details
 					class="release"
 					v-for="(release, i) in changelogReleases"
 					:key="release.version"
-					:open="!i || changelogMode === 'unread' || release === recent"
+					:open="!i || changelogMode === 'unread' || release.version === recent?.version"
 				>
 					<summary>
-						v{{ release.version }} <small v-if="release === recent">{{ $t("general.current") }}</small><time>{{
-							release.date
-						}}</time>
+						v{{ release.version }} <small v-if="release.version === recent?.version">{{ $t("general.current") }}</small
+						><time>{{ release.date }}</time>
 					</summary>
 					<div class="change" v-for="group in release.groups" :key="group.type">
-						<strong :class="group.type">{{ $t("general.changelog.groups." + group.type) }}</strong>
+						<strong :class="group.badge">{{ $t("general.changelog.groups." + group.badge) }}</strong>
 						<ul>
 							<li v-for="(item, index) in group.items" :key="index">
 								<b v-if="item.scope">{{ item.scope }} · </b>{{ item.text }}
@@ -147,6 +151,14 @@
 						</ul>
 					</div>
 				</details>
+				<div v-if="canLoadMore" class="load-more">
+					<button type="button" :disabled="modalLoadingMore" @click="loadMoreChangelog">
+						{{ $t(modalLoadingMore ? "general.changelog.loading" : "general.changelog.buttons.loadMore") }}
+					</button>
+				</div>
+				<div v-if="modalMoreError" class="load-error" role="alert">
+					{{ $t(modalMoreError) }}
+				</div>
 			</template>
 			<div v-else>{{ $t("general.changelog.empty") }}</div>
 		</Modal>
@@ -171,7 +183,18 @@ import { branding, params } from "../../util/popup";
 import { usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
-import { CHANGELOG_URL, READ_CHANGELOG_VERSION_STORAGE_KEY, compareVersions, markChangelogVersionRead } from "@/util/versionNotice";
+import {
+	PRIVACY_POLICY_URL,
+	READ_CHANGELOG_VERSION_STORAGE_KEY,
+	compareVersions,
+	createChangelogFetcher,
+	markChangelogVersionRead,
+	type ChangelogGroupType,
+	type ChangelogItem,
+	type ChangelogQuery,
+	type ChangelogRelease,
+	type ChangelogResponse,
+} from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
 const demo = import.meta.env.MODE === "demo";
 const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
@@ -184,14 +207,15 @@ const { t, locale } = useI18n();
 const APP_INFO = window.__APP_INFO__;
 
 const warningFetchHooker = computed(() => config["translate.enable.timedtext"] || config["other.premiumLogo.enable"]);
-
 const toast = inject(toastKey)!;
 
-browser.storage.local.get("waitUpdate").then((data) => {
-	if (data.waitUpdate) {
-		waitUpdate.value = data.waitUpdate as string;
-	}
-});
+if (!demo) {
+	browser.storage.local.get("waitUpdate").then((data) => {
+		if (data.waitUpdate) {
+			waitUpdate.value = data.waitUpdate as string;
+		}
+	});
+}
 async function requestUpdateCheck() {
 	if (waitUpdate.value || checking.value || cooldownMessage.value) {
 		return;
@@ -228,19 +252,12 @@ function updateNow() {
 	});
 }
 
-type ChangelogItem = {
-	scope?: string;
-	text: string;
-};
-type ChangelogGroupType = "added" | "updated" | "fixed";
-type ChangelogRelease = {
-	version: string;
-	date?: string;
-	changes: Record<string, Partial<Record<ChangelogGroupType, ChangelogItem[]>>>;
-};
+type ChangelogBadgeType = "added" | "updated" | "fixed";
 type ChangelogMode = "unread" | "manual";
 
-const changelogGroupTypes: ChangelogGroupType[] = ["added", "updated", "fixed"];
+const CHANGELOG_PAGE_LIMIT = 5;
+const fetchChangelogWithFallback = createChangelogFetcher();
+const changelogGroupTypes: ChangelogGroupType[] = ["added", "updated", "changed", "fixed", "removed", "deprecated", "security"];
 const changelogModalVisible = ref(false);
 const changelogMode = ref<ChangelogMode>("manual");
 const changelogFromVersion = ref("");
@@ -260,6 +277,12 @@ const changelogGithubUrl = computed(() => {
 	return "https://github.com/xlch88/YouTubeTweak/blob/main/CHANGELOG.md";
 });
 
+function toBadgeType(type: ChangelogGroupType): ChangelogBadgeType {
+	if (type === "added") return "added";
+	if (type === "fixed" || type === "security") return "fixed";
+	return "updated";
+}
+
 function getReleaseChanges(release: ChangelogRelease): Partial<Record<ChangelogGroupType, ChangelogItem[]>> {
 	return (
 		release.changes[locale.value] ||
@@ -270,32 +293,12 @@ function getReleaseChanges(release: ChangelogRelease): Partial<Record<ChangelogG
 	);
 }
 
-const remoteReleases = shallowRef<ChangelogRelease[]>([]);
-const loading = ref(false);
-const loadError = ref("");
-async function loadChangelog() {
-	if (loading.value) return;
-	loading.value = true;
-	loadError.value = "";
-	try {
-		const response = await fetch(CHANGELOG_URL, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout?.(15_000) });
-		if (!response.ok) throw new Error(`HTTP ${response.status}`);
-		const { releases } = await response.json();
-		if (
-			!Array.isArray(releases) ||
-			!releases.length ||
-			!releases.every((release: ChangelogRelease) => typeof release?.version === "string" && release.changes)
-		)
-			throw new Error("Invalid changelog");
-		remoteReleases.value = releases;
-	} catch {
-		loadError.value = "general.changelog.error";
-	} finally {
-		loading.value = false;
+function formatReleases(list: ChangelogRelease[]) {
+	const deduped = new Map<string, ChangelogRelease>();
+	for (const release of list) {
+		if (!deduped.has(release.version)) deduped.set(release.version, release);
 	}
-}
-const releases = computed(() => {
-	return remoteReleases.value
+	return [...deduped.values()]
 		.filter((release) => compareVersions(release.version, APP_INFO.version) <= 0)
 		.sort((left, right) => compareVersions(right.version, left.version))
 		.map((release) => {
@@ -306,19 +309,116 @@ const releases = computed(() => {
 				groups: changelogGroupTypes
 					.map((type) => ({
 						type,
+						badge: toBadgeType(type),
 						items: changes[type] || [],
 					}))
 					.filter((group) => group.items.length > 0),
 			};
 		})
 		.filter((release) => release.groups.length > 0);
-});
-const recent = computed(() => releases.value.find((release) => compareVersions(release.version, APP_INFO.version) === 0));
-const changelogReleases = computed(() =>
-	recent.value && changelogFromVersion.value
-		? releases.value.filter((release) => compareVersions(release.version, changelogFromVersion.value) > 0)
-		: releases.value,
+}
+
+async function fetchChangelogPage(query: ChangelogQuery): Promise<ChangelogResponse> {
+	return fetchChangelogWithFallback({ ...query, lang: locale.value });
+}
+
+const summaryReleases = shallowRef<ChangelogRelease[]>([]);
+const summaryLoading = ref(false);
+const summaryError = ref("");
+let summaryRequestId = 0;
+
+async function loadSummaryChangelog() {
+	const requestId = ++summaryRequestId;
+	summaryLoading.value = true;
+	summaryError.value = "";
+	try {
+		const data = await fetchChangelogPage({ newVersion: APP_INFO.version, limit: 1 });
+		if (requestId !== summaryRequestId) return;
+		summaryReleases.value = data.releases;
+	} catch {
+		if (requestId !== summaryRequestId) return;
+		summaryError.value = "general.changelog.error";
+	} finally {
+		if (requestId === summaryRequestId) summaryLoading.value = false;
+	}
+}
+
+const recent = computed(() =>
+	formatReleases(summaryReleases.value).find((release) => compareVersions(release.version, APP_INFO.version) === 0),
 );
+
+const modalRawReleases = shallowRef<ChangelogRelease[]>([]);
+const modalLoading = ref(false);
+const modalLoadingMore = ref(false);
+const modalError = ref("");
+const modalMoreError = ref("");
+const modalHasMore = ref(false);
+const modalNextStart = ref<string | null>(null);
+let modalRequestId = 0;
+
+const changelogReleases = computed(() => formatReleases(modalRawReleases.value));
+const canLoadMore = computed(() => {
+	if (modalHasMore.value && modalNextStart.value) return true;
+	return changelogMode.value === "unread" && changelogReleases.value.length > 0;
+});
+
+async function loadModalChangelog() {
+	const requestId = ++modalRequestId;
+	modalLoading.value = true;
+	modalLoadingMore.value = false;
+	modalError.value = "";
+	modalMoreError.value = "";
+	modalHasMore.value = false;
+	modalNextStart.value = null;
+	try {
+		const isUnread =
+			changelogMode.value === "unread" &&
+			!!changelogFromVersion.value &&
+			compareVersions(APP_INFO.version, changelogFromVersion.value) > 0;
+		let data = await fetchChangelogPage(
+			isUnread
+				? { newVersion: APP_INFO.version, oldVersion: changelogFromVersion.value }
+				: { newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT },
+		);
+		if (requestId !== modalRequestId) return;
+		if (isUnread && !data.releases.length) {
+			changelogMode.value = "manual";
+			data = await fetchChangelogPage({ newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT });
+			if (requestId !== modalRequestId) return;
+		}
+		modalRawReleases.value = data.releases;
+		modalHasMore.value = Boolean(data.hasMore);
+		modalNextStart.value = typeof data.nextStart === "string" ? data.nextStart : null;
+	} catch {
+		if (requestId !== modalRequestId) return;
+		modalError.value = "general.changelog.error";
+	} finally {
+		if (requestId === modalRequestId) modalLoading.value = false;
+	}
+}
+
+async function loadMoreChangelog() {
+	if (modalLoading.value || modalLoadingMore.value) return;
+	const cursor = modalNextStart.value || changelogReleases.value.at(-1)?.version || "";
+	if (!cursor) return;
+	const requestId = ++modalRequestId;
+	modalLoadingMore.value = true;
+	modalMoreError.value = "";
+	try {
+		const data = await fetchChangelogPage({ start: cursor, limit: CHANGELOG_PAGE_LIMIT });
+		if (requestId !== modalRequestId) return;
+		changelogMode.value = "manual";
+		modalRawReleases.value = [...modalRawReleases.value, ...data.releases];
+		modalHasMore.value = Boolean(data.hasMore);
+		modalNextStart.value = typeof data.nextStart === "string" ? data.nextStart : null;
+	} catch {
+		if (requestId !== modalRequestId) return;
+		modalMoreError.value = "general.changelog.error";
+	} finally {
+		if (requestId === modalRequestId) modalLoadingMore.value = false;
+	}
+}
+
 let noticePending = false;
 async function showChangelog(mode: ChangelogMode) {
 	const from =
@@ -327,19 +427,26 @@ async function showChangelog(mode: ChangelogMode) {
 			: "";
 	noticePending = mode === "unread";
 	changelogFromVersion.value = typeof from === "string" ? from : "";
-	changelogMode.value = changelogFromVersion.value ? mode : "manual";
+	changelogMode.value = changelogFromVersion.value && compareVersions(APP_INFO.version, changelogFromVersion.value) > 0 ? mode : "manual";
 	changelogModalVisible.value = true;
+	void loadModalChangelog();
 }
-watch([changelogModalVisible, loading], ([open, pending]) => {
+watch([changelogModalVisible, modalLoading], ([open, pending]) => {
 	if (open) {
-		if (pending || loadError.value || !releases.value.length) return;
-		if (!recent.value) changelogMode.value = "manual";
+		if (pending || modalError.value || !changelogReleases.value.length) return;
+		if (!changelogReleases.value.some((release) => compareVersions(release.version, APP_INFO.version) === 0)) {
+			changelogMode.value = "manual";
+		}
 	} else if (!noticePending) return;
 	// Closing the automatic notice also dismisses it while the request is pending.
 	noticePending = false;
 	if (!demo) markChangelogVersionRead().catch((error) => console.warn("Failed to dismiss the changelog notice:", error));
 });
-void loadChangelog();
+watch(locale, () => {
+	void loadSummaryChangelog();
+	if (changelogModalVisible.value) void loadModalChangelog();
+});
+void loadSummaryChangelog();
 if (params.get("changelog") === "1") {
 	params.delete("changelog");
 	history.replaceState(null, "", location.pathname + "?" + params);
@@ -387,6 +494,11 @@ if (params.get("changelog") === "1") {
 		color: inherit;
 	}
 	.identity {
+		position: sticky;
+		top: 0;
+		align-self: start;
+		height: calc(100vh - 44px);
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -648,6 +760,9 @@ if (params.get("changelog") === "1") {
 	@media (max-width: 580px) {
 		grid-template-columns: 1fr;
 		.identity {
+			position: static;
+			align-self: stretch;
+			height: auto;
 			padding: 14px;
 			.art {
 				width: 92px;
@@ -720,6 +835,25 @@ if (params.get("changelog") === "1") {
 						margin-top: 5px;
 					}
 				}
+			}
+		}
+	}
+	.load-more {
+		display: flex;
+		justify-content: center;
+		margin-top: 8px;
+		button {
+			padding: 8px 18px;
+			border-radius: 9px;
+			background: var(--settings-subtle);
+			color: var(--settings-accent-ink);
+			font-weight: 600;
+			&:hover:not(:disabled) {
+				background: var(--settings-accent-soft);
+			}
+			&:disabled {
+				opacity: 0.6;
+				cursor: progress;
 			}
 		}
 	}

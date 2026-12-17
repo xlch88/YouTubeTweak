@@ -19,7 +19,7 @@ export type MemoryRequest =
 	| { action: "export" }
 	| { action: "patchSettings"; settings: Partial<Config>; memoryChunk?: unknown; localMemoryChunk?: unknown }
 	| { action: "import"; memoryChunk?: unknown; localMemoryChunk?: unknown; settings?: StorageItems };
-export type MemoryReply = { ok: true; value: unknown } | { ok: false; error: string; message?: string; syncApplied?: boolean };
+export type MemoryReply = { ok: true; value: unknown } | { ok: false; error: string; syncApplied?: boolean };
 export class PartialImportError extends Error {}
 
 export function isMemoryReply(reply: unknown): reply is MemoryReply {

@@ -29,6 +29,8 @@ let speedButtonResizeObserver: ResizeObserver | null = null;
 let speedMemoryTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingSpeedMemory: MemoryChange[] = [];
 let speedRevision = 0;
+type StartingSpeed = { id: string; channel: string; revision?: number; speed?: number };
+const startingSpeeds = new WeakMap<HTMLVideoElement, StartingSpeed>();
 
 const SLIDER_DISPLAY_MS = 500;
 const DRAG_THRESHOLD = 3;
@@ -328,7 +330,29 @@ function handleDocumentPointerUp(e: PointerEvent) {
 	}
 }
 
-export async function setMemorySpeed() {
+async function restoreEarlySpeed() {
+	const { player, videoStream: video } = videoPlayer;
+	if (!player || !video || shortsPlayer.player || location.hostname !== "www.youtube.com" || location.pathname !== "/watch") return;
+	const id = watchVideoId(location.href);
+	if (!id || startingSpeeds.get(video)?.id === id || video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+	try {
+		if (player.classList.contains("ad-showing") || player.getVideoData?.()?.video_id !== id || !player.setPlaybackRate) return;
+		const response = player.getPlayerResponse?.();
+		const channel = getChannelId();
+		if (response?.videoDetails?.videoId !== id || !channel) return;
+		if (config.get("player.settings.keepMusicVideosAtNormalSpeed") && isMusicVideo(id, response, metadata.video) === undefined) return;
+
+		const start: StartingSpeed = { id, channel };
+		startingSpeeds.set(video, start);
+		start.speed = await setMemorySpeed(true);
+		start.revision = speedRevision;
+	} catch (error) {
+		if (startingSpeeds.get(video)?.id === id) startingSpeeds.delete(video);
+		logger.warn("Early speed restore failed:", error);
+	}
+}
+
+export async function setMemorySpeed(early = false) {
 	const revision = ++speedRevision;
 	const { player, videoStream } = activePlayer;
 	const pending = shortsPlayer.pending;
@@ -337,12 +361,12 @@ export async function setMemorySpeed() {
 		config.get("player.settings.keepMusicVideosAtNormalSpeed") &&
 		isMusicVideo(videoId, activePlayer.player?.getPlayerResponse?.(), metadata.video)
 	) {
-		await setPlaybackSpeed(1);
-		return;
+		return setPlaybackSpeed(1);
 	}
 
 	if (!videoId) return;
 
+	const initialRate = videoStream?.playbackRate;
 	let speed;
 	const channelId = getChannelId();
 
@@ -355,7 +379,7 @@ export async function setMemorySpeed() {
 		}
 	}
 
-	if (!speed && config.get("player.settings.saveSpeed")) {
+	if (!speed && revision === speedRevision && config.get("player.settings.saveSpeed")) {
 		const memorySpeed = await memory.get("", "s");
 		if (memorySpeed) {
 			speed = memorySpeed;
@@ -372,8 +396,18 @@ export async function setMemorySpeed() {
 		(pending && (watchVideoId(location.href) !== videoId || (channelId && getChannelId() !== channelId)))
 	)
 		return;
-	speed = Number(speed);
-	await setPlaybackSpeed(speed);
+	if (
+		early &&
+		(!player ||
+			!videoStream?.isConnected ||
+			videoStream.playbackRate !== initialRate ||
+			player.classList.contains("ad-showing") ||
+			player.getVideoData?.()?.video_id !== videoId ||
+			player.getPlayerResponse?.()?.videoDetails?.videoId !== videoId ||
+			getChannelId() !== channelId)
+	)
+		return;
+	return setPlaybackSpeed(Number(speed));
 }
 
 function mountSpeedButtonStrip() {
@@ -394,6 +428,7 @@ export default {
 			window.addEventListener("pagehide", flushPlaybackSpeed);
 			document.addEventListener("yt-navigate-start", () => {
 				speedRevision++;
+				if (videoPlayer.videoStream) startingSpeeds.delete(videoPlayer.videoStream);
 				flushPlaybackSpeed();
 				isDraggingSpeedSlider = false;
 				hasDraggedSpeedSlider = false;
@@ -410,6 +445,8 @@ export default {
 			hideSpeedSlider();
 		},
 		initPlayer(signal) {
+			void restoreEarlySpeed();
+			videoPlayer.videoStream?.addEventListener("loadedmetadata", () => void restoreEarlySpeed(), { signal });
 			if (!speedButtonDiv) {
 				speedButtonDiv = document.createElement("div");
 				speedButtonDiv.className = "yttweak-speed-buttons";
@@ -464,9 +501,34 @@ export default {
 		},
 		videoSrcChange() {
 			applySpeedButtonConfigState();
+			const video = videoPlayer.videoStream;
+			const start = video && startingSpeeds.get(video);
+			if (video && start) {
+				startingSpeeds.delete(video);
+				if (start.id === watchVideoId(location.href) && start.channel === getChannelId()) {
+					// A source load can reset the rate after the early restore. Never undo a manual choice.
+					if (
+						start.revision === speedRevision &&
+						start.speed &&
+						start.speed !== 1 &&
+						video.playbackRate === 1 &&
+						!videoPlayer.player?.classList.contains("ad-showing")
+					)
+						return setPlaybackSpeed(start.speed);
+					return;
+				}
+			}
 			return setMemorySpeed();
 		},
 		configUpdate(oldConfig, newConfig) {
+			if (
+				oldConfig["player.settings.saveSpeed"] !== newConfig["player.settings.saveSpeed"] ||
+				oldConfig["player.settings.saveSpeedByChannel"] !== newConfig["player.settings.saveSpeedByChannel"] ||
+				oldConfig["player.settings.keepMusicVideosAtNormalSpeed"] !== newConfig["player.settings.keepMusicVideosAtNormalSpeed"]
+			) {
+				speedRevision++;
+				if (videoPlayer.videoStream) startingSpeeds.delete(videoPlayer.videoStream);
+			}
 			const oldSpeedButtons = oldConfig["player.ui.speedButtons"] ?? config.get("player.ui.speedButtons");
 			const newSpeedButtons = newConfig["player.ui.speedButtons"] ?? config.get("player.ui.speedButtons");
 			const hasUpdate =

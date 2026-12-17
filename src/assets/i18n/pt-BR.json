@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Melhore sites de vídeo com trava de qualidade, botões de velocidade, comentários e páginas mais limpas."
 	},
+	"inject": {
+		"pip": "Picture-in-picture",
+		"booster_wheel": "Ajuste a amplificação com a roda do mouse",
+		"top": "Topo",
+		"unavailable_shorts": "Indisponível nos Shorts",
+		"hold": "Manter pressionado",
+		"loop": "Repetição",
+		"live": "Ao vivo",
+		"reset": "Redefinido",
+		"hidden": "Ocultos",
+		"shown": "Visíveis",
+		"none": "Nenhuma",
+		"controls": "Controles",
+		"volume": "Volume",
+		"screenshot_generating": "Gerando captura de tela…",
+		"screenshot_failed": "Não foi possível gerar a captura de tela.",
+		"screenshot_save": "Pressione Ctrl+S para salvar",
+		"close_floating_player": "Fechar player flutuante",
+		"mini_player_return": "Voltar ao player principal",
+		"extension_unavailable": "Não foi possível conectar à extensão."
+	},
 	"memoryNotice": {
 		"saveFailed": "O YouTubeTweak não conseguiu ler ou salvar a memória. Tente novamente.",
 		"quota": "Falha ao salvar a memória do YouTubeTweak: o limite de armazenamento sincronizado ou de gravações foi atingido. Tente novamente mais tarde; se o problema persistir, exporte primeiro suas configurações como backup."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Zoom do vídeo",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "Tamanho e posição",
 			"title": "Mini player",
-			"returnToPlayer": "Voltar ao player principal",
 			"checkbox": {
 				"enable": "Exibir miniplayer ao rolar",
 				"showReturnButton": "Mostrar botão “Voltar ao player principal”"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "Widgets",
+			"metronome": {
+				"name": "Metrônomo",
+				"auto": "Auto",
+				"meter": "Compasso",
+				"division": "Subdivisões",
+				"first": "Primeiro tempo",
+				"volume": "Volume",
+				"preview": "Ouvir",
+				"mute": "Silenciar",
+				"disable": "Desativar metrônomo",
+				"listening": "Detectando andamento",
+				"waiting": "Aguardando reprodução",
+				"speed": "Multiplicador",
+				"description": "Exibe um metrônomo móvel que detecta os BPM e acompanha a velocidade de reprodução do vídeo."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "Falha ao carregar o registro de alterações. Tente novamente mais tarde.",
 			"buttons": {
 				"view": "Ver registro de alterações",
-				"close": "Fechar"
+				"close": "Fechar",
+				"loadMore": "Carregar versões anteriores"
 			},
 			"groups": {
 				"added": "Adicionado",
@@ -919,7 +958,8 @@
 				"sponsor": "Patrocinar agora",
 				"noThanks": "Não, obrigado"
 			}
-		}
+		},
+		"privacyPolicy": "Política de Privacidade"
 	},
 	"installed": {
 		"title": "Extensão instalada com sucesso!",

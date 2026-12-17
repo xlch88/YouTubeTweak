@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "تحسين مواقع الفيديو: جودة ثابتة، أزرار سرعة، أدوات تعليقات، وصفحات أنظف."
 	},
+	"inject": {
+		"pip": "نافذة ضمن النافذة",
+		"booster_wheel": "اضبط مستوى تضخيم الصوت بعجلة الفأرة",
+		"top": "أعلى الصفحة",
+		"unavailable_shorts": "غير متاح في Shorts",
+		"hold": "ضغط مطوّل",
+		"loop": "تكرار",
+		"live": "مباشر",
+		"reset": "تمت إعادة الضبط",
+		"hidden": "مخفية",
+		"shown": "ظاهرة",
+		"none": "لا توجد",
+		"controls": "عناصر التحكم",
+		"volume": "مستوى الصوت",
+		"screenshot_generating": "جارٍ إنشاء لقطة الشاشة…",
+		"screenshot_failed": "تعذّر إنشاء لقطة الشاشة.",
+		"screenshot_save": "اضغط على Ctrl+S للحفظ",
+		"close_floating_player": "إغلاق المشغّل العائم",
+		"mini_player_return": "العودة إلى المشغّل الرئيسي",
+		"extension_unavailable": "تعذّر الاتصال بالإضافة."
+	},
 	"memoryNotice": {
 		"saveFailed": "تعذر على YouTubeTweak قراءة الذاكرة أو حفظها، يرجى إعادة المحاولة.",
 		"quota": "فشل حفظ ذاكرة YouTubeTweak: تم بلوغ حد سعة تخزين المزامنة أو عدد عمليات الكتابة، يرجى المحاولة لاحقًا؛ وإذا استمرت المشكلة، يرجى تصدير الإعدادات كنسخة احتياطية أولًا."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "تكبير الفيديو",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "الحجم والموضع",
 			"title": "مشغل مصغر",
-			"returnToPlayer": "العودة إلى المشغّل الرئيسي",
 			"checkbox": {
 				"enable": "إظهار المشغّل المصغّر عند التمرير",
 				"showReturnButton": "إظهار زر «العودة إلى المشغّل الرئيسي»"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "الأدوات",
+			"metronome": {
+				"name": "بندول الإيقاع",
+				"auto": "تلقائي",
+				"meter": "الميزان",
+				"division": "تقسيم النبضة",
+				"first": "أول نبضة",
+				"volume": "مستوى الصوت",
+				"preview": "تجربة",
+				"mute": "كتم",
+				"disable": "إيقاف بندول الإيقاع",
+				"listening": "جارٍ تحديد الإيقاع",
+				"waiting": "بانتظار التشغيل",
+				"speed": "مضاعف الإيقاع",
+				"description": "يعرض على صفحة الفيديو بندول إيقاع قابلًا للسحب يكتشف سرعة الإيقاع ويتبع سرعة التشغيل."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "فشل تحميل سجل التغييرات. يرجى المحاولة مرة أخرى لاحقاً.",
 			"buttons": {
 				"view": "عرض سجل التغييرات",
-				"close": "إغلاق"
+				"close": "إغلاق",
+				"loadMore": "تحميل الإصدارات الأقدم"
 			},
 			"groups": {
 				"added": "إضافات",
@@ -919,7 +958,8 @@
 				"sponsor": "ادعم الآن",
 				"noThanks": "لا، شكرًا"
 			}
-		}
+		},
+		"privacyPolicy": "سياسة الخصوصية"
 	},
 	"installed": {
 		"title": "تم تثبيت الإضافة بنجاح!",

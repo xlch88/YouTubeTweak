@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "화질 고정, 속도 버튼, 댓글 도구, 방해 요소 숨기기로 동영상 웹사이트를 더 편하게."
 	},
+	"inject": {
+		"pip": "화면 속 화면",
+		"booster_wheel": "마우스 휠로 음량 증폭 배율 조절",
+		"top": "맨 위",
+		"unavailable_shorts": "Shorts에서는 사용할 수 없습니다",
+		"hold": "길게 누르기",
+		"loop": "반복 재생",
+		"live": "실시간",
+		"reset": "초기화됨",
+		"hidden": "숨김",
+		"shown": "표시",
+		"none": "없음",
+		"controls": "컨트롤",
+		"volume": "볼륨",
+		"screenshot_generating": "스크린샷 생성 중…",
+		"screenshot_failed": "스크린샷을 생성할 수 없습니다.",
+		"screenshot_save": "Ctrl+S로 저장",
+		"close_floating_player": "플로팅 플레이어 닫기",
+		"mini_player_return": "기본 플레이어로 돌아가기",
+		"extension_unavailable": "확장 프로그램에 연결할 수 없습니다."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak에서 메모리를 읽거나 저장하지 못했습니다. 다시 시도하세요.",
 		"quota": "YouTubeTweak 메모리 저장에 실패했습니다. 동기화 저장 공간 또는 쓰기 횟수 제한에 도달했습니다. 잠시 후 다시 시도하고, 문제가 계속되면 먼저 설정을 내보내 백업하세요."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "동영상 확대/축소",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "크기 및 위치",
 			"title": "미니 플레이어",
-			"returnToPlayer": "기본 플레이어로 돌아가기",
 			"checkbox": {
 				"enable": "스크롤 시 미니 플레이어 표시",
 				"showReturnButton": "‘기본 플레이어로 돌아가기’ 버튼 표시"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "위젯",
+			"metronome": {
+				"name": "메트로놈",
+				"auto": "자동",
+				"meter": "박자표",
+				"division": "박자 나누기",
+				"first": "첫 박",
+				"volume": "음량",
+				"preview": "미리 듣기",
+				"mute": "음소거",
+				"disable": "메트로놈 끄기",
+				"listening": "템포 감지 중",
+				"waiting": "재생 대기 중",
+				"speed": "박자 배율",
+				"description": "동영상 페이지에서 이동 가능한 메트로놈이 BPM을 감지하고 재생 속도에 맞춰 박자를 맞춥니다."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "변경 로그를 불러오지 못했습니다. 나중에 다시 시도해 주세요.",
 			"buttons": {
 				"view": "변경 로그 보기",
-				"close": "닫기"
+				"close": "닫기",
+				"loadMore": "이전 버전 더 보기"
 			},
 			"groups": {
 				"added": "추가됨",
@@ -919,7 +958,8 @@
 				"sponsor": "지금 후원하기",
 				"noThanks": "아니요, 괜찮습니다"
 			}
-		}
+		},
+		"privacyPolicy": "개인정보 처리방침"
 	},
 	"installed": {
 		"title": "확장 프로그램이 성공적으로 설치되었습니다!",

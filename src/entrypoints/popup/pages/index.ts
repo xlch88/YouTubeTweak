@@ -117,6 +117,11 @@ export const panels = {
 			component: defineAsyncComponent(() => import("./other/KeyboardShortcutsCard.vue")),
 		},
 		{
+			title: "other.widgets.title",
+			icon: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7",
+			component: defineAsyncComponent(() => import("./other/WidgetsCard.vue")),
+		},
+		{
 			title: "other.customCss.title",
 			icon: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
 			component: defineAsyncComponent(() => import("./other/CustomCssCard.vue")),

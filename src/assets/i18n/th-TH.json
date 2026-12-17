@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "ปรับปรุงเว็บไซต์วิดีโอด้วยล็อกคุณภาพ ปุ่มความเร็ว เครื่องมือคอมเมนต์ และหน้าที่สะอาดขึ้น"
 	},
+	"inject": {
+		"pip": "การแสดงภาพซ้อนภาพ",
+		"booster_wheel": "หมุนล้อเมาส์เพื่อปรับระดับการขยายเสียง",
+		"top": "ด้านบน",
+		"unavailable_shorts": "ใช้ไม่ได้ใน Shorts",
+		"hold": "กดค้าง",
+		"loop": "เล่นวน",
+		"live": "ถ่ายทอดสด",
+		"reset": "รีเซ็ตแล้ว",
+		"hidden": "ซ่อนแล้ว",
+		"shown": "แสดงแล้ว",
+		"none": "ไม่มี",
+		"controls": "ตัวควบคุม",
+		"volume": "ระดับเสียง",
+		"screenshot_generating": "กำลังสร้างภาพหน้าจอ…",
+		"screenshot_failed": "ไม่สามารถสร้างภาพหน้าจอได้",
+		"screenshot_save": "กด Ctrl+S เพื่อบันทึก",
+		"close_floating_player": "ปิดโปรแกรมเล่นลอย",
+		"mini_player_return": "กลับไปยังโปรแกรมเล่นหลัก",
+		"extension_unavailable": "เชื่อมต่อกับส่วนขยายไม่ได้"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak ไม่สามารถอ่านหรือบันทึกหน่วยความจำได้ กรุณาลองใหม่อีกครั้ง",
 		"quota": "บันทึกหน่วยความจำของ YouTubeTweak ไม่สำเร็จ: พื้นที่จัดเก็บข้อมูลแบบซิงค์หรือจำนวนครั้งในการเขียนถึงขีดจำกัดแล้ว กรุณาลองใหม่ภายหลัง หากยังเกิดซ้ำ โปรดส่งออกการตั้งค่าเพื่อสำรองข้อมูลไว้ก่อน"
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "ซูมวิดีโอ",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "ขนาดและตำแหน่ง",
 			"title": "มินิเพลเยอร์",
-			"returnToPlayer": "กลับไปยังโปรแกรมเล่นหลัก",
 			"checkbox": {
 				"enable": "แสดงมินิเพลเยอร์เมื่อเลื่อน",
 				"showReturnButton": "แสดงปุ่ม “กลับไปยังโปรแกรมเล่นหลัก”"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "วิดเจ็ต",
+			"metronome": {
+				"name": "เครื่องเคาะจังหวะ",
+				"auto": "อัตโนมัติ",
+				"meter": "อัตราจังหวะ",
+				"division": "แบ่งจังหวะ",
+				"first": "จังหวะแรก",
+				"volume": "ระดับเสียง",
+				"preview": "ฟังตัวอย่าง",
+				"mute": "ปิดเสียง",
+				"disable": "ปิดเครื่องเคาะจังหวะ",
+				"listening": "กำลังตรวจจับจังหวะ",
+				"waiting": "รอการเล่น",
+				"speed": "ตัวคูณจังหวะ",
+				"description": "แสดงเครื่องเคาะจังหวะที่ลากได้บนหน้าวิดีโอ ตรวจจับ BPM และปรับตามความเร็วในการเล่น"
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "โหลดบันทึกการเปลี่ยนแปลงไม่สำเร็จ โปรดลองอีกครั้งในภายหลัง",
 			"buttons": {
 				"view": "ดูบันทึกการเปลี่ยนแปลง",
-				"close": "ปิด"
+				"close": "ปิด",
+				"loadMore": "โหลดเวอร์ชันก่อนหน้า"
 			},
 			"groups": {
 				"added": "เพิ่มแล้ว",
@@ -919,7 +958,8 @@
 				"sponsor": "สนับสนุนตอนนี้",
 				"noThanks": "ไม่ ขอบคุณ"
 			}
-		}
+		},
+		"privacyPolicy": "นโยบายความเป็นส่วนตัว"
 	},
 	"installed": {
 		"title": "✅ ติดตั้งส่วนขยายเรียบร้อย!",

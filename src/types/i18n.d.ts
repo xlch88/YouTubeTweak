@@ -1,23 +1,14 @@
 import "wxt/browser";
+import type { CoreMessages, MetronomeMessages, InjectMessages } from "../../build/injectMessages";
+
+declare global {
+	const __INJECT_MESSAGES__: CoreMessages;
+	const __METRONOME_MESSAGES__: MetronomeMessages;
+	const __METRONOME_KEYS__: (keyof MetronomeMessages)[];
+}
 
 declare module "wxt/browser" {
 	interface WxtI18n {
-		getMessage(
-			messageName:
-				| "filter_reveal"
-				| "retry_translation"
-				| "translate_lyrics"
-				| "music_speed"
-				| "music_gain"
-				| "pitch_label"
-				| "mini_player_return"
-				| "memory_notice_save_failed"
-				| "memory_notice_quota"
-				| "reload_notice_chrome_api_offline"
-				| "reload_notice_on_toggle"
-				| "reload_notice_current_page"
-				| "reload_notice_all_youtube_pages",
-			substitutions?: string | string[],
-		): string;
+		getMessage(messageName: keyof InjectMessages, substitutions?: string | string[]): string;
 	}
 }

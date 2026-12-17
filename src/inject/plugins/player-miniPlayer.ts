@@ -1,5 +1,6 @@
 import { closeIcon, returnIcon } from "@/util/miniPlayerIcons";
 import { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
+import { i18n } from "../i18n";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
 
@@ -351,7 +352,7 @@ function ensureMiniPlayerButtons() {
 	const player = videoPlayer.player;
 	if (!player) return;
 
-	closeButton ??= createMiniPlayerButton("close", "Dismiss floating player", closeIcon, () => dismissScrollingMiniPlayer());
+	closeButton ??= createMiniPlayerButton("close", i18n.close_floating_player, closeIcon, () => dismissScrollingMiniPlayer());
 	if (closeButton.parentElement !== player) player.appendChild(closeButton);
 
 	if (!config.get("player.miniPlayer.showReturnButton")) {
@@ -359,7 +360,7 @@ function ensureMiniPlayerButtons() {
 		return;
 	}
 
-	returnButton ??= createMiniPlayerButton("return", config.miniPlayerReturn || "Return to main player", returnIcon, () => {
+	returnButton ??= createMiniPlayerButton("return", i18n.mini_player_return, returnIcon, () => {
 		if (!dismissScrollingMiniPlayer(true)) return;
 		videoPlayer.player?.focus({ preventScroll: true });
 		window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });

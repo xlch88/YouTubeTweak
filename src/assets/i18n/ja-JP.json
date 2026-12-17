@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "画質ロック、速度ボタン、コメント機能、不要な要素の非表示で動画サイトを快適に。"
 	},
+	"inject": {
+		"pip": "ピクチャー イン ピクチャー",
+		"booster_wheel": "ホイールで音量の増幅率を調整",
+		"top": "先頭",
+		"unavailable_shorts": "ショート動画では使用できません",
+		"hold": "長押し",
+		"loop": "ループ再生",
+		"live": "ライブ",
+		"reset": "リセット済み",
+		"hidden": "非表示",
+		"shown": "表示",
+		"none": "なし",
+		"controls": "操作パネル",
+		"volume": "音量",
+		"screenshot_generating": "スクリーンショットを作成中…",
+		"screenshot_failed": "スクリーンショットを作成できませんでした。",
+		"screenshot_save": "Ctrl+S で保存",
+		"close_floating_player": "フローティングプレーヤーを閉じる",
+		"mini_player_return": "メインプレーヤーに戻る",
+		"extension_unavailable": "拡張機能に接続できませんでした。"
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak で記憶データの読み書きを完了できませんでした。もう一度お試しください。",
 		"quota": "YouTubeTweak の記憶データを保存できませんでした：同期ストレージ容量または書き込み回数の上限に達しました。しばらくしてから再度お試しください。問題が続く場合は、先に設定をエクスポートしてバックアップしてください。"
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "サイズと位置",
 			"title": "ミニプレーヤー",
-			"returnToPlayer": "メインプレーヤーに戻る",
 			"checkbox": {
 				"enable": "スクロール時にミニプレーヤーを表示",
 				"showReturnButton": "「メインプレーヤーに戻る」ボタンを表示"
@@ -398,6 +418,24 @@
 			"placeholder": "/* YouTube に注入する CSS */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "テキストエリアからフォーカスが外れると保存され、開いている YouTube ページに適用されます。"
+			}
+		},
+		"widgets": {
+			"title": "ウィジェット",
+			"metronome": {
+				"name": "メトロノーム",
+				"auto": "自動",
+				"meter": "拍子",
+				"division": "拍の分割",
+				"first": "頭拍",
+				"volume": "音量",
+				"preview": "試聴",
+				"mute": "ミュート",
+				"disable": "メトロノームをオフ",
+				"listening": "テンポを検出中",
+				"waiting": "再生待ち",
+				"speed": "テンポ倍率",
+				"description": "動画ページに移動可能なメトロノームを表示し、BPM を検出して再生速度に合わせて拍を刻みます。"
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "更新履歴の取得に失敗しました。後でもう一度お試しください。",
 			"buttons": {
 				"view": "更新履歴を見る",
-				"close": "閉じる"
+				"close": "閉じる",
+				"loadMore": "以前のバージョンを読み込む"
 			},
 			"groups": {
 				"added": "追加",
@@ -919,7 +958,8 @@
 				"sponsor": "今すぐスポンサー",
 				"noThanks": "いいえ、結構です"
 			}
-		}
+		},
+		"privacyPolicy": "プライバシーポリシー"
 	},
 	"installed": {
 		"title": "✅ 拡張機能が正常にインストールされました！",

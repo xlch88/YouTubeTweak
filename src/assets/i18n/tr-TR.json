@@ -6,6 +6,27 @@
 		"name_apple": "YouTweak",
 		"description_apple": "Video sitelerini kalite kilidi, hız düğmeleri, yorum araçları ve daha temiz sayfalarla geliştir."
 	},
+	"inject": {
+		"pip": "Pencere içinde pencere",
+		"booster_wheel": "Ses kazancını fare tekerleğiyle ayarlayın",
+		"top": "Başa dön",
+		"unavailable_shorts": "Shorts'ta kullanılamaz",
+		"hold": "Basılı tut",
+		"loop": "Döngü",
+		"live": "Canlı",
+		"reset": "Sıfırlandı",
+		"hidden": "Gizli",
+		"shown": "Görünür",
+		"none": "Yok",
+		"controls": "Kontroller",
+		"volume": "Ses",
+		"screenshot_generating": "Ekran görüntüsü oluşturuluyor…",
+		"screenshot_failed": "Ekran görüntüsü oluşturulamadı.",
+		"screenshot_save": "Kaydetmek için Ctrl+S tuşlarına basın",
+		"close_floating_player": "Kayan oynatıcıyı kapat",
+		"mini_player_return": "Ana oynatıcıya dön",
+		"extension_unavailable": "Uzantıya bağlanılamadı."
+	},
 	"memoryNotice": {
 		"saveFailed": "YouTubeTweak belleği okuyamadı veya kaydedemedi. Lütfen tekrar deneyin.",
 		"quota": "YouTubeTweak belleği kaydedilemedi: eşitleme depolama kapasitesi veya yazma sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin; sorun devam ederse önce ayarlarınızı yedek olarak dışa aktarın."
@@ -165,7 +186,7 @@
 			}
 		},
 		"videoZoom": {
-			"title": "Video zoom",
+			"title": "Video yakınlaştırma",
 			"checkbox": {
 				"enable": "Enable mouse wheel video zoom"
 			},
@@ -176,7 +197,6 @@
 		"miniPlayer": {
 			"layoutTitle": "Boyut ve konum",
 			"title": "Mini oynatıcı",
-			"returnToPlayer": "Ana oynatıcıya dön",
 			"checkbox": {
 				"enable": "Kaydırırken mini oynatıcıyı göster",
 				"showReturnButton": "“Ana oynatıcıya dön” düğmesini göster"
@@ -398,6 +418,24 @@
 			"placeholder": "/* CSS injected into YouTube */\nytd-app {\n  --yt-spec-base-background: #111;\n}",
 			"tips": {
 				"inject": "Applies to youtube.com pages after the textarea loses focus."
+			}
+		},
+		"widgets": {
+			"title": "Araçlar",
+			"metronome": {
+				"name": "Metronom",
+				"auto": "Oto",
+				"meter": "Ölçü",
+				"division": "Alt bölümler",
+				"first": "İlk vuruş",
+				"volume": "Ses düzeyi",
+				"preview": "Dinle",
+				"mute": "Sessiz",
+				"disable": "Metronomu kapat",
+				"listening": "Tempo ölçülüyor",
+				"waiting": "Oynatma bekleniyor",
+				"speed": "Tempo çarpanı",
+				"description": "Video sayfasında BPM değerini algılayan ve oynatma hızını izleyen taşınabilir bir metronom gösterir."
 			}
 		},
 		"shortcuts": {
@@ -856,7 +894,8 @@
 			"error": "Değişiklik günlüğü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
 			"buttons": {
 				"view": "Değişiklik günlüğünü görüntüle",
-				"close": "Kapat"
+				"close": "Kapat",
+				"loadMore": "Daha eski sürümleri yükle"
 			},
 			"groups": {
 				"added": "Eklendi",
@@ -919,7 +958,8 @@
 				"sponsor": "Şimdi sponsor ol",
 				"noThanks": "Hayır, teşekkürler"
 			}
-		}
+		},
+		"privacyPolicy": "Gizlilik Politikası"
 	},
 	"installed": {
 		"title": "✅ Uzantı başarıyla yüklendi!",

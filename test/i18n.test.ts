@@ -1,6 +1,39 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { extensionMessages, injectMessages } from "../build/injectMessages";
+import en from "../src/assets/i18n/en-US.json";
 import { resolveLocale } from "../src/entrypoints/popup/util/i18n";
+
+test("injected messages use valid extension keys and complete translations in every locale", () => {
+	const keys = Object.keys(injectMessages(en)).sort();
+	assert.equal(new Set(keys.map((key) => key.toLowerCase())).size, keys.length);
+	assert.ok(!keys.includes("metronome_description"));
+	for (const key of keys) assert.match(key, /^[a-z0-9_]+$/);
+	const directory = new URL("../src/assets/i18n/", import.meta.url);
+	for (const file of readdirSync(directory).filter((name) => name.endsWith(".json"))) {
+		const locale = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
+		const messages = injectMessages(locale);
+		assert.deepEqual(Object.keys(messages).sort(), keys, file);
+		assert.match(messages.reload_notice_chrome_api_offline, /\$APP_NAME\$/);
+		for (const [key, value] of Object.entries(messages)) {
+			assert.ok(typeof value === "string" && value.trim() && !value.startsWith("__NEED_TRANSLATE__"), file + " " + key);
+		}
+	}
+});
+
+test("incomplete locales fall back per message, including missing groups and non-string values", () => {
+	const fallback = injectMessages(en);
+	const locale = JSON.parse('{"inject":{"top":42,"pip":" ","hold":"__NEED_TRANSLATE__"},"player":{"playbackSpeed":{"title":"倍速"}}}');
+	const messages = extensionMessages(locale, fallback);
+	assert.equal(messages.music_speed.message, "倍速");
+	assert.equal(messages.top.message, fallback.top);
+	assert.equal(messages.pip.message, fallback.pip);
+	assert.equal(messages.hold.message, fallback.hold);
+	assert.equal(messages.metronome_name.message, fallback.metronome_name);
+	assert.equal(messages.reload_notice_chrome_api_offline.placeholders?.app_name.content, "$1");
+	assert.equal(extensionMessages(JSON.parse("{}"), fallback).volume.message, fallback.volume);
+});
 
 test("popup language respects saved choices, script and browser preference order", () => {
 	assert.equal(resolveLocale("zh-TW", ["zh-CN"]), "zh-TW");

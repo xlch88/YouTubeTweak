@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import config from "../config";
 import { createLogger } from "../../logger";
 import { videoPlayer } from "../shared/player";
@@ -132,7 +133,7 @@ function appendTranslateButton(task: TranslateTask, translatedSegments?: string[
 	}
 	commentTranslateButton.type = "button";
 	if (!translatedSegments) {
-		commentTranslateButton.title = config.retryTranslation || "Retry translation";
+		commentTranslateButton.title = i18n.retry_translation;
 		commentTranslateButton.setAttribute("aria-label", commentTranslateButton.title);
 		commentTranslateButton.textContent = "↻";
 		commentTranslateButton.style.backgroundImage = "none";

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { stepVolumeMultiplier, volumeMultiplierLabel, volumeMultipliers } from "../../util/volumeBooster";
 import config from "../config";
 import { activePlayer, videoPlayer } from "../shared/player";
@@ -45,12 +46,14 @@ function updateButtonState() {
 
 	const isEnabled = config.get("player.settings.volumeBooster");
 	const multiplier = getBoosterLabel();
-	const buttonText = `Volume booster ${isEnabled ? "on" : "off"} (${multiplier}x)\n\n🖱Use the mouse wheel to control:\n - Increase by 0.25x upwards\n - Decrease by 0.25x downwards`;
 
 	boosterButton.classList.toggle("yttweak-volume-booster-active", isEnabled);
 	boosterButton.setAttribute("text", `${multiplier}x`);
 	boosterButton.setAttribute("aria-pressed", String(isEnabled));
-	boosterButton.title = buttonText;
+	boosterButton.title = `${i18n.music_gain} · ${isEnabled ? i18n.enabled : i18n.off} (${multiplier}×)
+
+🖱 ${i18n.booster_wheel}
+↑ +0.25× · ↓ −0.25×`;
 }
 
 export async function syncBoosterState() {
@@ -112,7 +115,7 @@ function mountBoosterButton() {
 		boosterButton = document.createElement("span");
 		boosterButton.className = "yttweak-function-button-volume-booster";
 		boosterButton.setAttribute("role", "button");
-		boosterButton.setAttribute("aria-label", "Toggle volume booster");
+		boosterButton.setAttribute("aria-label", i18n.toggle_booster);
 		boosterButton.onclick = (event) => {
 			event.preventDefault();
 			event.stopPropagation();
