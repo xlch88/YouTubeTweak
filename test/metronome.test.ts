@@ -168,8 +168,8 @@ test("sixteenth-note bass fills do not double a matching kick and onset pulse", 
 	}
 });
 
-test("dense bass pulses above 210 BPM are not forced into half time", () => {
-	for (const tempo of [270, 300, 320]) {
+test("dense bass pulses above 200 BPM use half time in live and decoded audio", () => {
+	for (const tempo of [205, 245.6, 256, 270, 296, 300, 320]) {
 		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [
 			30 + i / 100,
 			1 + (i % 3) * 0.1,
@@ -177,11 +177,12 @@ test("dense bass pulses above 210 BPM are not forced into half time", () => {
 		]);
 		const queue: Segment[] = [];
 		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
-		assert.ok(queue.every((s) => s.grid && Math.abs(s.grid[0] - tempo) <= 0.5));
+		assert.ok(Math.abs(detectTempo(frames, true)![0] - tempo / 2) <= 0.5, String(tempo));
+		assert.ok(queue.every((s) => s.grid && Math.abs(s.grid[0] - tempo / 2) <= 0.5), String(tempo));
 	}
 });
 
-test("a half-speed intro cannot mask a supported fast pulse, including after seeking", () => {
+test("dense subdivisions keep the original pulse after seeking", () => {
 	for (const parts of [2, 4]) {
 		const queue: Segment[] = [];
 		for (let start = 0; start < 60; start += 10) {
@@ -190,10 +191,11 @@ test("a half-speed intro cannot mask a supported fast pulse, including after see
 				return [start + i / 100, tick % 6000 < 135 ? 2 : 0, tick % (6000 / parts) < 540 ? 1 : 0];
 			});
 			addSegment(queue, frames);
-			if (queue.length > 1) assert.ok(queue.every((s) => Math.abs(s.grid![0] - (135 * parts) / 2) < 1));
+			if (queue.length > 1) assert.ok(queue.every((s) => Math.abs(s.grid![0] - 135) < 1));
 		}
 	}
-	assert.equal(alignPulse([270, 19, 30.14], [135, 25, 0.34], 34)[0], 270);
+	assert.equal(alignPulse([270, 19, 30.14], [135, 25, 0.34], 34)[0], 135);
+	assert.equal(alignPulse([100.25, 19, 0], [200, 25, 0], 34)[0], 100.25);
 });
 
 test("double-time subdivisions preserve the established pulse and beat parity", () => {
@@ -255,7 +257,7 @@ test("a quiet breakdown with rapid transient peaks does not displace the surroun
 			}
 		addSegment(queue, frames);
 	}
-	assert.ok(queue[2].result![0] > 200);
+	assert.equal(queue[2].result![0], 102.5);
 	assert.ok(queue.every((segment) => segment.grid?.[0] === 120));
 });
 

@@ -20,10 +20,11 @@ export const meters: Record<string, { count: number; unit: number; accents: numb
 	"12/8": { count: 12, unit: 3, accents: [3, 6, 9] },
 };
 
+const maxTempo = 200;
+
 // Dense high-frequency attacks can bury the pulse. Compare the bass envelope
 // with delayed copies over six beats, using media time even for irregular live samples.
-function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
-	if (reference && (reference[0] <= 105 || reference[0] > 180)) return null;
+function bassPulse(frames: Onset[]): BeatGrid | null {
 	const start = frames[0][0];
 	const length = Math.round((frames.at(-1)![0] - start) * 100) + 1;
 	if (length < 800 || length > 6000) return null;
@@ -37,21 +38,6 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 	const centered = rise.map((value) => value - mean);
 	const energy = centered.reduce((sum, value) => sum + value * value, 0);
 	if (!energy) return null;
-
-	// A dense intro can lock the onset detector at half speed. Require
-	// repeated bass accents at all three subdivisions, not just the midpoint.
-	let doubled: BeatGrid | null = null;
-	if (reference) {
-		for (let part = 1; part <= 3; part++) {
-			let support = 0;
-			for (let beat = 0; beat < 5; beat++) {
-				const lag = Math.round(((beat + part / 4) * 6000) / reference[0]);
-				for (let i = lag; i < length; i++) support += centered[i] * centered[i - lag];
-			}
-			if (support < 5 * 0.08 * energy) return null;
-		}
-		doubled = [reference[0] * 2, reference[1], reference[2]];
-	}
 
 	// At 100 Hz, six beats at 70 BPM span 514 samples. Include the
 	// neighbours of the shortest lag (17 samples at 360 BPM).
@@ -81,10 +67,10 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 	// Require an average correlation of 0.08 and express it on the same
 	// confidence scale as a supported onset fit (12 at the cutoff).
 	const threshold = 6 * 0.08;
-	if (best < threshold) return doubled;
+	if (best < threshold) return null;
 	// Fast candidates often share rounded lags. Resolve close neighbours
 	// over twice as many beats before folding the phase.
-	if (tempo > 210) {
+	if (tempo > maxTempo) {
 		const center = tempo;
 		let strongest = pulseScore(center, 12);
 		for (let bpm = center - 2; bpm <= Math.min(360, center + 2); bpm += 0.25) {
@@ -95,14 +81,13 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 			}
 		}
 	}
+	// Fold before choosing the phase so alternating accents select the stronger beat.
+	if (tempo > maxTempo) tempo /= 2;
 	const period = 6000 / tempo;
 	const bins = new Float64Array(Math.round(period));
 	for (let i = 0; i < length; i++) bins[Math.round((i * bins.length) / period) % bins.length] += rise[i];
 	const peak = Math.max(...bins);
-	if (peak < (1.5 * mean * length) / bins.length) return doubled;
-	// A kick on every beat can coexist with strong sixteenth notes. Keep
-	// the onset grid when the independent bass estimate agrees with it.
-	if (reference) return Math.abs(tempo - reference[0]) < 1 ? null : doubled;
+	if (peak < (1.5 * mean * length) / bins.length) return null;
 	return [tempo, (12 * best) / threshold, start + (bins.indexOf(peak) * period) / bins.length / 100];
 }
 
@@ -111,8 +96,11 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 	// the full live history when a short fill masks one of the layers.
 	const end = frames.at(-1)?.[0];
 	const grid = onsetPulse(live && end !== undefined ? frames.filter((f) => f[0] >= end - 30) : frames, live);
-	if (!live || frames.length < 8) return grid;
-	return subdivisionPulse(frames, grid) ?? grid;
+	return foldTempo(live && frames.length >= 8 ? subdivisionPulse(frames, grid) ?? grid : grid);
+}
+
+function foldTempo(grid: BeatGrid | null): BeatGrid | null {
+	return grid && grid[0] > maxTempo ? [grid[0] / 2, grid[1], grid[2]] : grid;
 }
 
 // Fold onset peaks into one period. A narrow triangular window tolerates timer jitter.
@@ -159,12 +147,7 @@ function onsetPulse(frames: Onset[], live: boolean): BeatGrid | null {
 	const competing = scores[slower] >= best[1] * 0.8;
 	const bass = competing ? bassPulse(frames) : null;
 	if (bass && bass[1] >= 18 && Math.abs(bass[0] - slower / 4) < 1) return [slower / 4, scores[slower], phases[slower]];
-	if (!live) return best;
-	const doubled = bassPulse(frames, best);
-	// With two plausible onset grids, wait for corroboration before doubling
-	// a live estimate. A spurious fast lock otherwise persists across updates.
-	if (doubled && competing && (!bass || Math.abs(bass[0] - doubled[0]) >= 1)) return null;
-	return doubled ?? best;
+	return best;
 }
 // Compare the decoded grid with nearby attacks in the actual playback graph.
 // Give each beat one vote so a single loud hit cannot pull the clock away.
@@ -360,8 +343,8 @@ export function addSegment(queue: Segment[], features: Onset[]) {
 			const grid = detectTempo(frames);
 			const supported =
 				grid && grid[1] > 11 && (window.length >= 5 || window.some((s) => s.result && Math.abs(s.result[0] - grid[0]) < 1));
-			const bass = bassPulse(frames, supported && grid ? grid : undefined);
-			const pulse = subdivisionPulse(frames, bass ?? (supported ? grid : null)) ?? bass;
+			const bass = supported ? null : bassPulse(frames);
+			const pulse = foldTempo(subdivisionPulse(frames, supported ? grid : bass)) ?? bass;
 			if (!pulse && supported && grid) {
 				fits.set(from, fitWindow(frames, refineAttack(frames, grid)));
 			} else {
@@ -396,12 +379,9 @@ export function alignPulse(grid: BeatGrid, previous: BeatGrid | undefined, time:
 	if (!previous) return grid;
 	const [tempo, score, phase] = grid;
 	const [old, , origin] = previous;
-	// Only the bass detector can establish a pulse beyond the onset search range.
-	// Don't fold its faster result back into an earlier half-time estimate.
-	if (tempo > 210 && Math.abs(tempo / 2 - old) < 1) return grid;
 	let speed = tempo;
 	if (Math.abs(tempo / 2 - old) < 1) speed = tempo / 2;
-	else if (Math.abs(tempo * 2 - old) < 1) speed = tempo * 2;
+	else if (tempo * 2 <= maxTempo && Math.abs(tempo * 2 - old) < 1) speed = tempo * 2;
 	else if (tempo !== old) return grid;
 	const predicted = origin + (Math.round(((time - origin) * old) / 60) * 60) / old;
 	const observed = phase + (Math.round(((predicted - phase) * tempo) / 60) * 60) / tempo;
