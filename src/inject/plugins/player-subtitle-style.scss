@@ -1,0 +1,22 @@
+@mixin caption {
+	color: var(--yttweak-caption-color) !important;
+	background-color: var(--yttweak-caption-bg) !important;
+	-webkit-text-stroke: var(--yttweak-caption-edge);
+	paint-order: stroke fill;
+	font-weight: var(--yttweak-caption-weight);
+	font-family: var(--yttweak-caption-font) !important;
+	zoom: var(--yttweak-caption-scale);
+	text-shadow: var(--yttweak-caption-shadow);
+	border-radius: 0.13em;
+}
+
+.ytp-caption-window-container > [data-yttweak-plain] {
+	[data-yttweak-secondary] {
+		@each $key in color, bg, edge, weight, scale, font, shadow {
+			--yttweak-caption-#{$key}: var(--yttweak-secondary-#{$key});
+		}
+	}
+	.ytp-caption-segment {
+		@include caption;
+	}
+}

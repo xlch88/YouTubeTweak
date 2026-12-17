@@ -46,6 +46,11 @@ export const panels = {
 			icon: "M4 5h10M4 12h7M4 19h4M18 5v14m-4-4 4 4 4-4",
 			component: defineAsyncComponent(() => import("./subtitle/SubtitlePriorityCard.vue")),
 		},
+		{
+			title: "player.subtitles.style.title",
+			icon: "M4 7V4h16v3M12 4v12m-4 0h8M4 20h6m3 0h7",
+			component: defineAsyncComponent(() => import("./subtitle/SubtitleStyleCard.vue")),
+		},
 	],
 	translate: [
 		{

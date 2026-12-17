@@ -129,7 +129,7 @@ export default defineConfig({
 					: { action: { default_title: compactName } }
 				: {}),
 			default_locale: browser === "edge" ? "en" : "zh_CN",
-			permissions: ["storage", "tabs"],
+			permissions: ["storage", "tabs", ...(browser === "chrome" || browser === "edge" ? ["fontSettings" as const] : [])],
 			web_accessible_resources: [{ resources: ["metronome.js"], matches: ["https://www.youtube.com/*"] }],
 			// Chromium cannot load an extension page in a private window in spanning mode.
 			...(browser === "chrome" || browser === "edge" ? { incognito: "split" as const } : {}),
