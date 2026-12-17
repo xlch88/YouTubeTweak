@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "小组件",
 			"musicOnly": "仅为音乐开启",
+			"club": {
+				"name": "音频可视化",
+				"description": "频谱柱、霓虹灯光和画面跟着音乐律动",
+				"style": "频谱样式",
+				"palette": "配色",
+				"invert": "反色",
+				"motion": "视角晃动",
+				"glow": "背景光",
+				"spots": "射灯"
+			},
 			"metronome": {
 				"name": "节拍器",
 				"auto": "自动",

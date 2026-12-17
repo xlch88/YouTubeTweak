@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Araçlar",
 			"musicOnly": "Yalnızca müzik videolarında etkinleştir",
+			"club": {
+				"name": "Ses görselleştirici",
+				"description": "Spektrum çubukları, neon ışıklar ve video müziğin ritmine göre hareket eder",
+				"style": "Spektrum stili",
+				"palette": "Renk paleti",
+				"invert": "Renkleri ters çevir",
+				"motion": "Kamera hareketi",
+				"glow": "Ortam ışığı",
+				"spots": "Spot ışıkları"
+			},
 			"metronome": {
 				"name": "Metronom",
 				"auto": "Oto",

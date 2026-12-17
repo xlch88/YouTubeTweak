@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "小工具",
 			"musicOnly": "僅為音樂開啟",
+			"club": {
+				"name": "音訊視覺化",
+				"description": "頻譜柱、霓虹燈光和畫面跟著音樂律動",
+				"style": "頻譜樣式",
+				"palette": "配色",
+				"invert": "反色",
+				"motion": "視角晃動",
+				"glow": "背景光",
+				"spots": "聚光燈"
+			},
 			"metronome": {
 				"name": "節拍器",
 				"auto": "自動",

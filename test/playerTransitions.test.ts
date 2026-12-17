@@ -421,6 +421,60 @@ test("Music polling adds late captions once without resending the same player re
 	assert.equal((await read({ videoId: "BBBBBBBBBBB", needCaptions: true })).video, video);
 });
 
+test("widgets gate music independently and ignore stale categories on reused players", async (t) => {
+	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	Object.assign(window, { top: window });
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const { createWidget } = await import("../src/inject/shared/widget");
+	const { updatePlugins } = await import("../src/inject/shared/plugins");
+	const { metadata } = await import("../src/inject/shared/player");
+	const oldMetadata = metadata.video;
+	metadata.video = null;
+	const previous = { ...videoPlayer };
+	const settings = config.config;
+	config.config = { ...settings, "other.widgets.club": true, "other.widgets.club.musicOnly": true };
+	let id = "AAAAAAAAAAA";
+	let category = "";
+	const player = {
+		getVideoData: () => ({ video_id: id }),
+		getPlayerResponse: () => ({ videoDetails: { videoId: id }, microformat: { playerMicroformatRenderer: { category } } }),
+	};
+	Object.assign(videoPlayer, { player, videoStream: Object.assign(video, { isConnected: true }) });
+	const active = new Set<string>();
+	const widgets = (["other.widgets.club", "other.widgets.metronome"] as const).map((key) =>
+		createWidget(
+			key,
+			() => active.add(key),
+			() => active.delete(key),
+		),
+	);
+	t.after(() => {
+		for (const widget of widgets) widget.disable();
+		metadata.video = oldMetadata;
+		config.config = settings;
+		Object.assign(videoPlayer, previous);
+	});
+	for (const widget of widgets) widget.enable();
+	assert.deepEqual([...active], ["other.widgets.metronome"]);
+	category = "音乐";
+	video.dispatchEvent(new Event("timeupdate"));
+	assert.equal(active.size, 2);
+	assert.equal(getEventListeners(video, "timeupdate").length, 0);
+	location.href = "https://www.youtube.com/watch?v=BBBBBBBBBBB";
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.deepEqual([...active], ["other.widgets.metronome"]);
+	id = "BBBBBBBBBBB";
+	category = "Gaming";
+	document.dispatchEvent(new Event("yt-page-data-updated"));
+	assert.equal(getEventListeners(video, "timeupdate").length, 0);
+	assert.deepEqual([...active], ["other.widgets.metronome"]);
+	const before = config.config;
+	config.config = { ...before, "other.widgets.club.musicOnly": false };
+	updatePlugins({ "other.widgets.club": widgets[0] }, before, config.config);
+	assert.equal(active.size, 2);
+});
+
 test("metronome loads only on watch pages and cancels late scripts", async (t) => {
 	const video = installPage(t, "https://www.youtube.com/", () => null);
 	Object.assign(window, { top: window });

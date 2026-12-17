@@ -1,0 +1,30 @@
+.yttweak-club {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	// Above YouTube's video container (10), below its end cards (12).
+	z-index: 11;
+	pointer-events: none;
+
+	&.inverse {
+		top: auto;
+		mix-blend-mode: difference;
+	}
+
+	&.glow {
+		background: linear-gradient(to top, rgb(8 4 32 / 65%), transparent 26%);
+	}
+
+	.ad-showing & {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	video.video-stream.yttweak-club-active {
+		translate: var(--club-drift);
+		scale: var(--club-zoom);
+		rotate: var(--club-roll);
+	}
+}

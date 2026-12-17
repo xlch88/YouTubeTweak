@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Widget",
 			"musicOnly": "Attiva solo per i video musicali",
+			"club": {
+				"name": "Visualizzatore audio",
+				"description": "Barre dello spettro, luci al neon e video si muovono a ritmo di musica",
+				"style": "Stile dello spettro",
+				"palette": "Tavolozza",
+				"invert": "Inverti colori",
+				"motion": "Movimento della videocamera",
+				"glow": "Luce ambientale",
+				"spots": "Faretti"
+			},
 			"metronome": {
 				"name": "Metronomo",
 				"auto": "Auto",

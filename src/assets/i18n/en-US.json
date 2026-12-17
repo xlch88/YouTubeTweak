@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Widgets",
 			"musicOnly": "Enable only for music videos",
+			"club": {
+				"name": "Audio Visualizer",
+				"description": "Sync spectrum bars, neon lights and video motion to the music",
+				"style": "Spectrum style",
+				"palette": "Color palette",
+				"invert": "Invert colors",
+				"motion": "Camera motion",
+				"glow": "Ambient glow",
+				"spots": "Spotlights"
+			},
 			"metronome": {
 				"name": "Metronome",
 				"auto": "Auto",

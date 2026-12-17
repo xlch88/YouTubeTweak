@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Widgets",
 			"musicOnly": "Activar solo en vídeos musicales",
+			"club": {
+				"name": "Visualizador de audio",
+				"description": "Las barras de frecuencia, las luces de neón y el vídeo se mueven al ritmo de la música",
+				"style": "Estilo del espectro",
+				"palette": "Paleta de colores",
+				"invert": "Invertir colores",
+				"motion": "Movimiento de cámara",
+				"glow": "Luz ambiental",
+				"spots": "Focos"
+			},
 			"metronome": {
 				"name": "Metrónomo",
 				"auto": "Auto",

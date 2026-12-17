@@ -1,3 +1,4 @@
+import { barStyles, paletteOptions } from "./visualizer";
 import { volumeMultipliers } from "./volumeBooster";
 import defaults, { normalizeConfig, speedOptions, VideoQuality, type Config } from "../defaultConfig";
 
@@ -10,6 +11,10 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 		return typeof value === "boolean" || value === "auto" || value === "hide" || value === "show";
 	}
 	switch (key) {
+		case "other.widgets.club.style":
+			return barStyles.some((style) => style === value);
+		case "other.widgets.club.palette":
+			return paletteOptions.some((option) => option === value);
 		case "rollback.playerSpacing":
 			return value === "avatar" || value === "fixed";
 		case "rollback.bottomGap":

@@ -12,6 +12,7 @@
 				<SettingSwitch v-model="config[musicOnly]" label-key="other.widgets.musicOnly" />
 			</div>
 		</section>
+		<VisualizerSettings v-if="widget === 'other.widgets.club'" />
 	</div>
 </template>
 
@@ -20,6 +21,7 @@ import { computed } from "vue";
 import type { WidgetKey } from "@/defaultConfig";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
+import VisualizerSettings from "./VisualizerSettings.vue";
 
 const props = defineProps<{ widget: WidgetKey }>();
 defineEmits<{ back: [] }>();

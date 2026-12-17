@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Widget",
 			"musicOnly": "Aktifkan hanya untuk video musik",
+			"club": {
+				"name": "Visualisasi audio",
+				"description": "Batang spektrum, lampu neon, dan video bergerak mengikuti musik",
+				"style": "Gaya spektrum",
+				"palette": "Palet warna",
+				"invert": "Balik warna",
+				"motion": "Gerakan kamera",
+				"glow": "Cahaya latar",
+				"spots": "Lampu sorot"
+			},
 			"metronome": {
 				"name": "Metronom",
 				"auto": "Otomatis",

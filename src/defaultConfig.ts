@@ -1,3 +1,4 @@
+import type { barStyles, paletteOptions } from "./util/visualizer";
 import { normalizeFilters, type FilterRule } from "./util/filters";
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
 
@@ -127,6 +128,13 @@ export type Config = {
 	"other.shortcuts.items": KeyboardShortcutItem[];
 	"other.widgets.metronome": boolean;
 	"other.widgets.metronome.musicOnly": boolean;
+	"other.widgets.club": boolean;
+	"other.widgets.club.musicOnly": boolean;
+	"other.widgets.club.style": (typeof barStyles)[number];
+	"other.widgets.club.palette": (typeof paletteOptions)[number];
+	"other.widgets.club.motion": boolean;
+	"other.widgets.club.glow": boolean;
+	"other.widgets.club.spots": boolean;
 
 	"yttweak.enableChromeApiStatusChecker": boolean;
 	"yttweak.disableUpdateNotice": boolean;
@@ -236,6 +244,13 @@ const config: Config = {
 	"other.shortcuts.items": [],
 	"other.widgets.metronome": false,
 	"other.widgets.metronome.musicOnly": false,
+	"other.widgets.club": false,
+	"other.widgets.club.musicOnly": false,
+	"other.widgets.club.style": "segments",
+	"other.widgets.club.palette": "neon",
+	"other.widgets.club.motion": true,
+	"other.widgets.club.glow": true,
+	"other.widgets.club.spots": true,
 
 	"yttweak.enableChromeApiStatusChecker": true,
 	"yttweak.disableUpdateNotice": false,

@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "Widgets",
 			"musicOnly": "Nur für Musikvideos aktivieren",
+			"club": {
+				"name": "Audiovisualisierung",
+				"description": "Spektrumbalken, Neonlicht und Bild bewegen sich zur Musik",
+				"style": "Spektrumstil",
+				"palette": "Farbpalette",
+				"invert": "Farben umkehren",
+				"motion": "Kamerabewegung",
+				"glow": "Hintergrundlicht",
+				"spots": "Scheinwerfer"
+			},
 			"metronome": {
 				"name": "Metronom",
 				"auto": "Auto",

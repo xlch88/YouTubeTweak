@@ -425,6 +425,16 @@
 		"widgets": {
 			"title": "위젯",
 			"musicOnly": "음악 동영상에서만 사용",
+			"club": {
+				"name": "오디오 시각화",
+				"description": "음악에 맞춰 스펙트럼 막대와 네온 조명, 영상이 움직입니다",
+				"style": "스펙트럼 스타일",
+				"palette": "색상 팔레트",
+				"invert": "색상 반전",
+				"motion": "화면 흔들림",
+				"glow": "배경 조명",
+				"spots": "스포트라이트"
+			},
 			"metronome": {
 				"name": "메트로놈",
 				"auto": "자동",
