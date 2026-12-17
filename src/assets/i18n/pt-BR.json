@@ -24,6 +24,7 @@
 		"screenshot_failed": "Não foi possível gerar a captura de tela.",
 		"screenshot_save": "Pressione Ctrl+S para salvar",
 		"close_floating_player": "Fechar player flutuante",
+		"mini_player_return": "Voltar ao player principal",
 		"extension_unavailable": "Não foi possível conectar à extensão."
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "Tamanho e posição",
 			"title": "Mini player",
 			"checkbox": {
-				"enable": "Exibir miniplayer ao rolar"
+				"enable": "Exibir miniplayer ao rolar",
+				"showReturnButton": "Mostrar botão “Voltar ao player principal”"
 			},
 			"select": {
 				"size": "Tamanho",

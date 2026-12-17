@@ -24,6 +24,7 @@
 		"screenshot_failed": "Tidak dapat membuat tangkapan layar.",
 		"screenshot_save": "Tekan Ctrl+S untuk menyimpan",
 		"close_floating_player": "Tutup pemutar mengambang",
+		"mini_player_return": "Kembali ke pemutar utama",
 		"extension_unavailable": "Tidak dapat terhubung ke ekstensi."
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "Ukuran dan posisi",
 			"title": "Pemutar mini",
 			"checkbox": {
-				"enable": "Tampilkan pemutar mini saat menggulir"
+				"enable": "Tampilkan pemutar mini saat menggulir",
+				"showReturnButton": "Tampilkan tombol “Kembali ke pemutar utama”"
 			},
 			"select": {
 				"size": "Ukuran",

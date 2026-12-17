@@ -24,6 +24,7 @@
 		"screenshot_failed": "স্ক্রিনশট তৈরি করা যায়নি।",
 		"screenshot_save": "সংরক্ষণ করতে Ctrl+S চাপুন",
 		"close_floating_player": "ভাসমান প্লেয়ার বন্ধ করুন",
+		"mini_player_return": "মূল প্লেয়ারে ফিরে যান",
 		"extension_unavailable": "এক্সটেনশনের সাথে সংযোগ করা যায়নি।"
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "আকার ও অবস্থান",
 			"title": "মিনি-প্লেয়ার",
 			"checkbox": {
-				"enable": "স্ক্রল করলে মিনি-প্লেয়ার দেখান"
+				"enable": "স্ক্রল করলে মিনি-প্লেয়ার দেখান",
+				"showReturnButton": "“মূল প্লেয়ারে ফিরে যান” বোতাম দেখান"
 			},
 			"select": {
 				"size": "আকার",

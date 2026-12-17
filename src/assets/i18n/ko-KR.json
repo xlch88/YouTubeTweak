@@ -24,6 +24,7 @@
 		"screenshot_failed": "스크린샷을 생성할 수 없습니다.",
 		"screenshot_save": "Ctrl+S로 저장",
 		"close_floating_player": "플로팅 플레이어 닫기",
+		"mini_player_return": "기본 플레이어로 돌아가기",
 		"extension_unavailable": "확장 프로그램에 연결할 수 없습니다."
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "크기 및 위치",
 			"title": "미니 플레이어",
 			"checkbox": {
-				"enable": "스크롤 시 미니 플레이어 표시"
+				"enable": "스크롤 시 미니 플레이어 표시",
+				"showReturnButton": "‘기본 플레이어로 돌아가기’ 버튼 표시"
 			},
 			"select": {
 				"size": "크기",

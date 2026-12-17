@@ -24,6 +24,7 @@
 		"screenshot_failed": "ایجاد تصویر صفحه ممکن نشد.",
 		"screenshot_save": "برای ذخیره Ctrl+S را فشار دهید",
 		"close_floating_player": "بستن پخش‌کنندهٔ شناور",
+		"mini_player_return": "بازگشت به پخش‌کننده اصلی",
 		"extension_unavailable": "اتصال به افزونه ممکن نشد."
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "اندازه و موقعیت",
 			"title": "پخش‌کننده کوچک",
 			"checkbox": {
-				"enable": "نمایش پخش‌کنندهٔ کوچک هنگام پیمایش"
+				"enable": "نمایش پخش‌کنندهٔ کوچک هنگام پیمایش",
+				"showReturnButton": "نمایش دکمه «بازگشت به پخش‌کننده اصلی»"
 			},
 			"select": {
 				"size": "اندازه",

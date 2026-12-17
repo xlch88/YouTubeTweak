@@ -24,6 +24,7 @@
 		"screenshot_failed": "Ekran görüntüsü oluşturulamadı.",
 		"screenshot_save": "Kaydetmek için Ctrl+S tuşlarına basın",
 		"close_floating_player": "Kayan oynatıcıyı kapat",
+		"mini_player_return": "Ana oynatıcıya dön",
 		"extension_unavailable": "Uzantıya bağlanılamadı."
 	},
 	"memoryNotice": {
@@ -197,7 +198,8 @@
 			"layoutTitle": "Boyut ve konum",
 			"title": "Mini oynatıcı",
 			"checkbox": {
-				"enable": "Kaydırırken mini oynatıcıyı göster"
+				"enable": "Kaydırırken mini oynatıcıyı göster",
+				"showReturnButton": "“Ana oynatıcıya dön” düğmesini göster"
 			},
 			"select": {
 				"size": "Boyut",

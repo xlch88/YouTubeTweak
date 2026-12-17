@@ -47,6 +47,7 @@ export type Config = {
 	"player.ui.progress.tagPosition": "bottom-left" | "bottom-right" | "top-left" | "top-right";
 	"player.ui.progress.tagOffset": number;
 	"player.miniPlayer.enable": boolean;
+	"player.miniPlayer.showReturnButton": boolean;
 	"player.miniPlayer.size": MiniPlayerSize;
 	"player.miniPlayer.position": MiniPlayerPosition;
 	"player.miniPlayer.offset": number | { x: number; y: number };
@@ -154,6 +155,7 @@ const config: Config = {
 	"player.ui.progress.tagPosition": "bottom-left",
 	"player.ui.progress.tagOffset": 5,
 	"player.miniPlayer.enable": false,
+	"player.miniPlayer.showReturnButton": true,
 	"player.miniPlayer.size": "480x270",
 	"player.miniPlayer.position": "bottom-right",
 	"player.miniPlayer.offset": 16,

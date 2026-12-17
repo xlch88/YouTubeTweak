@@ -227,16 +227,17 @@ body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active .iv-drawe
 	display: none !important;
 }
 
-.yttweak-mini-player-close {
+.yttweak-mini-player-button {
 	position: absolute;
 	top: 10px;
-	left: 10px;
-	z-index: 2198;
+	// Keep the entire circle clickable where it overlaps the 18px resize handle.
+	z-index: 2201;
 	display: none;
 	align-items: center;
 	justify-content: center;
 	width: 30px;
 	height: 30px;
+	padding: 0;
 	border: 0;
 	border-radius: 999px;
 	background: rgba(14, 14, 16, 0.72);
@@ -253,7 +254,6 @@ body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active .iv-drawe
 	appearance: none;
 	pointer-events: auto !important;
 
-	span,
 	svg {
 		width: 17px;
 		height: 17px;
@@ -273,11 +273,19 @@ body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active .iv-drawe
 	}
 }
 
-body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:hover .yttweak-mini-player-close,
-body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active .yttweak-mini-player-close:focus-visible {
+.yttweak-mini-player-close {
+	left: 10px;
+}
+
+.yttweak-mini-player-return {
+	right: 10px;
+}
+
+body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:hover .yttweak-mini-player-button,
+body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active .yttweak-mini-player-button:focus-visible {
 	opacity: 1;
 }
 
-body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:not(.ytp-fullscreen) .yttweak-mini-player-close {
+body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:not(.ytp-fullscreen) .yttweak-mini-player-button {
 	display: inline-flex !important;
 }
