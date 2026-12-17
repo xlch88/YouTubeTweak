@@ -114,7 +114,7 @@
 			font: inherit;
 
 			&.yttweak-pitch-toggle {
-				@include icons.pitch-toggle;
+				@include icons.pitch-icon;
 			}
 
 			& + button::after {

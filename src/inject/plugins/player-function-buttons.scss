@@ -1,5 +1,8 @@
 @use "../../assets/player-icons" as icons;
 
+$button-width: 42px;
+$button-gap: 3px;
+
 .yttweak-player-function-buttons {
 	display: none;
 	align-items: center;
@@ -11,10 +14,10 @@
 	padding: 10px 4px;
 	margin-left: 10px;
 	box-sizing: border-box;
-	gap: 0px;
+	gap: $button-gap;
 
 	span {
-		width: 48px;
+		width: $button-width;
 		height: calc(var(--yt-delhi-pill-height, 48px) - 8px);
 		display: none;
 		justify-content: center;
@@ -43,10 +46,6 @@
 			text-align: left;
 		}
 
-		&.yttweak-speed-button-active::after {
-			color: red;
-		}
-
 		&:hover {
 			background: rgba(white, 0.1);
 		}
@@ -60,7 +59,7 @@
 		&.yttweak-widget-button {
 			color: white;
 			&[aria-pressed="true"] {
-				background-color: rgb(255 255 255 / 13%);
+				@include icons.active-control;
 			}
 			&::before,
 			&::after {
@@ -94,6 +93,10 @@
 body {
 	&.yttweak-player-collapse-function-buttons {
 		.yttweak-player-function-buttons {
+			&:where(:not(:hover, :focus-within)) {
+				gap: 0;
+			}
+
 			span {
 				width: 0;
 				min-width: 0;
@@ -106,16 +109,17 @@ body {
 					transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
 				&.yttweak-function-button-collapse-anchor {
-					width: 48px;
+					width: $button-width;
 					opacity: 1;
 					transform: scale(1);
 					pointer-events: auto;
 				}
 			}
 
-			&:hover {
+			&:hover,
+			&:focus-within {
 				span {
-					width: 48px;
+					width: $button-width;
 					opacity: 1;
 					transform: scale(1);
 					pointer-events: auto;
@@ -150,20 +154,24 @@ body {
 
 	.yttweak-player-function-buttons {
 		&.yttweak-measure-function-buttons-collapsed {
+			gap: 0;
+
 			span {
 				width: 0;
 				min-width: 0;
 				transition: none;
 
 				&.yttweak-function-button-collapse-anchor {
-					width: 48px;
+					width: $button-width;
 				}
 			}
 		}
 
 		&.yttweak-measure-function-buttons-expanded {
+			gap: $button-gap;
+
 			span {
-				width: 48px;
+				width: $button-width;
 				min-width: 0;
 				transition: none;
 			}

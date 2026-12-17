@@ -55,6 +55,7 @@ ytmusic-app {
 			&[aria-pressed="true"],
 			&.active {
 				color: white;
+				@include icons.active-control;
 			}
 			&[data-value] {
 				&::before {
@@ -99,9 +100,6 @@ ytmusic-app {
 					flex: 0 0 48px;
 					border-radius: 20px;
 					color: white;
-					&[aria-pressed="true"] {
-						background: #555;
-					}
 					&:focus-visible {
 						outline-offset: -2px;
 					}

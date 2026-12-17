@@ -38,11 +38,8 @@ body.yttweak-show-in-page-fullscreen-button {
 	}
 
 	&.yttweak-in-page-fullscreen-active {
-		color: #3ea6ff;
-
 		.yttweak-in-page-fullscreen-button-icon {
-			border-color: currentColor;
-			background: rgba(#3ea6ff, 0.16);
+			background-color: rgb(255 255 255 / 13%);
 		}
 	}
 }

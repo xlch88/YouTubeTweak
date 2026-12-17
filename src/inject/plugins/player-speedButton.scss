@@ -90,7 +90,10 @@ div.yttweak-speed-buttons {
 		&:hover {
 			background: rgba(white, 0.1);
 		}
-		@include icons.pitch-toggle;
+		@include icons.pitch-icon;
+		&[aria-pressed="true"] {
+			@include icons.active-control;
+		}
 	}
 
 	.yttweak-speed-slider {

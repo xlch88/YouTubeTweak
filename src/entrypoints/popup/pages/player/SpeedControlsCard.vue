@@ -266,7 +266,10 @@ const speedSliderWheelStepSelectValue = computed({
 			sans-serif;
 
 		&.pitch-toggle {
-			@include icons.pitch-toggle;
+			@include icons.pitch-icon;
+			&[aria-pressed="true"] {
+				@include icons.active-control;
+			}
 		}
 
 		.icon {
