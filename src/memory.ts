@@ -1,6 +1,6 @@
 import defaultConfig, { type Config } from "./defaultConfig";
 import { parseSettings } from "./util/settings";
-import { separateSettings } from "./util/settingsStorage";
+import { readSettings, separateSettings } from "./util/settingsStorage";
 
 export type MemoryFields = { s: number; c: "0" | "1"; p: "0" | "1"; m: "0"; n: "1"; l: string };
 export type MemoryChange = { channelId: string; key: keyof MemoryFields; value?: number | string };
@@ -43,13 +43,14 @@ function storageBytes(key: string, value: unknown) {
 }
 
 function writeSettings(items: StorageItems, patch: StorageItems, replace: boolean) {
-	const settings: StorageItems = replace ? { ...patch } : { ...defaultConfig, ...parseSettings(items.settings), ...patch };
+	const migrateCaptions = !replace && (items.settings as StorageItems | undefined)?.["translate.enable.timedtext"] !== undefined;
+	const settings: StorageItems = replace ? { ...patch } : { ...defaultConfig, ...parseSettings(migrateCaptions ? readSettings(items) : items.settings), ...patch };
 	items.settings = settings;
 	for (const key of separateSettings) {
 		const value = settings[key];
 		delete settings[key];
 		// Migrate inline values on the next save. Leave unrelated (possibly still syncing) chunks alone.
-		if (!replace && !Object.hasOwn(patch, key) && Object.hasOwn(items, key)) continue;
+		if (!replace && !Object.hasOwn(patch, key) && Object.hasOwn(items, key) && !(migrateCaptions && key === "player.settings.subtitleLanguages")) continue;
 		for (const name of Object.keys(items)) {
 			if (name.startsWith(key + ".")) delete items[name];
 		}

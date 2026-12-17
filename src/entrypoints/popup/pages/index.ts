@@ -9,11 +9,6 @@ export const panels = {
 			component: defineAsyncComponent(() => import("./player/PlaybackOptions.vue")),
 		},
 		{
-			title: "player.subtitles.title",
-			icon: "M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM6.5 11h3m3 0h5m-11 4h6m3 0h2",
-			component: defineAsyncComponent(() => import("./player/SubtitleCard.vue")),
-		},
-		{
 			groupTitle: "player.ui.groupTitle",
 			title: "player.ui.title",
 			icon: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M15 9v11",
@@ -40,6 +35,17 @@ export const panels = {
 			icon: "M4 18a10 10 0 1 1 16 0ZM6 13h.5M8 8l.4.4M12 6v.5M18 13h-.5M12 14l4-6M13.5 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
 			component: defineAsyncComponent(() => import("./player/SpeedControlsCard.vue")),
 		},
+		{
+			groupTitle: "tabs.subtitle.title",
+			title: "tabs.subtitle.settings",
+			icon: "M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM6.5 11h3m3 0h5m-11 4h6m3 0h2",
+			component: defineAsyncComponent(() => import("./subtitle/SubtitleCard.vue")),
+		},
+		{
+			title: "player.subtitles.priority.title",
+			icon: "M4 5h10M4 12h7M4 19h4M18 5v14m-4-4 4 4 4-4",
+			component: defineAsyncComponent(() => import("./subtitle/SubtitlePriorityCard.vue")),
+		},
 	],
 	translate: [
 		{
@@ -58,11 +64,6 @@ export const panels = {
 			title: "translate.watch.title",
 			icon: "M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm6 4 6 4-6 4Z",
 			component: defineAsyncComponent(() => import("./translate/WatchTranslationCard.vue")),
-		},
-		{
-			title: "translate.subtitle.title",
-			icon: "M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Zm5 5a2.5 2.5 0 1 0 0 4m7-4a2.5 2.5 0 1 0 0 4",
-			component: defineAsyncComponent(() => import("./translate/SubtitleTranslationCard.vue")),
 		},
 		{
 			title: "translate.comment.title",

@@ -3,6 +3,7 @@ import { watchVideoId } from "../../util/watchVideoId";
 import type { activePlayer } from "../shared/player";
 
 type Track = { vssId: string; languageCode: string; kind?: string; url: string };
+export type SubtitleTrack = Omit<Track, "url"> & { baseUrl: string };
 const cache = new Map<string, string>();
 
 function cacheKey(params: URLSearchParams) {
@@ -27,6 +28,61 @@ export function rememberSubtitles(url: URL, data: Json3, currentVideoId = watchV
 	return data;
 }
 
+export async function readSubtitleTrack(
+	player: NonNullable<typeof activePlayer.player>,
+	videoId: string,
+	source: SubtitleTrack,
+	language: string,
+	signal: AbortSignal,
+): Promise<Json3 | "limited" | "failed"> {
+	const currentId = () => (location.hostname === "music.youtube.com" ? player.getVideoData?.()?.video_id : watchVideoId(location.href));
+	const { languageCode, kind, vssId } = source;
+	const matches = (track: Track) =>
+		track.languageCode === languageCode && (track.kind || "") === (kind || "") && (!vssId || track.vssId === vssId);
+	for (let attempt = 0; attempt < 2; attempt++) {
+		if (signal.aborted || currentId() !== videoId || player?.getPlayerResponse?.()?.videoDetails?.videoId !== videoId) break;
+		const track: Track | undefined =
+			player.getAudioTrack?.()?.captionTracks?.find(matches) ??
+			player
+				.getAvailableAudioTracks?.()
+				?.flatMap((audio: { captionTracks?: Track[] }) => audio.captionTracks || [])
+				.find(matches);
+		const url = new URL(track?.url || source.baseUrl, location.origin);
+		const musicTrack = location.hostname === "music.youtube.com" && url.origin === "https://www.youtube.com";
+		const params = url.searchParams;
+		if (
+			(!musicTrack && url.origin !== location.origin) ||
+			url.pathname !== "/api/timedtext" ||
+			params.get("v") !== videoId ||
+			params.get("lang") !== languageCode
+		)
+			break;
+		if (language) params.set("tlang", language);
+		else params.delete("tlang");
+		const cached = cache.get(cacheKey(params));
+		if (cached) return JSON.parse(cached);
+		params.set("fmt", "json3");
+		// Keep the original client parameters on Music's signed caption URL.
+		if (location.hostname !== "music.youtube.com") {
+			const cfg = (window as any).ytcfg;
+			params.set("c", cfg?.get("INNERTUBE_CLIENT_NAME") || "WEB");
+			const version = cfg?.get("INNERTUBE_CLIENT_VERSION");
+			if (version) params.set("cver", version);
+		}
+		try {
+			const result = await fetch(url.href, { credentials: musicTrack ? "omit" : "include", signal, redirect: "error" });
+			if (result.status === 429) return "limited";
+			if (result.ok) {
+				const data = rememberSubtitles(url, await result.json(), currentId());
+				if (data) return data;
+			} else if (result.status < 500) break;
+		} catch {
+			if (signal.aborted) break;
+		}
+		if (!attempt) await new Promise((resolve) => setTimeout(resolve, 400));
+	}
+	return "failed";
+}
 export async function exportSubtitles(player: typeof activePlayer.player, request: SubtitleRequest) {
 	try {
 		const { videoId, vssId, languageCode, kind, target, mode, format } = request;
@@ -54,54 +110,9 @@ export async function exportSubtitles(player: typeof activePlayer.player, reques
 			return { error: "failed" };
 
 		const signal = AbortSignal.timeout(12000);
-		async function read(language: string): Promise<Json3 | "limited" | "failed"> {
-			for (let attempt = 0; attempt < 2; attempt++) {
-				if (currentId() !== videoId || player?.getPlayerResponse?.()?.videoDetails?.videoId !== videoId) break;
-				const track: Track | undefined =
-					player.getAudioTrack?.()?.captionTracks?.find(matches) ??
-					player
-						.getAvailableAudioTracks?.()
-						?.flatMap((audio: { captionTracks?: Track[] }) => audio.captionTracks || [])
-						.find(matches);
-				const url = new URL(track?.url || source.baseUrl, location.origin);
-				const musicTrack = location.hostname === "music.youtube.com" && url.origin === "https://www.youtube.com";
-				const params = url.searchParams;
-				if (
-					(!musicTrack && url.origin !== location.origin) ||
-					url.pathname !== "/api/timedtext" ||
-					params.get("v") !== videoId ||
-					params.get("lang") !== languageCode
-				)
-					break;
-				if (language) params.set("tlang", language);
-				else params.delete("tlang");
-				const cached = cache.get(cacheKey(params));
-				if (cached) return JSON.parse(cached);
-				params.set("fmt", "json3");
-				// Keep the original client parameters on Music's signed caption URL.
-				if (location.hostname !== "music.youtube.com") {
-					const cfg = (window as any).ytcfg;
-					params.set("c", cfg?.get("INNERTUBE_CLIENT_NAME") || "WEB");
-					const version = cfg?.get("INNERTUBE_CLIENT_VERSION");
-					if (version) params.set("cver", version);
-				}
-				try {
-					const result = await fetch(url.href, { credentials: musicTrack ? "omit" : "include", signal, redirect: "error" });
-					if (result.status === 429) return "limited";
-					if (result.ok) {
-						const data = rememberSubtitles(url, await result.json(), currentId());
-						if (data) return data;
-					} else if (result.status < 500) break;
-				} catch {
-					if (signal.aborted) break;
-				}
-				if (!attempt) await new Promise((resolve) => setTimeout(resolve, 400));
-			}
-			return "failed";
-		}
-		const original = mode === "translationOnly" ? null : await read("");
+		const original = mode === "translationOnly" ? null : await readSubtitleTrack(player, videoId, source, "", signal);
 		if (typeof original === "string") return { error: original };
-		const translation = mode === "original" ? null : await read(target);
+		const translation = mode === "original" ? null : await readSubtitleTrack(player, videoId, source, target, signal);
 		if (typeof translation === "string") return { error: translation };
 		if (currentId() !== videoId || player.getPlayerResponse?.()?.videoDetails?.videoId !== videoId) return { error: "changed" };
 		const data = original ?? translation;

@@ -53,6 +53,7 @@ import { copyText, downloadText } from "../../util/feedback";
 import useConfigStore from "../../util/config";
 import type { MediaListItem, RequestSubtitles } from "./types";
 import type { SubtitleRequest } from "@/util/subtitleExport";
+import { captionScript } from "@/util/subtitleTracks";
 
 const props = defineProps<{
 	item: MediaListItem | null;
@@ -96,13 +97,11 @@ watch(
 	(item) => {
 		if (!item) return;
 		const preferred = config["comment.targetLanguage"] === "auto" ? locale.value : config["comment.targetLanguage"];
-		const lang = preferred
-			.replace("_", "-")
-			.replace(/^zh-CN$/i, "zh-Hans")
-			.replace(/^zh-TW$/i, "zh-Hant");
+		const lang = preferred.replace("_", "-");
 		target.value =
 			(
 				targets.value.find((l) => l.code === lang) ||
+				targets.value.find((l) => captionScript(l.code) === captionScript(lang)) ||
 				targets.value.find((l) => l.code === lang.split("-")[0]) ||
 				targets.value.find((l) => l.code === "en") ||
 				targets.value[0]

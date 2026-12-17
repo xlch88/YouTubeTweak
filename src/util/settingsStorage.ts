@@ -8,6 +8,7 @@ export const separateSettings = [
 	"other.filters.items",
 	"other.shortcuts.items",
 	"player.settings.subtitleLanguages",
+	"player.settings.secondaryLanguages",
 	"comment.neverTranslateLanguages",
 ] as const satisfies readonly (keyof Config)[];
 
@@ -74,7 +75,7 @@ export function watchSettings(onChange: (settings: Partial<Config>) => void, onE
 					"translate.enable.videoDescription": false,
 					"translate.enable.videoSummary": false,
 					"translate.enable.lyrics": false,
-					"translate.enable.timedtext": false,
+					"player.settings.secondaryEnabled": false,
 				};
 			}
 			retry = setTimeout(load, Math.min(1000 * 2 ** failures++, 60000));

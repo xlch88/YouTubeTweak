@@ -18,7 +18,7 @@
 					</LanguagePicker>
 				</div>
 			</div>
-			<p>{{ $t("translate.common.video") }} · {{ $t("translate.subtitle.title") }} · {{ $t("translate.comment.title") }}</p>
+			<p>{{ $t("translate.common.video") }} · {{ $t("translate.comment.title") }}</p>
 		</section>
 		<section>
 			<h2>{{ $t("comment.context.select.neverTranslate") }}</h2>

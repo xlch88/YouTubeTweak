@@ -64,6 +64,50 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 			return integerInRange(value, 0, 400);
 		case "player.settings.lockQuality.value":
 			return typeof value === "string" && Object.hasOwn(VideoQuality, value);
+		case "player.settings.subtitleAppearance":
+		case "player.settings.secondaryAppearance":
+			if (key === "player.settings.secondaryAppearance" && value === "inherit") return true;
+			return (
+				value !== null &&
+				typeof value === "object" &&
+				Object.keys(value).every((key) =>
+					[
+						"color",
+						"background",
+						"opacity",
+						"outline",
+						"bold",
+						"scale",
+						"font",
+						"outlineColor",
+						"shadowColor",
+						"shadowOpacity",
+						"shadowBlur",
+						"shadowX",
+						"shadowY",
+					].includes(key),
+				) &&
+				(!("bold" in value) || typeof value.bold === "boolean") &&
+				(!("scale" in value) || integerInRange(value.scale, 60, 200)) &&
+				(!("font" in value) || (typeof value.font === "string" && /^[^\p{Cc}]{0,128}$/u.test(value.font))) &&
+				(!("outlineColor" in value) || (typeof value.outlineColor === "string" && /^#[a-f0-9]{6}$/i.test(value.outlineColor))) &&
+				(!("shadowColor" in value) || (typeof value.shadowColor === "string" && /^#[a-f0-9]{6}$/i.test(value.shadowColor))) &&
+				(!("shadowOpacity" in value) || integerInRange(value.shadowOpacity, 0, 100)) &&
+				(!("shadowBlur" in value) || integerInRange(value.shadowBlur, 0, 50)) &&
+				(!("shadowX" in value) || integerInRange(value.shadowX, -50, 50)) &&
+				(!("shadowY" in value) || integerInRange(value.shadowY, -50, 50)) &&
+				"color" in value &&
+				typeof value.color === "string" &&
+				/^#[a-f0-9]{6}$/i.test(value.color) &&
+				"background" in value &&
+				typeof value.background === "string" &&
+				/^#[a-f0-9]{6}$/i.test(value.background) &&
+				"opacity" in value &&
+				integerInRange(value.opacity, 0, 100) &&
+				"outline" in value &&
+				integerInRange(value.outline, 0, 40)
+			);
+		case "player.settings.secondaryLanguages":
 		case "player.settings.subtitleLanguages": {
 			const languages = new Set(normalized[key]);
 			return Array.isArray(value) && value.every((code) => languages.has(code));
@@ -76,8 +120,6 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 			return (
 				Array.isArray(value) && value.every((code) => typeof code === "string" && /^[a-z]{2,3}([_-][a-z0-9]{2,8})*\*?$/i.test(code))
 			);
-		case "translate.timedtext.mode":
-			return value === "bilingual" || value === "translationOnly";
 		case "index.videoPerRow.count":
 			return integerInRange(value, 1, 15);
 		case "other.playerNetworkSpeed.mode":
@@ -109,7 +151,43 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 		if (strict) throw new Error("Invalid settings");
 		return {};
 	}
-	const raw = input as Record<string, unknown>;
+	const raw = { ...(input as Record<string, unknown>) };
+	// Fold the old translation mode into explicit sources once, including imported backups.
+	if ("translate.enable.timedtext" in raw && !("player.settings.secondaryEnabled" in raw)) {
+		const enabled = raw["translate.enable.timedtext"] === true;
+		const primary = raw["translate.timedtext.primary"];
+		const secondary = raw["translate.timedtext.secondary"];
+		const target = raw["comment.targetLanguage"];
+		const lang = (typeof target === "string" && target !== "auto" ? target : globalThis.navigator?.language || "en").replaceAll(
+			"_",
+			"-",
+		);
+		const bilingual = enabled && raw["translate.timedtext.mode"] !== "translationOnly";
+		raw["player.settings.secondaryEnabled"] = bilingual;
+		raw["player.settings.secondaryLanguages"] =
+			Array.isArray(secondary) && secondary.length ? secondary : enabled ? (raw["player.settings.subtitleLanguages"] ?? []) : [];
+		if (enabled) {
+			const languages = bilingual && Array.isArray(primary) && primary.length ? primary : [lang, lang.split("-")[0]];
+			const translation = String(languages[0]).split(":")[0];
+			raw["player.settings.subtitleLanguages"] = [...new Set([...languages, translation + ":translate"])];
+		}
+	}
+	if ("player.settings.translationAppearance" in raw && !("player.settings.secondaryAppearance" in raw)) {
+		const translated = raw["player.settings.translationAppearance"];
+		if (translated !== "inherit" && raw["player.settings.secondaryEnabled"]) {
+			raw["player.settings.secondaryAppearance"] =
+				raw["player.settings.subtitleAppearance"] ?? defaults["player.settings.subtitleAppearance"];
+			raw["player.settings.subtitleAppearance"] = translated;
+		} else if (translated !== "inherit") raw["player.settings.secondaryAppearance"] = translated;
+	}
+	for (const key of [
+		"translate.enable.timedtext",
+		"translate.timedtext.mode",
+		"translate.timedtext.primary",
+		"translate.timedtext.secondary",
+		"player.settings.translationAppearance",
+	])
+		delete raw[key];
 	if (strict && Object.hasOwn(raw, "other.playerNetworkSpeed.enable") && typeof raw["other.playerNetworkSpeed.enable"] !== "boolean")
 		throw new Error("Invalid setting: other.playerNetworkSpeed.enable");
 	if (

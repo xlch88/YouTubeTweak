@@ -1,5 +1,6 @@
 import { widgets, type WidgetButton, type ButtonId } from "./util/functionButtons";
 import type { barStyles, paletteOptions } from "./util/visualizer";
+import type { SubtitleAppearance } from "./util/subtitleStyle";
 import { normalizeFilters, type FilterRule } from "./util/filters";
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
 
@@ -72,9 +73,13 @@ export type Config = Record<WidgetButton, boolean> & {
 	"player.settings.autoPitchForMusic": boolean;
 	"player.settings.saveSubtitleStatus": boolean;
 	"player.settings.saveSubtitleStatusByChannel": boolean;
-	"player.settings.saveSubtitleLanguageByVideo": boolean;
 	"player.settings.shortsCaptionsBottom": boolean;
+	"player.settings.subtitleStyle": boolean;
+	"player.settings.subtitleAppearance": SubtitleAppearance;
+	"player.settings.secondaryAppearance": SubtitleAppearance | "inherit";
 	"player.settings.subtitleLanguages": string[];
+	"player.settings.secondaryEnabled": boolean;
+	"player.settings.secondaryLanguages": string[];
 	"player.settings.nonStop": boolean;
 	"player.settings.volumeBalance": boolean;
 	"player.settings.volumeBooster": boolean;
@@ -83,6 +88,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"player.ui.functionButtons.enableRotateButton": boolean;
 	"player.ui.functionButtons.enableMirrorButton": boolean;
 	"player.ui.functionButtons.enableScreenshotButton": boolean;
+	"player.ui.functionButtons.subtitlePanel": boolean;
 	"player.ui.functionButtons.collapseButtons": PlayerButtonCollapseMode;
 	"player.ui.enableVideoZoom": boolean;
 
@@ -101,8 +107,6 @@ export type Config = Record<WidgetButton, boolean> & {
 	"translate.enable.lyrics": boolean;
 	"translate.enable.videoDescription": boolean;
 	"translate.enable.videoSummary": boolean;
-	"translate.enable.timedtext": boolean;
-	"translate.timedtext.mode": "bilingual" | "translationOnly";
 
 	"index.videoPerRow.enable": boolean;
 	"index.videoPerRow.count": 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
@@ -190,9 +194,13 @@ const config: Config = {
 	"player.settings.autoPitchForMusic": false,
 	"player.settings.saveSubtitleStatus": true,
 	"player.settings.saveSubtitleStatusByChannel": true,
-	"player.settings.saveSubtitleLanguageByVideo": false,
 	"player.settings.shortsCaptionsBottom": true,
+	"player.settings.subtitleStyle": false,
+	"player.settings.subtitleAppearance": { color: "#ffffff", background: "#000000", opacity: 0, outline: 8 },
+	"player.settings.secondaryAppearance": "inherit",
 	"player.settings.subtitleLanguages": [],
+	"player.settings.secondaryEnabled": false,
+	"player.settings.secondaryLanguages": [],
 	"player.settings.nonStop": true,
 	"player.settings.volumeBalance": true,
 	"player.settings.volumeBooster": false,
@@ -201,6 +209,7 @@ const config: Config = {
 	"player.ui.functionButtons.enableRotateButton": false,
 	"player.ui.functionButtons.enableMirrorButton": false,
 	"player.ui.functionButtons.enableScreenshotButton": false,
+	"player.ui.functionButtons.subtitlePanel": false,
 	"player.ui.functionButtons.collapseButtons": "auto",
 	"player.ui.enableVideoZoom": true,
 
@@ -219,8 +228,6 @@ const config: Config = {
 	"translate.enable.lyrics": true,
 	"translate.enable.videoDescription": true,
 	"translate.enable.videoSummary": true,
-	"translate.enable.timedtext": true,
-	"translate.timedtext.mode": "bilingual",
 
 	"index.videoPerRow.enable": false,
 	"index.videoPerRow.count": 4,
@@ -263,6 +270,7 @@ const config: Config = {
 export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unknown>) {
 	const normalizedConfig = { ...rawConfig } as Record<string, unknown>;
 	delete normalizedConfig["player.settings.maxVolume"];
+	delete normalizedConfig["player.settings.saveSubtitleLanguageByVideo"];
 	if ("rollback.playerUI" in normalizedConfig) {
 		const layout = normalizedConfig["rollback.playerUI"];
 		const compact = layout === true || layout === "2026-06-12";
@@ -283,14 +291,15 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 			normalizedConfig["player.miniPlayer.offset"] = 16;
 		}
 	}
-	if ("player.settings.subtitleLanguages" in normalizedConfig) {
-		const languages = normalizedConfig["player.settings.subtitleLanguages"];
-		normalizedConfig["player.settings.subtitleLanguages"] = Array.isArray(languages)
+	for (const key of ["player.settings.subtitleLanguages", "player.settings.secondaryLanguages"] as const) {
+		if (!(key in normalizedConfig)) continue;
+		const languages = normalizedConfig[key];
+		normalizedConfig[key] = Array.isArray(languages)
 			? [
 					...new Set(
 						languages.filter(
 							(language): language is string =>
-								typeof language === "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*(?::asr)?$/i.test(language),
+								typeof language === "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*(?::(?:asr|translate))?$/i.test(language),
 						),
 					),
 				]

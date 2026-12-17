@@ -9,6 +9,43 @@ import { createMemoryService, type MemoryRequest } from "../src/memory";
 import { mergeSettings, parseSettings } from "../src/util/settings";
 import { readSettings, separateSettings, watchSettings } from "../src/util/settingsStorage";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
+import { subtitleStyle } from "../src/util/subtitleStyle";
+
+test("subtitle styles are opt-in and invalid CSS or out-of-range imports fall back safely", () => {
+	const key = "player.settings.subtitleAppearance";
+	const base = defaults[key];
+	const translation = "player.settings.secondaryAppearance";
+	assert.equal(mergeSettings({})[translation], "inherit");
+	const yyets = { ...base, background: "#00336c", bold: true, scale: 67 };
+	assert.deepEqual(parseSettings({ [translation]: yyets }, true)[translation], yyets);
+	const large = { ...base, scale: 200, outline: 40, shadowOpacity: 50, shadowX: -50, shadowY: 50, shadowBlur: 50 };
+	assert.deepEqual(parseSettings({ [key]: large }, true)[key], large);
+	assert.equal(subtitleStyle(large)["--yttweak-caption-shadow"], "-0.5em 0.5em 0.5em #00000080");
+	for (const patch of [
+		{ scale: 59 },
+		{ scale: 201 },
+		{ outline: 41 },
+		{ shadowX: -51 },
+		{ shadowOpacity: 101 },
+		{ shadowColor: "url(x)" },
+		{ bold: "false" },
+	]) {
+		assert.throws(() => parseSettings({ [translation]: { ...yyets, ...patch } }, true), /Invalid setting/);
+	}
+	assert.equal(mergeSettings({})["player.settings.subtitleStyle"], false);
+	for (const patch of [{ color: "inherit" }, { background: "url(x)" }, { opacity: 101 }, { outline: -1 }, { outline: 2.5 }]) {
+		const settings = { [key]: { ...base, ...patch } };
+		assert.throws(() => parseSettings(settings, true), /Invalid setting/);
+		assert.deepEqual(mergeSettings(settings)[key], base);
+	}
+	for (const [opacity, hex] of [
+		[0, "00"],
+		[50, "80"],
+		[100, "ff"],
+	] as const) {
+		assert.equal(subtitleStyle({ ...base, opacity })["--yttweak-caption-bg"], base.background + hex);
+	}
+});
 
 test("the player sends field patches and accepts sync updates during local edits", async (t) => {
 	Object.assign(globalThis, { __IS_DEV__: false });
@@ -117,6 +154,42 @@ test("malformed fields block the entire import but do not break loading other sa
 		assert.throws(() => parseSettings(data, true), /Invalid setting/);
 		assert.equal(parseSettings(data)["comment.nickname"], false);
 	}
+});
+
+test("legacy subtitle settings migrate on the first unrelated save without losing separate language lists", async () => {
+	const legacy = {
+		"translate.enable.timedtext": true,
+		"translate.timedtext.mode": "bilingual",
+		"translate.timedtext.primary": ["zh"],
+		"translate.timedtext.secondary": [],
+		"comment.targetLanguage": "zh-CN",
+	};
+	const items: Record<string, unknown> = { settings: legacy, "player.settings.subtitleLanguages": ["en", "en:asr"] };
+	const sync = {
+		get: async () => structuredClone(items),
+		set: async (changes: Record<string, unknown>) => {
+			Object.assign(items, changes);
+		},
+		remove: async (keys: string[]) => {
+			for (const key of keys) delete items[key];
+		},
+	};
+	const expected = mergeSettings(readSettings(items));
+	assert.deepEqual(expected["player.settings.subtitleLanguages"], ["zh", "zh:translate"]);
+	assert.deepEqual(expected["player.settings.secondaryLanguages"], ["en", "en:asr"]);
+	assert.equal(expected["player.settings.secondaryEnabled"], true);
+	await createMemoryService({ sync, local: sync }).handle({ action: "patchSettings", settings: { "comment.nickname": false } });
+	assert.deepEqual(mergeSettings(readSettings(items)), { ...expected, "comment.nickname": false });
+	assert.equal(
+		Object.keys(items.settings as object).some((key) => key.includes("timedtext")),
+		false,
+	);
+	const single = parseSettings({ ...legacy, "translate.timedtext.mode": "translationOnly" }, true);
+	assert.equal(single["player.settings.secondaryEnabled"], false);
+	assert.ok(single["player.settings.subtitleLanguages"]?.includes("zh-CN:translate"));
+	const disabled = parseSettings({ ...legacy, "translate.enable.timedtext": false, "player.settings.subtitleLanguages": ["ja"] }, true);
+	assert.deepEqual(disabled["player.settings.subtitleLanguages"], ["ja"]);
+	assert.equal(disabled["player.settings.secondaryEnabled"], false);
 });
 
 test("popup windows merge concurrent changes, tolerate late notifications and recover from failed saves", async (t) => {

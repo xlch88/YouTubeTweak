@@ -275,7 +275,9 @@ test("timedtext toggles dynamically and cancels queued conversion without changi
 	});
 	const { default: plugins } = await import("../src/inject/plugins/translate-timedtext");
 	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
-	const plugin = plugins["translate.enable.timedtext"];
+	const plugin = plugins["player.settings.secondaryLanguages"];
+	const { default: config } = await import("../src/inject/config");
+	config.config["player.settings.subtitleLanguages"] = ["zh-CN:translate"];
 	t.mock.timers.enable({ apis: ["setTimeout"] });
 	const fetch = t.mock.method(globalThis, "fetch", async () => {
 		throw new Error("unexpected request");
@@ -283,6 +285,7 @@ test("timedtext toggles dynamically and cancels queued conversion without changi
 	plugin.enable?.();
 	const original = { events: [{ tStartMs: 0, segs: [{ utf8: "Hello" }] }] };
 	const result = hooker.hooks.translateTimedtext.handler(original, "/api/timedtext?lang=en&v=AAAAAAAAAAA", {} as XMLHttpRequest);
+	await setImmediate();
 	plugin.disable?.();
 	t.mock.timers.tick(500);
 	assert.deepEqual(await result, { events: [{ tStartMs: 0, segs: [{ utf8: "Hello" }] }] });
@@ -303,7 +306,9 @@ test("Japanese timedtext keeps final lines containing spaces or Latin letters", 
 	Object.assign(globalThis, globals);
 	const { default: plugins } = await import("../src/inject/plugins/translate-timedtext");
 	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
-	const plugin = plugins["translate.enable.timedtext"];
+	const plugin = plugins["player.settings.secondaryLanguages"];
+	const { default: config } = await import("../src/inject/config");
+	config.config["player.settings.subtitleLanguages"] = ["zh-CN:translate"];
 	t.after(() => {
 		plugin.disable?.();
 		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
@@ -323,6 +328,7 @@ test("Japanese timedtext keeps final lines containing spaces or Latin letters", 
 		],
 	};
 	const result = hooker.hooks.translateTimedtext.handler(data, "/api/timedtext?lang=ja&v=AAAAAAAAAAA", {} as XMLHttpRequest);
+	await setImmediate();
 	t.mock.timers.tick(500);
 	await result;
 	assert.deepEqual(sent, ["気をつけて<br/>絶対に 押すな", "最初の一歩<br/>USBを抜く"]);
