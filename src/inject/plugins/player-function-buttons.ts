@@ -1,4 +1,5 @@
-import { buttonOrder, widgets } from "../../util/functionButtons";
+import { buttonOrder, subtitleButton, widgets } from "../../util/functionButtons";
+import { toggleSubtitlePanel } from "../util/subtitlePanel";
 import wirelessRedstone from "../wirelessRedstone";
 import { i18n } from "../i18n";
 import config from "../config";
@@ -318,12 +319,22 @@ export function updateFuncBtnStatus(enable = true) {
 	applyFunctionButtonCollapseState();
 }
 
-const widgetButtons = widgets.map(({ key, button, id, icon, message }) => {
+const widgetButtons = [
+	...widgets,
+	{
+		key: null,
+		button: subtitleButton.key,
+		id: subtitleButton.icon,
+		icon: subtitleButton.path,
+		message: "caption_panel",
+	} as const,
+].map(({ key, button, id, icon, message }) => {
 	let control: HTMLSpanElement | undefined;
 	function refresh() {
 		if (!control) return;
 		control.style.display = config.get(button) ? "flex" : "none";
-		control.setAttribute("aria-pressed", String(config.get(key)));
+		if (key) control.setAttribute("aria-pressed", String(config.get(key)));
+		else control.setAttribute("aria-haspopup", "dialog");
 	}
 	const plugin: Plugin = {
 		initPlayer() {
@@ -345,6 +356,7 @@ const widgetButtons = widgets.map(({ key, button, id, icon, message }) => {
 				event.stopPropagation();
 				event.preventDefault();
 				touchPlayer();
+				if (!key) return toggleSubtitlePanel();
 				// Wait for storage confirmation so the isolated loader sees the new state too.
 				wirelessRedstone.send("setConfig", { settings: { [key]: !config.get(key) } });
 			};
@@ -367,7 +379,7 @@ const widgetButtons = widgets.map(({ key, button, id, icon, message }) => {
 			updateFuncBtnStatus(false);
 		},
 		configUpdate(previous, next) {
-			if (previous[key] !== next[key]) refresh();
+			if (key && previous[key] !== next[key]) refresh();
 			return false;
 		},
 	};

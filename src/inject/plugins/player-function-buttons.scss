@@ -58,7 +58,8 @@ $button-gap: 3px;
 
 		&.yttweak-widget-button {
 			color: white;
-			&[aria-pressed="true"] {
+			&[aria-pressed="true"],
+			&[aria-expanded="true"] {
 				@include icons.active-control;
 			}
 			&::before,

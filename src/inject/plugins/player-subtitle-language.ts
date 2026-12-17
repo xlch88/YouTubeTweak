@@ -1,6 +1,7 @@
 import { preferredTrack, captionSide, captionCode, promoteCaption } from "../../util/subtitleTracks";
 import { watchVideoId } from "@/util/watchVideoId";
 import wirelessRedstone from "../wirelessRedstone";
+import { toggleSubtitlePanel, closeSubtitlePanel } from "../util/subtitlePanel";
 import config from "../config";
 import { activePlayer } from "../shared/player";
 import type { Plugin } from "../types";
@@ -179,6 +180,7 @@ export default {
 			document.addEventListener("yt-navigate-start", () => {
 				window.clearTimeout(retryTimer);
 				appliedVideoId = observed = "";
+				closeSubtitlePanel();
 				selectionRevision++;
 				manualSelectionPending = false;
 			});
@@ -200,6 +202,21 @@ export default {
 			const player = activePlayer.player;
 			if (!player) return;
 			const select = () => selectPreferredSubtitle();
+			document.addEventListener(
+				"contextmenu",
+				(event) => {
+					if (
+						!(event.target instanceof Element) ||
+						!player.contains(event.target) ||
+						!event.target.closest(".ytp-subtitles-button")
+					)
+						return;
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					toggleSubtitlePanel();
+				},
+				{ capture: true, signal },
+			);
 			// YouTube does not consistently emit an event for setOption("captions", "track").
 			const timer = window.setInterval(() => {
 				if (
@@ -230,6 +247,7 @@ export default {
 				() => {
 					observer.disconnect();
 					window.clearInterval(timer);
+					closeSubtitlePanel();
 					player.removeEventListener("onApiChange", select);
 				},
 				{ once: true },
