@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "위젯",
+			"musicOnly": "음악 동영상에서만 사용",
 			"metronome": {
 				"name": "메트로놈",
 				"auto": "자동",

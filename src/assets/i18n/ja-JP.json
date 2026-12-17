@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "ウィジェット",
+			"musicOnly": "音楽動画でのみ有効にする",
 			"metronome": {
 				"name": "メトロノーム",
 				"auto": "自動",

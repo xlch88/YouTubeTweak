@@ -21,6 +21,8 @@ export type PlayerButtonCollapseMode = "never" | "always" | "auto";
 export type PlayerNetworkSpeedMode = "off" | "controls" | "both";
 export type PlayerNetworkSpeedUnit = "mb" | "auto";
 
+export type { WidgetKey } from "./util/functionButtons";
+
 export type Config = {
 	"player.ui.enableSpeedButtons": boolean;
 	"player.ui.showPitchButton": boolean;
@@ -124,6 +126,7 @@ export type Config = {
 	"other.shortcuts.enable": boolean;
 	"other.shortcuts.items": KeyboardShortcutItem[];
 	"other.widgets.metronome": boolean;
+	"other.widgets.metronome.musicOnly": boolean;
 
 	"yttweak.enableChromeApiStatusChecker": boolean;
 	"yttweak.disableUpdateNotice": boolean;
@@ -232,6 +235,7 @@ const config: Config = {
 	"other.shortcuts.enable": true,
 	"other.shortcuts.items": [],
 	"other.widgets.metronome": false,
+	"other.widgets.metronome.musicOnly": false,
 
 	"yttweak.enableChromeApiStatusChecker": true,
 	"yttweak.disableUpdateNotice": false,

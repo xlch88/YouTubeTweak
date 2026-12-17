@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "Widgets",
+			"musicOnly": "Activar solo en vídeos musicales",
 			"metronome": {
 				"name": "Metrónomo",
 				"auto": "Auto",

@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "Araçlar",
+			"musicOnly": "Yalnızca müzik videolarında etkinleştir",
 			"metronome": {
 				"name": "Metronom",
 				"auto": "Oto",

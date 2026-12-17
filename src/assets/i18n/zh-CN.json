@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "小组件",
+			"musicOnly": "仅为音乐开启",
 			"metronome": {
 				"name": "节拍器",
 				"auto": "自动",

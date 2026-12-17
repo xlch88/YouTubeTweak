@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "小工具",
+			"musicOnly": "僅為音樂開啟",
 			"metronome": {
 				"name": "節拍器",
 				"auto": "自動",

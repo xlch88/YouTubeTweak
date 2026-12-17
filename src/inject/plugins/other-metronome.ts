@@ -1,30 +1,21 @@
 import { watchVideoId } from "../../util/watchVideoId";
-import config from "../config";
 import { i18n } from "../i18n";
 import { getAudioChain } from "../shared/audio";
 import { videoPlayer } from "../shared/player";
-import type { Plugin } from "../types";
+import { createWidget, type WidgetTarget } from "../shared/widget";
 import wirelessRedstone from "../wirelessRedstone";
 import type { StartMetronome } from "../../entrypoints/metronome";
 
-let enabled: AbortController | undefined;
-let playerSignal: AbortSignal | undefined;
 let loadingId = "";
 let failures = 0;
 let binding: AbortController | undefined;
 let resetTrack: ReturnType<StartMetronome> | undefined;
 
-function unmount() {
+function unmount(reason?: "disabled") {
+	if (reason === "disabled") loadingId = "";
 	binding?.abort();
 	binding = undefined;
 	resetTrack = undefined;
-}
-
-function disable() {
-	enabled?.abort();
-	enabled = undefined;
-	loadingId = "";
-	unmount();
 }
 
 function requestScript(signal: AbortSignal, done: (start?: StartMetronome) => void) {
@@ -50,11 +41,7 @@ function requestScript(signal: AbortSignal, done: (start?: StartMetronome) => vo
 	wirelessRedstone.send("loadMetronome", request);
 }
 
-function sync() {
-	if (!enabled) return;
-	const { videoStream: video, player } = videoPlayer;
-	const id = watchVideoId(location.href);
-	if (!id || location.pathname !== "/watch" || !player || !video?.isConnected || playerSignal?.aborted) return unmount();
+function mount({ id, video, player, playerSignal }: WidgetTarget) {
 	if (resetTrack) return resetTrack(id);
 	// Player controls can be rebuilt on the same video. Only a new video or an explicit retry resets failures.
 	if (loadingId !== id) {
@@ -65,7 +52,7 @@ function sync() {
 	if (binding) return;
 	binding = new AbortController();
 	const { signal } = binding;
-	playerSignal?.addEventListener("abort", unmount, { signal, once: true });
+	playerSignal?.addEventListener("abort", () => unmount(), { signal, once: true });
 
 	if (failures >= 2) return showLoadError(signal);
 	requestScript(signal, (start) => {
@@ -78,7 +65,7 @@ function sync() {
 			const retry = window.setTimeout(() => {
 				if (signal.aborted) return;
 				unmount();
-				sync();
+				widget.videoSrcChange();
 			}, 1000);
 			signal.addEventListener("abort", () => window.clearTimeout(retry), { once: true });
 			return;
@@ -89,8 +76,8 @@ function sync() {
 			if (!chain) return unmount();
 			if (chain.context.state === "suspended") void chain.context.resume().catch(console.warn);
 			resetTrack = start(chain, player, signal, () => {
-				disable();
-				config.set("other.widgets.metronome", false);
+				widget.disable();
+				wirelessRedstone.send("setConfig", { settings: { "other.widgets.metronome": false } });
 			});
 			resetTrack(id);
 		} catch (error) {
@@ -114,7 +101,7 @@ function showLoadError(signal: AbortSignal) {
 		() => {
 			unmount();
 			failures = 0;
-			sync();
+			widget.videoSrcChange();
 		},
 		{ signal },
 	);
@@ -128,20 +115,5 @@ function showLoadError(signal: AbortSignal) {
 	signal.addEventListener("abort", () => notice.remove(), { once: true });
 }
 
-export default {
-	"other.widgets.metronome": {
-		enable() {
-			if (enabled || window.top !== window || location.hostname !== "www.youtube.com") return;
-			enabled = new AbortController();
-			document.addEventListener("yt-navigate-finish", sync, { signal: enabled.signal });
-			sync();
-		},
-		disable,
-		initPlayer(signal) {
-			unmount();
-			playerSignal = signal;
-			sync();
-		},
-		videoSrcChange: sync,
-	},
-} satisfies Record<string, Plugin>;
+const widget = createWidget("other.widgets.metronome", mount, unmount);
+export default { "other.widgets.metronome": widget };

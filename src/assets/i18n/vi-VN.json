@@ -424,6 +424,7 @@
 		},
 		"widgets": {
 			"title": "Tiện ích",
+			"musicOnly": "Chỉ bật cho video âm nhạc",
 			"metronome": {
 				"name": "Máy đếm nhịp",
 				"auto": "Tự động",
