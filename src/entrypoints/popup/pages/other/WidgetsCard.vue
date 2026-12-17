@@ -16,7 +16,7 @@
 									<path d="M8 3h8l4 18H4zM12 17l7-13M14 9l4 2M5 17h14" />
 								</svg>
 								<span>
-									{{ $t("other.widgets.metronome.name") }}
+									{{ $t("other.widgets.metronome.name") }} [WIP]
 									<small>{{ $t("other.widgets.metronome.description") }}</small>
 								</span>
 							</label>
@@ -27,7 +27,7 @@
 									id="widget-metronome"
 									type="checkbox"
 									v-model="config['other.widgets.metronome']"
-									:aria-label="$t('other.widgets.metronome.name')"
+									:aria-label="$t('other.widgets.metronome.name') + ' [WIP]'"
 								/>
 							</label>
 						</td>

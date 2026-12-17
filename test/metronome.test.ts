@@ -14,6 +14,33 @@ import {
 import { mergeSettings } from "../src/util/settings";
 import { observeAudio } from "../src/inject/plugins/other-metronome/webm";
 import { trackBeats } from "../src/inject/plugins/other-metronome/tracker";
+import { subdivisionPulse } from "../src/inject/plugins/other-metronome/harmonics";
+
+test("a common pulse survives competing five- and seven-note groups across decoded and live windows", () => {
+	for (const bpm of [96, 112, 125, 144, 156]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [30 + i / 100, 0, 0]);
+		for (const count of [4, 5, 6, 7]) {
+			for (let j = 0; ; j++) {
+				const i = Math.round(6 + (j * 12000) / (bpm * count));
+				if (i >= frames.length) break;
+				frames[i][1] += count % 2 ? 3 : 1;
+			}
+		}
+		const queue: Segment[] = [];
+		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
+		for (const grid of [detectTempo(frames, true), ...queue.map((s) => s.grid)]) {
+			assert.ok(grid);
+			assert.equal(grid[0], bpm);
+			assert.ok(Math.abs(grid[2] - 30.06) < 0.012);
+		}
+	}
+});
+
+test("short clips and a single triplet layer cannot override a regular clock", () => {
+	const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [i / 100, i % 16 === 0 ? 1 : 0, 0]);
+	assert.equal(subdivisionPulse(frames.slice(0, 1000), null), null);
+	assert.equal(subdivisionPulse(frames, [187.5, 18, 0]), null);
+});
 
 test("consistent bass attacks between bright transients select the alternate pulse", () => {
 	const frames: Onset[] = Array.from({ length: 2000 }, (_, i) => [i / 100, 0, 0]);
@@ -108,6 +135,37 @@ test("a regular bass pulse survives dense broadband attacks after a seek", () =>
 		),
 		null,
 	);
+});
+
+test("resolve competing 3:2 and 4:3 accents only when the kicks confirm the slower grid", () => {
+	for (const ratio of [1.5, 4 / 3]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [i / 100, 0, 0]);
+		for (let i = 8; i < 2999; i += 6000 / (131 * ratio)) frames[Math.round(i)][1] = 1;
+		for (let i = 0; i < 2999; i += 6000 / 131) frames[Math.round(i)][1]++;
+		assert.ok(Math.abs(detectTempo(frames)![0] - 131 * ratio) < 0.25);
+		for (let i = 0; i < 2999; i += 6000 / 131) frames[Math.round(i)][2] = 1;
+		for (const live of [false, true]) {
+			const grid = detectTempo(frames, live);
+			assert.equal(grid?.[0], 131);
+			assert.equal(grid?.[2], 0);
+		}
+	}
+});
+
+test("sixteenth-note bass fills do not double a matching kick and onset pulse", () => {
+	for (const bpm of [126, 128, 135, 150]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [i / 100, 0, 0]);
+		for (let step = 0; ; step++) {
+			const i = Math.round((step * 1500) / bpm);
+			if (i >= frames.length) break;
+			frames[i][1] = step % 4 ? 0 : 2;
+			frames[i][2] = step % 4 ? 0.4 : 1;
+		}
+		assert.equal(detectTempo(frames, true)?.[0], bpm);
+		const queue: Segment[] = [];
+		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
+		assert.ok(queue.every((s) => s.grid?.[0] === bpm));
+	}
 });
 
 test("dense bass pulses above 210 BPM are not forced into half time", () => {

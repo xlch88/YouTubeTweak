@@ -16,7 +16,7 @@ export function mount(
 ) {
 	const { video, context: ctx, source } = chain;
 	const segmentsFor = observeAudio(signal, player);
-	const { panel, label, status, arm, dots, volume, meter, division, speed, first, mute, preview } = createPanel(i18n, signal, onClose);
+	const { panel, label, status, arm, dots, volume, meter, division, speed, first, mute } = createPanel(i18n, signal, onClose);
 	let videoId = "",
 		segments: Segment[] = [];
 
@@ -60,7 +60,8 @@ export function mount(
 	const output = ctx.createGain();
 
 	function updateVolume() {
-		volume.title = i18n.metronome_volume + " " + volume.value + "%";
+		volume.title = volume.value + "%";
+		volume.style.setProperty("--level", volume.value + "%");
 		output.gain.setTargetAtTime(sound ? Number(volume.value) * 0.009 : 0, ctx.currentTime, 0.004);
 	}
 	output.gain.value = 0;
@@ -79,21 +80,18 @@ export function mount(
 		hit.start(when);
 		return hit;
 	}
-	let previewHit: AudioBufferSourceNode | undefined;
-	preview.onclick = () => {
-		if (signal.aborted || !sound || !+volume.value) return;
-		void ctx.resume().catch(console.warn);
-		previewHit?.stop();
-		strike(3, ctx.currentTime);
-		previewHit = strike(1, ctx.currentTime + 0.45);
-	};
 
+	function showAutoMeter(signature: string) {
+		meter.options[0].textContent = "✧ " + signature;
+		meter.options[0].setAttribute("aria-label", i18n.metronome_auto + " " + signature);
+	}
 	function resetMeter() {
 		signature = meter.value || "4/4";
-		meter.options[0].textContent = i18n.metronome_auto + " · 4/4";
+		showAutoMeter("4/4");
 		matches = offset = 0;
 		candidate = "";
 		manualStart = false;
+		first.setAttribute("aria-pressed", "false");
 	}
 	meter.onchange = resetMeter;
 	speed.onclick = () => {
@@ -109,17 +107,21 @@ export function mount(
 		origin = video.currentTime;
 		offset = 0;
 		manualStart = true;
+		first.setAttribute("aria-pressed", "true");
 		next = 0;
 	};
 	mute.onclick = () => {
 		sound = !sound;
 		mute.setAttribute("aria-pressed", String(!sound));
 		updateVolume();
-		if (!sound) {
-			click?.stop();
-			previewHit?.stop();
-		}
+		if (!sound) click?.stop();
 	};
+
+	function showPending(description: string) {
+		label.textContent = "...";
+		label.setAttribute("aria-label", description);
+		status.removeAttribute("title");
+	}
 
 	function reset() {
 		click?.stop();
@@ -129,8 +131,7 @@ export function mount(
 		resetMeter();
 		checked = -1;
 		next = locked = bpm = origin = last = pendingTempo = 0;
-		label.textContent = "—";
-		status.textContent = i18n.metronome_waiting;
+		showPending(i18n.metronome_waiting);
 		dots.replaceChildren();
 		arm.style.transform = "";
 	}
@@ -146,7 +147,7 @@ export function mount(
 			next = 0;
 			if (video.seeking || t < last || t - last > 0.3) reset();
 			last = t;
-			status.textContent = i18n.metronome_waiting;
+			if (!bpm && label.textContent !== "...") showPending(i18n.metronome_waiting);
 			return;
 		}
 		if (t === last) return;
@@ -160,12 +161,7 @@ export function mount(
 			const segment = segments.find((s) => s.start <= t && t < s.end);
 			const cached = segment?.grid;
 			// A short live sample can miss alternate beats. Allow a longer fit to correct it.
-			let result =
-				cached ??
-				detectTempo(
-					frames.filter((f) => f[0] >= t - 30),
-					true,
-				);
+			let result = cached ?? detectTempo(frames, true);
 			if (!cached && result && bpm && t - frames[0][0] < 20) result = alignPulse(result, [bpm, 0, origin], t);
 			const confirmed =
 				result && result[1] > 11 && ((!bpm && cached) || Math.abs(result[0] - bpm) < 2 || Math.abs(result[0] - pendingTempo) < 1);
@@ -207,16 +203,15 @@ export function mount(
 					if (guess && matches >= 3) {
 						signature = guess.signature;
 						offset = guess.offset;
-						meter.options[0].textContent = i18n.metronome_auto + " · " + signature;
+						showAutoMeter(signature);
 					}
 				}
 				buffered = !!cached;
 			} else if (t - locked > 5) bpm = 0;
 		}
 		if (!bpm) {
-			if (status.textContent !== i18n.metronome_listening) {
-				label.textContent = "—";
-				status.textContent = i18n.metronome_listening;
+			if (label.getAttribute("aria-label") !== i18n.metronome_listening) {
+				showPending(i18n.metronome_listening);
 				dots.replaceChildren();
 				arm.style.transform = "";
 			}
@@ -229,11 +224,12 @@ export function mount(
 		const parts = +division.value || unit;
 		const position = (beat - offset) * unit;
 		const active = ((Math.floor(position) % count) + count) % count;
-		const tempo = (bpm * factor * rate).toFixed(1);
+		const tempo = String(Number((bpm * factor * rate).toFixed(1)));
 		if (label.textContent !== tempo || t === checked) {
 			label.textContent = tempo;
+			label.removeAttribute("aria-label");
 			const ahead = buffered ? Math.floor(segments.reduce((end, s) => Math.max(end, s.end), t) - t) : 0;
-			status.textContent = "BPM · " + rate + "×" + (ahead > 0 ? " · +" + ahead + "s" : "");
+			status.title = rate + "×" + (ahead > 0 ? " · +" + ahead + "″" : "");
 		}
 		arm.style.transform = "rotate(" + 32 * Math.cos(Math.PI * beat) + "deg)";
 		if (!dots.childElementCount || dots.dataset.signature !== signature) {
@@ -276,7 +272,7 @@ export function mount(
 		if (!panel.hidden && !video.paused && !video.ended) {
 			last = video.currentTime;
 			timer = window.setInterval(update, 10);
-		} else status.textContent = i18n.metronome_waiting;
+		} else if (!bpm) showPending(i18n.metronome_waiting);
 	}
 	for (const event of ["playing", "pause", "ended", "ratechange"]) video.addEventListener(event, followPlayback, { signal });
 	video.addEventListener("seeking", reset, { signal });

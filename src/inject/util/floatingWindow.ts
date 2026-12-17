@@ -1,6 +1,6 @@
 export function createFloatingWindow(
 	title: string,
-	{ signal, closeLabel, onClose }: { signal?: AbortSignal; closeLabel: string; onClose?: () => void },
+	{ signal, closeLabel, onClose, heading }: { signal?: AbortSignal; closeLabel: string; onClose?: () => void; heading?: HTMLElement },
 ) {
 	const panel = document.createElement("section");
 	if (signal?.aborted) return panel;
@@ -10,9 +10,9 @@ export function createFloatingWindow(
 	const close = document.createElement("button");
 	close.type = "button";
 	close.textContent = "×";
-	close.title = closeLabel;
+	if (!heading) close.title = closeLabel;
 	close.setAttribute("aria-label", closeLabel);
-	header.append(title, close);
+	header.append(heading ?? title, close);
 	panel.append(header);
 	panel.addEventListener("keydown", (e) => e.stopPropagation());
 	document.body.append(panel);

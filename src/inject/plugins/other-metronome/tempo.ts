@@ -1,7 +1,8 @@
 import { trackBeats } from "./tracker";
+import { subdivisionPulse } from "./harmonics";
 
 export type Onset = [time: number, flux: number, bass: number];
-type BeatGrid = [tempo: number, score: number, phase: number];
+export type BeatGrid = [tempo: number, score: number, phase: number];
 export type Segment = { start: number; end: number; features: Onset[]; result: BeatGrid | null; grid?: BeatGrid; beats?: number[] };
 
 // Compound meters count dotted quarters, with the lights showing individual eighth notes.
@@ -39,6 +40,7 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 
 	// A dense intro can lock the onset detector at half speed. Require
 	// repeated bass accents at all three subdivisions, not just the midpoint.
+	let doubled: BeatGrid | null = null;
 	if (reference) {
 		for (let part = 1; part <= 3; part++) {
 			let support = 0;
@@ -48,7 +50,7 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 			}
 			if (support < 5 * 0.08 * energy) return null;
 		}
-		return [reference[0] * 2, reference[1], reference[2]];
+		doubled = [reference[0] * 2, reference[1], reference[2]];
 	}
 
 	// At 100 Hz, six beats at 70 BPM span 514 samples. Include the
@@ -79,7 +81,7 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 	// Require an average correlation of 0.08 and express it on the same
 	// confidence scale as a supported onset fit (12 at the cutoff).
 	const threshold = 6 * 0.08;
-	if (best < threshold) return null;
+	if (best < threshold) return doubled;
 	// Fast candidates often share rounded lags. Resolve close neighbours
 	// over twice as many beats before folding the phase.
 	if (tempo > 210) {
@@ -97,12 +99,24 @@ function bassPulse(frames: Onset[], reference?: BeatGrid): BeatGrid | null {
 	const bins = new Float64Array(Math.round(period));
 	for (let i = 0; i < length; i++) bins[Math.round((i * bins.length) / period) % bins.length] += rise[i];
 	const peak = Math.max(...bins);
-	if (peak < (1.5 * mean * length) / bins.length) return null;
+	if (peak < (1.5 * mean * length) / bins.length) return doubled;
+	// A kick on every beat can coexist with strong sixteenth notes. Keep
+	// the onset grid when the independent bass estimate agrees with it.
+	if (reference) return Math.abs(tempo - reference[0]) < 1 ? null : doubled;
 	return [tempo, (12 * best) / threshold, start + (bins.indexOf(peak) * period) / bins.length / 100];
 }
 
-// Fold onset peaks into one period. A narrow triangular window tolerates timer jitter.
 export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
+	// Keep the local detector responsive, but let the subdivision vote see
+	// the full live history when a short fill masks one of the layers.
+	const end = frames.at(-1)?.[0];
+	const grid = onsetPulse(live && end !== undefined ? frames.filter((f) => f[0] >= end - 30) : frames, live);
+	if (!live || frames.length < 8) return grid;
+	return subdivisionPulse(frames, grid) ?? grid;
+}
+
+// Fold onset peaks into one period. A narrow triangular window tolerates timer jitter.
+function onsetPulse(frames: Onset[], live: boolean): BeatGrid | null {
 	if (frames.length < 8) return null;
 	const start = frames[0][0];
 	const end = frames.at(-1)![0];
@@ -112,6 +126,8 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 	if (peaks.length < 8) return live ? bassPulse(frames) : null;
 	let best: BeatGrid | null = null;
 	let contrast = 0;
+	const scores = new Float64Array(841);
+	const phases = new Float64Array(841);
 	for (let k = 280; k <= 840; k++) {
 		const period = 240 / k;
 		const bins = new Float64Array(Math.round(period / 0.012));
@@ -122,14 +138,33 @@ export function detectTempo(frames: Onset[], live = false): BeatGrid | null {
 		}
 		const max = Math.max(...bins);
 		const score = (max * Math.sqrt(period)) / (end - start);
+		scores[k] = score;
+		phases[k] = start + (bins.indexOf(max) * period) / bins.length;
 		if (!best || score > best[1]) {
-			best = [k / 4, score, start + (bins.indexOf(max) * period) / bins.length];
+			best = [k / 4, score, phases[k]];
 			contrast = (max * bins.length) / bins.reduce((sum, v) => sum + v, 0);
 		}
 	}
 	// A busy but unmetered passage also scores highly. Demand a peak above its own background.
 	if (!best || contrast < (end - start < 15 ? 1.8 : 1.3)) return live ? bassPulse(frames) : null;
-	return live ? (bassPulse(frames, best) ?? best) : best;
+	// A 3:2 or 4:3 accent pattern can narrowly outscore the underlying kicks.
+	// Require a strong independent bass clock and keep the slower onset phase.
+	let slower = 0;
+	for (const ratio of [2 / 3, 3 / 4]) {
+		const center = Math.round(best[0] * ratio * 4);
+		for (let i = center - 2; i <= center + 2; i++) {
+			if (scores[i] > scores[slower]) slower = i;
+		}
+	}
+	const competing = scores[slower] >= best[1] * 0.8;
+	const bass = competing ? bassPulse(frames) : null;
+	if (bass && bass[1] >= 18 && Math.abs(bass[0] - slower / 4) < 1) return [slower / 4, scores[slower], phases[slower]];
+	if (!live) return best;
+	const doubled = bassPulse(frames, best);
+	// With two plausible onset grids, wait for corroboration before doubling
+	// a live estimate. A spurious fast lock otherwise persists across updates.
+	if (doubled && competing && (!bass || Math.abs(bass[0] - doubled[0]) >= 1)) return null;
+	return doubled ?? best;
 }
 // Compare the decoded grid with nearby attacks in the actual playback graph.
 // Give each beat one vote so a single loud hit cannot pull the clock away.
@@ -325,7 +360,8 @@ export function addSegment(queue: Segment[], features: Onset[]) {
 			const grid = detectTempo(frames);
 			const supported =
 				grid && grid[1] > 11 && (window.length >= 5 || window.some((s) => s.result && Math.abs(s.result[0] - grid[0]) < 1));
-			const pulse = bassPulse(frames, supported && grid ? grid : undefined);
+			const bass = bassPulse(frames, supported && grid ? grid : undefined);
+			const pulse = subdivisionPulse(frames, bass ?? (supported ? grid : null)) ?? bass;
 			if (!pulse && supported && grid) {
 				fits.set(from, fitWindow(frames, refineAttack(frames, grid)));
 			} else {
