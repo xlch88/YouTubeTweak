@@ -107,6 +107,7 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 				"outline" in value &&
 				integerInRange(value.outline, 0, 40)
 			);
+		case "player.settings.subtitleSourceLanguages":
 		case "player.settings.secondaryLanguages":
 		case "player.settings.subtitleLanguages": {
 			const languages = new Set(normalized[key]);
@@ -114,6 +115,8 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 		}
 		case "player.settings.volumeBoosterMultiplier":
 			return typeof value === "number" && volumeMultipliers.includes(value);
+		case "player.settings.subtitleTarget":
+			return typeof value === "string" && (value === "global" || /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value));
 		case "comment.targetLanguage":
 			return typeof value === "string" && (value === "auto" || /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value));
 		case "comment.neverTranslateLanguages":
@@ -152,7 +155,21 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 		return {};
 	}
 	const raw = { ...(input as Record<string, unknown>) };
-	// Fold the old translation mode into explicit sources once, including imported backups.
+	if (!("player.settings.subtitleSourceLanguages" in raw) && Array.isArray(raw["player.settings.subtitleLanguages"])) {
+		const primary = raw["player.settings.subtitleLanguages"];
+		const secondary = raw["player.settings.secondaryLanguages"];
+		if ("translate.enable.timedtext" in raw || (!strict && !("player.settings.secondaryEnabled" in raw))) {
+			// Save the original source order before migrating the old translation settings into two lists.
+			raw["player.settings.subtitleSourceLanguages"] = primary;
+		} else if ("player.settings.secondaryEnabled" in raw && Array.isArray(secondary)) {
+			// Earlier upgrades moved the original source list below the translated track.
+			const original = primary.some((code) => typeof code === "string" && code.endsWith(":translate")) ? secondary : primary;
+			raw["player.settings.subtitleSourceLanguages"] = original.filter(
+				(code) => typeof code === "string" && !code.endsWith(":translate"),
+			);
+		}
+	}
+	// Old installs followed the native source. Keep their preferences even when translation was off.
 	if ("translate.enable.timedtext" in raw && !("player.settings.secondaryEnabled" in raw)) {
 		const enabled = raw["translate.enable.timedtext"] === true;
 		const primary = raw["translate.timedtext.primary"];
@@ -163,6 +180,11 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 			"-",
 		);
 		const bilingual = enabled && raw["translate.timedtext.mode"] !== "translationOnly";
+		raw["player.settings.subtitleTranslation"] = enabled;
+		raw["player.settings.subtitleBilingual"] = raw["translate.timedtext.mode"] !== "translationOnly";
+		raw["player.settings.subtitleTarget"] = "global";
+		raw["player.settings.subtitlePreferNative"] ??= false;
+		raw["player.settings.subtitleCustom"] = false;
 		raw["player.settings.secondaryEnabled"] = bilingual;
 		raw["player.settings.secondaryLanguages"] =
 			Array.isArray(secondary) && secondary.length ? secondary : enabled ? (raw["player.settings.subtitleLanguages"] ?? []) : [];
@@ -171,6 +193,21 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 			const translation = String(languages[0]).split(":")[0];
 			raw["player.settings.subtitleLanguages"] = [...new Set([...languages, translation + ":translate"])];
 		}
+	} else if (
+		!("player.settings.subtitleTranslation" in raw) &&
+		"player.settings.secondaryEnabled" in raw &&
+		(!strict || "player.settings.subtitleLanguages" in raw)
+	) {
+		// Backups from the dual-list version stored the translation target as a ranked source.
+		const primary = raw["player.settings.subtitleLanguages"];
+		const secondary = raw["player.settings.secondaryLanguages"];
+		const target = [
+			...(Array.isArray(primary) ? primary : []),
+			...(raw["player.settings.secondaryEnabled"] && Array.isArray(secondary) ? secondary : []),
+		].find((code) => typeof code === "string" && code.endsWith(":translate"));
+		raw["player.settings.subtitleTranslation"] = raw["player.settings.secondaryEnabled"] === true || !!target;
+		raw["player.settings.subtitleBilingual"] = !target || raw["player.settings.secondaryEnabled"] === true;
+		if (target) raw["player.settings.subtitleTarget"] = target.split(":")[0];
 	}
 	if ("player.settings.translationAppearance" in raw && !("player.settings.secondaryAppearance" in raw)) {
 		const translated = raw["player.settings.translationAppearance"];

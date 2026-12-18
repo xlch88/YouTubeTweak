@@ -7,6 +7,7 @@ export const separateSettings = [
 	"other.logoCountryCode",
 	"other.filters.items",
 	"other.shortcuts.items",
+	"player.settings.subtitleSourceLanguages",
 	"player.settings.subtitleLanguages",
 	"player.settings.secondaryLanguages",
 	"comment.neverTranslateLanguages",
@@ -75,6 +76,7 @@ export function watchSettings(onChange: (settings: Partial<Config>) => void, onE
 					"translate.enable.videoDescription": false,
 					"translate.enable.videoSummary": false,
 					"translate.enable.lyrics": false,
+					"player.settings.subtitleTranslation": false,
 					"player.settings.secondaryEnabled": false,
 				};
 			}

@@ -142,6 +142,9 @@ test("malformed fields block the entire import but do not break loading other sa
 		{ "player.miniPlayer.offset": { x: 1, y: null } },
 		{ "player.settings.lockQuality.value": "constructor" },
 		{ "player.settings.subtitleLanguages": [null] },
+		{ "player.settings.subtitleSourceLanguages": ["en:translate"] },
+		{ "player.settings.subtitleTarget": "en:translate" },
+		{ "player.settings.subtitleCustom": 1 },
 		{ "index.videoPerRow.count": 16 },
 		{ "comment.neverTranslateLanguages": [false] },
 		{ "other.customCss.value": 123 },
@@ -162,6 +165,7 @@ test("legacy subtitle settings migrate on the first unrelated save without losin
 		"translate.timedtext.mode": "bilingual",
 		"translate.timedtext.primary": ["zh"],
 		"translate.timedtext.secondary": [],
+		"player.settings.saveSubtitleLanguageByVideo": true,
 		"comment.targetLanguage": "zh-CN",
 	};
 	const items: Record<string, unknown> = { settings: legacy, "player.settings.subtitleLanguages": ["en", "en:asr"] };
@@ -175,6 +179,19 @@ test("legacy subtitle settings migrate on the first unrelated save without losin
 		},
 	};
 	const expected = mergeSettings(readSettings(items));
+	assert.equal(mergeSettings({})["player.settings.subtitlePreferNative"], true);
+	assert.equal(mergeSettings({})["player.settings.saveSubtitleLanguageByVideo"], false);
+	assert.equal(expected["player.settings.subtitlePreferNative"], false);
+	assert.equal(expected["player.settings.saveSubtitleLanguageByVideo"], true);
+	assert.equal(
+		parseSettings({ ...legacy, "player.settings.subtitlePreferNative": true }, true)["player.settings.subtitlePreferNative"],
+		true,
+	);
+	assert.equal(expected["player.settings.subtitleTranslation"], true);
+	assert.equal(expected["player.settings.subtitleBilingual"], true);
+	assert.equal(expected["player.settings.subtitleCustom"], false);
+	assert.equal(expected["player.settings.subtitleTarget"], "global");
+	assert.deepEqual(expected["player.settings.subtitleSourceLanguages"], ["en", "en:asr"]);
 	assert.deepEqual(expected["player.settings.subtitleLanguages"], ["zh", "zh:translate"]);
 	assert.deepEqual(expected["player.settings.secondaryLanguages"], ["en", "en:asr"]);
 	assert.equal(expected["player.settings.secondaryEnabled"], true);
@@ -185,11 +202,68 @@ test("legacy subtitle settings migrate on the first unrelated save without losin
 		false,
 	);
 	const single = parseSettings({ ...legacy, "translate.timedtext.mode": "translationOnly" }, true);
+	assert.equal(single["player.settings.subtitleTranslation"], true);
+	assert.equal(single["player.settings.subtitleBilingual"], false);
 	assert.equal(single["player.settings.secondaryEnabled"], false);
 	assert.ok(single["player.settings.subtitleLanguages"]?.includes("zh-CN:translate"));
 	const disabled = parseSettings({ ...legacy, "translate.enable.timedtext": false, "player.settings.subtitleLanguages": ["ja"] }, true);
+	assert.deepEqual(disabled["player.settings.subtitleSourceLanguages"], ["ja"]);
 	assert.deepEqual(disabled["player.settings.subtitleLanguages"], ["ja"]);
 	assert.equal(disabled["player.settings.secondaryEnabled"], false);
+	assert.equal(disabled["player.settings.subtitleTranslation"], false);
+	assert.equal(
+		parseSettings({ ...legacy, "translate.enable.timedtext": false, "translate.timedtext.mode": "translationOnly" }, true)[
+			"player.settings.subtitleBilingual"
+		],
+		false,
+	);
+});
+
+test("ranked caption upgrades preserve both lists, translation targets and opt-outs on an unrelated save", async () => {
+	const items: Record<string, unknown> = {
+		settings: { "player.settings.secondaryEnabled": true },
+		"player.settings.subtitleLanguages": ["zh-TW", "zh-TW:translate"],
+		"player.settings.secondaryLanguages": ["en", "ja:asr"],
+	};
+	const expected = mergeSettings(readSettings(items));
+	assert.equal(expected["player.settings.subtitleCustom"], false);
+	assert.equal(expected["player.settings.subtitleTarget"], "zh-TW");
+	assert.deepEqual(expected["player.settings.subtitleSourceLanguages"], ["en", "ja:asr"]);
+	assert.equal(expected["player.settings.subtitleBilingual"], true);
+	const sync = {
+		get: async () => structuredClone(items),
+		set: async (changes: Record<string, unknown>) => {
+			Object.assign(items, changes);
+		},
+		remove: async (keys: string[]) => {
+			for (const key of keys) delete items[key];
+		},
+	};
+	const memory = createMemoryService({ sync, local: sync });
+	await memory.handle({ action: "patchSettings", settings: { "comment.nickname": false } });
+	assert.deepEqual(mergeSettings(readSettings(items)), { ...expected, "comment.nickname": false });
+	await memory.handle({ action: "patchSettings", settings: { "player.settings.subtitleSourceLanguages": [] } });
+	await memory.handle({ action: "patchSettings", settings: { "player.settings.subtitleCustom": true } });
+	assert.deepEqual(mergeSettings(readSettings(items)), {
+		...expected,
+		"comment.nickname": false,
+		"player.settings.subtitleSourceLanguages": [],
+		"player.settings.subtitleCustom": true,
+	});
+	assert.equal(mergeSettings({ "player.settings.secondaryEnabled": false })["player.settings.subtitleTranslation"], false);
+	assert.deepEqual(parseSettings({ "player.settings.secondaryEnabled": true }, true), { "player.settings.secondaryEnabled": true });
+	assert.equal(
+		mergeSettings({ "player.settings.secondaryEnabled": false, "player.settings.subtitleLanguages": ["ja"] })[
+			"player.settings.subtitleTranslation"
+		],
+		false,
+	);
+	assert.equal(
+		mergeSettings({ "player.settings.secondaryEnabled": false, "player.settings.subtitleLanguages": ["fr:translate"] })[
+			"player.settings.subtitleBilingual"
+		],
+		false,
+	);
 });
 
 test("popup windows merge concurrent changes, tolerate late notifications and recover from failed saves", async (t) => {

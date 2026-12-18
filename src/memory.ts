@@ -43,8 +43,12 @@ function storageBytes(key: string, value: unknown) {
 }
 
 function writeSettings(items: StorageItems, patch: StorageItems, replace: boolean) {
-	const migrateCaptions = !replace && (items.settings as StorageItems | undefined)?.["translate.enable.timedtext"] !== undefined;
-	const settings: StorageItems = replace ? { ...patch } : { ...defaultConfig, ...parseSettings(migrateCaptions ? readSettings(items) : items.settings), ...patch };
+	const stored = items.settings as StorageItems | undefined;
+	const migrateCaptions = stored?.["translate.enable.timedtext"] !== undefined;
+	const needsLists = stored?.["player.settings.subtitleTranslation"] === undefined || !Object.hasOwn(items, "player.settings.subtitleSourceLanguages");
+	const settings: StorageItems = replace
+		? { ...patch }
+		: { ...defaultConfig, ...parseSettings(needsLists ? readSettings(items) : stored), ...patch };
 	items.settings = settings;
 	for (const key of separateSettings) {
 		const value = settings[key];
