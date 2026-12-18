@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
 	alignSecondaryCues,
 	bilingualEvents,
+	flattenCaptionStyles,
 	preferredTrack,
 	removeEmbeddedLines,
 	captionSide,
@@ -70,6 +71,56 @@ test("bottom caption layout metadata alone does not turn plain subtitles into ef
 	assert.equal(styledTrack({ ...data, wsWinStyles: [{}, { juJustifCode: 2, wfoWinFillAlpha: 120 }] }), true);
 	assert.equal(styledTrack({ ...data, events: [{ ...data.events[0], pPenId: 1 }] }), true);
 	assert.equal(styledTrack({ ...data, events: [{ ...data.events[0], segs: [{ utf8: "A", tOffsetMs: 300 }] }] }), true);
+});
+
+// TC80uw4HgCw (uk) uses separate stroke and shadow layers, with invisible padding around the line break.
+const outlined = {
+	pens: [{}, { foForeAlpha: 0 }, { foForeAlpha: 254, etEdgeType: 4 }, { foForeAlpha: 254, etEdgeType: 3 }, { fcForeColor: 0xff96cc }],
+	wpWinPositions: [{}, { apPoint: 7, ahHorPos: 0, avVerPos: 0 }, { apPoint: 7, ahHorPos: 50, avVerPos: 100 }],
+	wsWinStyles: [{}, { juJustifCode: 2, pdPrintDir: 0, sdScrollDir: 0, wfoWinFillAlpha: 0 }],
+	events: [2, 3].map((pPenId) => ({
+		tStartMs: 0,
+		dDurationMs: 1000,
+		wpWinPosId: 2,
+		wsWinStyleId: 1,
+		segs: [
+			{ utf8: "\u200b", pPenId: 1 },
+			{ utf8: "A", pPenId },
+			{ utf8: "\u200b\n\u200b", pPenId: 1 },
+			{ utf8: "B", pPenId },
+		],
+	})),
+};
+
+test("static text decoration becomes one plain cue per interval without modifying the authored track", () => {
+	const source = structuredClone(outlined);
+	source.events.push({ ...source.events[0], tStartMs: 1000, segs: [{ utf8: "Pink", pPenId: 4 }] });
+	const original = structuredClone(source);
+	assert.deepEqual(flattenCaptionStyles(source), {
+		events: [
+			{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "A\nB" }] },
+			{ tStartMs: 1000, dDurationMs: 1000, segs: [{ utf8: "Pink" }] },
+		],
+	});
+	assert.deepEqual(source, original);
+});
+
+test("one positioned, animated, overlapping or hidden cue protects the whole authored track", () => {
+	const cue = { ...outlined.events[0], tStartMs: 1000, segs: [{ utf8: "C", pPenId: 2 }] };
+	for (const last of [
+		{ ...cue, wpWinPosId: 1 },
+		{ ...cue, wWinId: 1 },
+		{ ...cue, aAppend: 1 },
+		{ ...cue, tStartMs: 500 },
+		{ ...cue, tStartMs: 0 },
+		{ ...cue, segs: [{ utf8: "C", pPenId: 1 }] },
+		{ ...cue, segs: [{ utf8: "C", pPenId: 2, tOffsetMs: 50 }] },
+		{ ...cue, segs: [...cue.segs, { utf8: "D", pPenId: 4 }] },
+		{ ...cue, segs: [{ utf8: "A\nB", pPenId: 4 }] },
+	]) {
+		const track = { ...outlined, events: [...outlined.events, last] };
+		assert.equal(flattenCaptionStyles(track), track);
+	}
 });
 
 test("styled translations retain the original layers, pens, timing and window positions", async () => {
@@ -704,4 +755,34 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 	config.config["player.settings.secondaryEnabled"] = false;
 	plugin.enable?.();
 	assert.equal(Object.hasOwn(hooker.hooks, "translateTimedtext"), false);
+
+	const noStyle = config.config;
+	config.config = { ...noStyle, "player.settings.subtitleStyle": true };
+	assert.equal(plugin.configUpdate?.(noStyle, config.config), true);
+	plugin.enable?.();
+	const hook = hooker.hooks.translateTimedtext;
+	const plain = await hook.handler(outlined, tracks[2].baseUrl, {} as XMLHttpRequest);
+	assert.deepEqual(plain.events, [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "A\nB" }] }]);
+	assert.deepEqual(
+		await exportSubtitles(videoPlayer.player, {
+			videoId,
+			languageCode: "ja",
+			vssId: ".ja",
+			kind: "",
+			target: "",
+			format: "json3",
+			mode: "original",
+		}),
+		{ text: JSON.stringify(outlined) },
+	);
+	config.config["player.settings.subtitleCustom"] = false;
+	config.config["player.settings.subtitleTranslation"] = false;
+	assert.deepEqual(await hook.handler(outlined, tracks[2].baseUrl, {} as XMLHttpRequest), plain);
+	config.config["player.settings.subtitleCustom"] = true;
+	config.config["player.settings.secondaryEnabled"] = true;
+	config.config["player.settings.secondaryLanguages"] = ["ja"];
+	const english = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "en" }] }] };
+	const paired = await hook.handler(english, tracks[0].baseUrl, {} as XMLHttpRequest);
+	assert.equal(paired.events[0].segs[0].utf8, "en\nA\nB");
+	assert.equal(requests.length, 2);
 });

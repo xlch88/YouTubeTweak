@@ -2,6 +2,10 @@ import { parseCues, type Json3 } from "./subtitleExport";
 import type { Config } from "../defaultConfig";
 
 export function needsCaptionHook(settings: Config) {
+	return settings["player.settings.subtitleStyle"] || needsCaptionComposition(settings);
+}
+
+export function needsCaptionComposition(settings: Config) {
 	if (!settings["player.settings.subtitleCustom"]) return settings["player.settings.subtitleTranslation"];
 	return (
 		settings["player.settings.secondaryEnabled"] ||
@@ -234,6 +238,50 @@ export function bilingualEvents(primary: Cues, secondary: Cues, record?: (cue: s
 		events.push({ tStartMs: start, dDurationMs: times[i + 1] - start, segs: [{ utf8 }] });
 	}
 	return events;
+}
+
+// Some authors draw the same line twice to combine a shadow with a stroke.
+// Only discard the pens if the entire track can be represented by plain bottom captions.
+export function flattenCaptionStyles(data: Json3): Json3 {
+	if (!data.pens?.length || !data.events?.some((e) => e?.pPenId != null || e?.segs?.some((s) => s?.pPenId != null))) return data;
+	for (const event of data.events) {
+		if (!event?.segs?.length || event.id != null || event.wWinId != null || event.aAppend) return data;
+		const { tStartMs = -1, dDurationMs = 0 } = event;
+		if (tStartMs < 0 || dDurationMs <= 0 || !Number.isSafeInteger(tStartMs) || !Number.isSafeInteger(dDurationMs)) return data;
+		const position = data.wpWinPositions?.[event.wpWinPosId ?? 0];
+		const style = data.wsWinStyles?.[event.wsWinStyleId ?? 0];
+		if (
+			(event.wpWinPosId != null && !position) ||
+			(event.wsWinStyleId != null && !style) ||
+			(position?.apPoint ?? 7) !== 7 ||
+			(position?.ahHorPos ?? 50) !== 50 ||
+			(position?.avVerPos ?? 100) !== 100 ||
+			(style?.juJustifCode ?? 2) !== 2 ||
+			style?.pdPrintDir ||
+			style?.sdScrollDir ||
+			style?.wfoWinFillAlpha
+		)
+			return data;
+
+		let visiblePen: number | undefined;
+		for (const segment of event.segs) {
+			if (segment?.tOffsetMs || typeof segment?.utf8 !== "string") return data;
+			// Transparent padding also carries the newline between two visible lines.
+			if (!/[^\s\u200b]/.test(segment.utf8)) continue;
+			const id = segment.pPenId ?? event.pPenId ?? 0;
+			const pen = data.pens[id];
+			if (!pen || (pen.foForeAlpha ?? 255) < 254 || (visiblePen != null && visiblePen !== id)) return data;
+			visiblePen = id;
+		}
+		if (visiblePen == null) return data;
+	}
+	// parseCues removes zero-width padding and coalesces identical, simultaneous layers.
+	const cues = parseCues(data, false);
+	for (let i = 1; i < cues.length; i++) {
+		const previous = cues[i - 1];
+		if (cues[i].start < previous.end || (cues[i].start === previous.end && cues[i].text === previous.text)) return data;
+	}
+	return { events: cues.map(({ start, end, text }) => ({ tStartMs: start, dDurationMs: end - start, segs: [{ utf8: text }] })) };
 }
 
 export function styledTrack(data: Json3) {

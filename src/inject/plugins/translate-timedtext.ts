@@ -3,6 +3,8 @@ import {
 	alignSecondaryCues,
 	bilingualEvents,
 	bilingualCaptions,
+	flattenCaptionStyles,
+	needsCaptionComposition,
 	needsCaptionHook,
 	preferredTrack,
 	removeEmbeddedLines,
@@ -50,6 +52,10 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 	const translated = url.searchParams.get("tlang");
 	const custom = config.get("player.settings.subtitleCustom");
 	if (url.searchParams.has("sq") || url.searchParams.has("seq")) return data;
+	// Keep the export cache pristine. Only the player's copy should lose authored pens.
+	const beautify = config.get("player.settings.subtitleStyle");
+	if (beautify) data = flattenCaptionStyles(data);
+	if (!needsCaptionComposition(config.getAll())) return data;
 	if (translated && !(custom && config.get("player.settings.secondaryEnabled"))) return data;
 
 	const player = activePlayer.player;
@@ -70,7 +76,7 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		if (track === current && !translated) return data;
 		if (!canRead) return;
 		const result = await readSubtitleTrack(player, id, track, "", timeout);
-		if (typeof result !== "string") return result;
+		if (typeof result !== "string") return beautify ? flattenCaptionStyles(result) : result;
 	};
 	let primary: SubtitleTrack | string;
 	let secondary: SubtitleTrack | string | undefined;
@@ -176,7 +182,11 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 export default {
 	"player.settings.secondaryLanguages": {
 		configUpdate(previous, next) {
-			if (previous["player.settings.subtitleCustom"] !== next["player.settings.subtitleCustom"]) return true;
+			if (
+				previous["player.settings.subtitleCustom"] !== next["player.settings.subtitleCustom"] ||
+				previous["player.settings.subtitleStyle"] !== next["player.settings.subtitleStyle"]
+			)
+				return true;
 			if (!next["player.settings.subtitleCustom"])
 				return (
 					previous["player.settings.subtitleTranslation"] !== next["player.settings.subtitleTranslation"] ||
