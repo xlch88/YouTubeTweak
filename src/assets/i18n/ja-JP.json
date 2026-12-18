@@ -189,6 +189,7 @@
 			"checkbox": {
 				"save": "字幕の有効状態を記憶する",
 				"saveByChannel": "チャンネルごとに字幕の有効状態を記憶する",
+				"saveLanguageByVideo": "動画ごとに手動で選択した字幕言語を記憶する",
 				"shortsBottom": "ショート動画の字幕を下部に表示"
 			}
 		},

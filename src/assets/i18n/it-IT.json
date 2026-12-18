@@ -189,6 +189,7 @@
 			"checkbox": {
 				"save": "Ricorda stato attivazione sottotitoli",
 				"saveByChannel": "Ricorda stato sottotitoli per canale",
+				"saveLanguageByVideo": "Ricorda la lingua dei sottotitoli scelta manualmente per ogni video",
 				"shortsBottom": "Mostra i sottotitoli in basso negli Shorts"
 			}
 		},

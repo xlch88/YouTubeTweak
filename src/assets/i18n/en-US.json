@@ -189,6 +189,7 @@
 			"checkbox": {
 				"save": "Remember subtitle on/off status",
 				"saveByChannel": "Remember subtitle on/off status per channel",
+				"saveLanguageByVideo": "Remember manually selected subtitle language per video",
 				"shortsBottom": "Show captions at the bottom of Shorts"
 			}
 		},

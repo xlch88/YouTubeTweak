@@ -409,6 +409,100 @@ test("simple source priorities apply once, respect manual selection, and work wi
 	assert.equal(current, tracks[1]);
 });
 
+test("simple mode restores legacy per-video tracks, ignores stale reads and keeps advanced priorities independent", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const id = "HNIypYrVlkA";
+	const location = new URL("https://www.youtube.com/watch?v=" + id);
+	const globals = { __IS_DEV__: false, location, window: { setTimeout, clearTimeout } };
+	Object.assign(globalThis, globals);
+	const { default: config } = await import("../src/inject/config");
+	const { default: memory } = await import("../src/inject/memory");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { selectPreferredSubtitle, rememberSubtitleLanguage, selectSubtitleTrack } =
+		await import("../src/inject/plugins/player-subtitle-language");
+	const saved = config.config;
+	t.after(() => {
+		config.config = saved;
+		videoPlayer.player = null;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	config.config = {
+		...saved,
+		"player.settings.subtitleCustom": false,
+		"player.settings.saveSubtitleLanguageByVideo": true,
+		"player.settings.subtitleSourceLanguages": [],
+		"player.settings.subtitleLanguages": ["en"],
+	};
+	const tracks = [
+		{ languageCode: "en", vss_id: ".en" },
+		{ languageCode: "ja", kind: "asr", vss_id: "a.ja" },
+	];
+	const translationLanguage = { languageCode: "zh-TW" };
+	let current = tracks[0];
+	videoPlayer.player = {
+		classList: { contains: () => false },
+		isSubtitlesOn: () => true,
+		getVideoData: () => ({ video_id: location.searchParams.get("v") }),
+		getOption: (_: string, key: string) =>
+			key === "tracklist" ? tracks : key === "translationLanguages" ? [translationLanguage] : current,
+		setOption: (_: string, __: string, track: typeof current) => {
+			current = track;
+		},
+	} as unknown as typeof videoPlayer.player;
+	let value = encodeURIComponent(JSON.stringify({ ...tracks[1], translationLanguage: "zh-TW" }));
+	const read = t.mock.method(memory, "get", async () => value);
+	const write = t.mock.method(memory, "setMany", async () => true);
+	selectPreferredSubtitle(true);
+	selectPreferredSubtitle();
+	assert.equal(read.mock.callCount(), 0);
+	t.mock.timers.tick(500);
+	await Promise.resolve();
+	assert.deepEqual(current, { ...tracks[1], translationLanguage });
+	assert.equal(read.mock.callCount(), 1);
+	assert.deepEqual(read.mock.calls[0].arguments, ["video_" + id, "l", "local"]);
+	assert.equal(write.mock.callCount(), 0);
+
+	rememberSubtitleLanguage();
+	current = tracks[0];
+	t.mock.timers.tick(1);
+	assert.deepEqual(write.mock.calls[0].arguments, [
+		[
+			{
+				channelId: "video_" + id,
+				key: "l",
+				value: encodeURIComponent(JSON.stringify({ languageCode: "en", kind: "", vss_id: ".en", translationLanguage: "" })),
+			},
+		],
+		"local",
+	]);
+	selectPreferredSubtitle(true);
+	t.mock.timers.tick(500);
+	selectSubtitleTrack(tracks[0]);
+	await Promise.resolve();
+	assert.equal(current, tracks[0]);
+	assert.equal(write.mock.callCount(), 2);
+	selectPreferredSubtitle(true);
+	t.mock.timers.tick(500);
+	location.search = "?v=TC80uw4HgCw";
+	await Promise.resolve();
+	assert.equal(current, tracks[0]);
+
+	value = encodeURIComponent(JSON.stringify({ languageCode: "fr" }));
+	config.config["player.settings.subtitleSourceLanguages"] = ["ja:asr"];
+	selectPreferredSubtitle(true);
+	t.mock.timers.tick(500);
+	await Promise.resolve();
+	assert.equal(current, tracks[1]);
+	const reads = read.mock.callCount();
+	config.config["player.settings.subtitleCustom"] = true;
+	selectPreferredSubtitle(true);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[0]);
+	selectSubtitleTrack(tracks[0]);
+	assert.equal(read.mock.callCount(), reads);
+	assert.equal(write.mock.callCount(), 2);
+});
+
 test("following YouTube keeps the requested source, uses available translations and never promotes a track", async (t) => {
 	const location = new URL("https://www.youtube.com/watch");
 	const globals = {

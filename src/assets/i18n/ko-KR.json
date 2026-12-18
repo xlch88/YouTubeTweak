@@ -189,6 +189,7 @@
 			"checkbox": {
 				"save": "자막 켜짐/꺼짐 상태 기억",
 				"saveByChannel": "채널별 자막 켜짐/꺼짐 상태 기억",
+				"saveLanguageByVideo": "동영상별로 직접 선택한 자막 언어 기억",
 				"shortsBottom": "Shorts 자막을 하단에 표시"
 			}
 		},

@@ -189,6 +189,7 @@
 			"checkbox": {
 				"save": "記住字幕啟用狀態",
 				"saveByChannel": "為每個頻道分別記住字幕啟用狀態",
+				"saveLanguageByVideo": "為每個影片記住手動選擇的字幕語言",
 				"shortsBottom": "在 Shorts 底部顯示字幕"
 			}
 		},

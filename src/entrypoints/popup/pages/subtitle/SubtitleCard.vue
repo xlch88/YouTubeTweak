@@ -12,6 +12,12 @@
 					v-model="config['player.settings.saveSubtitleStatusByChannel']"
 					label-key="player.subtitles.checkbox.saveByChannel"
 				/>
+				<SettingSwitch
+					v-if="!config['player.settings.subtitleCustom']"
+					v-model="config['player.settings.saveSubtitleLanguageByVideo']"
+					label-key="player.subtitles.checkbox.saveLanguageByVideo"
+					help="player-subtitle-save-language"
+				/>
 			</div>
 		</section>
 	</div>
