@@ -1,7 +1,9 @@
-import { preferredTrack, captionSide, captionCode, promoteCaption } from "../../util/subtitleTracks";
+import { preferredTrack, captionCode, promoteCaption } from "../../util/subtitleTracks";
 import { watchVideoId } from "@/util/watchVideoId";
 import wirelessRedstone from "../wirelessRedstone";
 import { toggleSubtitlePanel, closeSubtitlePanel } from "../util/subtitlePanel";
+import { clearCaptionTranslations, routeNativeCaption } from "../util/captionTranslation";
+import { subtitleTargetLanguage } from "../util/translate";
 import config from "../config";
 import { activePlayer } from "../shared/player";
 import type { Plugin } from "../types";
@@ -23,21 +25,11 @@ export function cycleSubtitleTrack() {
 	const tracks: CaptionTrack[] = player.getOption("captions", "tracklist", { includeAsr: true }) || [];
 	if (!tracks.length) return { label: "", hasTracks: false };
 
-	window.clearTimeout(retryTimer);
-	selectionRevision++;
-
-	const isOn = Boolean(player.isSubtitlesOn?.());
-	if (!isOn) {
-		player.toggleSubtitlesOn?.();
-	}
-
 	const current = player.getOption("captions", "track") as CaptionTrack | undefined;
 	const currentId = captionIdentity(current);
 	const currentIndex = tracks.findIndex((track) => captionIdentity(track) === currentId);
 	const nextTrack = tracks[(currentIndex + 1) % tracks.length];
-	player.setOption("captions", "track", nextTrack);
-
-	acceptTrack(player.getOption("captions", "track"));
+	selectSubtitleTrack(nextTrack);
 
 	const label = nextTrack.displayName || nextTrack.languageName || nextTrack.name || nextTrack.languageCode;
 	return { label, hasTracks: true };
@@ -47,6 +39,14 @@ let retryTimer: number | undefined;
 let selectionRevision = 0;
 let manualSelectionPending = false;
 let observed = "";
+
+export function selectSubtitleTrack(track: CaptionTrack) {
+	const player = activePlayer.player;
+	if (!player) return;
+	if (!player.isSubtitlesOn()) player.toggleSubtitlesOn();
+	player.setOption("captions", "track", track);
+	acceptTrack(track);
+}
 
 function acceptTrack(track?: CaptionTrack) {
 	const player = activePlayer.player;
@@ -59,25 +59,38 @@ function acceptTrack(track?: CaptionTrack) {
 	appliedVideoId = id;
 	window.clearTimeout(retryTimer);
 	selectionRevision++;
-	const primary = config.get("player.settings.subtitleLanguages");
-	const secondary = config.get("player.settings.secondaryLanguages");
-	const side = config.get("player.settings.secondaryEnabled") ? captionSide(code, primary, secondary) : "primary";
-	const key = side === "primary" ? "player.settings.subtitleLanguages" : "player.settings.secondaryLanguages";
+	// A manual selection wins for this video. Only advanced mode changes the saved ranking.
+	if (!config.get("player.settings.subtitleCustom")) return;
+	const tracks: CaptionTrack[] = player.getOption("captions", "tracklist", { includeAsr: true }) || [];
+	const primary = preferredTrack(tracks, config.get("player.settings.subtitleLanguages"));
+	const fallback = !primary ? tracks.find((t) => captionCode(t) === previous) : undefined;
+	const selection = routeNativeCaption(id, code, primary ?? fallback, subtitleTargetLanguage(), config.getAll());
+	const key = selection === "primary" ? "player.settings.subtitleLanguages" : "player.settings.secondaryLanguages";
 	const order = config.get(key);
 	// Keep the native source when the secondary choice would displace an unconfigured primary.
-	if (side === "secondary" && previous && previous !== code) {
-		const tracks: CaptionTrack[] = player.getOption("captions", "tracklist", { includeAsr: true }) || [];
-		const fallback = tracks.find((t) => captionCode(t) === previous);
-		if (fallback && !preferredTrack(tracks, primary)) {
-			observed = previous;
-			player.setOption("captions", "track", fallback);
-		}
+	if (selection === "secondary" && fallback && previous !== code) {
+		observed = previous;
+		player.setOption("captions", "track", fallback);
 	}
 	if (order[0] !== code) wirelessRedstone.send("setConfig", { settings: { [key]: promoteCaption(order, code) } });
+	// The native track and its translation can alternate without changing either list.
+	else if (previous !== code && config.get("player.settings.secondaryEnabled")) refreshSubtitles();
 }
 
-export function resetObservedCaption() {
+export function refreshSubtitles() {
+	const player = activePlayer.player;
+	if (!player?.isSubtitlesOn()) return;
+	// Toggling CC can bring back the previous language instead of the one just selected.
+	if (player.getOptions?.("captions")?.includes("reload")) {
+		player.setOption("captions", "reload", true);
+		return;
+	}
 	observed = "";
+	const id = player.getVideoData?.()?.video_id;
+	player.toggleSubtitles();
+	setTimeout(() => {
+		if (activePlayer.player === player && player.getVideoData?.()?.video_id === id) player.toggleSubtitlesOn();
+	}, 100);
 }
 
 function captionIdentity(track?: CaptionTrack) {
@@ -96,7 +109,9 @@ export function selectPreferredSubtitle(reset = false) {
 	window.clearTimeout(retryTimer);
 	const revision = ++selectionRevision;
 	if (reset) appliedVideoId = "";
-	const languages = config.get("player.settings.subtitleLanguages", []);
+	const custom = config.get("player.settings.subtitleCustom");
+	const languages = config.get(custom ? "player.settings.subtitleLanguages" : "player.settings.subtitleSourceLanguages", []);
+	if (!custom && !languages.length) return;
 
 	const videoId = watchVideoId(location.href);
 	if (!videoId || appliedVideoId === videoId) return;
@@ -113,7 +128,11 @@ export function selectPreferredSubtitle(reset = false) {
 				if (++attempts < 40) retryTimer = window.setTimeout(apply, 250);
 				return;
 			}
-			const preferred = preferredTrack(tracks, languages);
+			let preferred = preferredTrack(tracks, languages);
+			if (custom && typeof preferred === "string" && config.get("player.settings.secondaryEnabled")) {
+				const source = preferredTrack(tracks, config.get("player.settings.secondaryLanguages"), preferred);
+				if (source && typeof source !== "string") preferred = source;
+			}
 			const active = player.getOption("captions", "track") as CaptionTrack | undefined;
 			if (typeof preferred === "string" && active?.translationLanguage && active.translationLanguage.languageCode !== preferred) {
 				const source = tracks.find((t) => t.languageCode === active.languageCode && t.kind === active.kind);
@@ -138,11 +157,15 @@ export function selectPreferredSubtitle(reset = false) {
 			if (++attempts < 40) retryTimer = window.setTimeout(apply, 250);
 		}
 	};
-	// Let the existing subtitle on/off memory finish before selecting a track.
 	retryTimer = window.setTimeout(apply, 450);
 }
 
 export function rememberSubtitleLanguage(translation?: string) {
+	if (
+		!config.get("player.settings.subtitleCustom") &&
+		!config.get("player.settings.subtitleSourceLanguages").length
+	)
+		return;
 	const player = activePlayer.player;
 	const videoId = watchVideoId(location.href);
 	if (!player || !videoId || player.getVideoData?.().video_id !== videoId || player.classList.contains("ad-showing")) return;
@@ -180,6 +203,7 @@ export default {
 			document.addEventListener("yt-navigate-start", () => {
 				window.clearTimeout(retryTimer);
 				appliedVideoId = observed = "";
+				clearCaptionTranslations();
 				closeSubtitlePanel();
 				selectionRevision++;
 				manualSelectionPending = false;
@@ -220,6 +244,7 @@ export default {
 			// YouTube does not consistently emit an event for setOption("captions", "track").
 			const timer = window.setInterval(() => {
 				if (
+					!config.get("player.settings.subtitleCustom") ||
 					manualSelectionPending ||
 					player !== activePlayer.player ||
 					!appliedVideoId ||
@@ -262,8 +287,26 @@ export default {
 			selectPreferredSubtitle();
 		},
 		configUpdate(oldConfig, newConfig) {
-			if (oldConfig["player.settings.subtitleLanguages"] !== newConfig["player.settings.subtitleLanguages"])
-				selectPreferredSubtitle(true);
+			const modeChanged = oldConfig["player.settings.subtitleCustom"] !== newConfig["player.settings.subtitleCustom"];
+			if (
+				modeChanged ||
+				oldConfig["player.settings.secondaryEnabled"] !== newConfig["player.settings.secondaryEnabled"] ||
+				oldConfig["player.settings.subtitleLanguages"] !== newConfig["player.settings.subtitleLanguages"]
+			)
+				clearCaptionTranslations();
+			if (modeChanged) {
+				window.clearTimeout(retryTimer);
+				appliedVideoId = observed = "";
+				manualSelectionPending = false;
+				selectionRevision++;
+				closeSubtitlePanel();
+				selectPreferredSubtitle();
+				return false;
+			}
+			const key = newConfig["player.settings.subtitleCustom"]
+				? "player.settings.subtitleLanguages"
+				: "player.settings.subtitleSourceLanguages";
+			if (oldConfig[key] !== newConfig[key]) selectPreferredSubtitle(true);
 			return false;
 		},
 	},

@@ -6,9 +6,16 @@ export type TextSegment = {
 	trailing: string;
 };
 
-export function getTargetLanguage() {
+export function getTargetLanguage(): string {
 	const language = config.get("comment.targetLanguage");
-	return language === "auto" ? window.yt?.config_?.HL || "zh_TW" : language;
+	if (language !== "auto") return language;
+	const page = window as Window & { ytcfg?: { get(key: string): string | undefined } };
+	return page.yt?.config_?.HL || page.ytcfg?.get?.("HL") || globalThis.document?.documentElement?.lang || config.uiLanguage || globalThis.navigator?.language || "en";
+}
+
+export function subtitleTargetLanguage() {
+	const target = config.get("player.settings.subtitleTarget");
+	return (target === "global" ? getTargetLanguage() : target).replaceAll("_", "-");
 }
 
 export function isTargetLanguage(language: string | undefined, targetLanguage: string) {

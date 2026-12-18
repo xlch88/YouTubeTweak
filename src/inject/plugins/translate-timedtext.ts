@@ -1,28 +1,32 @@
 import { readSubtitleTrack, rememberSubtitles, type SubtitleTrack } from "../util/insightsSubtitles";
-import { alignSecondaryCues, bilingualEvents, preferredTrack, styledTrack } from "../../util/subtitleTracks";
+import {
+	alignSecondaryCues,
+	bilingualEvents,
+	bilingualCaptions,
+	needsCaptionHook,
+	preferredTrack,
+	removeEmbeddedLines,
+	styledTrack,
+} from "../../util/subtitleTracks";
 import { parseCues, type Json3 } from "../../util/subtitleExport";
 import { watchVideoId } from "../../util/watchVideoId";
-import { clearCaptionTranslations, trackCaptionTranslations } from "../util/captionTranslation";
+import { clearCaptionTranslations, rankedCaptions, trackCaptionTranslations } from "../util/captionTranslation";
 import { createLogger } from "@/logger";
 import type { Plugin } from "../types";
 import xmlHttpRequestHooker from "../xmlHttpRequestHooker";
-import { escapeTextForTranslate, isTargetLanguage, googleTranslate, translatedHtmlToText } from "../util/translate";
+import {
+	escapeTextForTranslate,
+	isTargetLanguage,
+	googleTranslate,
+	translatedHtmlToText,
+	subtitleTargetLanguage,
+	shouldSkipAutoTranslation,
+} from "../util/translate";
 import config from "../config";
 import { activePlayer } from "../shared/player";
-import { resetObservedCaption } from "./player-subtitle-language";
+import { refreshSubtitles } from "./player-subtitle-language";
 
 const logger = createLogger("Subtitle tracks");
-
-function refreshSubtitles() {
-	const player = activePlayer.player;
-	if (!player?.isSubtitlesOn()) return;
-	resetObservedCaption();
-	const id = player.getVideoData?.()?.video_id;
-	player.toggleSubtitles();
-	setTimeout(() => {
-		if (activePlayer.player === player && player.getVideoData?.()?.video_id === id) player.toggleSubtitlesOn();
-	}, 100);
-}
 
 let controller: AbortController | undefined;
 
@@ -43,13 +47,10 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 	rememberSubtitles(url, data);
 	const record = trackCaptionTranslations(url);
 	const translated = url.searchParams.get("tlang");
-	if (
-		styledTrack(data) ||
-		(translated && !config.get("player.settings.secondaryEnabled")) ||
-		url.searchParams.has("sq") ||
-		url.searchParams.has("seq")
-	)
-		return data;
+	const custom = config.get("player.settings.subtitleCustom");
+	if (url.searchParams.has("sq") || url.searchParams.has("seq")) return data;
+	if (styledTrack(data)) return data;
+	if (translated && !(custom && config.get("player.settings.secondaryEnabled"))) return data;
 
 	const player = activePlayer.player;
 	const response = player?.getPlayerResponse?.();
@@ -64,16 +65,6 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		vssId: "",
 	};
 	if (!tracks.includes(current)) tracks.push(current);
-	const primary = preferredTrack(tracks, config.get("player.settings.subtitleLanguages")) ?? current;
-	const secondary = config.get("player.settings.secondaryEnabled")
-		? preferredTrack(
-				tracks.filter((t) => t !== primary),
-				config
-					.get("player.settings.secondaryLanguages")
-					.filter((code) => typeof primary !== "string" || code !== primary + ":translate"),
-			)
-		: undefined;
-	if (primary === current && !secondary) return data;
 	const timeout = AbortSignal.any([signal, AbortSignal.timeout(5000)]);
 	const read = async (track: SubtitleTrack) => {
 		if (track === current && !translated) return data;
@@ -81,24 +72,69 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		const result = await readSubtitleTrack(player, id, track, "", timeout);
 		if (typeof result !== "string" && !styledTrack(result)) return result;
 	};
-	const primarySource = typeof primary !== "string" ? primary : secondary && typeof secondary !== "string" ? secondary : current;
+	let primary: SubtitleTrack | string;
+	let secondary: SubtitleTrack | string | undefined;
+	if (custom) {
+		({ primary, secondary } = rankedCaptions(tracks, current, config.getAll()));
+	} else {
+		// The track requested by YouTube is the source, even if a different source was ranked previously.
+		const target = subtitleTargetLanguage();
+		if (shouldSkipAutoTranslation(languageCode, target)) return data;
+		primary = config.get("player.settings.subtitlePreferNative")
+			? (preferredTrack(tracks, [target, target.split("-")[0]]) ?? target)
+			: target;
+		if (bilingualCaptions(config.getAll())) {
+			secondary = current;
+			if (config.get("player.settings.subtitleSwap")) [primary, secondary] = [secondary, primary];
+		}
+	}
+	if (primary === current && !secondary) return data;
+	// When the selected source is YouTube's own translated track, its response already contains the new lower line.
+	const translatedSource = translated && typeof primary === "string" && secondary === translated;
+	let primarySource = typeof primary !== "string" ? primary : secondary && typeof secondary !== "string" ? secondary : current;
+	if (translatedSource) {
+		primarySource = { ...current, languageCode: translated, kind: "" };
+		secondary = primarySource;
+	}
 	const secondarySource = typeof secondary === "object" ? secondary : primarySource;
-	const [first, second] = await Promise.all([read(primarySource), secondarySource === primarySource ? undefined : read(secondarySource)]);
-	if (!first || signal.aborted || (canRead && watchVideoId(location.href) !== id)) return data;
+	let [first, second] = await Promise.all([
+		translatedSource ? data : read(primarySource),
+		secondarySource === primarySource ? undefined : read(secondarySource),
+	]);
+	if (signal.aborted || (canRead && watchVideoId(location.href) !== id)) return data;
+	// YouTube can advertise a track whose timedtext URL has expired. Fall back to translating the current source.
+	if (!custom && !first) {
+		primary = subtitleTargetLanguage();
+		primarySource = current;
+		first = data;
+		second = undefined;
+	} else if (!custom && secondarySource !== primarySource && !second) secondary = subtitleTargetLanguage();
+	if (!first) return data;
+	const translateTexts = async (texts: string[], target: string) => {
+		const [translations] = await googleTranslate(
+			texts.map(escapeTextForTranslate),
+			primarySource.languageCode,
+			target === "zh" ? "zh-CN" : target,
+			true,
+			signal,
+		);
+		return translations.map((text) => translatedHtmlToText(text ?? "", "").trim());
+	};
+	const secondaryTarget = typeof secondary === "string" ? secondary : undefined;
 	const base = parseCues(first, primarySource.kind === "asr");
 	if (!base.length) return data;
 	const translate = async (target: string) => {
 		if (translated === target) return parseCues(data, false);
 		if (isTargetLanguage(primarySource.languageCode, target)) return base;
-		const texts = base.map((cue) => escapeTextForTranslate(cue.text));
-		const [translations] = await googleTranslate(texts, primarySource.languageCode, target === "zh" ? "zh-CN" : target, true, signal);
-		return base.map((cue, i) => ({ ...cue, text: translatedHtmlToText(translations[i] ?? "", "").trim() })).filter((cue) => cue.text);
+		const translations = await translateTexts(
+			base.map((cue) => cue.text),
+			target,
+		);
+		return base.map((cue, i) => ({ ...cue, text: translations[i] })).filter((cue) => cue.text);
 	};
-	const mainLanguage = typeof primary === "string" ? primary : primary.languageCode;
 	let additional: typeof base | Promise<typeof base> = [];
-	if (typeof secondary === "string") {
-		if (!isTargetLanguage(mainLanguage, secondary)) additional = translate(secondary);
-	} else if (secondary === primarySource) additional = base;
+	if (secondaryTarget) additional = translate(secondaryTarget);
+	else if (secondary === primarySource) additional = base;
 	else if (second) additional = parseCues(second, secondarySource.kind === "asr");
 	const [upper, lower] = await Promise.all([typeof primary === "string" ? translate(primary) : base, additional]);
 	if (signal.aborted || (canRead && watchVideoId(location.href) !== id)) return data;
@@ -106,22 +142,31 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 	if (!lower.length && upper === base) return first;
 	if (upper === lower) return first;
 	const manual = typeof primary === "object" && typeof secondary === "object" && primary.kind !== "asr" && secondary.kind !== "asr";
-	return { events: bilingualEvents(upper, manual ? alignSecondaryCues(upper, lower) : lower, record) };
+	const companion = manual ? alignSecondaryCues(upper, lower) : lower;
+	return { events: bilingualEvents(upper, companion.length ? removeEmbeddedLines(upper, companion) : [], record) };
 }
 
 export default {
 	"player.settings.secondaryLanguages": {
 		configUpdate(previous, next) {
+			if (previous["player.settings.subtitleCustom"] !== next["player.settings.subtitleCustom"]) return true;
+			if (!next["player.settings.subtitleCustom"])
+				return (
+					previous["player.settings.subtitleTranslation"] !== next["player.settings.subtitleTranslation"] ||
+					previous["player.settings.subtitleBilingual"] !== next["player.settings.subtitleBilingual"] ||
+					previous["player.settings.subtitleTarget"] !== next["player.settings.subtitleTarget"] ||
+					previous["player.settings.subtitlePreferNative"] !== next["player.settings.subtitlePreferNative"] ||
+					previous["player.settings.subtitleSwap"] !== next["player.settings.subtitleSwap"] ||
+					previous["comment.targetLanguage"] !== next["comment.targetLanguage"] ||
+					previous["comment.neverTranslateLanguages"] !== next["comment.neverTranslateLanguages"]
+				);
 			return (
 				previous["player.settings.subtitleLanguages"] !== next["player.settings.subtitleLanguages"] ||
 				previous["player.settings.secondaryEnabled"] !== next["player.settings.secondaryEnabled"]
 			);
 		},
 		enable() {
-			if (
-				!config.get("player.settings.secondaryEnabled") &&
-				!config.get("player.settings.subtitleLanguages").some((code) => code.endsWith(":translate"))
-			) {
+			if (!needsCaptionHook(config.getAll())) {
 				stopCaptions();
 				return;
 			}

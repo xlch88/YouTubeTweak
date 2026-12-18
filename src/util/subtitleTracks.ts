@@ -1,4 +1,19 @@
 import type { parseCues, Json3 } from "./subtitleExport";
+import type { Config } from "../defaultConfig";
+
+export function needsCaptionHook(settings: Config) {
+	if (!settings["player.settings.subtitleCustom"]) return settings["player.settings.subtitleTranslation"];
+	return (
+		settings["player.settings.secondaryEnabled"] ||
+		settings["player.settings.subtitleLanguages"].some((code) => code.endsWith(":translate"))
+	);
+}
+
+export function bilingualCaptions(settings: Config) {
+	return settings["player.settings.subtitleCustom"]
+		? settings["player.settings.secondaryEnabled"]
+		: settings["player.settings.subtitleTranslation"] && settings["player.settings.subtitleBilingual"];
+}
 
 function normalizeLanguage(language: string) {
 	return language
@@ -50,8 +65,20 @@ export function captionSide(code: string, primary: string[], secondary: string[]
 	return rank(secondary) < rank(primary) ? "secondary" : "primary";
 }
 
-export function preferredTrack<T extends CaptionChoice>(tracks: T[], languages: string[]): T | string | undefined {
+export function captionLanguage(choice: CaptionChoice | string) {
+	return normalizeLanguage(
+		typeof choice === "string" ? choice.split(":")[0] : (choice.translationLanguage?.languageCode ?? choice.languageCode),
+	).split("-")[0];
+}
+
+export function preferredTrack<T extends CaptionChoice>(
+	tracks: T[],
+	languages: string[],
+	primary?: CaptionChoice | string,
+): T | string | undefined {
+	const excluded = primary && captionLanguage(primary);
 	for (const preference of languages) {
+		if (excluded && captionLanguage(preference) === excluded) continue;
 		const [language, kind] = preference.split(":");
 		if (kind === "translate") return language;
 		const code = normalizeLanguage(language);
@@ -157,6 +184,33 @@ export function alignSecondaryCues(primary: Cues, secondary: Cues) {
 		else cue.end = aligned[i + 1].start;
 	}
 	return aligned;
+}
+
+// Authored karaoke tracks may already include the other language in a separate window.
+// Compare whole lines with overlapping timings, never remove the original drawing layers.
+export function removeEmbeddedLines(authored: Cues, companion: Cues) {
+	const lineKey = (line: string) => line.normalize("NFKC").replace(/[\s\u200B\uFEFF]/g, "");
+	const lines = new Map<string, Cues>();
+	for (const cue of authored) {
+		for (const line of cue.text.split("\n")) {
+			const key = lineKey(line);
+			if (!key) continue;
+			if (!lines.has(key)) lines.set(key, []);
+			lines.get(key)!.push(cue);
+		}
+	}
+	return companion.flatMap((cue) => {
+		const text = cue.text
+			.split("\n")
+			.filter((line) => {
+				return !lines.get(lineKey(line))?.some((source) => {
+					const overlap = Math.min(source.end, cue.end) - Math.max(source.start, cue.start);
+					return overlap >= (cue.end - cue.start) / 2;
+				});
+			})
+			.join("\n");
+		return text === cue.text ? [cue] : text ? [{ ...cue, text }] : [];
+	});
 }
 
 // Split at either track's boundaries. A gap on one side must not extend the previous line.

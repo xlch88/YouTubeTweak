@@ -277,6 +277,7 @@ test("timedtext toggles dynamically and cancels queued conversion without changi
 	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
 	const plugin = plugins["player.settings.secondaryLanguages"];
 	const { default: config } = await import("../src/inject/config");
+	config.config["player.settings.subtitleCustom"] = true;
 	config.config["player.settings.subtitleLanguages"] = ["zh-CN:translate"];
 	t.mock.timers.enable({ apis: ["setTimeout"] });
 	const fetch = t.mock.method(globalThis, "fetch", async () => {
@@ -308,6 +309,7 @@ test("Japanese timedtext keeps final lines containing spaces or Latin letters", 
 	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
 	const plugin = plugins["player.settings.secondaryLanguages"];
 	const { default: config } = await import("../src/inject/config");
+	config.config["player.settings.subtitleCustom"] = true;
 	config.config["player.settings.subtitleLanguages"] = ["zh-CN:translate"];
 	t.after(() => {
 		plugin.disable?.();

@@ -4,6 +4,7 @@ import {
 	alignSecondaryCues,
 	bilingualEvents,
 	preferredTrack,
+	removeEmbeddedLines,
 	captionSide,
 	captionCode,
 	promoteCaption,
@@ -11,6 +12,29 @@ import {
 } from "../src/util/subtitleTracks";
 import { parseSettings } from "../src/util/settings";
 import { subtitleChoices } from "../src/entrypoints/popup/util/subtitleLanguages";
+
+test("secondary selection skips the primary language across native, ASR, translated and regional variants", () => {
+	const tracks = [{ languageCode: "ja" }, { languageCode: "ja", kind: "asr" }, { languageCode: "en-US" }];
+	assert.equal(preferredTrack(tracks, ["ja:asr", "ja:translate"], tracks[0]), undefined);
+	assert.equal(preferredTrack(tracks, ["ja", "ja:asr", "en"], tracks[1]), tracks[2]);
+	assert.equal(preferredTrack(tracks, ["ja:asr", "en:translate"], "ja-JP"), "en");
+	assert.equal(preferredTrack(tracks, ["en", "ja"], "en-GB"), tracks[0]);
+	assert.equal(preferredTrack(tracks, ["zh-TW:translate", "ja"], "zh-CN"), tracks[0]);
+	assert.equal(preferredTrack(tracks, ["iw:translate", "ja"], "he"), tracks[0]);
+});
+
+test("embedded lyrics suppress only overlapping companion lines, preserving other lyrics and later repeats", () => {
+	const authored = [
+		{ start: 149056, end: 155361, text: "\u200bＡ B\n中文" },
+		{ start: 149056, end: 155361, text: "\u200bＡ B\n中文" },
+	];
+	const duplicate = { start: 149123, end: 155495, text: "AB" };
+	const later = { start: 160000, end: 165000, text: "AB" };
+	const partial = { ...duplicate, text: "AB\nABC" };
+	assert.deepEqual(removeEmbeddedLines(authored, [duplicate, partial, later]), [{ ...partial, text: "ABC" }, later]);
+	assert.equal(authored.length, 2);
+	assert.equal(partial.text, "AB\nABC");
+});
 
 test("manual captions follow primary timing within 1500 ms, keeping text and source timestamps intact", () => {
 	const primary = [
@@ -134,7 +158,11 @@ test("subtitle priorities preserve order, variants and explicit speech recogniti
 	assert.equal(preferredTrack(tracks, ["zh", "zh:translate"]), tracks[1]);
 	assert.equal(preferredTrack(tracks, ["ja", "zh:translate", "en"]), "zh");
 	assert.equal(preferredTrack(tracks, ["zh:translate", "zh"]), "zh");
-	for (const key of ["player.settings.subtitleLanguages", "player.settings.secondaryLanguages"]) {
+	for (const key of [
+		"player.settings.subtitleSourceLanguages",
+		"player.settings.subtitleLanguages",
+		"player.settings.secondaryLanguages",
+	]) {
 		assert.deepEqual(parseSettings({ [key]: ["zh", "en", "zh"] }, true), { [key]: ["zh", "en"] });
 		assert.throws(() => parseSettings({ [key]: ["en:invalid"] }, true));
 	}
@@ -167,6 +195,326 @@ test("unequal cue counts, overlaps and real gaps follow both independent timelin
 	);
 });
 
+test("simple source priorities apply once, respect manual selection, and work with translation off", async (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const location = new URL("https://www.youtube.com/watch?v=HNIypYrVlkA");
+	const globals = { __IS_DEV__: false, location, window: { setTimeout, clearTimeout } };
+	Object.assign(globalThis, globals);
+	const { default: config } = await import("../src/inject/config");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const {
+		default: plugins,
+		selectPreferredSubtitle,
+		selectSubtitleTrack,
+		rememberSubtitleLanguage,
+	} = await import("../src/inject/plugins/player-subtitle-language");
+	const saved = config.config;
+	t.after(() => {
+		config.config = saved;
+		videoPlayer.player = null;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	config.config = {
+		...saved,
+		"player.settings.subtitleTranslation": false,
+		"player.settings.subtitleSourceLanguages": ["de", "ja:asr", "en"],
+		"player.settings.subtitleLanguages": ["ja"],
+		"player.settings.secondaryLanguages": ["zh-TW"],
+	};
+	const tracks = [{ languageCode: "ja" }, { languageCode: "en-US" }, { languageCode: "ja", kind: "asr" }];
+	let current = tracks[0];
+	let on = false;
+	videoPlayer.player = {
+		classList: { contains: () => false },
+		isSubtitlesOn: () => on,
+		getVideoData: () => ({ video_id: location.searchParams.get("v") }),
+		getOption: (_: string, key: string) => (key === "tracklist" ? tracks : current),
+		setOption: (_: string, __: string, track: typeof current) => {
+			current = track;
+		},
+	} as unknown as typeof videoPlayer.player;
+	selectPreferredSubtitle(true);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[0]);
+	on = true;
+	selectPreferredSubtitle();
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[2]);
+	rememberSubtitleLanguage();
+	current = tracks[1];
+	t.mock.timers.tick(1);
+	selectPreferredSubtitle();
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[1]);
+	location.search = "?v=nXqN519Z4Io";
+	selectPreferredSubtitle();
+	selectSubtitleTrack(tracks[0]);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[0]);
+	assert.deepEqual(config.config["player.settings.subtitleSourceLanguages"], ["de", "ja:asr", "en"]);
+	const previous = config.config;
+	config.config = { ...previous, "player.settings.subtitleSourceLanguages": ["fr", "en"] };
+	const plugin = plugins["player.settings.subtitleLanguages"];
+	plugin.configUpdate(previous, config.config);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[1]);
+	const simple = config.config;
+	config.config = { ...simple, "player.settings.subtitleCustom": true };
+	plugin.configUpdate(simple, config.config);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[0]);
+	config.config = simple;
+	plugin.configUpdate({ ...simple, "player.settings.subtitleCustom": true }, simple);
+	t.mock.timers.tick(500);
+	assert.equal(current, tracks[1]);
+});
+
+test("following YouTube keeps the requested source, uses available translations and never promotes a track", async (t) => {
+	const location = new URL("https://www.youtube.com/watch");
+	const globals = {
+		__IS_DEV__: false,
+		location,
+		window: { XMLHttpRequest: class {}, clearTimeout, ytcfg: { get: (key: string) => (key === "HL" ? "zh_TW" : undefined) } },
+		localStorage: { setItem() {}, removeItem() {} },
+	};
+	Object.assign(globalThis, globals);
+	const { default: plugins } = await import("../src/inject/plugins/translate-timedtext");
+	const { default: config } = await import("../src/inject/config");
+	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { clearSubtitleCache } = await import("../src/inject/util/insightsSubtitles");
+	const { cycleSubtitleTrack, selectPreferredSubtitle } = await import("../src/inject/plugins/player-subtitle-language");
+	const plugin = plugins["player.settings.secondaryLanguages"];
+	const saved = config.config;
+	config.config = {
+		...saved,
+		"comment.targetLanguage": "auto",
+		"player.settings.subtitleLanguages": ["ru"],
+		"player.settings.secondaryLanguages": ["ko"],
+		"player.settings.subtitleCustom": false,
+	};
+	t.after(() => {
+		plugin.disable?.();
+		clearSubtitleCache();
+		config.config = saved;
+		videoPlayer.player = null;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const requests: string[] = [];
+	let unavailable = false;
+	const line = (utf8: string, start = 0) => ({ tStartMs: start, dDurationMs: 1200, segs: [{ utf8 }] });
+	t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+		if (options.body) {
+			const [[texts, from, to]] = JSON.parse(String(options.body));
+			requests.push(from + ">" + to);
+			return Response.json([texts.map((s: string) => "translated " + s), [from]]);
+		}
+		const source = new URL(url);
+		const lang = source.searchParams.get("lang")!;
+		requests.push(lang);
+		if (unavailable) return new Response("", { status: 404 });
+		return Response.json({ events: [line(lang)] });
+	});
+	plugin.enable?.();
+	// Minimal JSON3 fixtures from the observed track combinations. Network calls are stubbed.
+	async function play(id: string, codes: string[], source: string, start = 0) {
+		location.search = "?v=" + id;
+		const tracks = codes.map((code) => {
+			const [languageCode, kind] = code.split(":");
+			return {
+				languageCode,
+				kind,
+				vssId: code,
+				baseUrl: location.origin + "/api/timedtext?v=" + id + "&lang=" + languageCode + (kind ? "&kind=" + kind : ""),
+			};
+		});
+		const track = tracks.find((item) => item.vssId === source)!;
+		videoPlayer.player = {
+			isSubtitlesOn: () => false,
+			getPlayerResponse: () => ({
+				videoDetails: { videoId: id },
+				captions: { playerCaptionsTracklistRenderer: { captionTracks: tracks } },
+			}),
+		} as unknown as typeof videoPlayer.player;
+		const data = { events: [line(track.languageCode, start)] };
+		const result = await hooker.hooks.translateTimedtext.handler(data, track.baseUrl, {} as XMLHttpRequest);
+		return result.events.map((e: { segs: { utf8: string }[] }) => e.segs[0].utf8).join("\n");
+	}
+	const languages = ["zh-TW", "ja", "en"];
+	assert.equal(await play("HNIypYrVlkA", languages, "en"), "zh-TW\nen");
+	assert.equal(await play("HNIypYrVlkA", languages, "ja"), "zh-TW\nja");
+	assert.equal(await play("HNIypYrVlkA", languages, "zh-TW"), "zh-TW");
+	assert.deepEqual(requests, ["zh-TW"]);
+	config.config["player.settings.subtitleTarget"] = "en";
+	assert.equal(await play("m-bvW4pKT68", ["zh", "en"], "zh"), "en\nzh");
+	config.config["player.settings.subtitleSwap"] = true;
+	assert.equal(await play("dQw4w9WgXcQ", ["en", "ja", "en:asr"], "ja"), "ja\nen");
+	config.config["player.settings.subtitleBilingual"] = false;
+	assert.equal(await play("OWDcn7hl16A", ["ja", "en"], "ja"), "en");
+	config.config["player.settings.subtitleBilingual"] = true;
+	config.config["player.settings.subtitleTarget"] = "global";
+	config.config["player.settings.subtitleSwap"] = false;
+	assert.equal(await play("TC80uw4HgCw", ["ja:asr", "uk", "id"], "ja:asr"), "translated ja\nja");
+	assert.equal(requests.at(-1), "ja>zh-TW");
+	config.config["player.settings.subtitleTarget"] = "ja";
+	assert.equal(await play("nXqN519Z4Io", ["ja", "ja:asr"], "ja"), "ja");
+	assert.equal(requests.at(-1), "ja>zh-TW");
+	clearSubtitleCache();
+	unavailable = true;
+	assert.equal(await play("HNIypYrVlkA", languages, "en"), "translated en\nen");
+	assert.deepEqual(requests.slice(-2), ["ja", "en>ja"]);
+	unavailable = false;
+	config.config["player.settings.subtitlePreferNative"] = false;
+	config.config["player.settings.subtitleSwap"] = true;
+	assert.equal(await play("HNIypYrVlkA", languages, "en"), "en\ntranslated en");
+	assert.equal(requests.at(-2), "en>ja");
+	config.config["comment.neverTranslateLanguages"] = ["en"];
+	assert.equal(await play("HNIypYrVlkA", languages, "en"), "en");
+	const tracks = [{ languageCode: "ja" }, { languageCode: "en" }];
+	let active = tracks[0];
+	videoPlayer.player = {
+		isSubtitlesOn: () => true,
+		getOption: (_: string, key: string) => (key === "tracklist" ? tracks : active),
+		setOption: (_: string, __: string, track: typeof active) => {
+			active = track;
+		},
+	} as unknown as typeof videoPlayer.player;
+	selectPreferredSubtitle(true);
+	assert.ok(cycleSubtitleTrack()?.hasTracks);
+	assert.equal(active.languageCode, "en");
+	assert.deepEqual(config.config["player.settings.subtitleLanguages"], ["ru"]);
+	assert.deepEqual(config.config["player.settings.secondaryLanguages"], ["ko"]);
+	videoPlayer.player = null;
+	config.config["player.settings.subtitleTranslation"] = false;
+	plugin.enable?.();
+	assert.equal(hooker.hooks.translateTimedtext, undefined);
+});
+
+test("native selection keeps the original ranking rules outside the translation target and respects single-track mode", async () => {
+	const { routeNativeCaption } = await import("../src/inject/util/captionTranslation");
+	const { default: defaults } = await import("../src/defaultConfig");
+	const settings = {
+		...defaults,
+		"player.settings.subtitleCustom": true,
+		"player.settings.secondaryEnabled": true,
+		"player.settings.subtitleLanguages": ["ja"],
+		"player.settings.secondaryLanguages": ["en", "ja:asr"],
+	};
+	const japanese = { languageCode: "ja" };
+	assert.equal(routeNativeCaption("HNIypYrVlkA", "en", japanese, "zh-CN", settings), "secondary");
+	assert.equal(routeNativeCaption("HNIypYrVlkA", "de", japanese, "zh-CN", settings), "primary");
+	assert.equal(routeNativeCaption("HNIypYrVlkA", "ja:asr", japanese, "zh-CN", settings), "primary");
+	settings["player.settings.secondaryEnabled"] = false;
+	assert.equal(routeNativeCaption("HNIypYrVlkA", "en", "zh-CN", "zh-CN", settings), "primary");
+});
+
+test("native menu changes the translation source, but a matching language replaces only the primary", async (t) => {
+	const id = "HNIypYrVlkA";
+	const location = new URL("https://www.youtube.com/watch?v=" + id);
+	const globals = {
+		__IS_DEV__: false,
+		location,
+		window: { XMLHttpRequest: class {}, setTimeout, clearTimeout },
+		localStorage: { setItem() {}, removeItem() {} },
+	};
+	Object.assign(globalThis, globals);
+	const { default: config } = await import("../src/inject/config");
+	const { default: plugins } = await import("../src/inject/plugins/translate-timedtext");
+	const { default: hooker } = await import("../src/inject/xmlHttpRequestHooker");
+	const { default: bridge } = await import("../src/inject/wirelessRedstone");
+	const { rememberSubtitleLanguage } = await import("../src/inject/plugins/player-subtitle-language");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { clearSubtitleCache } = await import("../src/inject/util/insightsSubtitles");
+	const { rankedCaptions } = await import("../src/inject/util/captionTranslation");
+	const saved = config.config;
+	const primary = ["zh-CN:translate", "ja", "de"];
+	config.config = {
+		...saved,
+		"player.settings.subtitleCustom": true,
+		"player.settings.secondaryEnabled": true,
+		"player.settings.subtitleTarget": "zh-CN",
+		"player.settings.subtitleLanguages": primary,
+		"player.settings.secondaryLanguages": ["en", "zh-TW"],
+	};
+	const plugin = plugins["player.settings.secondaryLanguages"];
+	plugin.enable?.();
+	t.after(() => {
+		videoPlayer.player = null;
+		plugin.disable?.();
+		clearSubtitleCache();
+		config.config = saved;
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const tracks = ["en", "ja", "zh-TW", "de", "fr"].map((languageCode) => ({
+		languageCode,
+		vssId: "." + languageCode,
+		baseUrl: location.origin + "/api/timedtext?v=" + id + "&lang=" + languageCode,
+	}));
+	let active = tracks[0];
+	const reloads: string[] = [];
+	videoPlayer.player = {
+		isSubtitlesOn: () => true,
+		classList: { contains: () => false },
+		getVideoData: () => ({ video_id: id }),
+		getOptions: () => ["reload"],
+		getOption: (_: string, key: string) => (key === "tracklist" ? tracks : active),
+		setOption: (...args: unknown[]) => {
+			assert.deepEqual(args, ["captions", "reload", true]);
+			reloads.push(active.languageCode);
+		},
+		getPlayerResponse: () => ({
+			videoDetails: { videoId: id },
+			captions: { playerCaptionsTracklistRenderer: { captionTracks: tracks } },
+		}),
+	} as unknown as typeof videoPlayer.player;
+	const updates: string[] = [];
+	t.mock.method(bridge, "send", (type: string, { settings }: { settings: Record<string, string[]> }) => {
+		assert.equal(type, "setConfig");
+		updates.push(...Object.keys(settings));
+		Object.assign(config.config, settings);
+	});
+	const translations: string[] = [];
+	t.mock.method(globalThis, "fetch", async (_: string, options: RequestInit) => {
+		const [[texts, from, to]] = JSON.parse(String(options.body));
+		translations.push(from + ">" + to);
+		return Response.json([texts.map((text: string) => "translated " + text), [from]]);
+	});
+	async function choose(track: typeof active, translated?: string) {
+		rememberSubtitleLanguage();
+		active = translated ? Object.assign({}, track, { translationLanguage: { languageCode: translated } }) : track;
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		const data = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: translated ?? track.languageCode }] }] };
+		const result = await hooker.hooks.translateTimedtext.handler(
+			data,
+			track.baseUrl + (translated ? "&tlang=" + translated : ""),
+			{} as XMLHttpRequest,
+		);
+		return result.events[0].segs[0].utf8;
+	}
+	assert.equal(await choose(tracks[1]), "translated ja\nja");
+	assert.deepEqual(config.config["player.settings.subtitleLanguages"], primary);
+	assert.deepEqual(config.config["player.settings.secondaryLanguages"], ["ja", "en", "zh-TW"]);
+	assert.equal(await choose(tracks[2]), "zh-TW\nja");
+	assert.equal(config.config["player.settings.secondaryEnabled"], true);
+	assert.deepEqual(config.config["player.settings.secondaryLanguages"], ["ja", "en", "zh-TW"]);
+	// Both choices already lead their lists, so no storage event will redraw the captions.
+	assert.equal(await choose(tracks[1]), "translated ja\nja");
+	assert.equal(await choose(tracks[2]), "zh-TW\nja");
+	assert.deepEqual(reloads, ["ja", "zh-TW"]);
+	assert.equal(await choose(tracks[3]), "translated de\nde");
+	assert.equal(config.config["player.settings.subtitleLanguages"][0], "zh-TW");
+	assert.equal(await choose(tracks[3], "fr"), "translated fr\nfr");
+	assert.deepEqual(translations, ["ja>zh-CN", "ja>zh-CN", "de>zh-CN", "fr>zh-CN"]);
+	assert.deepEqual(updates, [
+		"player.settings.secondaryLanguages",
+		"player.settings.subtitleLanguages",
+		"player.settings.secondaryLanguages",
+		"player.settings.secondaryLanguages",
+	]);
+	location.search = "?v=BBBBBBBBBBB";
+	assert.equal(rankedCaptions(tracks, active, config.config).primary, tracks[2]);
+});
+
 test("native bilingual playback uses only native tracks and leaves the export cache intact", async (t) => {
 	const videoId = "AAAAAAAAAAA";
 	const location = new URL("https://www.youtube.com/watch?v=" + videoId);
@@ -178,6 +526,7 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { clearSubtitleCache, exportSubtitles } = await import("../src/inject/util/insightsSubtitles");
 	const plugin = plugins["player.settings.secondaryLanguages"];
+	const saved = config.config;
 	const tracks = ["en", "zh-TW", "ja"].map((languageCode) => ({
 		languageCode,
 		vssId: "." + languageCode,
@@ -191,8 +540,10 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 		plugin.disable?.();
 		clearSubtitleCache();
 		videoPlayer.player = null;
+		config.config = saved;
 		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
 	});
+	config.config = { ...saved, "player.settings.subtitleCustom": true };
 	config.config["player.settings.subtitleLanguages"] = ["zh"];
 	config.config["player.settings.secondaryLanguages"] = ["en"];
 	config.config["player.settings.secondaryEnabled"] = true;
@@ -236,6 +587,5 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 	assert.equal(dual.events[0].segs[0].utf8, "ja\nfr");
 	config.config["player.settings.secondaryEnabled"] = false;
 	plugin.enable?.();
-	assert.equal(hooker.hooks.translateTimedtext, undefined);
-	assert.equal(requests.length, 2);
+	assert.equal(Object.hasOwn(hooker.hooks, "translateTimedtext"), false);
 });
