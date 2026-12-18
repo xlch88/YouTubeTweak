@@ -214,6 +214,33 @@ export default {
 			xmlHttpRequestHooker.addHook("translateTimedtext", {
 				match: "/api/timedtext",
 				mutator: true,
+				// Shorts can request the translated track directly. Bilingual playback needs the original cues.
+				rewriteUrl(url) {
+					if (
+						!location.pathname.startsWith("/shorts/") ||
+						!url.includes("tlang=") ||
+						config.get("player.settings.subtitleCustom") ||
+						!bilingualCaptions(config.getAll())
+					)
+						return url;
+					const request = new URL(url, location.origin);
+					const params = request.searchParams;
+					const target = subtitleTargetLanguage();
+					const source = params.get("lang");
+					if (
+						request.origin !== location.origin ||
+						request.pathname !== "/api/timedtext" ||
+						!params.get("v") ||
+						!source ||
+						params.has("sq") ||
+						params.has("seq") ||
+						!isTargetLanguage(params.get("tlang") ?? "", target) ||
+						shouldSkipAutoTranslation(source, target)
+					)
+						return url;
+					// Keep the rest of the signed query byte-for-byte intact.
+					return url.replace(/([?&])tlang=[^&]*(&|$)/, (_, prefix, next) => (next ? prefix : ""));
+				},
 				async handler(data: Json3, url) {
 					try {
 						return await composeCaptions(data, new URL(url, location.origin), signal);
