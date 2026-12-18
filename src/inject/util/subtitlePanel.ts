@@ -1,9 +1,11 @@
-import { captionCode, captionName, preferredTrack, promoteCaption, type CaptionChoice } from "../../util/subtitleTracks";
+import { captionCode, captionLanguage, captionName, promoteCaption, type CaptionChoice } from "../../util/subtitleTracks";
+import { rankedCaptions } from "./captionTranslation";
 import { subtitleButton, subtitlePriorityRoute } from "../../util/functionButtons";
 import config from "../config";
 import { i18n } from "../i18n";
 import { videoPlayer } from "../shared/player";
 import wirelessRedstone from "../wirelessRedstone";
+import { subtitleTargetLanguage } from "./translate";
 
 let session: AbortController | undefined;
 
@@ -22,7 +24,7 @@ export function closeSubtitlePanel() {
 	session = undefined;
 }
 
-export function toggleSubtitlePanel() {
+export function toggleSubtitlePanel(selectTrack: (track: CaptionChoice) => void) {
 	if (session) return closeSubtitlePanel();
 	const player = videoPlayer.player;
 	if (!player) return;
@@ -63,15 +65,16 @@ export function toggleSubtitlePanel() {
 	let primary = config.get("player.settings.subtitleLanguages");
 	let secondary = config.get("player.settings.secondaryLanguages");
 	const enabled = config.get("player.settings.secondaryEnabled");
-	const tracks: CaptionChoice[] = player.getOption("captions", "tracklist", { includeAsr: true }) || [];
+	const tracks: CaptionChoice[] = (player.getOption("captions", "tracklist", { includeAsr: true }) || []).filter(
+		(track: CaptionChoice) => !track.translationLanguage,
+	);
 	const current = player.getOption("captions", "track");
-	let top =
-		preferredTrack(tracks, primary) ??
-		tracks.find((track) => current?.languageCode === track.languageCode && (track.kind || "") === (current.kind || "")) ??
-		tracks[0];
-	let bottom = preferredTrack(
-		tracks.filter((track) => track !== top),
-		secondary.filter((code) => !top || code !== captionCode(top)),
+	const custom = config.get("player.settings.subtitleCustom");
+	const target = subtitleTargetLanguage();
+	let { primary: top, secondary: bottom } = rankedCaptions(
+		tracks,
+		tracks.find((track) => current?.languageCode === track.languageCode && (track.kind || "") === (current.kind || "")) ?? tracks[0],
+		config.getAll(),
 	);
 	const sources = { "": i18n.caption_native, asr: i18n.caption_asr, translate: i18n.caption_translate };
 	function showLanguage(element: HTMLElement, code: string) {
@@ -103,7 +106,7 @@ export function toggleSubtitlePanel() {
 		const heading = document.createElement("strong");
 		heading.textContent = title;
 		bar.append(heading);
-		if (!back && enabled && top && bottom) {
+		if (!back && custom && enabled && top && bottom) {
 			const swap = iconButton(i18n.caption_swap, "M8 20V4m-5 5 5-5 5 5m3-5v16m-5-5 5 5 5-5", () => {
 				if (!top || !bottom) return;
 				const nextPrimary = promoteCaption(primary, captionCode(bottom));
@@ -161,12 +164,11 @@ export function toggleSubtitlePanel() {
 		search.setAttribute("aria-label", i18n.caption_search);
 		const list = document.createElement("div");
 		list.className = "caption-panel-list";
-		const translations: CaptionChoice[] = player?.getOption("captions", "translationLanguages") || [];
 		const selected = choice && captionCode(choice);
 		const codes = new Set([
 			...(selected ? [selected] : []),
 			...tracks.map(captionCode),
-			...translations.map((t) => captionCode(t.languageCode)),
+			captionCode(target),
 			...order.filter((code) => code.endsWith(":translate")),
 		]);
 		const options = Array.from(codes, (code) => {
@@ -174,7 +176,7 @@ export function toggleSubtitlePanel() {
 			showLanguage(item, code);
 			item.setAttribute("aria-pressed", String(code === selected));
 			if (code === selected) item.append(icon("M4 12l5 5L20 6"));
-			item.disabled = !!(second && top && code === captionCode(top));
+			item.disabled = !!(second && top && captionLanguage(code) === captionLanguage(top));
 			return { item, query: (code + " " + item.textContent).toLowerCase() };
 		});
 		function filter() {
@@ -191,6 +193,62 @@ export function toggleSubtitlePanel() {
 		filter();
 		showPage(page, 1);
 		search.focus({ preventScroll: true });
+	}
+	function nativeMenu() {
+		const page = header(i18n.caption_panel);
+		const list = document.createElement("div");
+		list.className = "caption-panel-list";
+		for (const track of tracks) {
+			const item = button("", () => {
+				selectTrack(track);
+				closeSubtitlePanel();
+			});
+			showLanguage(item, captionCode(track));
+			const selected = !!current && captionCode(current) === captionCode(track);
+			item.setAttribute("aria-pressed", String(selected));
+			if (selected) item.append(icon("M4 12l5 5L20 6"));
+			list.append(item);
+		}
+		if (tracks.length) page.append(list);
+		const translate = config.get("player.settings.subtitleTranslation");
+		const dual = translate && config.get("player.settings.subtitleBilingual");
+		const translation = button("", () => save({ "player.settings.subtitleTranslation": !translate }));
+		translation.className = "caption-target";
+		translation.setAttribute("aria-pressed", String(translate));
+		translation.title = i18n.caption_priority;
+		const language = document.createElement("span");
+		language.textContent = captionName(names, target);
+		const label = document.createElement("small");
+		label.textContent = i18n.caption_priority;
+		translation.append(language, label);
+		if (translate) translation.append(icon("M4 12l5 5L20 6"));
+		const controls = document.createElement("div");
+		controls.className = "caption-track";
+		const toggle = () => save({ "player.settings.subtitleTranslation": true, "player.settings.subtitleBilingual": !dual });
+		const bilingual = button("", toggle);
+		bilingual.setAttribute("aria-label", i18n.caption_bilingual);
+		bilingual.setAttribute("role", "switch");
+		bilingual.setAttribute("aria-checked", String(dual));
+		controls.append(button(i18n.caption_bilingual, toggle), bilingual);
+		page.append(translation, controls);
+		if (dual) {
+			let swapped = config.get("player.settings.subtitleSwap");
+			const swap = button(i18n.caption_order, () => {
+				swap.disabled = true;
+				wirelessRedstone.send("setConfig", { settings: { "player.settings.subtitleSwap": !swapped } }, (saved) => {
+					swap.disabled = false;
+					if (!saved || signal.aborted) return;
+					swapped = !swapped;
+					swap.setAttribute("aria-pressed", String(swapped));
+				});
+			});
+			swap.setAttribute("aria-pressed", String(swapped));
+			swap.className = "caption-order";
+			swap.append(icon("M8 20V4m-5 5 5-5 5 5m3-5v16m-5-5 5 5 5-5"));
+			page.append(swap);
+		}
+		showPage(page, 0);
+		panel.focus({ preventScroll: true });
 	}
 	function home(refresh = false) {
 		const page = header(i18n.caption_panel);
@@ -227,7 +285,8 @@ export function toggleSubtitlePanel() {
 		panel.focus({ preventScroll: true });
 	}
 	player.append(panel);
-	home();
+	if (custom) home();
+	else nativeMenu();
 	if (!reducedMotion.matches) panel.animate({ opacity: [0, 1] }, { duration: 100, easing: "cubic-bezier(0, 0, 0.2, 1)" });
 	const trigger = player.querySelector(".yttweak-function-button-subtitle-panel");
 	trigger?.setAttribute("aria-expanded", "true");

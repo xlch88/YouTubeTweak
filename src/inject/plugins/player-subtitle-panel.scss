@@ -199,12 +199,25 @@
 	.caption-panel-list {
 		overflow: auto;
 		scrollbar-width: thin;
+		&:has(+ .caption-target) {
+			padding-bottom: 6px;
+			border-bottom: 1px solid #ffffff30;
+		}
 		button {
 			width: 100%;
 			padding: 10px;
 			span {
 				margin-inline-end: auto;
 			}
+		}
+	}
+	.caption-target,
+	.caption-order {
+		flex: none;
+		padding: 10px 12px;
+		justify-content: space-between;
+		span {
+			margin-inline-end: auto;
 		}
 	}
 	&:dir(rtl) .caption-track svg,

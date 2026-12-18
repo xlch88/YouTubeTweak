@@ -237,7 +237,7 @@ export default {
 						return;
 					event.preventDefault();
 					event.stopImmediatePropagation();
-					toggleSubtitlePanel();
+					toggleSubtitlePanel(selectSubtitleTrack);
 				},
 				{ capture: true, signal },
 			);

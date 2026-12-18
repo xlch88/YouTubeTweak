@@ -55,6 +55,8 @@ export function coreMessages(locale: typeof en) {
 		caption_translate: locale.player?.subtitles?.priority?.autoTranslate,
 		caption_panel: locale.tabs?.subtitle?.settings,
 		caption_priority: locale.player?.subtitles?.priority?.title,
+		caption_bilingual: locale.translate?.subtitle?.select?.option?.bilingual,
+		caption_order: locale.player?.subtitles?.priority?.swap,
 		caption_search: locale.translate?.common?.search,
 		caption_empty: locale.translate?.common?.empty,
 		back: locale.other?.shortcuts?.editor?.back,

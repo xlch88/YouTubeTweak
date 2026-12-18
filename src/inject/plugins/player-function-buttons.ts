@@ -1,5 +1,6 @@
 import { buttonOrder, subtitleButton, widgets } from "../../util/functionButtons";
 import { toggleSubtitlePanel } from "../util/subtitlePanel";
+import { selectSubtitleTrack } from "./player-subtitle-language";
 import wirelessRedstone from "../wirelessRedstone";
 import { i18n } from "../i18n";
 import config from "../config";
@@ -356,7 +357,7 @@ const widgetButtons = [
 				event.stopPropagation();
 				event.preventDefault();
 				touchPlayer();
-				if (!key) return toggleSubtitlePanel();
+				if (!key) return toggleSubtitlePanel(selectSubtitleTrack);
 				// Wait for storage confirmation so the isolated loader sees the new state too.
 				wirelessRedstone.send("setConfig", { settings: { [key]: !config.get(key) } });
 			};
