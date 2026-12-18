@@ -11,10 +11,11 @@ function plainCaption(box: Element) {
 		!box.matches(".caption-window.ytp-caption-window-bottom") ||
 		box.classList.length !== 2 ||
 		box.style.textAlign !== "center" ||
-		box.style.left !== "50%" ||
+		// A single plain bottom caption may be anchored to a side. Leave multi-window layouts alone.
+		(box.style.left !== "50%" && (box.parentElement?.childElementCount !== 1 || !(box.style.left || box.style.right).endsWith("%"))) ||
 		box.style.bottom !== "2%" ||
 		Array.from(box.style).some(
-			(key) => !["touch-action", "text-align", "left", "max-width", "width", "margin-left", "bottom"].includes(key),
+			(key) => !["touch-action", "text-align", "left", "right", "max-width", "width", "margin-left", "bottom"].includes(key),
 		)
 	)
 		return false;

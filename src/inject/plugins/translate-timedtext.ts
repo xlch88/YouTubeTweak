@@ -7,6 +7,7 @@ import {
 	preferredTrack,
 	removeEmbeddedLines,
 	styledTrack,
+	translateStyledTrack,
 } from "../../util/subtitleTracks";
 import { parseCues, type Json3 } from "../../util/subtitleExport";
 import { watchVideoId } from "../../util/watchVideoId";
@@ -49,7 +50,6 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 	const translated = url.searchParams.get("tlang");
 	const custom = config.get("player.settings.subtitleCustom");
 	if (url.searchParams.has("sq") || url.searchParams.has("seq")) return data;
-	if (styledTrack(data)) return data;
 	if (translated && !(custom && config.get("player.settings.secondaryEnabled"))) return data;
 
 	const player = activePlayer.player;
@@ -70,7 +70,7 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		if (track === current && !translated) return data;
 		if (!canRead) return;
 		const result = await readSubtitleTrack(player, id, track, "", timeout);
-		if (typeof result !== "string" && !styledTrack(result)) return result;
+		if (typeof result !== "string") return result;
 	};
 	let primary: SubtitleTrack | string;
 	let secondary: SubtitleTrack | string | undefined;
@@ -121,6 +121,33 @@ async function composeCaptions(data: Json3, url: URL, signal: AbortSignal) {
 		return translations.map((text) => translatedHtmlToText(text ?? "", "").trim());
 	};
 	const secondaryTarget = typeof secondary === "string" ? secondary : undefined;
+	const primaryTarget = typeof primary === "string" && !isTargetLanguage(primarySource.languageCode, primary) ? primary : undefined;
+	const styled = styledTrack(first);
+	if (styled) {
+		const target = secondaryTarget ?? primaryTarget;
+		if (target) {
+			const result = await translateStyledTrack(
+				first,
+				(texts) => translateTexts(texts, target),
+				secondaryTarget ? "after" : secondary === primarySource ? "before" : "replace",
+				url.searchParams.get("xoaf") === "7",
+				primaryTarget && secondaryTarget ? (texts) => translateTexts(texts, primaryTarget) : undefined,
+			);
+			return signal.aborted || (canRead && watchVideoId(location.href) !== id) ? data : result;
+		}
+		if (!second) return first;
+	}
+	if (second && (styled || styledTrack(second))) {
+		// Keep the authored layers on their own timeline. Flatten only the companion track.
+		const effects = styled ? first : second;
+		const companion = removeEmbeddedLines(
+			parseCues(effects, false),
+			styled ? parseCues(second, secondarySource.kind === "asr") : parseCues(first, primarySource.kind === "asr"),
+		);
+		if (!companion.length) return effects;
+		const plain = styled ? bilingualEvents([], companion, record) : bilingualEvents(companion, []);
+		return { ...effects, events: [...(effects.events ?? []), ...plain] };
+	}
 	const base = parseCues(first, primarySource.kind === "asr");
 	if (!base.length) return data;
 	const translate = async (target: string) => {

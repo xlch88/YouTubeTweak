@@ -11,6 +11,7 @@ type Cue = { start: number; end: number; text: string; background?: string };
 type CaptionEvent = {
 	tStartMs?: number;
 	dDurationMs?: number;
+	aAppend?: number;
 	id?: number;
 	wWinId?: number;
 	wsWinStyleId?: number;
@@ -20,7 +21,13 @@ type CaptionEvent = {
 };
 export type Json3 = {
 	events?: CaptionEvent[];
-	wsWinStyles?: { wfcWinFillColor?: number; wfoWinFillAlpha?: number }[];
+	wsWinStyles?: {
+		juJustifCode?: number;
+		pdPrintDir?: number;
+		sdScrollDir?: number;
+		wfcWinFillColor?: number;
+		wfoWinFillAlpha?: number;
+	}[];
 	pens?: {
 		fsFontStyle?: number;
 		szPenSize?: number;
@@ -34,7 +41,7 @@ export type Json3 = {
 		iAttr?: number;
 		uAttr?: number;
 	}[];
-	wpWinPositions?: { apPoint?: number; ahHorPos?: number; avVerPos?: number }[];
+	wpWinPositions?: { apPoint?: number; ahHorPos?: number; avVerPos?: number; rcRows?: number }[];
 };
 
 export function parseCues(data: Json3, automatic: boolean, assWidth?: number) {

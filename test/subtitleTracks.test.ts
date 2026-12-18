@@ -9,6 +9,8 @@ import {
 	captionCode,
 	promoteCaption,
 	captionName,
+	styledTrack,
+	translateStyledTrack,
 } from "../src/util/subtitleTracks";
 import { parseSettings } from "../src/util/settings";
 import { subtitleChoices } from "../src/entrypoints/popup/util/subtitleLanguages";
@@ -34,6 +36,93 @@ test("embedded lyrics suppress only overlapping companion lines, preserving othe
 	assert.deepEqual(removeEmbeddedLines(authored, [duplicate, partial, later]), [{ ...partial, text: "ABC" }, later]);
 	assert.equal(authored.length, 2);
 	assert.equal(partial.text, "AB\nABC");
+});
+
+test("rolling Japanese ASR windows do not make ordinary captions styled", () => {
+	assert.equal(
+		styledTrack({
+			events: [
+				{ id: 1, wpWinPosId: 1, wsWinStyleId: 1, tStartMs: 0, dDurationMs: 160409 },
+				{ wWinId: 1, tStartMs: 680, dDurationMs: 8640, segs: [{ utf8: "今日は" }] },
+			],
+		}),
+		false,
+	);
+});
+
+test("bottom caption layout metadata alone does not turn plain subtitles into effects", () => {
+	// Sweet Dreams uses centered and side-anchored bottom windows in the same track.
+	const data = {
+		pens: [{}],
+		wsWinStyles: [{}, { juJustifCode: 2 }],
+		wpWinPositions: [
+			{},
+			{ apPoint: 7, ahHorPos: 50, avVerPos: 100, rcRows: 1, ccCols: 24 },
+			{ apPoint: 6, ahHorPos: 3, avVerPos: 100, rcRows: 1, ccCols: 37 },
+		],
+		events: [
+			{ tStartMs: 14000, dDurationMs: 1900, wpWinPosId: 1, wsWinStyleId: 1, segs: [{ utf8: "A" }] },
+			{ tStartMs: 36500, dDurationMs: 2100, wpWinPosId: 2, wsWinStyleId: 1, segs: [{ utf8: "B" }] },
+		],
+	};
+	assert.equal(styledTrack(data), false);
+	assert.equal(styledTrack({ ...data, wpWinPositions: [{}, { apPoint: 4, ahHorPos: 50, avVerPos: 70 }] }), true);
+	assert.equal(styledTrack({ ...data, wsWinStyles: [{}, { juJustifCode: 2, wfoWinFillAlpha: 120 }] }), true);
+	assert.equal(styledTrack({ ...data, events: [{ ...data.events[0], pPenId: 1 }] }), true);
+	assert.equal(styledTrack({ ...data, events: [{ ...data.events[0], segs: [{ utf8: "A", tOffsetMs: 300 }] }] }), true);
+});
+
+test("styled translations retain the original layers, pens, timing and window positions", async () => {
+	const cue = {
+		tStartMs: 100,
+		dDurationMs: 800,
+		wsWinStyleId: 2,
+		wpWinPosId: 1,
+		segs: [
+			{ utf8: "\u200b", pPenId: 0 },
+			{ utf8: "歌", pPenId: 1 },
+		],
+	};
+	const source = {
+		pens: [{ foForeAlpha: 0 }, { foForeAlpha: 255 }],
+		wpWinPositions: [
+			{ ahHorPos: 90, avVerPos: 50 },
+			{ ahHorPos: 50, avVerPos: 80, rcRows: 2 },
+		],
+		events: [cue, { ...cue, tStartMs: 900 }, { ...cue, wpWinPosId: 0 }, { ...cue, segs: [{ utf8: "hidden", pPenId: 0 }] }],
+	};
+	const original = structuredClone(source);
+	assert.ok(styledTrack(source));
+	const dual = await translateStyledTrack(
+		source,
+		async (texts) => {
+			assert.deepEqual(texts, ["歌"]);
+			return ["song"];
+		},
+		"before",
+		true,
+	);
+	assert.deepEqual(source, original);
+	assert.deepEqual(dual.events?.slice(0, 4), source.events);
+	assert.equal(dual.events?.length, 7);
+	assert.deepEqual(dual.events?.[4], { ...cue, wpWinPosId: 2, segs: [{ utf8: "song", pPenId: 1 }] });
+	assert.equal(dual.events?.[5].wpWinPosId, 2);
+	assert.equal(dual.wpWinPositions?.[1].rcRows, 3);
+	assert.equal(dual.wpWinPositions?.[2].avVerPos, 70);
+	assert.equal(dual.wpWinPositions?.[3].ahHorPos, 70);
+	const single = await translateStyledTrack(source, async () => ["song"], "replace", false);
+	assert.equal(single.events?.length, 4);
+	assert.deepEqual(single.events?.[0], { ...cue, segs: [{ utf8: "song", pPenId: 1 }] });
+	assert.deepEqual(single.events?.[3], source.events[3]);
+	const both = await translateStyledTrack(
+		source,
+		async () => ["song"],
+		"after",
+		false,
+		async () => ["歌曲"],
+	);
+	assert.equal(both.events?.[0].segs?.[0].utf8, "歌曲");
+	assert.equal(both.events?.[4].segs?.[0].utf8, "song");
 });
 
 test("manual captions follow primary timing within 1500 ms, keeping text and source timestamps intact", () => {
@@ -313,6 +402,13 @@ test("following YouTube keeps the requested source, uses available translations 
 		const lang = source.searchParams.get("lang")!;
 		requests.push(lang);
 		if (unavailable) return new Response("", { status: 404 });
+		if (source.searchParams.get("v") === "eB90el6Zb_k")
+			return Response.json({
+				events: [
+					{ ...line("ja", 149056), wpWinPosId: 1 },
+					{ ...line("zh-TW", 149056), wpWinPosId: 2 },
+				],
+			});
 		return Response.json({ events: [line(lang)] });
 	});
 	plugin.enable?.();
@@ -344,7 +440,8 @@ test("following YouTube keeps the requested source, uses available translations 
 	assert.equal(await play("HNIypYrVlkA", languages, "en"), "zh-TW\nen");
 	assert.equal(await play("HNIypYrVlkA", languages, "ja"), "zh-TW\nja");
 	assert.equal(await play("HNIypYrVlkA", languages, "zh-TW"), "zh-TW");
-	assert.deepEqual(requests, ["zh-TW"]);
+	assert.equal(await play("eB90el6Zb_k", ["ja", "zh-TW"], "ja", 149123), "ja\nzh-TW");
+	assert.deepEqual(requests, ["zh-TW", "zh-TW"]);
 	config.config["player.settings.subtitleTarget"] = "en";
 	assert.equal(await play("m-bvW4pKT68", ["zh", "en"], "zh"), "en\nzh");
 	config.config["player.settings.subtitleSwap"] = true;
@@ -368,6 +465,20 @@ test("following YouTube keeps the requested source, uses available translations 
 	config.config["player.settings.subtitleSwap"] = true;
 	assert.equal(await play("HNIypYrVlkA", languages, "en"), "en\ntranslated en");
 	assert.equal(requests.at(-2), "en>ja");
+	location.search = "?v=qeMFqkcPYcg";
+	const { secondaryLineCount } = await import("../src/inject/util/captionTranslation");
+	const positioned = {
+		wsWinStyles: [{}, { juJustifCode: 2 }],
+		wpWinPositions: [{}, { apPoint: 6, ahHorPos: 3, avVerPos: 100 }],
+		events: [{ ...line("song", 36500), wpWinPosId: 1, wsWinStyleId: 1 }],
+	};
+	const composed = await hooker.hooks.translateTimedtext.handler(
+		positioned,
+		"/api/timedtext?v=qeMFqkcPYcg&lang=en",
+		{} as XMLHttpRequest,
+	);
+	assert.deepEqual(composed.events, [line("song\ntranslated song", 36500)]);
+	assert.equal(secondaryLineCount(["song", "translated song"]), 1);
 	config.config["comment.neverTranslateLanguages"] = ["en"];
 	assert.equal(await play("HNIypYrVlkA", languages, "en"), "en");
 	const tracks = [{ languageCode: "ja" }, { languageCode: "en" }];
@@ -585,6 +696,11 @@ test("native bilingual playback uses only native tracks and leaves the export ca
 	const translated = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "fr" }] }] };
 	const dual = await hooker.hooks.translateTimedtext.handler(translated, tracks[2].baseUrl + "&tlang=fr", {} as XMLHttpRequest);
 	assert.equal(dual.events[0].segs[0].utf8, "ja\nfr");
+	config.config["player.settings.secondaryLanguages"] = ["en"];
+	const styled = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "歌", pPenId: 1 }] }] };
+	const native = await hooker.hooks.translateTimedtext.handler(styled, tracks[2].baseUrl, {} as XMLHttpRequest);
+	assert.deepEqual(native.events[0], styled.events[0]);
+	assert.equal(native.events[1].segs[0].utf8, "en");
 	config.config["player.settings.secondaryEnabled"] = false;
 	plugin.enable?.();
 	assert.equal(Object.hasOwn(hooker.hooks, "translateTimedtext"), false);

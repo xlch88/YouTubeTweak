@@ -1,4 +1,4 @@
-import type { parseCues, Json3 } from "./subtitleExport";
+import { parseCues, type Json3 } from "./subtitleExport";
 import type { Config } from "../defaultConfig";
 
 export function needsCaptionHook(settings: Config) {
@@ -237,14 +237,96 @@ export function bilingualEvents(primary: Cues, secondary: Cues, record?: (cue: s
 }
 
 export function styledTrack(data: Json3) {
-	return (
-		Array.isArray(data.events) &&
-		data.events.some(
-			(event) =>
-				event?.pPenId != null ||
-				event?.wpWinPosId != null ||
-				event?.wsWinStyleId != null ||
-				(Array.isArray(event?.segs) && event.segs.some((seg) => seg?.pPenId != null)),
-		)
-	);
+	return data.events?.some((event) => {
+		// Rolling ASR window definitions have no text of their own.
+		if (!event?.segs?.length) return false;
+		if (event.pPenId != null || event.segs.some((seg) => seg?.pPenId != null)) return true;
+		if (event.wpWinPosId == null && event.wsWinStyleId == null) return false;
+
+		// Some plain captions specify a bottom anchor and column count for every line.
+		// Compose those lines in one window so the translation follows their timing and style.
+		if (event.wpWinPosId != null) {
+			const position = data.wpWinPositions?.[event.wpWinPosId];
+			if (position?.avVerPos !== 100 || ![6, 7, 8].includes(position.apPoint ?? -1)) return true;
+		}
+		if (event.wsWinStyleId != null) {
+			const style = data.wsWinStyles?.[event.wsWinStyleId];
+			if (!style || (style.juJustifCode ?? 2) !== 2 || Object.keys(style).some((key) => key !== "juJustifCode")) return true;
+		}
+		return event.segs.some((seg) => (seg?.tOffsetMs ?? 0) > 0);
+	});
+}
+
+export async function translateStyledTrack(
+	data: Json3,
+	translate: (texts: string[]) => Promise<string[]>,
+	placement: "before" | "after" | "replace",
+	threeRows: boolean,
+	translateOriginal?: (texts: string[]) => Promise<string[]>,
+): Promise<Json3> {
+	const events = [...(data.events ?? [])];
+	const positions = [...(data.wpWinPositions ?? [])];
+	const lines = new Map<string, number>();
+	const cues = [];
+	for (const [index, event] of events.entries()) {
+		if (!event?.segs?.length) continue;
+		const visible = event.segs.find((seg) => seg.pPenId != null && /[^\s\u200B-\u200D\uFEFF]/.test(seg.utf8 ?? ""));
+		const pen = visible?.pPenId ?? event.pPenId;
+		if (pen == null && event.segs.some((seg) => seg.pPenId != null)) continue;
+		if (pen != null && data.pens?.[pen]?.foForeAlpha === 0) continue;
+		const text = event.segs
+			.map((seg) => seg.utf8)
+			.join("")
+			.replace(/[\u200B-\u200D\uFEFF]/g, "")
+			.trim();
+		if (!text) continue;
+		if (!lines.has(text)) lines.set(text, lines.size);
+		cues.push({ index, pen, text });
+	}
+	if (!lines.size) return data;
+	const texts = [...lines.keys()];
+	const [translations, originals] = await Promise.all([translate(texts), translateOriginal?.(texts)]);
+	const offsets = new Map<number, number>();
+	for (const { index, pen, text } of cues) {
+		const line = lines.get(text)!;
+		if (originals?.[line]) events[index] = { ...events[index], segs: [{ utf8: originals[line], pPenId: pen }] };
+		const utf8 = translations[line];
+		if (!utf8) continue;
+		const event = events[index];
+		const segment = { utf8, pPenId: pen };
+		const pos = event.wpWinPosId ?? 0;
+		const position = positions[pos];
+		if (placement === "replace") {
+			events[index] = { ...event, segs: [segment] };
+		} else if (!position || (pen == null && event.wpWinPosId == null)) {
+			const original = event.segs!;
+			events[index] = {
+				...event,
+				segs:
+					placement === "before"
+						? [{ ...segment, utf8: utf8 + "\n" }, ...original]
+						: [...original, { ...segment, utf8: "\n" + utf8 }],
+			};
+		} else {
+			// Reuse one offset per source position, including animated frames.
+			if (!offsets.has(pos)) {
+				const { ahHorPos: x = 50, avVerPos: y = 50 } = position;
+				offsets.set(pos, positions.length);
+				positions.push({
+					...position,
+					ahHorPos: x <= 25 ? x + 20 : x >= 75 ? x - 20 : x,
+					avVerPos: x > 25 && x < 75 ? y + (y < 50 ? 10 : -10) : y,
+				});
+			}
+			events.push({
+				tStartMs: event.tStartMs,
+				dDurationMs: event.dDurationMs,
+				wsWinStyleId: event.wsWinStyleId,
+				wpWinPosId: offsets.get(pos),
+				segs: [segment],
+			});
+		}
+	}
+	if (threeRows && positions[1]?.rcRows === 2) positions[1] = { ...positions[1], rcRows: 3 };
+	return { ...data, events, wpWinPositions: positions };
 }
