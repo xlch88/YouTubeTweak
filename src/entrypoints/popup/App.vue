@@ -136,7 +136,7 @@ const tab = ref<Tab>(initialTab === "subtitle" ? "player" : initialTab);
 const initialPanel = params.get("panel") ?? localStorage.getItem("panel." + initialTab);
 const movedPanel = new Map([
 	["player.subtitles.title", "tabs.subtitle.settings"],
-	["translate.subtitle.title", "tabs.subtitle.settings"],
+	["translate.subtitle.title", "player.subtitles.priority.title"],
 	["tabs.subtitle.translation", "player.subtitles.priority.title"],
 	["player.subtitles.style.secondary", "player.subtitles.priority.title"],
 ]).get(initialPanel ?? "");

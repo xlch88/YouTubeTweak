@@ -4,13 +4,11 @@
 			<div
 				class="caption-scene"
 				:style="{
-					'--max-scale': enabled
-						? Math.max(100, primary.scale ?? 100, config['player.settings.secondaryEnabled'] ? (secondary.scale ?? 100) : 100)
-						: 100,
+					'--max-scale': enabled ? Math.max(100, primary.scale ?? 100, showSecondary ? (secondary.scale ?? 100) : 100) : 100,
 				}"
 			>
 				<span :style="subtitleStyle(enabled ? primary : native)">{{ $t("player.subtitles.style.sample") }}</span>
-				<span v-if="config['player.settings.secondaryEnabled']" :style="subtitleStyle(enabled ? secondary : native)">{{
+				<span v-if="showSecondary" :style="subtitleStyle(enabled ? secondary : native)">{{
 					locale.startsWith("en") ? "晚风吹过山谷，星星亮了起来" : "Stars appear above the valley"
 				}}</span>
 			</div>
@@ -20,7 +18,7 @@
 		</div>
 		<template v-if="enabled">
 			<SettingsTabs
-				v-if="config['player.settings.secondaryEnabled']"
+				v-if="showSecondary"
 				v-model="selectedRole"
 				:items="tabs"
 				sliding
@@ -181,6 +179,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import defaults from "@/defaultConfig";
+import { bilingualCaptions } from "@/util/subtitleTracks";
 import { captionFont, shadowDefaults, subtitleStyle, type SubtitleAppearance } from "@/util/subtitleStyle";
 import LanguagePicker from "../../components/LanguagePicker.vue";
 import RangeInput from "../../components/RangeInput.vue";
@@ -227,7 +226,8 @@ const presets: Record<string, SubtitleAppearance> = {
 const names = Object.keys(presets);
 const tabs = ["primary", "secondary"] as const;
 const selectedRole = usePanel("player.subtitles.style", tabs);
-const role = computed(() => (config["player.settings.secondaryEnabled"] ? selectedRole.value : "primary"));
+const showSecondary = computed(() => bilingualCaptions(config));
+const role = computed(() => (showSecondary.value ? selectedRole.value : "primary"));
 const draft = ref<SubtitleAppearance>();
 watch(role, () => {
 	draft.value = undefined;
@@ -310,7 +310,7 @@ const selected = computed(() => {
 });
 
 function applyPreset(name: string) {
-	if (config["player.settings.secondaryEnabled"] && role.value === "primary" && inherit.value && (name === "blue" || name === "gray")) {
+	if (showSecondary.value && role.value === "primary" && inherit.value && (name === "blue" || name === "gray")) {
 		config.$patch((state) => {
 			state["player.settings.secondaryAppearance"] = { ...primary.value };
 			state["player.settings.subtitleAppearance"] = { ...presets[name] };

@@ -196,6 +196,7 @@ import {
 	type ChangelogResponse,
 } from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
+import { needsCaptionHook } from "@/util/subtitleTracks";
 const demo = import.meta.env.MODE === "demo";
 const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
 const page = usePanel("general", demo ? (["", "preferences"] as const) : (["", "preferences", "manage"] as const));
@@ -206,7 +207,7 @@ const { t, locale } = useI18n();
 
 const APP_INFO = window.__APP_INFO__;
 
-const warningFetchHooker = computed(() => config["player.settings.secondaryEnabled"] || config["player.settings.subtitleLanguages"].some(code => code.endsWith(":translate")) || config["other.premiumLogo.enable"]);
+const warningFetchHooker = computed(() => needsCaptionHook(config) || config["other.premiumLogo.enable"]);
 const toast = inject(toastKey)!;
 
 if (!demo) {

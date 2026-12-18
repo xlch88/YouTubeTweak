@@ -32,7 +32,7 @@
 					<span
 						>{{ item.name }} <small v-if="item.native && item.native !== item.name" dir="auto">{{ item.native }}</small></span
 					>
-					<small v-if="item.code !== 'auto'">{{ item.code }}</small>
+					<small v-if="item.code !== 'auto' && item.code !== 'global'">{{ item.code }}</small>
 				</slot>
 			</button>
 			<p v-if="!filtered.length" role="status">{{ emptyLabel || $t("translate.common.empty") }}</p>

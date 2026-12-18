@@ -3,22 +3,14 @@
 		<section>
 			<h2>{{ $t("translate.common.preferences") }}</h2>
 			<div class="card">
-				<div class="form-item target">
-					<span>{{ $t("comment.context.select.targetLanguage") }}</span>
-					<DocsHelpLink anchor="translate-settings-target-language" />
-					<LanguagePicker
-						:label="$t('comment.context.select.targetLanguage')"
-						:items="targets"
-						:selected="config['comment.targetLanguage']"
-						@select="config['comment.targetLanguage'] = $event"
-					>
-						{{
-							targets.find((item) => item.code === config["comment.targetLanguage"])?.name || config["comment.targetLanguage"]
-						}}
-					</LanguagePicker>
-				</div>
+				<TranslationTarget />
 			</div>
-			<p>{{ $t("translate.common.video") }} · {{ $t("translate.comment.title") }}</p>
+			<p>
+				{{ $t("translate.common.video") }} · {{ $t("translate.comment.title") }}
+				<template v-if="!config['player.settings.subtitleCustom'] && config['player.settings.subtitleTarget'] === 'global'">
+					· {{ $t("player.subtitles.title") }}</template
+				>
+			</p>
 		</section>
 		<section>
 			<h2>{{ $t("comment.context.select.neverTranslate") }}</h2>
@@ -51,20 +43,13 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import RemoveItem from "../../components/RemoveItem.vue";
 import LanguagePicker from "../../components/LanguagePicker.vue";
+import TranslationTarget from "../../components/TranslationTarget.vue";
 import DocsHelpLink from "../../components/DocsHelpLink.vue";
 import { languages } from "../../util/languages";
 import useConfigStore from "../../util/config";
 const config = useConfigStore();
-const { locale, t } = useI18n();
+const { locale } = useI18n();
 const names = computed(() => new Intl.DisplayNames([locale.value], { type: "language" }));
-const targets = computed(() => [
-	{ code: "auto", name: t("comment.context.select.option.auto") },
-	...Object.entries(languages).map(([code, native]) => ({
-		code,
-		native,
-		name: names.value.of(code === "zh-CN" ? "zh-Hans" : code === "zh-TW" ? "zh-Hant" : code) || native,
-	})),
-]);
 // The injected translator compares only the base language, even for older region-specific preferences.
 function baseLanguage(code: string) {
 	return code.split(/[-_*]/)[0].toLowerCase();
@@ -105,10 +90,6 @@ function remove(base: string) {
 #translate-settings {
 	.form-item {
 		cursor: default;
-	}
-	.target :deep(.language-picker) {
-		color: var(--settings-muted);
-		max-width: 60%;
 	}
 	.add :deep(.language-picker) {
 		flex: 1;
