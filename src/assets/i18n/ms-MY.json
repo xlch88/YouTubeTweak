@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Tunjukkan notis ulasan tersembunyi",
+			"blockAuthor": "Sekat ulasan pengguna ini",
+			"blockChannel": "Sekat saluran ini",
+			"undo": "Buat asal",
 			"name": "Penapis",
 			"enable": "Aktifkan penapis",
 			"add": "Tambah peraturan",

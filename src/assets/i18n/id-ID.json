@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Tampilkan pemberitahuan komentar tersembunyi",
+			"blockAuthor": "Blokir komentar pengguna ini",
+			"blockChannel": "Blokir channel ini",
+			"undo": "Urungkan",
 			"name": "Filter konten",
 			"enable": "Aktifkan filter",
 			"add": "Tambah aturan",

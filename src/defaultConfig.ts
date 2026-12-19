@@ -348,7 +348,8 @@ export function normalizeConfig(rawConfig: Partial<Config> | Record<string, unkn
 	if ("other.shortcuts.enable" in normalizedConfig && typeof normalizedConfig["other.shortcuts.enable"] !== "boolean") {
 		normalizedConfig["other.shortcuts.enable"] = true;
 	}
-	if ("other.filters.items" in normalizedConfig) normalizedConfig["other.filters.items"] = normalizeFilters(normalizedConfig["other.filters.items"]);
+	if ("other.filters.items" in normalizedConfig)
+		normalizedConfig["other.filters.items"] = normalizeFilters(normalizedConfig["other.filters.items"]);
 	if ("other.shortcuts.items" in normalizedConfig) {
 		normalizedConfig["other.shortcuts.items"] = normalizeShortcutItems(normalizedConfig["other.shortcuts.items"]);
 	}

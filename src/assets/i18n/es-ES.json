@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Mostrar aviso de comentarios ocultos",
+			"blockAuthor": "Bloquear comentarios de este usuario",
+			"blockChannel": "Bloquear este canal",
+			"undo": "Deshacer",
 			"name": "Filtros",
 			"enable": "Activar filtros",
 			"add": "Añadir regla",

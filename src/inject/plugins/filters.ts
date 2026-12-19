@@ -1,3 +1,4 @@
+import { channelChoices, commentTarget, installFilterMenu } from "../util/filterMenu";
 import { i18n } from "../i18n";
 import { compileFilters, normalizeFilters } from "../../util/filters";
 import config from "../config";
@@ -42,14 +43,16 @@ function updateComment(comment: HTMLElement) {
 		text += child.textContent || "";
 	}
 	text = text.normalize("NFC").toLowerCase();
-	const thread = comment.closest<HTMLElement>("ytd-comment-thread-renderer");
-	const target = thread?.querySelector(comments) === comment ? thread : comment;
+	const target = commentTarget(comment, comments);
 	const identity = author + "\n" + text;
+	const silent = filters.silent.has(author);
 	const hidden =
-		(filters.author.has(author) || filters.comment.some((word) => text.includes(word))) && revealed.get(comment) !== identity;
+		silent ||
+		((filters.author.has(author) || filters.comment.some((word) => text.includes(word))) && revealed.get(comment) !== identity);
+	target.classList.toggle("yttweak-comment-silent", silent);
 	target.classList.toggle("yttweak-comment-filtered", hidden);
 	const button = target.querySelector<HTMLButtonElement>(":scope > .yttweak-reveal");
-	if (!hidden) {
+	if (!hidden || silent) {
 		button?.remove();
 		return;
 	}
@@ -118,7 +121,11 @@ function updateItem(item: HTMLElement) {
 	card.classList.toggle(
 		"yttweak-video-blocked",
 		!!title &&
-			(filters.channel.has(handleOf(channel)) ||
+			((filters.channel.size > 0 &&
+				channelChoices(item).some(
+					({ value, handle }) => filters.channel.has(value) || (!!handle && filters.channel.has(handle)),
+				)) ||
+				filters.channel.has(handleOf(channel)) ||
 				(!!name && filters.channel.has(name)) ||
 				filters.title.some((word) => text.includes(word))),
 	);
@@ -142,7 +149,7 @@ const observer = new MutationObserver((mutations) => {
 function updateFilters() {
 	observer.disconnect();
 	document.querySelectorAll(".yttweak-comment-filtered, .yttweak-video-blocked").forEach((item) => {
-		item.classList.remove("yttweak-comment-filtered", "yttweak-video-blocked");
+		item.classList.remove("yttweak-comment-silent", "yttweak-comment-filtered", "yttweak-video-blocked");
 		item.querySelector(":scope > .yttweak-reveal")?.remove();
 	});
 	if (!config.get("other.filters.enable")) return;
@@ -172,6 +179,7 @@ export default {
 	"other.filters.enable": {
 		...plugin,
 		setup() {
+			if (!music) installFilterMenu(comments, videos, handleOf);
 			if (music)
 				window.addEventListener("yt-navigate-finish", () => {
 					if (config.get("other.filters.enable")) scheduleUpdate();

@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Hinweis für ausgeblendete Kommentare anzeigen",
+			"blockAuthor": "Kommentare dieses Nutzers blockieren",
+			"blockChannel": "Diesen Kanal blockieren",
+			"undo": "Rückgängig",
 			"name": "Inhaltsfilter",
 			"enable": "Inhaltsfilter aktivieren",
 			"add": "Regel hinzufügen",

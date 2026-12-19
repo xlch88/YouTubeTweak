@@ -1,39 +1,105 @@
+.yttweak-comment-silent,
 .yttweak-video-blocked {
+	display: none !important;
+	&:has(> .yttweak-filter-undo) {
+		display: grid !important;
+		align-items: center;
+		min-height: 44px;
+		> :not(.yttweak-filter-undo) {
+			display: none !important;
+		}
+	}
+}
+
+.yttweak-comment-filtered > :not(.yttweak-reveal, .yttweak-filter-undo) {
 	display: none !important;
 }
 
-.yttweak-comment-filtered {
-	> :not(.yttweak-reveal) {
-		display: none !important;
-	}
-	> .yttweak-reveal {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		width: fit-content;
-		max-width: 100%;
+.yttweak-filter-undo {
+	display: none;
+}
+.yttweak-comment-filtered > .yttweak-reveal,
+.yttweak-comment-filtered > .yttweak-filter-undo,
+.yttweak-video-blocked > .yttweak-filter-undo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0;
+	&.yttweak-reveal {
 		margin: -20px 0 -10px;
-		padding: 6px 0;
-		font:
-			400 12px Roboto,
-			Arial,
-			sans-serif;
-		color: #b8b8b8;
-		background: transparent;
-		border: 0;
-		cursor: pointer;
+	}
+	&.yttweak-filter-undo {
+		color: var(--yt-spec-call-to-action);
+		justify-self: center;
+	}
+	padding: 6px 0;
+	font:
+		400 12px Roboto,
+		Arial,
+		sans-serif;
+	color: #b8b8b8;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
 
+	&::before,
+	&::after {
+		content: "";
+		width: 100px;
+		min-width: 0;
+		height: 1px;
+		background: currentColor;
+	}
+
+	&:hover,
+	&:focus-visible {
+		color: #8e8e8e;
+	}
+}
+
+.yttweak-comment-filtered:not(.yttweak-comment-silent):has(> .yttweak-filter-undo) {
+	> .yttweak-reveal,
+	> .yttweak-filter-undo {
+		display: inline-flex;
+		vertical-align: middle;
+		margin: 0;
+	}
+	> .yttweak-filter-undo {
+		padding-inline: 10px;
 		&::before,
 		&::after {
-			content: "";
-			width: 100px;
-			height: 1px;
-			background: currentColor;
+			content: none;
 		}
+	}
+}
 
-		&:hover,
-		&:focus-visible {
-			color: #8e8e8e;
-		}
+.yttweak-filter-menu {
+	box-sizing: border-box;
+	white-space: nowrap;
+	min-width: max-content;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	min-height: 40px;
+	padding: 8px 16px;
+	background: transparent;
+	border: 0;
+	color: var(--yt-spec-text-primary);
+	font:
+		400 14px/20px Roboto,
+		Arial,
+		sans-serif;
+	text-align: start;
+	cursor: pointer;
+	&::before {
+		content: "⊘";
+		font: 24px/24px Arial;
+	}
+	&:hover,
+	&:focus-visible {
+		background: color-mix(in srgb, currentColor 10%, transparent);
 	}
 }

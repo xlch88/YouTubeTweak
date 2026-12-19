@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "顯示已隱藏留言的提示",
+			"blockAuthor": "封鎖此使用者的留言",
+			"blockChannel": "封鎖此頻道",
+			"undo": "復原",
 			"name": "內容篩選",
 			"enable": "啟用內容篩選",
 			"add": "新增規則",

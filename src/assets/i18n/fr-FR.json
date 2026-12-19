@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Signaler les commentaires masqués",
+			"blockAuthor": "Bloquer les commentaires de ce compte",
+			"blockChannel": "Bloquer cette chaîne",
+			"undo": "Annuler",
 			"name": "Filtres",
 			"enable": "Activer les filtres",
 			"add": "Ajouter une règle",

@@ -26,7 +26,7 @@
 					>
 						<th scope="row" class="rule">{{ $t("other.filters." + item.type) }}</th>
 						<td class="rule">
-							<bdi>{{ item.value }}</bdi>
+							<bdi :title="item.value">{{ item.label || item.value }}</bdi>
 						</td>
 						<RuleActions
 							:name="item.value"
@@ -83,6 +83,7 @@
 						spellcheck="false"
 					/>
 				</label>
+				<SettingSwitch v-if="type === 'author'" v-model="notice" label-key="other.filters.notice" />
 				<p v-if="error" role="alert">{{ error }}</p>
 				<template #actions>
 					<button class="action" :disabled="saving" @click="editing = false">{{ $t("other.shortcuts.button.cancel") }}</button>
@@ -116,6 +117,7 @@ const editing = ref(false);
 const index = ref(-1);
 const type = ref<FilterRule["type"]>("author");
 
+const notice = ref(true);
 const draft = ref("");
 const placeholder = computed(() =>
 	type.value === "author" ? "@username" : type.value === "channel" ? "Sora Films / @Sora" : t("other.filters.rule"),
@@ -127,6 +129,7 @@ function openEditor(row = -1) {
 	index.value = row;
 	const item = items.value[row];
 	type.value = item?.type ?? type.value;
+	notice.value = !item?.silent;
 	draft.value = item?.value ?? "";
 	error.value = "";
 	editing.value = true;
@@ -139,7 +142,16 @@ const next = computed(() => {
 		.map((line) => line.trim())
 		.filter(Boolean);
 	if (!lines.length || (index.value >= 0 && lines.length !== 1)) return;
-	const additions = normalizeFilters(lines.map((value) => ({ type: type.value, value, enabled: rules[index.value]?.enabled ?? true })));
+	const existing = rules[index.value];
+	const additions = normalizeFilters(
+		lines.map((value) => ({
+			...(existing?.value === value && existing.type === type.value ? existing : {}),
+			type: type.value,
+			value,
+			enabled: existing?.enabled ?? true,
+			silent: !notice.value,
+		})),
+	);
 	if (additions.length !== new Set(lines.map((line) => line.normalize("NFC").toLowerCase())).size) return;
 	if (index.value < 0) rules.push(...additions);
 	else rules.splice(index.value, 1, ...additions);

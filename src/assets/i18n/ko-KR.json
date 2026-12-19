@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "숨긴 댓글 안내 표시",
+			"blockAuthor": "이 사용자의 댓글 차단",
+			"blockChannel": "이 채널 차단",
+			"undo": "실행취소",
 			"name": "콘텐츠 필터",
 			"enable": "콘텐츠 필터 사용",
 			"add": "규칙 추가",

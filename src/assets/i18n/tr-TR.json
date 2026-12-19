@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Gizlenen yorumlar için bildirim göster",
+			"blockAuthor": "Bu kullanıcının yorumlarını engelle",
+			"blockChannel": "Bu kanalı engelle",
+			"undo": "Geri al",
 			"name": "Filtreler",
 			"enable": "Filtreleri etkinleştir",
 			"add": "Kural ekle",

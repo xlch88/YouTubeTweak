@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "显示已隐藏评论的提示",
+			"blockAuthor": "屏蔽此用户的评论",
+			"blockChannel": "屏蔽此频道",
+			"undo": "撤销",
 			"name": "内容过滤",
 			"enable": "启用内容过滤",
 			"add": "添加规则",

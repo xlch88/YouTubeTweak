@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Show a notice for hidden comments",
+			"blockAuthor": "Block comments from this user",
+			"blockChannel": "Block this channel",
+			"undo": "Undo",
 			"name": "Content filters",
 			"enable": "Enable content filters",
 			"add": "Add rule",

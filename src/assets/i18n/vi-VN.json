@@ -379,6 +379,10 @@
 			}
 		},
 		"filters": {
+			"notice": "Hiện thông báo về bình luận bị ẩn",
+			"blockAuthor": "Chặn bình luận của người này",
+			"blockChannel": "Chặn kênh này",
+			"undo": "Hoàn tác",
 			"name": "Bộ lọc",
 			"enable": "Bật bộ lọc",
 			"add": "Thêm quy tắc",
