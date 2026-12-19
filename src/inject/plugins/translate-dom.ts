@@ -1,3 +1,5 @@
+import { watchVideoId } from "../../util/watchVideoId";
+import { metadata as playerMetadata, videoPlayer } from "../shared/player";
 import type { Plugin } from "../types";
 import {
 	createTextSegment,
@@ -29,6 +31,7 @@ const VIDEO_LIST_TITLE_SELECTOR = music
 			"ytd-playlist-panel-video-renderer #meta span#video-title",
 		].join(",");
 let descriptionNavigating = false;
+let descriptionGeneration = 0;
 let summaryObserver: MutationObserver | undefined;
 
 function translationPlugin(start: (signal: AbortSignal) => void, update?: (metadata: HTMLElement, signal: AbortSignal) => void): Plugin {
@@ -283,29 +286,35 @@ function syncRichTextImages(source: HTMLElement, translation: HTMLElement) {
 	});
 }
 
+function hasEmptyDescription() {
+	const id = watchVideoId(location.href);
+	if (!id) return false;
+	let details = playerMetadata.video?.videoDetails;
+	if (details?.videoId !== id) details = videoPlayer.player?.getPlayerResponse?.()?.videoDetails;
+	return details?.videoId === id && typeof details.shortDescription === "string" && !details.shortDescription.trim();
+}
+
 async function translateDescriptionSource(
 	expander: HTMLElement,
-	selector: string,
+	source: HTMLElement | null,
 	branchName: "snippet" | "expanded",
 	signal: AbortSignal,
 ) {
 	const translationClass = `yttweak-video-description-translate-${branchName}`;
-	const source = expander.querySelector<HTMLElement>(selector);
-	const text = source?.textContent?.trim();
-	if (!source || !text || source.dataset.yttweakTranslation === text) return;
-	source.dataset.yttweakTranslation = text;
-	expander.querySelector(`.${translationClass}`)?.remove();
+	// Hover can replace the snippet source without removing the mounted translation.
+	if (expander.querySelector(`.${translationClass}`)) return;
+	if (!source || source.dataset.yttweakTranslation || !source.textContent?.trim()) return;
+	source.dataset.yttweakTranslation = "true";
+	const generation = descriptionGeneration;
 
 	try {
 		const translation = await createRichTextTranslation(source, getTargetLanguage(), signal);
-		if (
-			signal.aborted ||
-			!translation ||
-			!source.isConnected ||
-			source.dataset.yttweakTranslation !== text ||
-			source.textContent?.trim() !== text
-		)
+		if (signal.aborted || generation !== descriptionGeneration || !source.isConnected) return;
+		if (hasEmptyDescription()) {
+			clearDescription(expander);
 			return;
+		}
+		if (!translation) return;
 
 		translation.classList.add("ytd-text-inline-expander", "yttweak-video-description-translate", translationClass);
 		syncRichTextImages(source, translation);
@@ -323,42 +332,40 @@ async function translateDescriptionSource(
 			source.closest("#expanded")?.append(translation);
 		}
 	} catch {
-		if (!signal.aborted && source.dataset.yttweakTranslation === text) delete source.dataset.yttweakTranslation;
+		if (!signal.aborted && generation === descriptionGeneration) delete source.dataset.yttweakTranslation;
 	}
 }
 
 function translateDescription(metadata: HTMLElement, signal: AbortSignal) {
 	if (descriptionNavigating) return;
-	const title = metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string")?.textContent?.trim();
-	if (!title) return;
-
 	const expander = metadata.querySelector<HTMLElement>("#description #description-inline-expander");
 	if (!expander) return;
-
-	void translateDescriptionSource(
-		expander,
+	const snippet = expander.querySelector<HTMLElement>(
 		":scope > #snippet > #snippet-text > #attributed-snippet-text > span.ytAttributedStringHost",
-		"snippet",
-		signal,
 	);
-	void translateDescriptionSource(
-		expander,
-		":scope > #expanded > yt-attributed-string > span.ytAttributedStringHost",
-		"expanded",
-		signal,
-	);
+	const expanded = expander.querySelector<HTMLElement>(":scope > #expanded > yt-attributed-string > span.ytAttributedStringHost");
+	if (hasEmptyDescription() || (!snippet?.textContent?.trim() && !expanded?.textContent?.trim())) {
+		if (expander.querySelector(".yttweak-video-description-translate, [data-yttweak-translation], [data-yttweak-original-height]"))
+			clearDescription(expander);
+		return;
+	}
+	if (!metadata.querySelector<HTMLElement>("#title h1 yt-formatted-string")?.textContent?.trim()) return;
+
+	void translateDescriptionSource(expander, snippet, "snippet", signal);
+	void translateDescriptionSource(expander, expanded, "expanded", signal);
 }
 
-function clearDescription() {
-	document
-		.querySelectorAll<HTMLElement>("#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]")
-		.forEach((source) => {
+function clearDescription(root: ParentNode = document) {
+	descriptionGeneration++;
+	root.querySelectorAll<HTMLElement>("#description-inline-expander span.ytAttributedStringHost[data-yttweak-translation]").forEach(
+		(source) => {
 			delete source.dataset.yttweakTranslation;
-		});
-	document
-		.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded")
-		.forEach((el) => el.remove());
-	document.querySelectorAll<HTMLElement>("#snippet[data-yttweak-original-height]").forEach((snippet) => {
+		},
+	);
+	root.querySelectorAll(".yttweak-video-description-translate-snippet, .yttweak-video-description-translate-expanded").forEach((el) =>
+		el.remove(),
+	);
+	root.querySelectorAll<HTMLElement>("#snippet[data-yttweak-original-height]").forEach((snippet) => {
 		snippet.style.maxHeight = snippet.dataset.yttweakOriginalHeight ?? "";
 		delete snippet.dataset.yttweakOriginalHeight;
 	});

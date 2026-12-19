@@ -125,6 +125,143 @@ test("title translation can toggle repeatedly, clean old results and resume on m
 	assert.equal(sent.mock.callCount(), 0);
 });
 
+test("mounted descriptions survive hover changes and reset on navigation and hot toggles", async (t) => {
+	const translations: { remove(): void }[] = [];
+	let source = {
+		textContent: "bonjour",
+		isConnected: true,
+		dataset: {},
+		querySelectorAll: () => [],
+		cloneNode() {
+			return {
+				data: this.textContent,
+				removeAttribute() {},
+				querySelectorAll: () => [],
+				classList: { add() {} },
+				remove() {
+					translations.splice(translations.indexOf(this), 1);
+				},
+			};
+		},
+	};
+	const expanded = { ...source, dataset: {}, textContent: "bonjour tout le monde", closest: () => ({ append: mount }) };
+	function mount(node: (typeof translations)[number]) {
+		translations.push(node);
+	}
+	const expander = {
+		querySelectorAll(selector: string) {
+			if (selector.includes("data-yttweak-translation")) return [source, expanded];
+			if (selector.startsWith(".yttweak-video-description-translate")) return [...translations];
+			return [];
+		},
+		querySelector(selector: string) {
+			if (selector.includes("[data-yttweak-translation]")) return translations[0] ?? source;
+			if (selector === ".yttweak-video-description-translate-snippet") return translations[0];
+			if (selector === ".yttweak-video-description-translate-expanded") return translations[1];
+			if (selector.includes("#snippet-text")) return source;
+			if (selector.includes("#expanded")) return expanded;
+			if (selector === "#expand") return { after: mount };
+			return null;
+		},
+	};
+	const metadata = {
+		isConnected: true,
+		querySelector: (selector: string) => (selector.startsWith("#title") ? { textContent: "title" } : expander),
+	};
+	const globals = {
+		__IS_DEV__: false,
+		location: new URL("https://www.youtube.com/watch?v=aaaaaaaaaaa"),
+		window: new EventTarget(),
+		NodeFilter: { SHOW_TEXT: 4 },
+		document: {
+			body: { classList: { add() {}, remove() {} } },
+			querySelector: () => metadata,
+			querySelectorAll: expander.querySelectorAll,
+			createTreeWalker(node: { data: string }) {
+				let visited = false;
+				return { currentNode: node, nextNode: () => !visited && (visited = true) };
+			},
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+	});
+	const { default: plugins } = await import("../src/inject/plugins/translate-dom");
+	const plugin = plugins["translate.enable.videoDescription"];
+	t.mock.timers.enable({ apis: ["setTimeout"] });
+	const sent: string[] = [];
+	t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+		const [[texts]] = JSON.parse(String(options.body));
+		sent.push(...texts);
+		return { json: async () => [texts.map(() => "hello"), texts.map(() => "fr")] };
+	});
+	let refresh!: (records: MutationRecord[]) => void;
+	plugin.initWatchMetadata?.(metadata as unknown as HTMLElement, (fn) => {
+		refresh = fn;
+	});
+	plugin.enable?.();
+	refresh([]);
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(translations.length, 2);
+	for (const textContent of ["bonjour", "salut", "bonjour"]) {
+		source.isConnected = false;
+		source = { ...source, dataset: {}, isConnected: true, textContent };
+		refresh([]);
+		t.mock.timers.tick(500);
+		await setImmediate();
+		assert.equal(translations.length, 2);
+	}
+	assert.deepEqual(sent, ["bonjour", "bonjour tout le monde"]);
+	globals.window.dispatchEvent(new Event("yt-navigate-start"));
+	refresh([]);
+	assert.equal(translations.length, 0);
+	source.textContent = "salut";
+	globals.window.dispatchEvent(new Event("yt-page-data-updated"));
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.deepEqual(sent.slice(2), ["salut", "bonjour tout le monde"]);
+	plugin.disable?.();
+	assert.equal(translations.length, 0);
+	plugin.enable?.();
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(translations.length, 2);
+	const { metadata: playerMetadata } = await import("../src/inject/shared/player");
+	t.after(() => {
+		playerMetadata.video = null;
+	});
+	// The new video can report an empty description while the old DOM is still mounted.
+	playerMetadata.video = { videoDetails: { videoId: "bbbbbbbbbbb", shortDescription: "" } };
+	refresh([]);
+	assert.equal(translations.length, 2);
+	globals.location.search = "?v=bbbbbbbbbbb";
+	refresh([]);
+	assert.equal(translations.length, 0);
+	const previousRequests = sent.length;
+	refresh([]);
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(sent.length, previousRequests);
+	globals.location.search = "?v=ccccccccccc";
+	refresh([]);
+	t.mock.timers.tick(500);
+	playerMetadata.video = { videoDetails: { videoId: "ccccccccccc", shortDescription: "  " } };
+	await setImmediate();
+	assert.equal(translations.length, 0);
+	refresh([]);
+	playerMetadata.video = null;
+	refresh([]);
+	t.mock.timers.tick(500);
+	await setImmediate();
+	assert.equal(translations.length, 2);
+	source.textContent = expanded.textContent = "";
+	refresh([]);
+	assert.equal(translations.length, 0);
+	plugin.disable?.();
+});
+
 test("a reused comment rejects a late translation and a mounted thread obeys hot toggles", async (t) => {
 	class El {
 		isConnected = true;
