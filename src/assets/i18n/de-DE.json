@@ -93,7 +93,8 @@
 			"speed": "Wiedergabetempo anzeigen",
 			"wheel": "Lautstärke mit dem Mausrad ändern",
 			"saveVolume": "Lautstärke merken",
-			"saveGain": "Verstärkung merken"
+			"saveGain": "Verstärkung merken",
+			"disableLeavePrompt": "Bestätigung beim Verlassen der Seite deaktivieren"
 		},
 		"playbackSpeed": {
 			"followPitch": "Tonhöhe folgt der Geschwindigkeit",

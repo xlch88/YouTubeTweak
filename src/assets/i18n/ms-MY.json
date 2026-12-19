@@ -93,7 +93,8 @@
 			"speed": "Papar kelajuan main balik",
 			"wheel": "Laras kelantangan dengan roda tetikus",
 			"saveVolume": "Ingat kelantangan",
-			"saveGain": "Ingat penguatan"
+			"saveGain": "Ingat penguatan",
+			"disableLeavePrompt": "Matikan pengesahan apabila meninggalkan halaman"
 		},
 		"playbackSpeed": {
 			"followPitch": "Pic mengikut kelajuan",

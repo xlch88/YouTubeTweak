@@ -93,7 +93,8 @@
 			"speed": "نمایش سرعت پخش",
 			"wheel": "تغییر صدا با چرخ ماوس",
 			"saveVolume": "ذخیره بلندی صدا",
-			"saveGain": "ذخیره تقویت صدا"
+			"saveGain": "ذخیره تقویت صدا",
+			"disableLeavePrompt": "غیرفعال کردن تأیید خروج از صفحه"
 		},
 		"playbackSpeed": {
 			"followPitch": "تغییر زیر و بمی با سرعت پخش",

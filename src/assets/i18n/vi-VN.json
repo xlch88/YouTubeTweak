@@ -93,7 +93,8 @@
 			"speed": "Hiển thị tốc độ phát",
 			"wheel": "Chỉnh âm lượng bằng con lăn chuột",
 			"saveVolume": "Ghi nhớ âm lượng",
-			"saveGain": "Ghi nhớ mức khuếch đại"
+			"saveGain": "Ghi nhớ mức khuếch đại",
+			"disableLeavePrompt": "Tắt xác nhận khi rời trang"
 		},
 		"playbackSpeed": {
 			"followPitch": "Cao độ thay đổi theo tốc độ",

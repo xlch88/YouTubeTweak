@@ -93,7 +93,8 @@
 			"speed": "顯示倍速控制項",
 			"wheel": "在音量控制項上滾動調整音量",
 			"saveVolume": "記住音量",
-			"saveGain": "記住音量增強倍率"
+			"saveGain": "記住音量增強倍率",
+			"disableLeavePrompt": "停用離開或重新整理頁面時的確認提示"
 		},
 		"playbackSpeed": {
 			"followPitch": "音調跟隨倍速",

@@ -93,7 +93,8 @@
 			"speed": "Mostrar velocidad de reproducción",
 			"wheel": "Ajustar el volumen con la rueda del ratón",
 			"saveVolume": "Recordar el volumen",
-			"saveGain": "Recordar la ganancia"
+			"saveGain": "Recordar la ganancia",
+			"disableLeavePrompt": "Desactivar la confirmación al salir de la página"
 		},
 		"playbackSpeed": {
 			"followPitch": "El tono sigue la velocidad",

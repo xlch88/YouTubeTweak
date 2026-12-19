@@ -17,6 +17,7 @@
 				<SettingSwitch v-model="config['music.saveVolume']" label-key="player.music.saveVolume" />
 				<SettingSwitch v-model="config['music.gain']" label-key="player.volumeBooster.checkbox.showControl" />
 				<SettingSwitch v-model="config['music.saveGain']" label-key="player.music.saveGain" />
+				<SettingSwitch v-model="config['music.disableLeavePrompt']" label-key="player.music.disableLeavePrompt" />
 			</div>
 		</section>
 	</div>

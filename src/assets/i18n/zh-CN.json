@@ -93,7 +93,8 @@
 			"speed": "显示倍速控件",
 			"wheel": "在音量控件上滚动调节音量",
 			"saveVolume": "记住音量",
-			"saveGain": "记住音量增强倍率"
+			"saveGain": "记住音量增强倍率",
+			"disableLeavePrompt": "禁用离开或刷新页面时的确认提示"
 		},
 		"playbackSpeed": {
 			"followPitch": "音调跟随倍速",

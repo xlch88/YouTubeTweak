@@ -152,6 +152,14 @@ const YouTubeTweakApp = {
 export default async function mainWorld() {
 	if (music) {
 		wirelessRedstone.init("main");
+		// Run before Music's unload handler, but read the live setting only on navigation.
+		window.addEventListener(
+			"beforeunload",
+			(event) => {
+				if (config.get("music.disableLeavePrompt")) event.stopImmediatePropagation();
+			},
+			true,
+		);
 		initMusicInsights();
 		if (!(await YouTubeTweakApp.init())) return;
 		window.__YT_TWEAK__ = { WORLD: "main", plugins };

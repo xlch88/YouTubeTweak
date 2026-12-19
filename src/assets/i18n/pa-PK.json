@@ -93,7 +93,8 @@
 			"speed": "ਪਲੇਬੈਕ ਗਤੀ ਦਿਖਾਓ",
 			"wheel": "ਮਾਊਸ ਵ੍ਹੀਲ ਨਾਲ ਆਵਾਜ਼ ਬਦਲੋ",
 			"saveVolume": "ਆਵਾਜ਼ ਯਾਦ ਰੱਖੋ",
-			"saveGain": "ਵਾਧਾ ਯਾਦ ਰੱਖੋ"
+			"saveGain": "ਵਾਧਾ ਯਾਦ ਰੱਖੋ",
+			"disableLeavePrompt": "صفحہ چھوڑنے دی تصدیق بند کرو"
 		},
 		"playbackSpeed": {
 			"followPitch": "رفتار نال سُر بدلو",

@@ -93,7 +93,8 @@
 			"speed": "Afficher la vitesse de lecture",
 			"wheel": "Régler le volume avec la molette",
 			"saveVolume": "Mémoriser le volume",
-			"saveGain": "Mémoriser le gain"
+			"saveGain": "Mémoriser le gain",
+			"disableLeavePrompt": "Désactiver la confirmation avant de quitter la page"
 		},
 		"playbackSpeed": {
 			"followPitch": "La hauteur suit la vitesse",

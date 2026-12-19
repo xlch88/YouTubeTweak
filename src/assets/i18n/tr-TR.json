@@ -93,7 +93,8 @@
 			"speed": "Oynatma hızını göster",
 			"wheel": "Fare tekerleğiyle sesi ayarla",
 			"saveVolume": "Ses düzeyini hatırla",
-			"saveGain": "Kazancı hatırla"
+			"saveGain": "Kazancı hatırla",
+			"disableLeavePrompt": "Sayfadan ayrılırken onayı devre dışı bırak"
 		},
 		"playbackSpeed": {
 			"followPitch": "Ses perdesi hıza göre değişsin",

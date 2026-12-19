@@ -93,7 +93,8 @@
 			"speed": "Tampilkan kecepatan pemutaran",
 			"wheel": "Atur volume dengan roda mouse",
 			"saveVolume": "Ingat volume",
-			"saveGain": "Ingat penguatan suara"
+			"saveGain": "Ingat penguatan suara",
+			"disableLeavePrompt": "Nonaktifkan konfirmasi saat meninggalkan halaman"
 		},
 		"playbackSpeed": {
 			"followPitch": "Nada mengikuti kecepatan",

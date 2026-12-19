@@ -93,7 +93,8 @@
 			"speed": "Show playback speed",
 			"wheel": "Adjust volume with the mouse wheel",
 			"saveVolume": "Remember volume",
-			"saveGain": "Remember gain"
+			"saveGain": "Remember gain",
+			"disableLeavePrompt": "Disable confirmation when leaving the page"
 		},
 		"playbackSpeed": {
 			"followPitch": "Pitch follows playback speed",

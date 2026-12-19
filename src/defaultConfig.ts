@@ -67,6 +67,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"music.saveVolume": boolean;
 	"music.gain": boolean;
 	"music.saveGain": boolean;
+	"music.disableLeavePrompt": boolean;
 	"player.settings.saveSpeed": boolean;
 	"player.settings.saveSpeedByChannel": boolean;
 	"player.settings.keepMusicVideosAtNormalSpeed": boolean;
@@ -199,6 +200,7 @@ const config: Config = {
 	"music.saveVolume": true,
 	"music.gain": true,
 	"music.saveGain": false,
+	"music.disableLeavePrompt": false,
 	"player.settings.saveSpeed": true,
 	"player.settings.saveSpeedByChannel": true,
 	"player.settings.keepMusicVideosAtNormalSpeed": false,

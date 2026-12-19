@@ -93,7 +93,8 @@
 			"speed": "재생 속도 표시",
 			"wheel": "마우스 휠로 볼륨 조절",
 			"saveVolume": "볼륨 기억",
-			"saveGain": "증폭 배율 기억"
+			"saveGain": "증폭 배율 기억",
+			"disableLeavePrompt": "페이지를 떠날 때 확인 메시지 끄기"
 		},
 		"playbackSpeed": {
 			"followPitch": "재생 속도에 따라 음높이 변경",

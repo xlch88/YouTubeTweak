@@ -93,7 +93,8 @@
 			"speed": "प्लेबैक गति दिखाएँ",
 			"wheel": "माउस व्हील से वॉल्यूम बदलें",
 			"saveVolume": "वॉल्यूम याद रखें",
-			"saveGain": "गेन याद रखें"
+			"saveGain": "गेन याद रखें",
+			"disableLeavePrompt": "पेज छोड़ने की पुष्टि बंद करें"
 		},
 		"playbackSpeed": {
 			"followPitch": "गति के साथ सुर बदलें",
