@@ -153,7 +153,10 @@ function updateFilters() {
 		item.querySelector(":scope > .yttweak-reveal")?.remove();
 	});
 	if (!config.get("other.filters.enable")) return;
-	filters = compileFilters(normalizeFilters(config.get("other.filters.items"), config.get("comment.blockedUsers")));
+	// Settings already normalize typed rules. Only legacy handles need a second merge.
+	const rules = config.get("other.filters.items");
+	const legacy = config.get("comment.blockedUsers");
+	filters = compileFilters(legacy ? normalizeFilters(rules, legacy) : rules);
 	selector = [filters.author.size || filters.comment.length ? comments : "", filters.channel.size || filters.title.length ? videos : ""]
 		.filter(Boolean)
 		.join(",");
