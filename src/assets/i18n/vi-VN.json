@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Khôi phục mô tả video cũ",
 				"compactList": "Khôi phục danh sách đề xuất cũ (hình thu nhỏ)",
-				"titleFont": "Khôi phục phông chữ tiêu đề cũ"
+				"titleFont": "Khôi phục phông chữ tiêu đề cũ",
+				"sidebar": "Khôi phục thanh bên cổ điển"
 			}
 		},
 		"appearance": {

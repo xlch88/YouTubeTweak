@@ -1,4 +1,5 @@
 import { anonymousFlags, experimentFlags, readOverrides, type ExperimentFlags } from "../experimentFlags";
+import { sidebarStorageKey } from "../util/classicGuide";
 import wirelessRedstone from "../wirelessRedstone";
 
 type YouTubeConfig = {
@@ -93,11 +94,32 @@ export default function initExperiments() {
 	};
 
 	const overrides = loadOverrides();
-	if (!Object.keys(overrides).length) return;
+	let classicGuide = false;
+	try {
+		classicGuide = location.hostname === "www.youtube.com" && localStorage.getItem(sidebarStorageKey) === "1";
+	} catch {
+		// Site storage may be unavailable.
+	}
+	if (!classicGuide && !Object.keys(overrides).length) return;
 	function apply(data: Record<string, unknown>) {
 		try {
-			const original = experimentFlags(data, overrides);
-			for (const key of Object.keys(overrides)) {
+			// Keep the user's experiment overrides intact, including on non-Fox pages.
+			const web = data.EXPERIMENT_FLAGS;
+			const fox = classicGuide && web && typeof web === "object" && Object.hasOwn(web, "web_fox_guide_collapsible_sections");
+			const active = fox
+				? {
+						...overrides,
+						"web:web_fox_guide_collapsible_sections": false,
+						"web:web_fox_guide_hover_grow": false,
+						"web:web_fox_guide_easter_eggs": false,
+						"web:web_fox_m2_guide_brand_glow": false,
+						"web:web_guide_footer_collapsed_links": false,
+						"web:web_guide_remember_expansion_state": false,
+						"web:kevlar_mini_guide_no_labels": false,
+					}
+				: overrides;
+			const original = experimentFlags(data, active);
+			for (const key of Object.keys(active)) {
 				if (Object.hasOwn(original, key)) defaults[key] ??= original[key];
 			}
 		} catch (error) {

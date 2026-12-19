@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Rétablir l’ancienne description de la vidéo",
 				"compactList": "Rétablir les recommandations compactes (petites vignettes)",
-				"titleFont": "Rétablir l’ancienne police des titres"
+				"titleFont": "Rétablir l’ancienne police des titres",
+				"sidebar": "Rétablir la barre latérale classique"
 			}
 		},
 		"appearance": {

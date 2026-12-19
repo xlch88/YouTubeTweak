@@ -47,11 +47,11 @@
 		<section>
 			<div class="card">
 				<SettingSwitch
-					v-for="(date, key) in { description: '2026-12-12', compactList: '2026-06-12', titleFont: '2026-12-13' }"
+					v-for="(date, key) in { description: '2026-12-12', compactList: '2026-06-12', titleFont: '2026-12-13', sidebar: '2026-12-20' }"
 					:key="key"
 					v-model="config[`rollback.${key}`]"
 					:label-key="'other.rollback.checkbox.' + key"
-					help="other-rollback-player-layout"
+					:help="key === 'sidebar' ? undefined : 'other-rollback-player-layout'"
 				>
 					<time :datetime="date">{{ date }}</time>
 				</SettingSwitch>

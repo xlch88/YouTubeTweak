@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Ripristina la vecchia descrizione del video",
 				"compactList": "Ripristina i consigli compatti (miniature piccole)",
-				"titleFont": "Ripristina il vecchio carattere dei titoli"
+				"titleFont": "Ripristina il vecchio carattere dei titoli",
+				"sidebar": "Ripristina la barra laterale classica"
 			}
 		},
 		"appearance": {

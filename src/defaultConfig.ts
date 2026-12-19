@@ -132,6 +132,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"rollback.description": boolean;
 	"rollback.compactList": boolean;
 	"rollback.titleFont": boolean;
+	"rollback.sidebar": boolean;
 	"rollback.playerSpacing": "avatar" | "fixed";
 	"rollback.bottomGap": number;
 	"other.customCss.enable": boolean;
@@ -265,6 +266,7 @@ const config: Config = {
 	"rollback.description": false,
 	"rollback.compactList": false,
 	"rollback.titleFont": false,
+	"rollback.sidebar": false,
 	"rollback.playerSpacing": "avatar",
 	"rollback.bottomGap": 92,
 	"other.customCss.enable": false,

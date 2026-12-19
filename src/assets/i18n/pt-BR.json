@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Restaurar a descrição antiga do vídeo",
 				"compactList": "Restaurar recomendações compactas (miniaturas pequenas)",
-				"titleFont": "Restaurar a fonte antiga dos títulos"
+				"titleFont": "Restaurar a fonte antiga dos títulos",
+				"sidebar": "Restaurar a barra lateral clássica"
 			}
 		},
 		"appearance": {

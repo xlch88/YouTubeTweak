@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Pulihkan deskripsi video lama",
 				"compactList": "Pulihkan daftar rekomendasi ringkas (thumbnail kecil)",
-				"titleFont": "Pulihkan font judul lama"
+				"titleFont": "Pulihkan font judul lama",
+				"sidebar": "Pulihkan sidebar klasik"
 			}
 		},
 		"appearance": {

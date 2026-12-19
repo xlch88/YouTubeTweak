@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Pulihkan perihalan video lama",
 				"compactList": "Pulihkan senarai cadangan padat (lakaran kecil)",
-				"titleFont": "Pulihkan fon tajuk lama"
+				"titleFont": "Pulihkan fon tajuk lama",
+				"sidebar": "Pulihkan bar sisi klasik"
 			}
 		},
 		"appearance": {

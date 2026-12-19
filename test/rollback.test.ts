@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { classicGuide } from "../src/inject/util/classicGuide";
 import defaultConfig, { normalizeConfig } from "../src/defaultConfig";
 import { parseSettings } from "../src/util/settings";
 
@@ -45,4 +46,37 @@ test("explicit rollback choices take precedence over legacy settings and survive
 	assert.equal(normalized["rollback.compactList"], true);
 	assert.deepEqual(normalizeConfig(normalized), normalized);
 	assert.ok(!("rollback.description" in normalizeConfig({})));
+});
+
+test("classic sidebar is opt-in and preserves native sections, handlers and unknown entries", () => {
+	assert.equal(defaultConfig["rollback.sidebar"], false);
+	assert.deepEqual(parseSettings({ "rollback.sidebar": true }, true), { "rollback.sidebar": true });
+	const entry = (browseId: string) => ({ guideEntryRenderer: { navigationEndpoint: { browseEndpoint: { browseId } } } });
+	const home = entry("FEwhat_to_watch");
+	const library = { guideCollapsibleSectionEntryRenderer: { headerEntry: entry("FElibrary"), sectionItems: [entry("FEhistory")] } };
+	const more = { guideCollapsibleSectionEntryRenderer: { sectionItems: [entry("FEstorefront")] } };
+	const headerEntry = entry("FEsubscriptions");
+	const sectionItems = Array.from({ length: 80 }, (_, i) => entry("channel" + i));
+	const handlerDatas = [{ action: "subscribe" }];
+	const subscriptions = { guideCollapsibleSectionEntryRenderer: { headerEntry, sectionItems, handlerDatas, isCollapsed: true } };
+	const data = { items: [{ guideSectionRenderer: { items: [home, library, subscriptions, more] } }] };
+	const original = structuredClone(data);
+	const result = classicGuide(data);
+	assert.deepEqual(data, original);
+	assert.deepEqual(result.items, [
+		{ guideSectionRenderer: { items: [home] } },
+		{
+			guideSubscriptionsSectionRenderer: {
+				handlerDatas,
+				items: [{ guideCollapsibleSectionEntryRenderer: { headerEntry } }, ...sectionItems],
+			},
+		},
+		{ guideSectionRenderer: { items: [library] } },
+		{ guideSectionRenderer: { items: [more] } },
+	]);
+	assert.equal(classicGuide(result), result);
+	for (const items of [[home], [home, library], [home, subscriptions], [home, library, subscriptions, subscriptions]]) {
+		const incomplete = { items: [{ guideSectionRenderer: { items } }] };
+		assert.equal(classicGuide(incomplete), incomplete);
+	}
 });

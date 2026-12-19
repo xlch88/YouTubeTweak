@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { anonymousFlags, experimentFlags, readOverrides } from "../src/inject/experimentFlags";
+import { sidebarStorageKey } from "../src/inject/util/classicGuide";
 import initExperiments from "../src/inject/plugins_before/experiments";
 import wirelessRedstone from "../src/inject/wirelessRedstone";
 
@@ -111,4 +112,39 @@ test("bootstrap handles both ytcfg.set signatures, retired flags and reset", (t)
 	assert.deepEqual(JSON.parse(stored), { "web:c": false });
 	wirelessRedstone.handlers.saveExperimentFlags({}, (ok) => assert.equal(ok, true));
 	assert.equal(stored, "");
+});
+
+test("classic sidebar overrides only Fox pages without persisting changes to manual flags", (t) => {
+	const data = { EXPERIMENT_FLAGS: { web_fox_guide_collapsible_sections: true, kevlar_mini_guide_no_labels: true, unrelated: true } };
+	const page: any = {
+		ytcfg: {
+			get: (key: string) => Reflect.get(data, key),
+			set: (next: object) => Object.assign(data, next),
+		},
+	};
+	page.top = page;
+	const manual = { "web:web_fox_guide_collapsible_sections": true, "web:unrelated": false };
+	Object.assign(globalThis, {
+		window: page,
+		location: new URL("https://www.youtube.com/"),
+		localStorage: { getItem: (key: string) => (key === sidebarStorageKey ? "1" : JSON.stringify(manual)) },
+	});
+	t.after(() => {
+		for (const key of ["window", "location", "localStorage"]) Reflect.deleteProperty(globalThis, key);
+		delete wirelessRedstone.handlers.getExperimentFlags;
+		delete wirelessRedstone.handlers.saveExperimentFlags;
+		delete wirelessRedstone.handlers.getAnonymousExperimentFlags;
+	});
+	initExperiments();
+	assert.deepEqual(data.EXPERIMENT_FLAGS, {
+		web_fox_guide_collapsible_sections: false,
+		kevlar_mini_guide_no_labels: false,
+		unrelated: false,
+	});
+	wirelessRedstone.handlers.getExperimentFlags(null, (reply) => {
+		assert.deepEqual(reply.overrides, manual);
+		assert.equal(reply.flags["web:web_fox_guide_collapsible_sections"], true);
+	});
+	page.ytcfg.set({ EXPERIMENT_FLAGS: { kevlar_mini_guide_no_labels: true } });
+	assert.deepEqual(data.EXPERIMENT_FLAGS, { kevlar_mini_guide_no_labels: true });
 });

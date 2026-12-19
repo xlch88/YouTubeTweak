@@ -119,6 +119,10 @@ const YouTubeTweakApp = {
 	initElementCatcher() {
 		const syncWatch = music ? null : trackWatchPlayer(plugins);
 		const syncComments = trackPluginElements(plugins, music ? "ytmusic-comments" : "ytd-comments", "initComments");
+		const syncGuide =
+			!music && config.get("rollback.sidebar")
+				? trackPluginElements(plugins, "ytd-guide-renderer, ytd-mini-guide-renderer", "initGuide")
+				: null;
 		const syncMetadata = music ? null : trackPluginElements(plugins, "ytd-watch-metadata", "initWatchMetadata");
 		setInterval(() => {
 			syncComments();
@@ -144,6 +148,7 @@ const YouTubeTweakApp = {
 			syncWatch?.();
 			syncPitch(activePlayer.player, activePlayer.videoStream, metadata.video);
 
+			syncGuide?.();
 			syncMetadata?.();
 		}, 300);
 	},

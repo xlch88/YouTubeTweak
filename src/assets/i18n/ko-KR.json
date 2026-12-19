@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "이전 동영상 설명 복원",
 				"compactList": "이전 추천 목록 복원 (작은 썸네일)",
-				"titleFont": "이전 제목 글꼴 복원"
+				"titleFont": "이전 제목 글꼴 복원",
+				"sidebar": "이전 사이드바로 복원"
 			}
 		},
 		"appearance": {

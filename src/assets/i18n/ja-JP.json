@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "以前の動画説明欄に戻す",
 				"compactList": "以前のおすすめ一覧に戻す（小さいサムネイル）",
-				"titleFont": "以前のタイトルフォントに戻す"
+				"titleFont": "以前のタイトルフォントに戻す",
+				"sidebar": "以前のサイドバーに戻す"
 			}
 		},
 		"appearance": {

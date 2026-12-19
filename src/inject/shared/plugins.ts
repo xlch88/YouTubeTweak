@@ -22,7 +22,11 @@ export function updatePlugins(plugins: Record<string, Plugin>, previous: Config,
 }
 
 // YouTube caches whole subtrees on SPA navigation. A parent observer alone misses ancestor replacement.
-export function trackPluginElements(plugins: Record<string, Plugin>, selector: string, hook: "initComments" | "initWatchMetadata") {
+export function trackPluginElements(
+	plugins: Record<string, Plugin>,
+	selector: string,
+	hook: "initComments" | "initWatchMetadata" | "initGuide",
+) {
 	const attached = new Map<HTMLElement, MutationObserver>();
 	return () => {
 		const current = new Set(document.querySelectorAll<HTMLElement>(selector));

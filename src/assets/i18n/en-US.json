@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Restore the old video description",
 				"compactList": "Restore compact recommendations (small thumbnails)",
-				"titleFont": "Restore the old title font"
+				"titleFont": "Restore the old title font",
+				"sidebar": "Restore the classic sidebar"
 			}
 		},
 		"appearance": {

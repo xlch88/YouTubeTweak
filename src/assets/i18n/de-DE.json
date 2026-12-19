@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Alte Videobeschreibung wiederherstellen",
 				"compactList": "Kompakte Empfehlungen wiederherstellen (kleine Vorschaubilder)",
-				"titleFont": "Alte Titelschrift wiederherstellen"
+				"titleFont": "Alte Titelschrift wiederherstellen",
+				"sidebar": "Klassische Seitenleiste wiederherstellen"
 			}
 		},
 		"appearance": {

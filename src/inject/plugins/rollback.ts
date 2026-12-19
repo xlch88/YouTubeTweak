@@ -1,3 +1,5 @@
+import { classicGuide, sidebarStorageKey, type GuideData } from "../util/classicGuide";
+import { showReloadNotice } from "../util/reloadNotice";
 import config from "../config";
 import type { Plugin } from "../types";
 import { bodyClass } from "../util/helper";
@@ -130,7 +132,36 @@ function syncDescription(metadata = document.querySelector<LayoutElement>("ytd-w
 	};
 }
 
+// The synchronous bootstrap runs before extension storage is available.
+function syncSidebarSetting(enabled: boolean) {
+	if (location.hostname !== "www.youtube.com" || window !== window.top) return false;
+	if ((localStorage.getItem(sidebarStorageKey) === "1") === enabled) return false;
+	if (enabled) localStorage.setItem(sidebarStorageKey, "1");
+	else localStorage.removeItem(sidebarStorageKey);
+	return true;
+}
+
 export default {
+	"rollback.sidebar": {
+		options: { reloadOnToggle: true },
+		setup() {
+			if (syncSidebarSetting(config.get("rollback.sidebar"))) showReloadNotice("reloadOnToggle");
+		},
+		configUpdate(previous, next) {
+			if (previous["rollback.sidebar"] !== next["rollback.sidebar"]) syncSidebarSetting(next["rollback.sidebar"]);
+			return false;
+		},
+		initGuide(element, onUpdate) {
+			const guide = element as HTMLElement & { data?: GuideData };
+			const apply = () => {
+				if (!guide.data || guide.matches("[fox-layout], [rail]") || !config.get("rollback.sidebar")) return;
+				const next = classicGuide(guide.data);
+				if (next !== guide.data) guide.data = next;
+			};
+			onUpdate(apply);
+			apply();
+		},
+	},
 	"rollback.description": {
 		initWatchMetadata: syncDescription,
 		enable: syncDescription,

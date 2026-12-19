@@ -451,7 +451,8 @@
 			"checkbox": {
 				"description": "Eski video açıklamasını geri getir",
 				"compactList": "Eski öneri listesini geri getir (küçük resimler)",
-				"titleFont": "Eski başlık yazı tipini geri getir"
+				"titleFont": "Eski başlık yazı tipini geri getir",
+				"sidebar": "Klasik kenar çubuğunu geri getir"
 			}
 		},
 		"appearance": {
