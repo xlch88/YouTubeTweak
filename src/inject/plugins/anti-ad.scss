@@ -12,6 +12,7 @@ body.yttweak-anti-ad {
 		display: none !important;
 	}
 
+	ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-mini-game-card-view-model, ytd-brand-video-shelf-renderer),
 	ytd-rich-grid-renderer ytd-rich-section-renderer:has(ytd-statement-banner-renderer yt-button-shape a[href*="/premium"]) {
 		display: none !important;
 	}
