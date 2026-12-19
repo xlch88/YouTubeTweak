@@ -276,6 +276,10 @@
 				"topLeft": "Top-left corner",
 				"topRight": "Top-right corner",
 				"bottomCenter": "Bottom-center",
+				"left": "Left",
+				"right": "Right",
+				"topBottom": "Top and bottom",
+				"leftRight": "Left and right",
 				"topCenter": "Top-center"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widgets",
 			"musicOnly": "Enable only for music videos",
 			"club": {
+				"direction": "Spectrum direction",
+				"height": "Maximum height",
 				"name": "Audio Visualizer",
 				"description": "Sync spectrum bars, neon lights and video motion to the music",
 				"style": "Spectrum style",

@@ -276,6 +276,10 @@
 				"topLeft": "左上角",
 				"topRight": "右上角",
 				"bottomCenter": "底部居中",
+				"left": "左侧",
+				"right": "右侧",
+				"topBottom": "上下同时",
+				"leftRight": "左右同时",
 				"topCenter": "顶部居中"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "小组件",
 			"musicOnly": "仅为音乐开启",
 			"club": {
+				"direction": "频谱方向",
+				"height": "最大高度",
 				"name": "音频可视化",
 				"description": "频谱柱、霓虹灯光和画面跟着音乐律动",
 				"style": "频谱样式",

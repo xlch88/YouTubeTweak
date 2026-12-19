@@ -41,15 +41,12 @@
 					</select>
 				</label>
 
-				<div class="form-item mini-player-position">
-					<span>{{ $t("player.miniPlayer.select.position") }}</span>
-					<PositionTabs
-						v-model="position"
-						:items="positionOptions"
-						:disabled="!config['player.miniPlayer.enable']"
-						:label="$t('player.miniPlayer.select.position')"
-					/>
-				</div>
+				<PositionPicker
+					v-model="position"
+					:items="positionOptions"
+					:disabled="!config['player.miniPlayer.enable']"
+					:label="$t('player.miniPlayer.select.position')"
+				/>
 
 				<div class="form-item mini-player-offsets">
 					<span>{{ $t("player.miniPlayer.select.offset") }}</span>
@@ -77,7 +74,7 @@
 import SettingsPreview from "../../components/SettingsPreview.vue";
 import { computed, ref } from "vue";
 import { useDelayedSave } from "../../util/useDelayedSave";
-import PositionTabs from "../../components/player/PositionTabs.vue";
+import PositionPicker from "../../components/PositionPicker.vue";
 import type { getMiniPlayerPlacement } from "@/util/miniPlayerPlacement";
 import MiniPlayerPreview from "../../components/player/MiniPlayerPreview.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
@@ -121,7 +118,6 @@ const positionOptions = ["top-left", "top-center", "top-right", "bottom-left", "
 </script>
 
 <style lang="scss" scoped>
-.mini-player-position,
 .mini-player-offsets {
 	cursor: default;
 	flex-wrap: wrap;

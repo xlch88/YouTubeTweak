@@ -276,6 +276,10 @@
 				"topLeft": "Oben links",
 				"topRight": "Oben rechts",
 				"bottomCenter": "Unten mittig",
+				"left": "Links",
+				"right": "Rechts",
+				"topBottom": "Oben und unten",
+				"leftRight": "Links und rechts",
 				"topCenter": "Oben mittig"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widgets",
 			"musicOnly": "Nur für Musikvideos aktivieren",
 			"club": {
+				"direction": "Spektrumrichtung",
+				"height": "Maximale Höhe",
 				"name": "Audiovisualisierung",
 				"description": "Spektrumbalken, Neonlicht und Bild bewegen sich zur Musik",
 				"style": "Spektrumstil",

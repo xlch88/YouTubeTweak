@@ -276,6 +276,10 @@
 				"topLeft": "Góc trên bên trái",
 				"topRight": "Góc trên bên phải",
 				"bottomCenter": "Chính giữa phía dưới",
+				"left": "Trái",
+				"right": "Phải",
+				"topBottom": "Trên và dưới",
+				"leftRight": "Trái và phải",
 				"topCenter": "Chính giữa phía trên"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Tiện ích",
 			"musicOnly": "Chỉ bật cho video âm nhạc",
 			"club": {
+				"direction": "Hướng phổ âm thanh",
+				"height": "Chiều cao tối đa",
 				"name": "Trực quan hóa âm thanh",
 				"description": "Các cột phổ âm, đèn neon và video chuyển động theo nhạc",
 				"style": "Kiểu phổ âm",

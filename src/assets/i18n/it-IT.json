@@ -276,6 +276,10 @@
 				"topLeft": "Angolo in alto a sinistra",
 				"topRight": "Angolo in alto a destra",
 				"bottomCenter": "In basso al centro",
+				"left": "Sinistra",
+				"right": "Destra",
+				"topBottom": "In alto e in basso",
+				"leftRight": "A sinistra e a destra",
 				"topCenter": "In alto al centro"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widget",
 			"musicOnly": "Attiva solo per i video musicali",
 			"club": {
+				"direction": "Direzione dello spettro",
+				"height": "Altezza massima",
 				"name": "Visualizzatore audio",
 				"description": "Barre dello spettro, luci al neon e video si muovono a ritmo di musica",
 				"style": "Stile dello spettro",

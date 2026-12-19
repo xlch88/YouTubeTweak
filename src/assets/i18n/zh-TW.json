@@ -276,6 +276,10 @@
 				"topLeft": "左上角",
 				"topRight": "右上角",
 				"bottomCenter": "底部置中",
+				"left": "左側",
+				"right": "右側",
+				"topBottom": "上下同時",
+				"leftRight": "左右同時",
 				"topCenter": "頂部置中"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "小工具",
 			"musicOnly": "僅為音樂開啟",
 			"club": {
+				"direction": "頻譜方向",
+				"height": "最大高度",
 				"name": "音訊視覺化",
 				"description": "頻譜柱、霓虹燈光和畫面跟著音樂律動",
 				"style": "頻譜樣式",

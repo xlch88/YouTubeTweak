@@ -1,5 +1,5 @@
 import { functionButtons } from "./functionButtons";
-import { barStyles, paletteOptions } from "./visualizer";
+import { barStyles, directions, paletteOptions } from "./visualizer";
 import { volumeMultipliers } from "./volumeBooster";
 import defaults, { normalizeConfig, speedOptions, VideoQuality, type Config } from "../defaultConfig";
 
@@ -18,6 +18,10 @@ function validSetting(key: keyof Config, value: unknown, normalized: Partial<Con
 				new Set(value).size === value.length &&
 				value.every((id) => functionButtons.some((item) => item.icon === id))
 			);
+		case "other.widgets.club.height":
+			return integerInRange(value, 5, 100);
+		case "other.widgets.club.direction":
+			return directions.some((direction) => direction === value);
 		case "other.widgets.club.style":
 			return barStyles.some((style) => style === value);
 		case "other.widgets.club.palette":
@@ -233,6 +237,9 @@ export function parseSettings(input: unknown, strict = false): Partial<Config> {
 		![true, false, "off", "2026-06-12", "2026-12-12"].some((layout) => layout === raw["rollback.playerUI"])
 	)
 		throw new Error("Invalid setting: rollback.playerUI");
+	const direction = raw["other.widgets.club.direction"];
+	if (typeof direction === "string" && /^(top|bottom)-(left|right)$/.test(direction))
+		raw["other.widgets.club.direction"] = defaults["other.widgets.club.direction"];
 	const normalized = normalizeConfig(raw);
 	// Preserve unknown fields already in sync storage, but never import them from a file.
 	const settings: Record<string, unknown> = strict ? {} : normalized;

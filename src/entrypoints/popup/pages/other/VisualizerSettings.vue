@@ -57,6 +57,23 @@
 	</section>
 	<section>
 		<div class="card">
+			<PositionPicker
+				v-model="config['other.widgets.club.direction']"
+				:items="directions"
+				:label="$t('other.widgets.club.direction')"
+			/>
+			<RangeInput
+				id="club-height"
+				:label="$t('other.widgets.club.height') + ' (%)'"
+				:min="5"
+				:max="100"
+				:value="height ?? config['other.widgets.club.height']"
+				@input="height = $event"
+				@change="
+					config['other.widgets.club.height'] = $event;
+					height = undefined;
+				"
+			/>
 			<SettingSwitch v-for="effect in effects" :key="effect" v-model="config[effect]" :label-key="effect" />
 		</div>
 	</section>
@@ -64,11 +81,15 @@
 
 <script setup lang="ts">
 import SettingsTabs from "../../components/SettingsTabs.vue";
-import { barStyles, palettes, paletteOptions } from "@/util/visualizer";
+import { ref } from "vue";
+import PositionPicker from "../../components/PositionPicker.vue";
+import RangeInput from "../../components/RangeInput.vue";
+import { directions, barStyles, palettes, paletteOptions } from "@/util/visualizer";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
+const height = ref<number>();
 const effects = ["other.widgets.club.motion", "other.widgets.club.glow", "other.widgets.club.spots"] as const;
 const preview = [8, 14, 10, 18, 27, 20, 24, 36, 31, 22, 29, 16, 22, 10, 14, 8]
 	.map((height, i) => "M" + (5 + i * 6) + " 40v-" + height)

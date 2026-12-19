@@ -276,6 +276,10 @@
 				"topLeft": "Coin supérieur gauche",
 				"topRight": "Coin supérieur droit",
 				"bottomCenter": "En bas au centre",
+				"left": "Gauche",
+				"right": "Droite",
+				"topBottom": "Haut et bas",
+				"leftRight": "Gauche et droite",
 				"topCenter": "En haut au centre"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widgets",
 			"musicOnly": "Activer uniquement pour les vidéos musicales",
 			"club": {
+				"direction": "Direction du spectre",
+				"height": "Hauteur maximale",
 				"name": "Visualiseur audio",
 				"description": "Les barres de fréquence, les néons et la vidéo bougent au rythme de la musique",
 				"style": "Style du spectre",

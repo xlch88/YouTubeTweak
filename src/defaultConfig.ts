@@ -1,5 +1,5 @@
 import { widgets, type WidgetButton, type ButtonId } from "./util/functionButtons";
-import type { barStyles, paletteOptions } from "./util/visualizer";
+import type { barStyles, directions, paletteOptions } from "./util/visualizer";
 import type { SubtitleAppearance } from "./util/subtitleStyle";
 import { normalizeFilters, type FilterRule } from "./util/filters";
 import { normalizeShortcutItems, type KeyboardShortcutItem } from "./util/shortcuts";
@@ -145,6 +145,8 @@ export type Config = Record<WidgetButton, boolean> & {
 	"other.widgets.metronome.musicOnly": boolean;
 	"other.widgets.club": boolean;
 	"other.widgets.club.musicOnly": boolean;
+	"other.widgets.club.direction": (typeof directions)[number];
+	"other.widgets.club.height": number;
 	"other.widgets.club.style": (typeof barStyles)[number];
 	"other.widgets.club.palette": (typeof paletteOptions)[number];
 	"other.widgets.club.motion": boolean;
@@ -275,6 +277,8 @@ const config: Config = {
 	"other.widgets.metronome.musicOnly": false,
 	"other.widgets.club": false,
 	"other.widgets.club.musicOnly": false,
+	"other.widgets.club.direction": "bottom",
+	"other.widgets.club.height": 40,
 	"other.widgets.club.style": "segments",
 	"other.widgets.club.palette": "neon",
 	"other.widgets.club.motion": true,

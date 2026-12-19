@@ -46,6 +46,7 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 	canvas.height = 630;
 	let inverse: CanvasRenderingContext2D | undefined;
 	let spectrum: CanvasGradient;
+	let aspect = 16 / 9;
 	let lights: CanvasGradient[];
 	let palette = "";
 	let sampleAt = 0;
@@ -87,12 +88,11 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 		colors = next;
 	};
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-	const barHeight = 246;
-	let aspect = 16 / 9;
 	const size = new ResizeObserver(([{ contentRect }]) => {
-		if (contentRect.width && contentRect.height) aspect = contentRect.width / contentRect.height;
+		if (!contentRect.width || !contentRect.height) return;
+		aspect = contentRect.width / contentRect.height;
 	});
-	size.observe(video);
+	size.observe(canvas);
 	let frame = 0,
 		last = 0,
 		sway = 0,
@@ -149,13 +149,9 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 					layer.className = "yttweak-club inverse";
 					layer.setAttribute("aria-hidden", "true");
 					layer.width = canvas.width;
-					layer.height = barHeight + 12;
+					layer.height = canvas.height;
 					inverse = layer.getContext("2d") ?? undefined;
-					if (inverse) {
-						inverse.translate(0, layer.height - canvas.height);
-						layer.style.height = (100 * layer.height) / canvas.height + "%";
-						canvas.after(layer);
-					}
+					if (inverse) canvas.after(layer);
 				}
 				colors = palettes.neon;
 			} else {
@@ -224,46 +220,65 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 			}
 		}
 
-		// Mirror the bass at the centre and let the treble fan out to the edges.
 		const bars = inverse ?? ctx;
 		if (inverse) inverse.clearRect(0, 0, 1120, 630);
+		const direction = settings["other.widgets.club.direction"];
+		const paired = direction === "top-bottom" || direction === "left-right";
+		const sideways = direction === "left" || direction === "right" || direction === "left-right";
+		const depth = sideways ? 1120 : 630;
+		const barHeight = ((settings["other.widgets.club.height"] / 100) * depth) / (paired ? 2 : 1);
+		bars.save();
+		if (sideways) bars.transform(0, 630 / 1120, -1, 0, 0, 0);
+		else bars.translate(0, 630);
 		bars.fillStyle = inverse ? "#fff" : spectrum;
 		bars.globalAlpha = inverse ? 1 : 0.83;
 		const style = settings["other.widgets.club.style"];
-		if (style === "wave") {
-			bars.beginPath();
-			bars.moveTo(0, 630);
-			for (let i = 0; i < 112; i++) {
-				const h = levels[i < 56 ? 55 - i : i - 56] ** 0.72 * barHeight;
-				bars.lineTo(i * 10 + 5, 630 - h);
+		// Mirror the same analyser frame across the centre of the player.
+		for (let side = 0; side < (paired ? 2 : 1); side++) {
+			if (side === 1 || direction === "right" || direction === "top") {
+				bars.translate(0, -depth);
+				bars.scale(1, -1);
 			}
-			bars.lineTo(1120, 630);
-			bars.fill();
-			return;
-		}
-		for (let i = 0; i < levels.length; i++) {
-			const height = Math.round((levels[i] ** 0.72 * barHeight) / 6) * 6;
-			for (const x of [562 + i * 10, 552 - i * 10]) {
-				if (style === "bars") {
-					bars.fillRect(x, 630 - height, 6, height);
-				} else if (style === "dots") {
+			if (style === "wave") {
+				bars.beginPath();
+				bars.moveTo(0, 0);
+			}
+			for (let i = -levels.length; i < levels.length; i++) {
+				const x = (i + levels.length) * 10 + 5;
+				const band = i < 0 ? -i - 1 : i;
+				const h = levels[band] ** 0.72 * barHeight;
+				if (style === "wave") {
+					bars.lineTo(x, -h);
+					continue;
+				}
+				if (style === "bars") bars.fillRect(x - 3, -h, 6, h);
+				else if (style === "dots") {
 					bars.beginPath();
-					for (let y = 0; y < height; y += 9) {
-						bars.moveTo(x + 6, 626 - y);
-						bars.arc(x + 3, 626 - y, 3, 0, 2 * Math.PI);
+					for (let y = 6; y <= h; y += 9) {
+						bars.moveTo(x + 3, 3 - y);
+						bars.arc(x, 3 - y, 3, 0, 2 * Math.PI);
 					}
 					bars.fill();
 				} else {
-					for (let y = 0; y < height; y += 6) bars.fillRect(x, 625 - y, 6, 4);
+					for (let y = 5; y <= h; y += 6) bars.fillRect(x - 3, -y, 6, 4);
 				}
-				if (peaks[i] > 0.02) bars.fillRect(x, 620 - peaks[i] ** 0.72 * barHeight, 6, 2);
+				if (peaks[band] > 0.02) bars.fillRect(x - 3, -Math.min(barHeight, peaks[band] ** 0.72 * barHeight + 8), 6, 2);
+			}
+			if (style === "wave") {
+				bars.lineTo(1120, 0);
+				bars.fill();
 			}
 		}
+		bars.restore();
 	};
 
 	const update = () => {
-		if (video.paused || video.ended || video.readyState < 3 || document.hidden || player.classList.contains("ad-showing"))
-			return stop();
+		if (video.ended || !video.currentSrc || player.classList.contains("ad-showing")) return stop();
+		if (video.paused || video.readyState < 3 || document.hidden) {
+			cancelAnimationFrame(frame);
+			frame = 0;
+			return;
+		}
 		if (frame) return;
 		if (context.state === "suspended") void context.resume().catch(console.warn);
 		canvas.hidden = false;
@@ -282,7 +297,8 @@ function mount({ video, player, playerSignal }: WidgetTarget) {
 	ads.observe(player, { attributes: true, attributeFilter: ["class"] });
 	document.addEventListener("visibilitychange", update, { signal });
 	video.addEventListener("playing", update, { signal });
-	for (const event of ["pause", "waiting", "ended", "emptied"]) video.addEventListener(event, stop, { signal });
+	for (const event of ["pause", "waiting"]) video.addEventListener(event, update, { signal });
+	for (const event of ["ended", "emptied"]) video.addEventListener(event, stop, { signal });
 	signal.addEventListener(
 		"abort",
 		() => {

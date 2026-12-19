@@ -276,6 +276,10 @@
 				"topLeft": "Sudut kiri atas",
 				"topRight": "Sudut kanan atas",
 				"bottomCenter": "Tengah bawah",
+				"left": "Kiri",
+				"right": "Kanan",
+				"topBottom": "Atas dan bawah",
+				"leftRight": "Kiri dan kanan",
 				"topCenter": "Tengah atas"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widget",
 			"musicOnly": "Aktifkan hanya untuk video musik",
 			"club": {
+				"direction": "Arah spektrum",
+				"height": "Tinggi maksimum",
 				"name": "Visualisasi audio",
 				"description": "Batang spektrum, lampu neon, dan video bergerak mengikuti musik",
 				"style": "Gaya spektrum",

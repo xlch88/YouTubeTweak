@@ -276,6 +276,10 @@
 				"topLeft": "왼쪽 위 모서리",
 				"topRight": "오른쪽 위 모서리",
 				"bottomCenter": "하단 중앙",
+				"left": "왼쪽",
+				"right": "오른쪽",
+				"topBottom": "위아래 동시에",
+				"leftRight": "좌우 동시에",
 				"topCenter": "상단 중앙"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "위젯",
 			"musicOnly": "음악 동영상에서만 사용",
 			"club": {
+				"direction": "스펙트럼 방향",
+				"height": "최대 높이",
 				"name": "오디오 시각화",
 				"description": "음악에 맞춰 스펙트럼 막대와 네온 조명, 영상이 움직입니다",
 				"style": "스펙트럼 스타일",

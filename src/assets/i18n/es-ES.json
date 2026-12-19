@@ -276,6 +276,10 @@
 				"topLeft": "Esquina superior izquierda",
 				"topRight": "Esquina superior derecha",
 				"bottomCenter": "Centro inferior",
+				"left": "Izquierda",
+				"right": "Derecha",
+				"topBottom": "Arriba y abajo",
+				"leftRight": "Izquierda y derecha",
 				"topCenter": "Centro superior"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Widgets",
 			"musicOnly": "Activar solo en vídeos musicales",
 			"club": {
+				"direction": "Dirección del espectro",
+				"height": "Altura máxima",
 				"name": "Visualizador de audio",
 				"description": "Las barras de frecuencia, las luces de neón y el vídeo se mueven al ritmo de la música",
 				"style": "Estilo del espectro",

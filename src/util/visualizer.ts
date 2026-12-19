@@ -1,3 +1,4 @@
+export const directions = ["top", "bottom", "top-bottom", "left", "right", "left-right"] as const;
 export const barStyles = ["segments", "bars", "dots", "wave"] as const;
 
 export const palettes = {

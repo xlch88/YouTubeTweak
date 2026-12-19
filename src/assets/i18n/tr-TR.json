@@ -276,6 +276,10 @@
 				"topLeft": "Sol üst köşe",
 				"topRight": "Sağ üst köşe",
 				"bottomCenter": "Alt orta",
+				"left": "Sol",
+				"right": "Sağ",
+				"topBottom": "Üst ve alt",
+				"leftRight": "Sol ve sağ",
 				"topCenter": "Üst orta"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "Araçlar",
 			"musicOnly": "Yalnızca müzik videolarında etkinleştir",
 			"club": {
+				"direction": "Spektrum yönü",
+				"height": "Maksimum yükseklik",
 				"name": "Ses görselleştirici",
 				"description": "Spektrum çubukları, neon ışıklar ve video müziğin ritmine göre hareket eder",
 				"style": "Spektrum stili",

@@ -276,6 +276,10 @@
 				"topLeft": "左上隅",
 				"topRight": "右上隅",
 				"bottomCenter": "下部中央",
+				"left": "左",
+				"right": "右",
+				"topBottom": "上下同時",
+				"leftRight": "左右同時",
 				"topCenter": "上部中央"
 			},
 			"tips": {
@@ -475,6 +479,8 @@
 			"title": "ウィジェット",
 			"musicOnly": "音楽動画でのみ有効にする",
 			"club": {
+				"direction": "スペクトルの方向",
+				"height": "最大の高さ",
 				"name": "オーディオビジュアライザー",
 				"description": "音楽に合わせてスペクトラムバー、ネオン、映像が揺れます",
 				"style": "スペクトラムのスタイル",

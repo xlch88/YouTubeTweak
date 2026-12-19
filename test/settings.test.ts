@@ -476,3 +476,18 @@ test("missing configuration replies time out and release every pending callback"
 	assert.equal(sends, 3);
 	assert.deepEqual(Object.keys(wirelessRedstone.callbackStack), []);
 });
+
+test("visualizer accepts single and paired edges and an integer height between 5 and 100 percent", () => {
+	for (const height of [5, 40, 100])
+		assert.equal(parseSettings({ "other.widgets.club.height": height }, true)["other.widgets.club.height"], height);
+	for (const height of [0, 4, 5.5, 101]) assert.throws(() => parseSettings({ "other.widgets.club.height": height }, true));
+	for (const direction of ["top", "bottom", "top-bottom", "left", "right", "left-right"])
+		assert.equal(parseSettings({ "other.widgets.club.direction": direction }, true)["other.widgets.club.direction"], direction);
+	for (const direction of ["top-left", "top-right", "bottom-left", "bottom-right"]) {
+		const input = { "other.widgets.club.direction": direction, "player.miniPlayer.position": direction };
+		assert.equal(mergeSettings(input)["other.widgets.club.direction"], "bottom");
+		assert.equal(parseSettings(input, true)["other.widgets.club.direction"], "bottom");
+		assert.equal(parseSettings(input, true)["player.miniPlayer.position"], direction);
+	}
+	assert.throws(() => parseSettings({ "other.widgets.club.direction": "center" }, true));
+});
