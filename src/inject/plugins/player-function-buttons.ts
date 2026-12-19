@@ -1,3 +1,5 @@
+import { widgetStates } from "../shared/widget";
+import { watchVideoId } from "../../util/watchVideoId";
 import { buttonOrder, subtitleButton, widgets } from "../../util/functionButtons";
 import { toggleSubtitlePanel } from "../util/subtitlePanel";
 import { selectSubtitleTrack } from "./player-subtitle-language";
@@ -334,7 +336,7 @@ const widgetButtons = [
 	function refresh() {
 		if (!control) return;
 		control.style.display = config.get(button) ? "flex" : "none";
-		if (key) control.setAttribute("aria-pressed", String(config.get(key)));
+		if (key) control.setAttribute("aria-pressed", String(widgetStates.get(key)?.active ?? false));
 		else control.setAttribute("aria-haspopup", "dialog");
 	}
 	const plugin: Plugin = {
@@ -343,6 +345,7 @@ const widgetButtons = [
 			if (!yttBtnBox || control) return;
 			control = document.createElement("span");
 			control.className = "yttweak-function-button-" + id + " yttweak-widget-button";
+			if (key) widgetStates.get(key)!.refresh = refresh;
 			control.title = i18n[message];
 			control.setAttribute("aria-label", i18n[message]);
 			control.setAttribute("role", "button");
@@ -358,6 +361,19 @@ const widgetButtons = [
 				event.preventDefault();
 				touchPlayer();
 				if (!key) return toggleSubtitlePanel(selectSubtitleTrack);
+				const state = widgetStates.get(key);
+				const id = watchVideoId(location.href);
+				if (state && id && config.get(`${key}.musicOnly` as const)) {
+					if (state.override === id && state.active) {
+						state.override = "";
+						state.sync();
+						return;
+					}
+					if (!state.active) {
+						state.override = id;
+						if (config.get(key)) return state.sync();
+					}
+				}
 				// Wait for storage confirmation so the isolated loader sees the new state too.
 				wirelessRedstone.send("setConfig", { settings: { [key]: !config.get(key) } });
 			};

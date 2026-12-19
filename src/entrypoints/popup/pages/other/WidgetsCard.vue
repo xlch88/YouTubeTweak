@@ -8,14 +8,18 @@
 						<thead>
 							<tr>
 								<th scope="col">{{ $t("other.widgets.title") }}</th>
-								<th scope="col"></th>
 								<th scope="col">{{ $t("other.shortcuts.list.enabled") }}</th>
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="widget in widgets" :key="widget.key" :class="{ off: !config[widget.key] }">
+							<tr
+								v-for="widget in widgets"
+								:key="widget.key"
+								:class="{ off: !config[widget.key] }"
+								@click="editing = widget.key"
+							>
 								<th scope="row">
-									<label class="action" :for="widget.key">
+									<button type="button" class="action" :aria-label="$t(widget.key + '.name')">
 										<svg viewBox="0 0 24 24" aria-hidden="true">
 											<path :d="widget.icon" />
 										</svg>
@@ -23,24 +27,9 @@
 											{{ $t(widget.key + ".name") }}{{ widget.tag }}
 											<small>{{ $t(widget.key + ".description") }}</small>
 										</span>
-									</label>
-								</th>
-								<td>
-									<button
-										type="button"
-										:title="$t('player.hidePlayerButtons.checkbox.settings')"
-										:aria-label="$t(widget.key + '.name') + ' · ' + $t('player.hidePlayerButtons.checkbox.settings')"
-										@click="editing = widget.key"
-									>
-										<svg viewBox="0 0 24 24" aria-hidden="true">
-											<path
-												d="M10 2h4l.6 2.6 2.5 1.5 2.6-.8 2 3.4-2 2v2.6l2 2-2 3.4-2.6-.8-2.5 1.5L14 22h-4l-.6-2.6-2.5-1.5-2.6.8-2-3.4 2-2v-2.6l-2-2 2-3.4 2.6.8 2.5-1.5z"
-											/>
-											<circle cx="12" cy="12" r="3.5" />
-										</svg>
 									</button>
-								</td>
-								<td>
+								</th>
+								<td @click.stop>
 									<label class="form-item">
 										<input
 											:id="widget.key"
@@ -75,10 +64,21 @@ const config = useConfigStore();
 #other-widgets {
 	height: 100%;
 	background: var(--settings-bg);
-	.list thead th:nth-child(2) {
-		width: 36px;
+	tbody {
+		.action:hover,
+		.form-item:hover {
+			background: transparent;
+		}
+		.form-item:hover > input[type="checkbox"]:not(:checked):not(:disabled) {
+			background: var(--settings-border-strong);
+		}
 	}
 	.action {
+		text-align: start;
+		width: 100%;
+		padding-inline: 0;
+		justify-content: flex-start;
+		height: auto;
 		cursor: pointer;
 		gap: 10px;
 		padding-block: 6px;

@@ -6,6 +6,7 @@
 				{{ $t("other.shortcuts.editor.back") }}
 			</button>
 			<strong>{{ $t(widget + ".name") }}</strong>
+			<label class="form-item"><input type="checkbox" v-model="config[widget]" :aria-label="$t(widget + '.name')" /></label>
 		</div>
 		<section>
 			<div class="card">
@@ -37,6 +38,10 @@ const musicOnly = computed(() => `${props.widget}.musicOnly` as const);
 	min-height: 44px;
 	padding-inline: 6px;
 	gap: 8px;
+	.form-item {
+		justify-self: end;
+		padding-inline: 10px;
+	}
 	button {
 		justify-self: start;
 	}

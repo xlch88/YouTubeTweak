@@ -12,6 +12,15 @@ export type WidgetTarget = {
 	playerSignal?: AbortSignal;
 };
 
+// A player click can bypass the music gate for this video without changing the preference.
+type WidgetState = {
+	active: boolean;
+	override: string;
+	sync: () => void;
+	refresh?: () => void;
+};
+export const widgetStates = new Map<WidgetKey, WidgetState>();
+
 export function createWidget(key: WidgetKey, mount: (target: WidgetTarget) => void, unmount: (reason?: "disabled") => void) {
 	const musicOnly = `${key}.musicOnly` as const;
 	let enabled: AbortController | undefined;
@@ -25,34 +34,47 @@ export function createWidget(key: WidgetKey, mount: (target: WidgetTarget) => vo
 		pending = undefined;
 	}
 
+	const state: WidgetState = { active: false, override: "", sync };
+	widgetStates.set(key, state);
+
+	function deactivate(reason?: "disabled") {
+		unmount(reason);
+		state.active = false;
+		state.refresh?.();
+	}
+
 	function sync() {
 		if (!enabled) return;
 		const { videoStream: video, player } = videoPlayer;
 		const id = watchVideoId(location.href);
+		if (id !== state.override) state.override = "";
 		if (!id || location.pathname !== "/watch" || !video?.isConnected || !player || playerSignal?.aborted) {
 			clearPending();
-			return unmount();
+			return deactivate();
 		}
 		if (config.get(musicOnly)) {
 			const playing = player.getVideoData?.()?.video_id;
 			const music = playing && playing !== id ? undefined : isMusicVideo(id, player.getPlayerResponse?.(), metadata.video);
 			// A reused player can publish its new category after navigation and canplay.
-			if (music === undefined) {
+			if (music) state.override = "";
+			if (music === undefined && state.override !== id) {
 				if (pending !== video) {
 					clearPending();
 					pending = video;
 					video.addEventListener("timeupdate", sync);
 					playerSignal?.addEventListener("abort", clearPending, { once: true });
 				}
-				return unmount();
+				return deactivate();
 			}
-			if (!music) {
+			if (!music && state.override !== id) {
 				clearPending();
-				return unmount();
+				return deactivate();
 			}
 		}
 		clearPending();
 		mount({ id, player, video, playerSignal });
+		state.active = true;
+		state.refresh?.();
 	}
 
 	return {
@@ -68,16 +90,19 @@ export function createWidget(key: WidgetKey, mount: (target: WidgetTarget) => vo
 			enabled?.abort();
 			enabled = undefined;
 			clearPending();
-			unmount("disabled");
+			state.override = "";
+			deactivate("disabled");
 		},
 		initPlayer(signal) {
 			clearPending();
-			unmount();
+			deactivate();
 			playerSignal = signal;
 			sync();
 		},
 		configUpdate(previous, next) {
-			return previous[musicOnly] !== next[musicOnly];
+			if (previous[musicOnly] === next[musicOnly]) return false;
+			state.override = "";
+			return true;
 		},
 		videoSrcChange: sync,
 	} satisfies Plugin;

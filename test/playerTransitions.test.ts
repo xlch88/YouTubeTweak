@@ -426,7 +426,7 @@ test("widgets gate music independently and ignore stale categories on reused pla
 	Object.assign(window, { top: window });
 	const { videoPlayer } = await import("../src/inject/shared/player");
 	const { default: config } = await import("../src/inject/config");
-	const { createWidget } = await import("../src/inject/shared/widget");
+	const { createWidget, widgetStates } = await import("../src/inject/shared/widget");
 	const { updatePlugins } = await import("../src/inject/shared/plugins");
 	const { metadata } = await import("../src/inject/shared/player");
 	const oldMetadata = metadata.video;
@@ -469,6 +469,17 @@ test("widgets gate music independently and ignore stale categories on reused pla
 	document.dispatchEvent(new Event("yt-page-data-updated"));
 	assert.equal(getEventListeners(video, "timeupdate").length, 0);
 	assert.deepEqual([...active], ["other.widgets.metronome"]);
+	const state = widgetStates.get("other.widgets.club")!;
+	assert.equal(state.active, false);
+	state.override = id;
+	state.sync();
+	assert.equal(state.active, true);
+	assert.equal(active.size, 2);
+	id = "CCCCCCCCCCC";
+	location.href = "https://www.youtube.com/watch?v=" + id;
+	document.dispatchEvent(new Event("yt-navigate-finish"));
+	assert.equal(state.active, false);
+	assert.equal(state.override, "");
 	const before = config.config;
 	config.config = { ...before, "other.widgets.club.musicOnly": false };
 	updatePlugins({ "other.widgets.club": widgets[0] }, before, config.config);
