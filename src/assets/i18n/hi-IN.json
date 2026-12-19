@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "एक साथ कई प्लेलिस्ट में सेव करें",
 			"title": "दिखावट",
 			"checkbox": {
 				"premiumLogo": "Premium लोगो के रूप में दिखाएँ"

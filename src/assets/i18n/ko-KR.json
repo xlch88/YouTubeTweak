@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "여러 재생목록에 한 번에 저장",
 			"title": "모양",
 			"checkbox": {
 				"premiumLogo": "Premium 로고로 위장"

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "Simpan ke beberapa senarai main serentak",
 			"title": "Penampilan",
 			"checkbox": {
 				"premiumLogo": "Samarkan sebagai logo Premium"

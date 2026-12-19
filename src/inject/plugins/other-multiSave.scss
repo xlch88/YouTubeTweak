@@ -1,0 +1,19 @@
+toggleable-list-item-view-model[data-yttweak-saved] .ytListItemViewModelTrailing {
+	> * {
+		display: none;
+	}
+	&::after {
+		content: "";
+		display: block;
+		width: 16px;
+		height: 16px;
+		border: 2px solid currentColor;
+		border-radius: 5px;
+		text-align: center;
+		font: bold 14px/16px sans-serif;
+	}
+}
+toggleable-list-item-view-model[data-yttweak-saved="true"] .ytListItemViewModelTrailing::after {
+	content: "✓";
+	color: var(--yt-spec-call-to-action);
+}

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "Save to multiple playlists at once",
 			"title": "Appearance",
 			"checkbox": {
 				"premiumLogo": "Show Premium logo"

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "允许同时收藏到多个播放列表",
 			"title": "外观",
 			"checkbox": {
 				"premiumLogo": "显示 Premium Logo"

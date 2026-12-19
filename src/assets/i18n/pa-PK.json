@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "اکو واری کئی پلے لسٹاں وچ محفوظ کرو",
 			"title": "دِکھ",
 			"checkbox": {
 				"premiumLogo": "Premium لوگو دے روپ وچ دکھاؤ"

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "In mehreren Playlists gleichzeitig speichern",
 			"title": "Erscheinungsbild",
 			"checkbox": {
 				"premiumLogo": "Premium-Logo vortäuschen"

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "Salva in più playlist insieme",
 			"title": "Aspetto",
 			"checkbox": {
 				"premiumLogo": "Simula il logo Premium"

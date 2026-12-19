@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "ஒரே நேரத்தில் பல பிளேலிஸ்ட்களில் சேமி",
 			"title": "தோற்றம்",
 			"checkbox": {
 				"premiumLogo": "Premium லோகோவாகக் காட்டவும்"

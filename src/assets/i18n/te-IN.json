@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "ఒకేసారి అనేక ప్లేలిస్ట్‌లలో సేవ్ చేయి",
 			"title": "రూపం",
 			"checkbox": {
 				"premiumLogo": "Premium లోగోగా చూపించు"

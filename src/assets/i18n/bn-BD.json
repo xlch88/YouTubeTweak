@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "একসঙ্গে একাধিক প্লেলিস্টে সেভ করুন",
 			"title": "চেহারা",
 			"checkbox": {
 				"premiumLogo": "Premium লোগো হিসেবে দেখান"

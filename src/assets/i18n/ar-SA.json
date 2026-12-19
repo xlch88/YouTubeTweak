@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "الحفظ في عدة قوائم تشغيل دفعة واحدة",
 			"title": "المظهر",
 			"checkbox": {
 				"premiumLogo": "محاكاة شعار Premium"

@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "एकाच वेळी अनेक प्लेलिस्टमध्ये सेव्ह करा",
 			"title": "स्वरूप",
 			"checkbox": {
 				"premiumLogo": "Premium लोगो म्हणून दाखवा"

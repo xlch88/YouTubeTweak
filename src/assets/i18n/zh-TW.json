@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "允許同時儲存至多個播放清單",
 			"title": "外觀",
 			"checkbox": {
 				"premiumLogo": "顯示 Premium Logo"

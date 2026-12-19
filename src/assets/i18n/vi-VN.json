@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "Lưu vào nhiều danh sách phát cùng lúc",
 			"title": "Giao diện",
 			"checkbox": {
 				"premiumLogo": "Ngụy trang thành logo Premium"

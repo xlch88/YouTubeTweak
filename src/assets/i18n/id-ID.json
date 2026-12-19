@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "Simpan ke beberapa playlist sekaligus",
 			"title": "Tampilan",
 			"checkbox": {
 				"premiumLogo": "Samarkan sebagai logo Premium"

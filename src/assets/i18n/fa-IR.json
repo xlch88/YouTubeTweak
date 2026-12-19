@@ -450,6 +450,7 @@
 			}
 		},
 		"appearance": {
+			"multiSave": "ذخیره در چند فهرست پخش به‌طور هم‌زمان",
 			"title": "ظاهر",
 			"checkbox": {
 				"premiumLogo": "نمایش لوگو به‌شکل Premium"
