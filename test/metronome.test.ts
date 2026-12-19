@@ -6,6 +6,7 @@ import {
 	beatShift,
 	detectTempo,
 	guessMeter,
+	playbackFactor,
 	playbackOffset,
 	preferTrackedBeats,
 	type Onset,
@@ -166,6 +167,38 @@ test("sixteenth-note bass fills do not double a matching kick and onset pulse", 
 		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
 		assert.ok(queue.every((s) => s.grid?.[0] === bpm));
 	}
+});
+
+test("slow bass and sparse attacks stay below 70 BPM in live and decoded audio", () => {
+	for (let bpm = 60; bpm < 70; bpm++) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [i / 100, 1 + (i % 3) * 0.1, (i * bpm) % 6000 < 1200 ? 1 : 0]);
+		const queue: Segment[] = [];
+		for (let i = 0; i < frames.length; i += 1000) addSegment(queue, frames.slice(i, i + 1000));
+		assert.ok(Math.abs(detectTempo(frames, true)![0] - bpm) <= 0.5);
+		assert.ok(queue.every((s) => s.grid && Math.abs(s.grid[0] - bpm) <= 0.5));
+		for (const frame of frames) frame[1] = 0;
+		for (let i = 0; i < 2999; i += 6000 / bpm) frames[Math.round(i)][1] = 1;
+		assert.ok(Math.abs(detectTempo(frames)![0] - bpm) <= 0.5);
+	}
+});
+
+test("quiet offbeats need independent bass support to halve a fast pulse", () => {
+	for (const bpm of [60, 66, 95, 100]) {
+		const frames: Onset[] = Array.from({ length: 3000 }, (_, i) => [i / 100, 0, 0]);
+		for (let step = 0; (step * 3000) / bpm < 2999; step++) frames[Math.round((step * 3000) / bpm)][1] = step % 2 ? 0.65 : 1;
+		assert.equal(detectTempo(frames, true)?.[0], bpm * 2);
+		for (let i = 0; i < frames.length; i++) frames[i][2] = (i * bpm) % 6000 < 1200 ? 1 : 0;
+		for (const live of [false, true]) assert.equal(detectTempo(frames, live)?.[0], bpm);
+	}
+});
+
+test("automatic click rate folds after playback speed, preserving manual overrides", () => {
+	assert.equal(playbackFactor(160, 1.25, 1), 1);
+	assert.equal(playbackFactor(170, 1.25, 1), 0.5);
+	assert.equal(playbackFactor(110, 2, 1), 0.5);
+	assert.equal(playbackFactor(125, 4, 1), 0.25);
+	assert.equal(playbackFactor(120, 1, 2), 2);
+	assert.equal(playbackFactor(120, 1, 0.5), 0.5);
 });
 
 test("dense bass pulses above 200 BPM use half time in live and decoded audio", () => {

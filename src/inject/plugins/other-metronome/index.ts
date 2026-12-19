@@ -3,7 +3,7 @@ import { watchVideoId } from "../../../util/watchVideoId";
 import type { AudioChain } from "../../shared/audio";
 import type { videoPlayer } from "../../shared/player";
 import { createPanel } from "./panel";
-import { alignPulse, beatShift, detectTempo, guessMeter, meters, playbackOffset, type Onset, type Segment } from "./tempo";
+import { alignPulse, beatShift, detectTempo, guessMeter, meters, playbackFactor, playbackOffset, type Onset, type Segment } from "./tempo";
 import { createTicks } from "./ticks";
 import { observeAudio } from "./webm";
 
@@ -196,7 +196,7 @@ export function mount(
 				}
 				beats = manualStart ? undefined : segment?.beats;
 				if (!meter.value && !manualStart) {
-					const guess = guessMeter(frames, origin, 60 / (bpm * factor));
+					const guess = guessMeter(frames, origin, 60 / (bpm * playbackFactor(bpm, rate, factor)));
 					const key = guess ? guess.signature + ":" + guess.offset : "";
 					matches = key === candidate ? matches + 1 : 1;
 					candidate = key;
@@ -218,13 +218,13 @@ export function mount(
 			return;
 		}
 		const basePeriod = 60 / bpm;
-		const period = basePeriod / factor;
+		const period = basePeriod / playbackFactor(bpm, rate, factor);
 		const beat = (t - origin - beatShift(beats, t, basePeriod)) / period;
 		const { count, unit, accents } = meters[signature];
 		const parts = +division.value || unit;
 		const position = (beat - offset) * unit;
 		const active = ((Math.floor(position) % count) + count) % count;
-		const tempo = String(Number((bpm * factor * rate).toFixed(1)));
+		const tempo = String(Number(((60 * rate) / period).toFixed(1)));
 		if (label.textContent !== tempo || t === checked) {
 			label.textContent = tempo;
 			label.removeAttribute("aria-label");

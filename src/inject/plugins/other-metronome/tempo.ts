@@ -22,6 +22,13 @@ export const meters: Record<string, { count: number; unit: number; accents: numb
 
 const maxTempo = 200;
 
+// The detector uses media time. Keep manual multipliers explicit, even at high playback rates.
+export function playbackFactor(bpm: number, rate: number, factor: number) {
+	if (factor !== 1) return factor;
+	while (bpm * rate * factor > maxTempo) factor /= 2;
+	return factor;
+}
+
 // Dense high-frequency attacks can bury the pulse. Compare the bass envelope
 // with delayed copies over six beats, using media time even for irregular live samples.
 function bassPulse(frames: Onset[]): BeatGrid | null {
@@ -39,9 +46,9 @@ function bassPulse(frames: Onset[]): BeatGrid | null {
 	const energy = centered.reduce((sum, value) => sum + value * value, 0);
 	if (!energy) return null;
 
-	// At 100 Hz, six beats at 70 BPM span 514 samples. Include the
+	// At 100 Hz, six beats at 60 BPM span 600 samples. Include the
 	// neighbours of the shortest lag (17 samples at 360 BPM).
-	const correlation = new Float64Array(516);
+	const correlation = new Float64Array(602);
 	for (let lag = 16; lag < correlation.length; lag++) {
 		let sum = 0;
 		for (let i = lag; i < length; i++) sum += centered[i] * centered[i - lag];
@@ -57,7 +64,7 @@ function bassPulse(frames: Onset[]): BeatGrid | null {
 	}
 	let tempo = 0,
 		best = 0;
-	for (let bpm = 70; bpm <= 360; bpm += 0.25) {
+	for (let bpm = 60; bpm <= 360; bpm += 0.25) {
 		const score = pulseScore(bpm, 6);
 		if (score > best) {
 			best = score;
@@ -116,7 +123,7 @@ function onsetPulse(frames: Onset[], live: boolean): BeatGrid | null {
 	let contrast = 0;
 	const scores = new Float64Array(841);
 	const phases = new Float64Array(841);
-	for (let k = 280; k <= 840; k++) {
+	for (let k = 240; k <= 840; k++) {
 		const period = 240 / k;
 		const bins = new Float64Array(Math.round(period / 0.012));
 		for (const [t, x] of peaks) {
@@ -145,8 +152,32 @@ function onsetPulse(frames: Onset[], live: boolean): BeatGrid | null {
 		}
 	}
 	const competing = scores[slower] >= best[1] * 0.8;
-	const bass = competing ? bassPulse(frames) : null;
-	if (bass && bass[1] >= 18 && Math.abs(bass[0] - slower / 4) < 1) return [slower / 4, scores[slower], phases[slower]];
+	// Check alternating attacks before trusting a fast grid. Live peak clipping
+	// can make a quiet offbeat look as strong as the kick.
+	const half = Math.round(best[0] * 2);
+	let accent: number | undefined;
+	if (half >= 240 && scores[half] >= best[1] * 0.65) {
+		const energy = [0, 0];
+		for (const [time, flux] of peaks) {
+			const beat = ((time - best[2]) * best[0]) / 60;
+			if (Math.abs(beat - Math.round(beat)) < 0.12) energy[Math.round(beat) & 1] += Math.min(flux / mean, 60);
+		}
+		const strong = energy[0] >= energy[1] ? 0 : 1;
+		if (energy[strong] > 1.4 * energy[1 - strong]) {
+			// A two-beat metre can also alternate loud and quiet kicks.
+			// Only fold when the weaker attacks have almost no bass.
+			const low = [0, 0];
+			for (const [time, , value] of frames) {
+				const beat = ((time - best[2]) * best[0]) / 60;
+				if (Math.abs(beat - Math.round(beat) - 0.1) < 0.2) low[Math.round(beat) & 1] += value;
+			}
+			if (low[strong] > 4 * low[1 - strong]) accent = strong;
+		}
+	}
+	const bass = competing || accent !== undefined ? bassPulse(frames) : null;
+	if (accent !== undefined && bass && bass[1] >= 24 && Math.abs(bass[0] - half / 4) < 0.5)
+		return [best[0] / 2, scores[half], best[2] + (accent * 60) / best[0]];
+	if (competing && bass && bass[1] >= 18 && Math.abs(bass[0] - slower / 4) < 1) return [slower / 4, scores[slower], phases[slower]];
 	return best;
 }
 // Compare the decoded grid with nearby attacks in the actual playback graph.
