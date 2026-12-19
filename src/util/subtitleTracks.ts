@@ -194,23 +194,29 @@ export function alignSecondaryCues(primary: Cues, secondary: Cues) {
 // Compare whole lines with overlapping timings, never remove the original drawing layers.
 export function removeEmbeddedLines(authored: Cues, companion: Cues) {
 	const lineKey = (line: string) => line.normalize("NFKC").replace(/[\s\u200B\uFEFF]/g, "");
-	const lines = new Map<string, Cues>();
+	const lines = new Map<string, { cues: Cues; first: number }>();
 	for (const cue of authored) {
 		for (const line of cue.text.split("\n")) {
 			const key = lineKey(line);
 			if (!key) continue;
-			if (!lines.has(key)) lines.set(key, []);
-			lines.get(key)!.push(cue);
+			if (!lines.has(key)) lines.set(key, { cues: [], first: 0 });
+			lines.get(key)!.cues.push(cue);
 		}
 	}
 	return companion.flatMap((cue) => {
 		const text = cue.text
 			.split("\n")
 			.filter((line) => {
-				return !lines.get(lineKey(line))?.some((source) => {
-					const overlap = Math.min(source.end, cue.end) - Math.max(source.start, cue.start);
-					return overlap >= (cue.end - cue.start) / 2;
-				});
+				const matches = lines.get(lineKey(line));
+				if (!matches) return true;
+				// parseCues sorts both tracks by start time. Expired repeats can never match again.
+				const { cues } = matches;
+				while (matches.first < cues.length && cues[matches.first].end <= cue.start) matches.first++;
+				for (let i = matches.first; i < cues.length && cues[i].start < cue.end; i++) {
+					const overlap = Math.min(cues[i].end, cue.end) - Math.max(cues[i].start, cue.start);
+					if (overlap >= (cue.end - cue.start) / 2) return false;
+				}
+				return true;
 			})
 			.join("\n");
 		return text === cue.text ? [cue] : text ? [{ ...cue, text }] : [];

@@ -26,6 +26,15 @@ test("secondary selection skips the primary language across native, ASR, transla
 	assert.equal(preferredTrack(tracks, ["iw:translate", "ja"], "he"), tracks[0]);
 });
 
+test("repeated lyrics preserve layered overlaps, exact half matches and later gaps", () => {
+	const authored = Array.from({ length: 10000 }, (_, i) => ({ start: i * 1000, end: i * 1000 + 500, text: "♪" }));
+	const gap = { start: 500, end: 1000, text: "♪" };
+	const short = { start: 1001, end: 2000, text: "♪" };
+	assert.deepEqual(removeEmbeddedLines(authored, authored), []);
+	assert.deepEqual(removeEmbeddedLines(authored, [{ start: 0, end: 1000, text: "♪" }, gap, short]), [gap, short]);
+	assert.deepEqual(removeEmbeddedLines([{ ...gap, start: 0, end: 2000 }, ...authored], [gap, short]), []);
+});
+
 test("embedded lyrics suppress only overlapping companion lines, preserving other lyrics and later repeats", () => {
 	const authored = [
 		{ start: 149056, end: 155361, text: "\u200bＡ B\n中文" },
