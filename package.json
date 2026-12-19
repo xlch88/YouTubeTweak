@@ -6,6 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "wxt",
+		"dev:chrome": "node --import tsx build/startDev.ts",
 		"dev:firefox": "wxt -b firefox",
 		"dev:safari": "LOCAL_DEV_HTTPS=1 wxt -b safari",
 		"cert:local-dev": "bash build/local-dev-cert.sh",

@@ -16,6 +16,9 @@ const localDevDomain = "192.168.233.245.local-dev.yttweak.com";
 const localDevCertPath = "build/local-dev.yttweak.com.pem";
 const localDevKeyPath = "build/local-dev.yttweak.com.key";
 const useLocalDevHttps = process.env.LOCAL_DEV_HTTPS === "1";
+const managedChrome = process.env.YTT_WXT_CHILD === "1";
+
+if (managedChrome && !process.listenerCount("disconnect")) process.once("disconnect", () => process.exit());
 
 if (useLocalDevHttps && (!fs.existsSync(localDevCertPath) || !fs.existsSync(localDevKeyPath))) {
 	throw new Error(`Missing local dev certificate. Run npm run cert:local-dev before npm run dev:safari.`);
@@ -87,6 +90,12 @@ export default defineConfig({
 			});
 		},
 		"build:done": async (wxt) => {
+			if (wxt.config.dev.server && wxt.config.browser === "chrome") {
+				const { origin, port } = wxt.config.dev.server;
+				fs.mkdirSync(wxt.config.wxtDir, { recursive: true });
+				fs.writeFileSync(resolve(wxt.config.wxtDir, "chrome-dev.json"), JSON.stringify({ pid: process.pid, origin, port }));
+			}
+			if (managedChrome) process.send?.("ready");
 			if (!getBranding(wxt.config).isSafari) return;
 
 			const appleLogoPath = resolve(wxt.config.srcDir, "assets/img/logo_apple.svg");
@@ -102,6 +111,7 @@ export default defineConfig({
 	},
 
 	webExt: {
+		disabled: managedChrome,
 		keepProfileChanges: true,
 		chromiumProfile: process.env.CHROME_PROFILE,
 		firefoxProfile: process.env.FIREFOX_PROFILE,
