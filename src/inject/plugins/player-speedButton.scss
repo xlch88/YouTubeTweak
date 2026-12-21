@@ -190,21 +190,22 @@ div.yttweak-speed-buttons {
 	body[yttweak-collapse-speed-buttons] & {
 		.yttweak-speed-button-track {
 			gap: 0;
-			transition: gap 180ms ease;
+			transition: gap 0s 140ms;
 		}
 
 		span.yttweak-speed-button {
 			width: 0;
 			min-width: 0;
 			opacity: 0;
-			transform: scale(0.72);
+			transform: translateX(8px) scale(0.72);
 			pointer-events: none;
 			transition:
-				width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+				width 0s 140ms,
 				opacity 140ms ease,
 				transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
 			&.yttweak-speed-button-active {
+				transition-delay: 0s;
 				width: 48px;
 				opacity: 1;
 				transform: scale(1);
@@ -216,9 +217,11 @@ div.yttweak-speed-buttons {
 		&.yttweak-speed-slider-active {
 			.yttweak-speed-button-track {
 				gap: 4px;
+				transition: none;
 			}
 
 			span.yttweak-speed-button {
+				transition-delay: 0s;
 				width: 48px;
 				opacity: 1;
 				transform: scale(1);

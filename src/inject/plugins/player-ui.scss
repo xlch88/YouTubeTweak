@@ -55,15 +55,19 @@ body.yttweak-hide-ce_element {
 		display: block;
 		height: 100%;
 		background: linear-gradient(to right, #f03 80%, #ff2791 100%);
-		width: 0%;
+		transform-origin: left center;
+		transform: scaleX(0);
 		border-top-right-radius: calc(var(--yttweak-progress-height) / 2);
 		border-bottom-right-radius: calc(var(--yttweak-progress-height) / 2);
-		transition: width 0.3s linear;
 	}
 }
 body.yttweak-player-progress-enable {
 	#movie_player.ytp-autohide .yttweak-player-progress {
 		opacity: 1 !important;
+
+		.yttweak-player-progress-percent {
+			transition: transform 0.3s linear;
+		}
 	}
 
 	#movie_player:has(.ytp-live) .yttweak-player-progress {

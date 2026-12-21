@@ -54,8 +54,8 @@ function getSpeedButtonSpeed(button: HTMLSpanElement) {
 	return Number(button.getAttribute("speed"));
 }
 
-function isEnabledSpeed(speed: number) {
-	return getEnabledSpeeds().some((enabledSpeed) => nearlyEqual(enabledSpeed, speed));
+function isEnabledSpeed(speed: number, enabledSpeeds: number[]) {
+	return enabledSpeeds.some((enabledSpeed) => nearlyEqual(enabledSpeed, speed));
 }
 
 function isSpeedSliderEnabled() {
@@ -67,11 +67,11 @@ export function getCurrentPlaybackSpeed() {
 	return Number.isFinite(speed) && speed > 0 ? speed : lastPlaybackSpeed;
 }
 
-function findFallbackSpeedButton(speed: number) {
+function findFallbackSpeedButton(speed: number, enabledSpeeds = getEnabledSpeeds()) {
 	let fallback = null as HTMLSpanElement | null;
 	for (const button of speedButtons) {
 		const buttonSpeed = getSpeedButtonSpeed(button);
-		if (!isEnabledSpeed(buttonSpeed)) continue;
+		if (!isEnabledSpeed(buttonSpeed, enabledSpeeds)) continue;
 		if (!fallback || Math.abs(buttonSpeed - speed) < Math.abs(getSpeedButtonSpeed(fallback) - speed)) {
 			fallback = button;
 		}
@@ -80,28 +80,28 @@ function findFallbackSpeedButton(speed: number) {
 }
 
 function updateSpeedButtonState(speed: number, preferredButton?: HTMLSpanElement | null) {
+	const enabledSpeeds = getEnabledSpeeds();
 	const exactButton = speedButtons.find((button) => {
 		const buttonSpeed = getSpeedButtonSpeed(button);
-		return isEnabledSpeed(buttonSpeed) && nearlyEqual(buttonSpeed, speed);
+		return nearlyEqual(buttonSpeed, speed) && isEnabledSpeed(buttonSpeed, enabledSpeeds);
 	});
 	const nextActiveButton =
 		exactButton ||
 		(isSpeedSliderEnabled() || document.body.hasAttribute("yttweak-collapse-speed-buttons") || preferredButton
-			? preferredButton && isEnabledSpeed(getSpeedButtonSpeed(preferredButton))
+			? preferredButton && isEnabledSpeed(getSpeedButtonSpeed(preferredButton), enabledSpeeds)
 				? preferredButton
-				: findFallbackSpeedButton(speed)
+				: findFallbackSpeedButton(speed, enabledSpeeds)
 			: null);
 
-	speedButtons.forEach((button) => {
-		const buttonSpeed = getSpeedButtonSpeed(button);
-		button.dataset.speedLabel = formatSpeed(buttonSpeed);
-		button.classList.remove("yttweak-speed-button-active");
-	});
-
+	if (activeSpeedButton && activeSpeedButton !== nextActiveButton) {
+		activeSpeedButton.dataset.speedLabel = formatSpeed(getSpeedButtonSpeed(activeSpeedButton));
+		activeSpeedButton.classList.remove("yttweak-speed-button-active");
+	}
 	activeSpeedButton = nextActiveButton ?? null;
 	if (nextActiveButton) {
-		nextActiveButton.dataset.speedLabel = formatSpeed(speed);
-		nextActiveButton.classList.add("yttweak-speed-button-active");
+		const label = formatSpeed(speed);
+		if (nextActiveButton.dataset.speedLabel !== label) nextActiveButton.dataset.speedLabel = label;
+		nextActiveButton.classList.toggle("yttweak-speed-button-active", true);
 	}
 }
 

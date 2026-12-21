@@ -69,11 +69,14 @@ function updateVideoProgress() {
 	}
 	duration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 	currentTime = Number.isFinite(currentTime) && currentTime >= 0 ? currentTime : 0;
-	if (!shorts) progressPercent.style.width = `${duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0}%`;
+	if (!shorts && config.get("player.ui.progress.enable")) {
+		progressPercent.style.transform = `scaleX(${duration > 0 ? Math.min(currentTime / duration, 1) : 0})`;
+	}
+	if (!config.get("player.ui.progress.enableTag")) return;
 	const text = player.querySelector(".ytp-live")
 		? secToMMDD(currentTime, currentTime > 3600)
 		: `${secToMMDD(currentTime, duration > 3600)}/${secToMMDD(duration)}`;
-	if (progressTag.innerText !== text) progressTag.innerText = text;
+	if (progressTag.textContent !== text) progressTag.textContent = text;
 }
 
 function registerVideoProgressTimer() {

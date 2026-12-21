@@ -96,20 +96,22 @@ body {
 		.yttweak-player-function-buttons {
 			&:where(:not(:hover, :focus-within)) {
 				gap: 0;
+				transition: gap 0s 140ms;
 			}
 
 			span {
 				width: 0;
 				min-width: 0;
 				opacity: 0;
-				transform: scale(0.72);
+				transform: translateX(-8px) scale(0.72);
 				pointer-events: none;
 				transition:
-					width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+					width 0s 140ms,
 					opacity 140ms ease,
 					transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
 				&.yttweak-function-button-collapse-anchor {
+					transition-delay: 0s;
 					width: $button-width;
 					opacity: 1;
 					transform: scale(1);
@@ -120,6 +122,7 @@ body {
 			&:hover,
 			&:focus-within {
 				span {
+					transition-delay: 0s;
 					width: $button-width;
 					opacity: 1;
 					transform: scale(1);
@@ -156,6 +159,7 @@ body {
 	.yttweak-player-function-buttons {
 		&.yttweak-measure-function-buttons-collapsed {
 			gap: 0;
+			transition: none;
 
 			span {
 				width: 0;
@@ -170,6 +174,7 @@ body {
 
 		&.yttweak-measure-function-buttons-expanded {
 			gap: $button-gap;
+			transition: none;
 
 			span {
 				width: $button-width;

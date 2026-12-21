@@ -5,9 +5,10 @@
 		display: grid !important;
 		align-items: center;
 		min-height: 44px;
-		> :not(.yttweak-filter-undo) {
-			display: none !important;
-		}
+	}
+	// Keep the universal child selector out of :has() to avoid subtree invalidation on player updates.
+	> :not(.yttweak-filter-undo) {
+		display: none !important;
 	}
 }
 

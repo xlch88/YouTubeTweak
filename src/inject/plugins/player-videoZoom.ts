@@ -43,6 +43,7 @@ let dragStartOffsetY = 0;
 let triggerClickHiddenUntil = 0;
 let pageScrollReleaseLockedUntil = 0;
 let triggerArea: HTMLDivElement | null = null;
+let triggerRect: ReturnType<typeof getVideoTriggerRect> = null;
 
 function getVideoContainer() {
 	return videoPlayer.player?.querySelector<HTMLElement>(".html5-video-container") || null;
@@ -82,13 +83,10 @@ function getVideoTriggerRect() {
 		right: centerX + TRIGGER_AREA_SIZE / 2,
 		top: centerY - TRIGGER_AREA_SIZE / 2,
 		bottom: centerY + TRIGGER_AREA_SIZE / 2,
-		width: TRIGGER_AREA_SIZE,
-		height: TRIGGER_AREA_SIZE,
 	};
 }
 
-function isEventInVideoTriggerArea(event: MouseEvent) {
-	const rect = getVideoTriggerRect();
+function isEventInVideoTriggerArea(event: MouseEvent, rect = getVideoTriggerRect()) {
 	if (!rect) return false;
 
 	return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
@@ -144,22 +142,38 @@ function updateTriggerArea(event?: MouseEvent) {
 	const player = videoPlayer.player;
 	if (!player) return;
 
-	const triggerClickHidden = performance.now() < triggerClickHiddenUntil;
-	if (!triggerClickHidden) player.classList.remove(TRIGGER_CLICK_HIDDEN_CLASS);
-
 	const visible = config.get("player.ui.enableVideoZoom") && zoom <= MIN_ZOOM;
 	player.classList.toggle(TRIGGER_VISIBLE_CLASS, visible);
-	player.classList.toggle(TRIGGER_READY_CLASS, visible && !!event && !triggerClickHidden && isEventInVideoTriggerArea(event));
+	player.classList.remove(TRIGGER_READY_CLASS);
 	if (!visible) {
 		player.classList.remove(TRIGGER_CLICK_HIDDEN_CLASS);
 		triggerClickHiddenUntil = 0;
-		triggerArea?.style.removeProperty("display");
 		return;
 	}
+	if (event) handleMouseMove(event);
+}
 
+function handleMouseMove(event: MouseEvent) {
+	const player = videoPlayer.player;
+	if (!player || zoom > MIN_ZOOM || performance.now() < triggerClickHiddenUntil) return;
+	const rect = event.target instanceof Node && player.contains(event.target) ? getVideoTriggerRect() : null;
+	if (!rect || !isEventInVideoTriggerArea(event, rect)) {
+		player.classList.toggle(TRIGGER_READY_CLASS, false);
+		return;
+	}
+	if (
+		triggerRect?.left === rect.left &&
+		triggerRect.top === rect.top &&
+		player.classList.contains(TRIGGER_READY_CLASS) &&
+		triggerArea?.isConnected
+	)
+		return;
+	triggerRect = rect;
+	player.classList.remove(TRIGGER_CLICK_HIDDEN_CLASS);
 	if (!triggerArea) {
 		triggerArea = document.createElement("div");
 		triggerArea.className = "yttweak-video-zoom-trigger-area";
+		triggerArea.style.width = triggerArea.style.height = `${TRIGGER_AREA_SIZE}px`;
 	}
 	const triggerParent = player.querySelector<HTMLElement>(".ytp-chrome-bottom") || player;
 	if (triggerArea.parentElement !== triggerParent) {
@@ -167,13 +181,9 @@ function updateTriggerArea(event?: MouseEvent) {
 	}
 
 	const parentRect = triggerParent.getBoundingClientRect();
-	const rect = getVideoTriggerRect();
-	if (!rect) return;
-
 	triggerArea.style.left = `${(rect.left - parentRect.left).toFixed(1)}px`;
 	triggerArea.style.top = `${(rect.top - parentRect.top).toFixed(1)}px`;
-	triggerArea.style.width = `${rect.width.toFixed(1)}px`;
-	triggerArea.style.height = `${rect.height.toFixed(1)}px`;
+	player.classList.add(TRIGGER_READY_CLASS);
 }
 
 export function resetVideoZoom() {
@@ -270,10 +280,6 @@ function handleWheel(event: WheelEvent) {
 	applyVideoZoom();
 }
 
-function handleMouseMove(event: MouseEvent) {
-	updateTriggerArea(event);
-}
-
 function stopDragging() {
 	isDragging = false;
 	window.removeEventListener("pointermove", handlePointerMove, true);
@@ -363,12 +369,13 @@ function bindMouseListeners() {
 	window.addEventListener("wheel", handleWheel, { capture: true, passive: false });
 	window.addEventListener("pointerdown", startDragging, true);
 	window.addEventListener("mousedown", startDragging, true);
-	window.addEventListener("mousemove", handleMouseMove, true);
 	window.addEventListener("click", handleClick, true);
 }
 
 function setVideoZoomEnabled(enabled: boolean) {
 	document.body.classList.toggle(BODY_CLASS, enabled);
+	if (enabled) window.addEventListener("mousemove", handleMouseMove, true);
+	else window.removeEventListener("mousemove", handleMouseMove, true);
 	bindMouseListeners();
 	if (!enabled) {
 		resetVideoZoom();
