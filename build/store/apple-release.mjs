@@ -48,6 +48,25 @@ export async function findBuilds(api, tag, sha, version) {
 	if (latest) return checkRun(api, latest, tag, version);
 }
 
+export async function startCloudBuild(api, tag, sha) {
+	// Reuse the run on submission retries, including a failed run awaiting manual rebuild.
+	if (await findCloudRun(api, tag, sha)) return;
+	const repo = await api(workflow + "/repository");
+	const refs = await api("/scmRepositories/" + repo.data.id + "/gitReferences?limit=100");
+	const tags = refs.data.filter(
+		({ attributes }) => attributes.kind === "TAG" && !attributes.isDeleted && attributes.canonicalName === "refs/tags/" + tag,
+	);
+	if (tags.length !== 1) throw Error("Expected one active Xcode Cloud tag for " + tag);
+	const run = await api("/ciBuildRuns", "POST", {
+		type: "ciBuildRuns",
+		relationships: {
+			workflow: { data: { type: "ciWorkflows", id: workflow.split("/").at(-1) } },
+			sourceBranchOrTag: { data: { type: "scmGitReferences", id: tags[0].id } },
+		},
+	});
+	console.log("Requested Xcode Cloud build for", tag, run.data.id);
+}
+
 export async function findCloudRun(api, tag, sha) {
 	const runs = await api(workflow + "/buildRuns?include=sourceBranchOrTag&sort=-number&limit=100");
 	const matches = runs.data.filter(
@@ -69,7 +88,7 @@ export async function findCloudRun(api, tag, sha) {
 		const prev = matches[i - 1].attributes;
 		const next = matches[i].attributes;
 		if (
-			matches[0].attributes.startReason !== "GIT_REF_CHANGE" ||
+			!["GIT_REF_CHANGE", "MANUAL"].includes(matches[0].attributes.startReason) ||
 			next.startReason !== "MANUAL_REBUILD" ||
 			!(next.number > prev.number) ||
 			prev.executionProgress !== "COMPLETE" ||
@@ -382,6 +401,7 @@ async function main() {
 		return;
 	}
 	if (!plans.length || !apply) return;
+	await startCloudBuild(api, tag, sha);
 	const deadline = Date.now() + 90 * 60 * 1000;
 	for (;;) {
 		if (Date.now() >= deadline) throw Error("Timed out waiting for both Xcode Cloud builds");

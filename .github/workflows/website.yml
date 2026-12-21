@@ -1,16 +1,10 @@
 name: Publish website
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "build/demo/**"
-      - "build/branding.ts"
-      - "src/**"
-      - "package*.json"
-      - "FUNCTIONS.md"
-      - "docs/*/FUNCTIONS.md"
-      - "docs/*/help/apple-privacy.md"
+    inputs:
+      tag:
+        description: Expected latest stable release (blank for a manual refresh)
+        type: string
 
 permissions:
   contents: read
@@ -21,3 +15,5 @@ jobs:
   pages:
     if: github.repository == 'xlch88/YouTubeTweak' && github.ref == 'refs/heads/main'
     uses: xlch88/YouTubeTweak/.github/workflows/pages.yml@website
+    with:
+      tag: ${{ inputs.tag }}

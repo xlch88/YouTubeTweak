@@ -35,6 +35,34 @@ const version = "4.0.0";
 const release = { version, notes: { "en-US": "New settings", ja: "設定を更新しました" } };
 const platforms = ["IOS", "MAC_OS"];
 
+test("Xcode Cloud starts once for the exact active release tag and reuses the matching commit", async () => {
+	const { startCloudBuild } = await import(script);
+	const tag = "v4.0.0";
+	const ref = { id: "tag", attributes: { canonicalName: "refs/tags/" + tag, kind: "TAG", isDeleted: false } };
+	const refs = [ref, { ...ref, id: "old", attributes: { ...ref.attributes, isDeleted: true } }];
+	const runs: object[] = [];
+	let requests = 0;
+	const api = async (path: string, method = "GET", body?: any) => {
+		if (path.includes("/buildRuns?")) return { data: runs, included: [ref] };
+		if (path.endsWith("/repository")) return { data: { id: "repo" } };
+		if (path === "/scmRepositories/repo/gitReferences?limit=100") return { data: refs };
+		assert.equal(path, "/ciBuildRuns");
+		assert.equal(method, "POST");
+		assert.equal(body.relationships.workflow.data.type, "ciWorkflows");
+		assert.deepEqual(body.relationships.sourceBranchOrTag.data, { type: "scmGitReferences", id: "tag" });
+		requests++;
+		runs.push({ attributes: { sourceCommit: { commitSha: "sha" } }, relationships: body.relationships });
+		return { data: { id: "run" } };
+	};
+	await assert.rejects(startCloudBuild(api, "v4.0.1", "sha"), /one active/);
+	refs.push(ref);
+	await assert.rejects(startCloudBuild(api, tag, "sha"), /one active/);
+	refs.pop();
+	await startCloudBuild(api, tag, "sha");
+	await startCloudBuild(api, tag, "sha");
+	assert.equal(requests, 1);
+});
+
 test("Apple notes require the exact version and all translations", async () => {
 	const { checkNotes } = await import(script);
 	const check = (notes: Record<string, string>, tag = "v4.0.0") =>
@@ -88,6 +116,8 @@ test("Cloud builds match the same tag, SHA, version and both platforms", async (
 	};
 	runs.data.push(previous);
 	builds.data.push({ ...builds.data[0], id: "MAC_OS", relationships: { preReleaseVersion: { data: { id: "MAC_OS" } } } });
+	assert.deepEqual(Object.keys(await find()), platforms);
+	previous.attributes.startReason = "MANUAL";
 	assert.deepEqual(Object.keys(await find()), platforms);
 	previous.attributes.completionStatus = "SUCCEEDED";
 	await assert.rejects(find(), /Ambiguous/);

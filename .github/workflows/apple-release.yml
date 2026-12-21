@@ -44,7 +44,11 @@ jobs:
                   git merge-base --is-ancestor HEAD origin/main
                   test "$(git rev-parse HEAD)" = "$(git rev-parse "$GITHUB_REF^{commit}")"
                   gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" |
-                    jq -e --arg tag "$TAG" '.tag_name == $tag and .draft == false and .prerelease == false'
+                    jq -e --arg tag "$TAG" '
+                      .tag_name == $tag and .draft == false and .prerelease == false and .published_at != null and
+                      ((["chrome.crx","edge.zip","firefox.zip","sources.zip"] |
+                        map("youtube-tweak-" + ($tag | ltrimstr("v")) + "-" + .)) -
+                        [.assets[] | select(.state == "uploaded" and .size > 0) | .name] == [])'
                   node build/store/apple-release.mjs --tag "$TAG" --check
             - name: Check Apple builds and submit only on release tags
               env:

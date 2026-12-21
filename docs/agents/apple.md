@@ -18,9 +18,9 @@ npm run apple:prepare
 
 ## Xcode Cloud 正式构建
 
-**准备 24 种更新说明 → 推送新标签 → Xcode Cloud 和 GitHub Actions 并行构建 → GitHub Release 发布成功后自动送审 → 双端审核通过后分别自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。
+**准备 24 种更新说明 → 推送新标签 → GitHub Actions 打包并发布正式 Release → 核对四个附件 → 触发 Xcode Cloud 构建并自动送审 → 双端审核通过后分别自动发布。** 已有标签上新建 GitHub Release 不会再次推送标签。`npm run pushstore` 只负责浏览器商店。
 
-现有的 `Default` 工作流在推送以 `v` 开头的 Git 标签时启动，也可以在 App Store Connect 的 Xcode Cloud 页面手动选 `main` 构建。普通分支推送不会触发。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
+Xcode Cloud 的 `Default` 工作流应关闭自动标签触发，保留以 `v` 开头的手动标签条件。GitHub 的 Apple 任务在正式 Release 发布后通过 App Store Connect API 启动匹配标签的构建。重试先按标签和 SHA 查找已有构建，避免重复启动。只读演练不会启动构建。标签已发布时不要移动标签，修复合入主分支后手动构建即可。
 
 iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测试员。宿主的 `Info.plist` 按当前加密声明设置了 `ITSAppUsesNonExemptEncryption=false`，变更加密实现或相关依赖时重新核对声明。
 
@@ -45,7 +45,7 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 - 新正式标签可替换同平台仍在排队或审核的较低版本。先核对双端云构建、出口合规和待撤版本的本地化，再确认每份审核只含对应旧版本。撤回会重置排队时间。等待旧审核结束、版本回到 DEVELOPER_REJECTED 后复用该版本记录和截图，改版本号、关联新构建、更新说明并重新送审。已上线版本走正常升级。遇到多项目、无关草稿、撤回超时或部分写入时先人工核对。只读预检和演练不会撤审。
 
 - 日志按标签、构建号、阶段和平台显示进度。构建详情 API 链接需要认证。浏览器地址含团队标识，请在本地项目中执行日志里的 `node build/store/apple-release.mjs --build-url <构建 UUID>`，使用本地 App 管理凭据获得网页链接。
-- 同标签和提交有多条记录时，首条必须由 Git 触发。只有前一次已失败、出错或取消，且下一次明确标为 `MANUAL_REBUILD`、构建号更高、创建时间不早于前一次完成时间，才接受最后一次。多个成功记录、并发构建或信息缺失时停止。失败后先在 Xcode Cloud 重建，再重跑送审任务。
+- 同标签和提交有多条记录时，首条必须由 API 手动触发（MANUAL）或由旧流程的 Git 标签触发（GIT_REF_CHANGE）。只有前一次已失败、出错或取消，且下一次明确标为 `MANUAL_REBUILD`、构建号更高、创建时间不早于前一次完成时间，才接受最后一次。多个成功记录、并发构建或信息缺失时停止。失败后先在 Xcode Cloud 重建，再重跑送审任务。
 - Apple API 读取遇到临时网络错误或 HTTP 408、429、500、502、503、504 时最多重试三次，分别至少等待 2、4、8 秒。遵守 Retry-After，单次要求超过 120 秒时停止，稍后重试。写请求不自动重发。
 - 送审后如果版本仍为待提交状态，每 5 秒回读一次，最多追加 12 次。确认超时或写请求结果不明时，先去后台核对状态，避免重复提交。
 

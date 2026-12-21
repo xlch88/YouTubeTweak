@@ -34,6 +34,17 @@ jobs:
                   gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file .output/release.md \
                     "$base-chrome.crx" "$base-edge.zip" "$base-firefox.zip" "$base-sources.zip"
 
+    website:
+        needs: release
+        permissions:
+            actions: write
+        runs-on: ubuntu-latest
+        steps:
+            - name: Deploy the published release from the main Pages environment
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$GITHUB_REF_NAME"
+
     announce:
         needs: release
         if: vars.STORE_MONITOR_ENABLED == 'true'
