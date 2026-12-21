@@ -74,5 +74,20 @@
    <ArchiveAction
       buildConfiguration = "Release"
       revealArchiveInOrganizer = "YES">
+      <PostActions>
+         <ExecutionAction ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent title = "Create optional signed DMG" scriptText = "if [ &quot;$PLATFORM_NAME&quot; = macosx ] &amp;&amp; [ -f &quot;$SRCROOT/../.output/dmg-chain&quot; ]; then&#10;  /usr/bin/python3 &quot;$SRCROOT/ci_scripts/dmg-step.py&quot; archive || echo 'warning: Optional DMG failed. See the archive log.'&#10;fi&#10;exit 0&#10;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "AA0000000000000000000040"
+                     BuildableName = "YouTweak.app"
+                     BlueprintName = "YouTweak"
+                     ReferencedContainer = "container:YouTweakExtension.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PostActions>
    </ArchiveAction>
 </Scheme>

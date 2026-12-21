@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+unset DEVELOPER_ID_P12_BASE64 DEVELOPER_ID_P12_PASSWORD
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:?Missing Xcode Cloud checkout}"
 : "${CI_WORKFLOW:?Run only in Xcode Cloud}" "${CI_BUILD_NUMBER:?Missing Xcode Cloud build number}" "${CI_COMMIT:?Missing commit}"
