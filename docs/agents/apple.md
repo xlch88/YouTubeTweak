@@ -53,7 +53,40 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 
 - [ci_post_clone.sh](../../apple-app/ci_scripts/ci_post_clone.sh) 优先使用 Node 24，必要时通过 Homebrew 准备。使用 npm 官方源和锁文件安装依赖，再运行预检。在一次性云端检出中用生成的配置替换本地构建路径，将本地工作区设置移出工程，让 Xcode 管理归档目录和签名。
 - 扩展的 Copy Web Extension Dist 阶段识别 `YTTWEAK_CLOUD=YES`，直接复制预检完成的正式版资源。云端无需开发服务器、远程桌面、登录密码或个人钥匙串。无需另加重复的 pre-build 命令。
-- [ci_post_xcodebuild.sh](../../apple-app/ci_scripts/ci_post_xcodebuild.sh) 仅在 Archive 成功后检查归档，核对扩展清单、两个 Info.plist 的版本以及两个可执行文件与 dSYM 的 UUID。失败时先处理日志中的第一个错误。
+- [ci_pre_xcodebuild.sh](../../apple-app/ci_scripts/ci_pre_xcodebuild.sh) 只在 Default 或 DMG Recovery 的 macOS 版本标签构建中准备临时钥匙串。导入 Developer ID Application 和 Apple G2 公开中间证书，检查证书链和团队。准备限时 180 秒，失败后仍继续归档。
+- Xcode Scheme 的 [Archive Post-action](../../apple-app/ci_scripts/archive-dmg.sh) 只处理应用副本，依次签名扩展、应用和 DMG，验证后把镜像、提交、构建号、标签和 SHA-256 放在归档的 `CustomArtifacts/` 下。限时 240 秒，失败时输出警告。不要将此步骤移到云端归档后脚本，此时 Apple 可能已保存归档。
+- [ci_post_xcodebuild.sh](../../apple-app/ci_scripts/ci_post_xcodebuild.sh) 在 Archive 成功后严格核对原始扩展清单、两个 Info.plist 的版本和两个可执行文件与 dSYM 的 UUID。原始应用验证失败必须中止。附加 DMG 的检查只产生警告。
+
+## Apple 下载附件与恢复
+
+`APPLE_DISTRIBUTION_ENABLED=true` 启用 [Apple Release downloads](../../.github/workflows/apple-distribution.yml)。标签流水线发布正式 Release 且 Apple 送审任务结束后，用两个独立的 Ubuntu 任务处理附件。即使送审接口失败也可复用成功的归档。iOS 从商店导出包生成未签名 IPA。macOS 校验 Archive 来源和镜像摘要，使用 [Notary API](https://developer.apple.com/documentation/notaryapi/submitting-software-for-notarization-over-the-web) 异步公证。上传到 Apple 后发布附件，审核监控继续查询最终结果，不额外装订票据。
+
+- Xcode Cloud 的 `Default` 和 `DMG Recovery` 均需将 `DEVELOPER_ID_P12_BASE64` 和 `DEVELOPER_ID_P12_PASSWORD` 设为 Secret。只在可信提交上运行，不为拉取请求或任意分支开启。换证时同步两处，若签发机构改变还需更新中间证书。安装 npm 依赖前脚本会清除签名变量。
+- GitHub 的 `apple-distribution` 环境仅允许版本标签，使用 `ASC_ISSUER_ID`、`ASC_KEY_ID` 和 `ASC_PRIVATE_KEY_BASE64` 访问 Apple 构建及公证接口，无需 P12。附件失败会使对应任务标红，不撤审、不自动重跑送审。
+- Apple 下载和同一公证的文件上传最多各尝试四次。GitHub 上传最多三次，每次先回读附件，同名同摘要则跳过。遇到不完整附件或摘要冲突先人工核对，不自动覆盖或删除。
+
+### 只补失败平台
+
+选用原正式标签和下面对应的一条命令，不重跑整个发布任务。适用于包含新工作流的标签。单独从网页发布或单独重跑送审后也可用此入口补附件。
+
+```powershell
+gh workflow run apple-distribution.yml --ref vX.Y.Z -f platform=iOS
+gh workflow run apple-distribution.yml --ref vX.Y.Z -f platform=macOS
+```
+
+### 缺少 DMG 或归档已过期
+
+查看 Xcode Cloud 准备和归档日志，修正证书或网络问题。在 Xcode Cloud 手动运行 **DMG Recovery**，选择原标签。该工作流仅归档 macOS，分发准备为无，没有后续操作。不要重建已成功的 Default。恢复成功后将 Apple 构建 UUID 传给附件工作流。后续重试继续传入同一 UUID，避免重新签名导致摘要变化。脚本核对产品、恢复工作流 ID、标签、提交、构建号和摘要。若原标签内脚本有误，重建不会取得 main 后续修复。
+
+```powershell
+gh workflow run apple-distribution.yml --ref vX.Y.Z -f platform=macOS -f recovery_run=<恢复构建UUID>
+```
+
+### 公证结果不明
+
+查看标签提交的 `store-notary/vX.Y.Z` 状态。创建前记录 pending 与摘要，取得编号后更新 pending，上传确认后记录 success、编号和摘要。success 仅表示上传确认，最终通过以 Apple 的 Accepted 为准。
+
+普通重试优先查询原编号，复用已确认的上传，Apple 已接受时补写回执。创建或上传结果不明则停止。先核对 Apple 的公证历史及日志，只有确认上次未完成且需要重新提交时，才在对应的 macOS 命令追加 `-f retry_digest=<完整SHA256>`。仅新手动运行的首次尝试接受此确认，不能绕过摘要冲突或 Apple 明确拒绝。Apple 拒绝时先查公证日志并修复原因。
 
 ## 通过 API 更新商店素材
 

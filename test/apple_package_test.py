@@ -1,8 +1,10 @@
+import hashlib
 import importlib.util
 import io
 import plistlib
 import struct
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -19,6 +21,35 @@ class ApplePackageTest(unittest.TestCase):
         struct.pack_into("<II", self.data, 104, 0x2c, 24)
         struct.pack_into("<4I", self.data, 128, 0x1d, 16, 192, 64)
         self.data[192:196] = bytes.fromhex("fade0cc0")
+
+    def test_dmg_requires_verified_source_and_checksum(self):
+        with zipfile.ZipFile(io.BytesIO(), "w") as archive:
+            def add(name, data):
+                entry = zipfile.ZipInfo("YouTweak.xcarchive/" + name)
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry, data)
+
+            add("Info.plist", b"")
+            root = "Products/Applications/YouTweak.app/Contents/"
+            for base, name, suffix in [(root, "YouTweak", ""), (root + package.EXT + "Contents/", "YouTweakExtension", ".Extension")]:
+                add(base + "MacOS/" + name, bytes.fromhex("cafebabe"))
+                add(base + "Info.plist", plistlib.dumps(dict(
+                    CFBundleIdentifier="com.yttweak.appleapp" + suffix, CFBundleExecutable=name,
+                    CFBundleShortVersionString="1.0.0", CFBundleVersion="42")))
+            add(root + package.EXT + "Contents/Resources/manifest.json", b'{"version":"1.0.0"}')
+            args = (archive, "1.0.0", "42")
+            with self.assertRaisesRegex(ValueError, "DMG Recovery"):
+                package.extract_dmg(*args, "commit")
+            dmg = b"koly" + bytes(508)
+            add("CustomArtifacts/YouTweak.dmg", dmg)
+            add("CustomArtifacts/source.txt", b"commit\n42\nv1.0.0\n")
+            add("CustomArtifacts/SHA256SUMS", (hashlib.sha256(dmg).hexdigest() + "  YouTweak.dmg\n").encode())
+            self.assertEqual(package.extract_dmg(*args, "commit"), dmg)
+            with self.assertRaisesRegex(ValueError, "commit"):
+                package.extract_dmg(*args, "other")
+            with unittest.mock.patch.object(package.hashlib, "sha256", return_value=hashlib.sha256(b"other")):
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    package.extract_dmg(*args, "commit")
 
     def test_unsigned_executable(self):
         result = package.unsigned_arm64(self.data)

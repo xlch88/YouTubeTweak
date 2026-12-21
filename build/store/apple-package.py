@@ -1,4 +1,5 @@
 """Package only the YouTweak app and Safari extension from verified Xcode exports."""
+import hashlib
 import io
 import json
 import plistlib
@@ -89,24 +90,38 @@ def bundle_files(archive, prefix, version, build, mac):
     return files, executables
 
 
-def package(directory, version, build):
+def extract_dmg(archive, version, build, sha):
+    root, = {n.split("/")[0] for n in archive.namelist() if n.endswith(".xcarchive/Info.plist")}
+    bundle_files(archive, root + "/Products/Applications/" + APP, version, build, True)
+    folder = root + "/CustomArtifacts/"
+    for name in ("source.txt", "YouTweak.dmg", "SHA256SUMS"):
+        if archive.namelist().count(folder + name) != 1:
+            raise ValueError("Missing or duplicate " + name + ". Check Xcode Cloud signing logs or run DMG Recovery.")
+    if archive.read(folder + "source.txt").decode().splitlines() != [sha, build, "v" + version]:
+        raise ValueError("Wrong DMG commit, build or tag")
+    data = archive.read(folder + "YouTweak.dmg")
+    if data[-512:-508] != b"koly" or archive.read(folder + "SHA256SUMS").decode().split() != [
+        hashlib.sha256(data).hexdigest(), "YouTweak.dmg"
+    ]:
+        raise ValueError("Invalid DMG trailer or SHA-256")
+    return data
+
+
+def package(directory, version, build, platform, sha):
     if not re.fullmatch(r"\d+\.\d+\.\d+", version) or not build.isdecimal():
         raise ValueError("Invalid version or build")
+    if platform == "macOS":
+        with zipfile.ZipFile(directory / "mac.zip") as archive:
+            data = extract_dmg(archive, version, build, sha)
+        with (directory / ("youtube-tweak-" + version + "-macos.dmg")).open("xb") as output:
+            output.write(data)
+        return
+    if platform != "iOS":
+        raise ValueError("Unknown platform")
     with zipfile.ZipFile(directory / "ios.zip") as export:
         ipa, = [i for i in export.infolist() if i.filename.endswith("/YouTweak.ipa")]
         with zipfile.ZipFile(io.BytesIO(export.read(ipa))) as archive:
             ios, ios_exec = bundle_files(archive, "Payload/" + APP, version, build, False)
-    with zipfile.ZipFile(directory / "mac.zip") as archive:
-        root, = {n.split("/")[0] for n in archive.namelist() if n.endswith(".xcarchive/Info.plist")}
-        mac, mac_exec = bundle_files(archive, root + "/Products/Applications/" + APP, version, build, True)
-    app = directory / APP
-    app.mkdir()
-    for name, data in mac.items():
-        path = app / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as f:
-            f.write(data)
-        path.chmod(0o755 if name in mac_exec else 0o644)
     output = directory / ("youtube-tweak-" + version + "-ios-unsigned.ipa")
     with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
         for name, data in ios.items():
@@ -118,4 +133,4 @@ def package(directory, version, build):
 
 
 if __name__ == "__main__":
-    package(Path(sys.argv[1]), sys.argv[2], sys.argv[3])
+    package(Path(sys.argv[1]), *sys.argv[2:])

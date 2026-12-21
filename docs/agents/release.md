@@ -121,7 +121,8 @@ gh run list --workflow release.yml --event push --commit $sha
 2. 校验包内版本、ZIP 校验和、敏感文件、PEM 私钥、CRX3 签名、本地签名公钥指纹和商店扩展 ID，通过后才发布正式 Latest Release。附件名为 youtube-tweak-X.Y.Z-chrome.crx、youtube-tweak-X.Y.Z-edge.zip、youtube-tweak-X.Y.Z-firefox.zip、youtube-tweak-X.Y.Z-sources.zip。
 3. 工作流直接调用 [浏览器送审](../../.github/workflows/publish-stores.yml) 和 [Apple 送审](apple.md)。浏览器三家独立下载本次附件，核对 GitHub SHA-256 和大小。Chrome 查询线上及待审版本，Firefox 查询开发者可见版本。Edge 按同一提交和标签的成功任务去重，无法覆盖手动送审或接口已接受但任务超时的情形。
 4. Apple 工作流按标签和提交 SHA 查找已有的 Xcode Cloud 构建，缺少时请求创建，再等待构建成功，检查双端构建有效及出口合规状态。若仍有旧版在排队或审核，仅按 [Apple 替换条件](apple.md#自动送审日志与恢复) 自动撤旧，重新排队。随后关联构建、填写更新说明、提交审核。审核通过后自动发布。
-5. 用 `gh run watch <运行编号> --exit-status` 观察结果，核对 Release 附件及五个目标的实际状态。报告 Release URL、运行链接和失败项。审核完成前不能声称已经上架。
+5. Xcode Cloud 归档时为应用副本签名并制作 DMG。Ubuntu 分别处理未签名 IPA 和 DMG 公证、上传。检查两个附件的 SHA-256 及 Apple 公证结果。任一附件失败只补对应平台，按 [Apple 下载附件与恢复](apple.md#apple-下载附件与恢复) 操作，不为补附件重复送审。
+6. 用 `gh run watch <运行编号> --exit-status` 观察结果，核对 Release 附件及五个目标的实际状态。报告 Release URL、运行链接和失败项。审核完成前不能声称已经上架。
 
 ## 可选的云端只读演练
 

@@ -1,0 +1,52 @@
+name: Apple Release downloads
+on:
+    workflow_call:
+    workflow_dispatch:
+        inputs:
+            platform:
+                description: Package to resume on the published release tag
+                type: choice
+                options: [both, iOS, macOS]
+                default: both
+            recovery_run:
+                description: Optional Xcode Cloud DMG Recovery build UUID (macOS only)
+                type: string
+            retry_digest:
+                description: Only after checking an uncertain notary upload, confirm its SHA-256
+                type: string
+
+permissions:
+    contents: write
+    statuses: write
+
+jobs:
+    downloads:
+        if: github.repository == 'xlch88/YouTubeTweak' && startsWith(github.ref, 'refs/tags/v') && vars.APPLE_DISTRIBUTION_ENABLED == 'true'
+        strategy:
+            fail-fast: false
+            matrix:
+                platform: ${{ fromJSON(inputs.platform == 'iOS' && '["iOS"]' || inputs.platform == 'macOS' && '["macOS"]' || '["iOS","macOS"]') }}
+        concurrency:
+            group: apple-download-${{ github.ref }}-${{ matrix.platform }}
+            cancel-in-progress: false
+        runs-on: ubuntu-latest
+        environment: apple-distribution
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+              with:
+                  node-version: "24"
+                  package-manager-cache: false
+            - name: Verify archive and resume publication
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+                  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+                  ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+                  RECOVERY_RUN: ${{ matrix.platform == 'macOS' && inputs.recovery_run || '' }}
+                  RETRY_DIGEST: ${{ inputs.retry_digest }}
+              run: node build/store/apple-distribution.mjs "${{ matrix.platform }}"

@@ -1,10 +1,23 @@
-import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
-import { findCloudRun, releaseClient } from "./apple-release.mjs";
+import { setTimeout as delay } from "node:timers/promises";
+import { writeFile } from "node:fs/promises";
+import { findCloudRun } from "./apple-release.mjs";
 
-export async function downloadExports(api, tag, sha, directory) {
-	const run = await findCloudRun(api, tag, sha);
+export async function downloadExport(api, tag, sha, directory, platform, recoveryId, wait = delay) {
+	let run;
+	if (recoveryId) {
+		if (platform !== "macOS" || !/^[0-9a-f-]{36}$/i.test(recoveryId)) throw Error("Invalid recovery run");
+		const { data, included } = await api("/ciBuildRuns/" + recoveryId + "?include=sourceBranchOrTag,workflow,product");
+		if (
+			data.id.toLowerCase() !== recoveryId.toLowerCase() ||
+			data.attributes.sourceCommit?.commitSha !== sha ||
+			data.attributes.isPullRequestBuild ||
+			!included.some((i) => i.type === "ciProducts" && i.id.toUpperCase() === "66C3EF87-5039-4A5E-B706-B5FCFFF1E58E") ||
+			!included.some((i) => i.type === "ciWorkflows" && i.id.toLowerCase() === "8114b8ca-11c6-4ce6-a567-a60889ac7e37") ||
+			!included.some((i) => i.type === "scmGitReferences" && i.attributes.canonicalName === "refs/tags/" + tag)
+		)
+			throw Error("Expected DMG Recovery for the same product, tag and commit");
+		run = data;
+	} else run = await findCloudRun(api, tag, sha);
 	if (
 		!run ||
 		run.attributes.executionProgress !== "COMPLETE" ||
@@ -13,11 +26,15 @@ export async function downloadExports(api, tag, sha, directory) {
 	)
 		throw Error("No successful matching Xcode Cloud build");
 	const actions = await api("/ciBuildRuns/" + run.id + "/actions");
-	for (const platform of ["iOS", "macOS"]) {
-		const matches = actions.data.filter(
-			(a) => a.attributes.name === "Archive - " + platform && a.attributes.completionStatus === "SUCCEEDED",
-		);
-		if (matches.length !== 1) throw Error("Expected one successful archive for " + platform);
+	const matches = actions.data.filter(
+		(a) =>
+			a.attributes.actionType === "ARCHIVE" &&
+			a.attributes.name === "Archive - " + platform &&
+			a.attributes.completionStatus === "SUCCEEDED",
+	);
+	if (matches.length !== 1) throw Error("Expected one successful archive for " + platform);
+	for (let attempt = 0; attempt < 4; attempt++) {
+		if (attempt) await wait(3000 * 2 ** (attempt - 1));
 		const artifacts = await api("/ciBuildActions/" + matches[0].id + "/artifacts");
 		const exports = artifacts.data
 			.map((a) => a.attributes)
@@ -26,43 +43,18 @@ export async function downloadExports(api, tag, sha, directory) {
 					? a.fileType === "ARCHIVE_EXPORT" && a.fileName.endsWith(" " + tag.slice(1) + " app-store.zip")
 					: a.fileType === "ARCHIVE" && a.fileName.endsWith(".xcarchive.zip"),
 			);
+		if (!exports.length && attempt < 3) continue;
 		if (exports.length !== 1) throw Error("Missing or ambiguous Xcode Cloud export for " + platform);
 		const { downloadUrl, fileSize } = exports[0];
 		const url = new URL(downloadUrl);
 		if (url.protocol !== "https:" || !url.hostname.endsWith(".icloud-content.com")) throw Error("Unexpected Apple download host");
-		// Never send the App Store Connect JWT to the storage service or log the signed URL.
-		const response = await fetch(url, { signal: AbortSignal.timeout(120000) }).catch(() => {
-			throw Error("Apple download failed for " + platform);
-		});
-		if (!response.ok) throw Error(platform + " download failed: HTTP " + response.status);
-		const data = Buffer.from(await response.arrayBuffer());
-		if (data.length !== fileSize || data.readUInt32LE() !== 0x04034b50) throw Error("Invalid archive for " + platform);
+		// Refresh signed URLs on retries. Do not log them or forward the Apple JWT.
+		const data = await fetch(url, { signal: AbortSignal.timeout(120000), redirect: "error" })
+			.then(async (res) => (res.ok ? Buffer.from(await res.arrayBuffer()) : null))
+			.catch(() => null);
+		if (!data || data.length !== fileSize || data.length < 4 || data.readUInt32LE() !== 0x04034b50) continue;
 		await writeFile(directory + (platform === "iOS" ? "/ios.zip" : "/mac.zip"), data, { flag: "wx" });
+		return run.attributes.number;
 	}
-	return run.attributes.number;
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const { version } = JSON.parse(await readFile("package.json", "utf8"));
-	if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error("Expected stable version");
-	const tag = "v" + version;
-	const sha = execFileSync("git", ["rev-list", "-n", "1", tag], { encoding: "utf8" }).trim();
-	const env = process.env;
-	if (
-		env.GITHUB_ACTIONS &&
-		(env.GITHUB_REF !== "refs/tags/" + tag ||
-			env.GITHUB_REPOSITORY !== "xlch88/YouTubeTweak" ||
-			execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim() !== sha)
-	)
-		throw Error("Unexpected release ref");
-	const api = await releaseClient();
-	await mkdir(".output", { recursive: true });
-	const base = ".output/apple-" + version;
-	const directory = env.GITHUB_ACTIONS ? base : await mkdtemp(base + "-");
-	if (env.GITHUB_ACTIONS) await mkdir(directory);
-	const build = await downloadExports(api, tag, sha, directory);
-	console.log(tag, sha, "Xcode Cloud #" + build);
-	execFileSync(process.platform === "win32" ? "python" : "python3", ["build/store/apple-package.py", directory, version, String(build)], {
-		stdio: "inherit",
-	});
+	throw Error("Failed to download a complete " + platform + " archive after 4 attempts");
 }

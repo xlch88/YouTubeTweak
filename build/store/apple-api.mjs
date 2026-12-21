@@ -15,16 +15,16 @@ export async function appleClient(credentials, apply = false, wait = delay) {
 			"." +
 			encode({ iss: issuer, iat: now - 5, exp: now + 600, aud: "appstoreconnect-v1" });
 		const signature = sign("sha256", Buffer.from(token), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-		const origin =
-			method === "GET" && /^\/notary\/v2\/submissions\/[a-f0-9-]{36}$/i.test(path)
-				? "https://appstoreconnect.apple.com"
-				: "https://api.appstoreconnect.apple.com/v1";
+		const notary =
+			(method === "POST" && path === "/notary/v2/submissions") ||
+			(method === "GET" && /^\/notary\/v2\/submissions\/[a-f0-9-]{36}$/i.test(path));
+		const origin = notary ? "https://appstoreconnect.apple.com" : "https://api.appstoreconnect.apple.com/v1";
 		return fetch(origin + path, {
 			method,
 			redirect: "error",
 			signal: AbortSignal.timeout(45000),
 			headers: { Authorization: "Bearer " + token + "." + signature, "Content-Type": "application/json" },
-			body: data && JSON.stringify({ data }),
+			body: data && JSON.stringify(notary ? data : { data }),
 		});
 	}
 	return async function api(path, method = "GET", data) {
