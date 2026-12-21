@@ -310,6 +310,13 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
 	});
 	const { default: plugins } = await import("../src/inject/plugins/comment-translate");
+	// English mock responses must differ from the target even on English runners.
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config["comment.targetLanguage"];
+	config.config["comment.targetLanguage"] = "zh-CN";
+	t.after(() => {
+		config.config["comment.targetLanguage"] = previous;
+	});
 	const calls: ((value: string) => void)[] = [];
 	t.mock.method(
 		globalThis,
@@ -377,12 +384,6 @@ test("a reused comment rejects a late translation and a mounted thread obeys hot
 	assert.equal(calls.length, 4);
 
 	// A short heading can be detected as Chinese even when the body is Japanese.
-	const { default: config } = await import("../src/inject/config");
-	const previous = config.config["comment.targetLanguage"];
-	config.config["comment.targetLanguage"] = "zh-CN";
-	t.after(() => {
-		config.config["comment.targetLanguage"] = previous;
-	});
 	plugin.enable();
 	t.mock.method(globalThis, "fetch", async () => ({
 		json: async () => [
