@@ -10,7 +10,7 @@
 		</div>
 		<section>
 			<div class="card">
-				<SettingSwitch v-model="config[musicOnly]" label-key="other.widgets.musicOnly" />
+				<SettingSwitch v-model="config[musicOnly]" label-key="other.widgets.musicOnly" help="other-widgets" />
 			</div>
 		</section>
 		<VisualizerSettings v-if="widget === 'other.widgets.club'" />

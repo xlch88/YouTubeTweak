@@ -12,6 +12,7 @@
 			<SettingSwitch
 				v-model="config['player.miniPlayer.showReturnButton']"
 				label-key="player.miniPlayer.checkbox.showReturnButton"
+				help="player-mini-return"
 				:disabled="!config['player.miniPlayer.enable']"
 			/>
 

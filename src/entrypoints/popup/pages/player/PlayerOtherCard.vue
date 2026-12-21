@@ -4,6 +4,7 @@
 			<SettingSwitch
 				v-model="config['player.settings.volumeBalance']"
 				label-key="player.other.checkbox.volumeBalance"
+				help="player-volume-balance"
 				described-by="balance-note"
 			/>
 			<SettingSwitch

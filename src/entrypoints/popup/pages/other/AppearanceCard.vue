@@ -48,7 +48,9 @@
 			<p>{{ $t("other.appearance.hint") }}</p>
 		</section>
 		<section>
-			<div class="card"><SettingSwitch v-model="config['other.multiSave']" label-key="other.appearance.multiSave" /></div>
+			<div class="card">
+				<SettingSwitch v-model="config['other.multiSave']" label-key="other.appearance.multiSave" help="other-multi-save" />
+			</div>
 		</section>
 	</div>
 </template>

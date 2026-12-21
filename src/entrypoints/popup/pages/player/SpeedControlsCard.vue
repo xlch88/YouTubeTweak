@@ -64,6 +64,7 @@
 					<SettingSwitch
 						v-model="config['player.ui.showPitchButton']"
 						label-key="player.playbackSpeed.checkbox.showPitchButton"
+						help="player-speed-pitch"
 					/>
 				</fieldset>
 			</div>

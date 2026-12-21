@@ -139,6 +139,22 @@ Notes:
 - This feature only targets YouTube automatic pause behavior.
 - If a video stops because the user paused it manually, because of network issues, or because of page restrictions, the extension does not guarantee continued playback.
 
+<a name="player-volume-balance"></a>
+
+### Volume normalization
+
+Default: `On` | Version: `v3.2.0 (2026-12-21)`
+
+Reduce volume differences between videos. The extension uses the video’s loudness data first. If neither loudness data nor a cached result is available, it downloads the full audio track for analysis. This uses extra data.
+
+<a name="player-music-controls"></a>
+
+### YouTube Music playback controls
+
+Default: `Speed, pitch button, volume wheel and gain controls on` | Version: `v3.2.0 (2026-12-21)`
+
+Use the player bar to adjust speed, pitch following and gain. Speed and volume are remembered by default. You can also remember gain or disable the confirmation when leaving or reloading the page. View translated lyrics alongside the original and open Insights for track details and lyric export.
+
 <a name="player-subtitle"></a>
 
 ## Subtitles
@@ -210,7 +226,23 @@ Notes:
 - Languages are selected only when subtitles are on. This does not change the subtitle on/off state or automatically enable YouTube auto-translate.
 - If the current video has a usable remembered manual language choice, that memory is restored first. The priority list is used only when no usable memory exists.
 - If no subtitles match, YouTube's existing selection is retained. After you manually change subtitles in the current video, the extension will not override the choice with the priority list.
-- This feature selects subtitle languages independently of the subtitle translation toggle in the "Translation" category.
+- In simple mode, set the source and translation languages separately.
+
+<a name="player-subtitle-mode"></a>
+
+### Choose primary and secondary subtitles
+
+Default: `Simple mode, prefer the video’s own tracks` | Version: `v3.2.0 (2026-12-21)`
+
+In simple mode, search and rank source languages, then choose bilingual or translation-only display. In advanced mode, rank languages separately for each track and choose original or automatic translation. Enable the subtitle panel button to switch sources or swap rows in the player. Priority changes apply across videos.
+
+<a name="player-subtitle-style"></a>
+
+### Subtitle styling
+
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
+
+Choose a preset or adjust the font, size, colors, background, outline and shadow. Secondary subtitles can inherit the primary style or use their own. Regular captions keep this style after you drag them or change player settings. Your browser may ask for permission to list local fonts.
 
 <a name="player-ui"></a>
 
@@ -380,6 +412,14 @@ Notes:
 - While floating, the extension's speed buttons, function button group, and corner video time, as well as YouTube's native progress bar, ad overlays, and end-screen recommendations, are hidden. If "Progress Bar Below the Video" is enabled, a compact progress bar still appears at the bottom of the mini player.
 - When the actual display width is below 520 pixels, right-side native control buttons are hidden; below 420 pixels, only the play and mute buttons remain on the left, while subtitles remain visible. The control bar follows YouTube's automatic visibility behavior instead of staying visible while floating.
 - Subtitles scale down with the player while retaining a readable font size of at least approximately 14 pixels, and long content wraps. Leaving mini player mode restores the original subtitle display without changing YouTube's subtitle font-size preference.
+
+<a name="player-mini-return"></a>
+
+### Return to the main player
+
+Default: `Shown when floating playback is enabled` | Version: `v3.2.0 (2026-12-21)`
+
+With floating playback enabled, click the return button on the mini player to go back to the main player on the page. You can hide this button separately.
 
 <a name="player-function-buttons"></a>
 
@@ -584,6 +624,14 @@ Notes:
 - Once these conditions are met, place the mouse over the speed area and scroll the wheel to adjust playback speed.
 - Dragging and mouse wheel adjustment are limited to the lowest and highest enabled button speeds. Custom mouse wheel steps cannot exceed this range either. For example, with only 1x, 1.5x, and 2x enabled, adjustment is limited to 1x through 2x.
 - Set the custom wheel step from 0.0001 to 10. Smaller steps slow down adjustments, while larger steps cause bigger jumps in speed.
+
+<a name="player-speed-pitch"></a>
+
+### Let pitch follow playback speed
+
+Default: `Button shown, automatic mode for music off` | Version: `v3.2.0 (2026-12-21)`
+
+Use the pitch button next to the speed controls to raise or lower pitch with playback speed. The choice can be remembered per channel. Enable automatic mode to apply the effect to music videos.
 
 <a name="translate"></a>
 
@@ -935,6 +983,8 @@ Choose a comment keyword, video title keyword or video channel and enter one rul
 
 Pause, edit or delete rules individually. Click the hidden comment notice to reveal a comment temporarily. This does not delete comments or block accounts.
 
+You can also block an author or channel from a comment or video menu. Select Undo in the notice to reverse the action.
+
 <a name="other-anti-ad"></a>
 
 ## Ad Blocking
@@ -1044,7 +1094,7 @@ Notes:
 
 ## Rollback
 
-The three options work independently. The dates next to the switches identify different YouTube redesigns. Restoring the old description or recommendation list also resizes the player on two-column watch pages based on window height to help keep the title and channel avatar visible without scrolling. Results depend on window size, title length, and YouTube’s current layout.
+The four options work independently. The dates next to the switches identify different YouTube redesigns. Restoring the old description or recommendation list also resizes the player on two-column watch pages based on window height to help keep the title and channel avatar visible without scrolling. Results depend on window size, title length, and YouTube’s current layout.
 
 <a name="other-rollback-description"></a>
 
@@ -1069,6 +1119,14 @@ If the recommendation cards on the right of the watch page are too large, enable
 Default: `Off` | Version: `v3.0.0 (2026-12-13)`
 
 Enable this if titles suddenly look narrow and bold. On pages that use YouTube Marquee, the watch page title, comment count, playlist titles, and home page section headings switch to Roboto immediately. Pages that do not use YouTube Marquee are unaffected.
+
+<a name="other-rollback-sidebar"></a>
+
+### Restore the classic sidebar
+
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
+
+Restore the classic sidebar and its collapsed navigation rail in the rollback settings. With the old description or compact recommendations enabled, you can also set a fixed gap below the player, initially 92 pixels.
 
 <a name="other-experiments"></a>
 
@@ -1137,6 +1195,14 @@ Notes:
 - This option can be used independently and does not depend on "Disguise Premium Logo"; both can also take effect at the same time.
 - If YouTube changes its page layout, this label may temporarily be unavailable.
 
+<a name="other-multi-save"></a>
+
+### Save to multiple playlists
+
+Default: `On` | Version: `v3.2.0 (2026-12-21)`
+
+Click Save and select several playlists in the same dialog. Close the dialog when you are done.
+
 <a name="other-shortcuts"></a>
 
 ## Shortcuts
@@ -1187,6 +1253,18 @@ Notes:
 - If a recorded key duplicates an existing shortcut or overlaps with a common YouTube built-in shortcut, the editor displays a notice. When multiple enabled shortcuts share the same key, conflicting rows are highlighted in red and the earlier item in the list takes precedence. When overlapping a YouTube built-in shortcut, the custom shortcut takes precedence while enabled.
 - Player-related actions only trigger when an active video player is present on the page. Changes to the master switch or shortcut list take effect immediately without reloading the page.
 - Adjusting playback speed, subtitle state, or subtitle tracks via shortcuts respects your enabled memory settings; "Hold for temporary speed" is temporary only and does not overwrite saved speed memory.
+
+<a name="other-widgets-settings"></a>
+
+## Widgets
+
+<a name="other-widgets"></a>
+
+### Metronome and audio visualizer
+
+Default: `Both off` | Version: `v3.2.0 (2026-12-21)`
+
+Open a widget by name under Other → Widgets. Both can run only on music videos. The experimental metronome estimates the tempo and clicks along with playback. Its estimate can be inaccurate. Adjust the spectrum position, height, palette and lighting in the visualizer. It freezes when paused. Add the buttons in player settings and drag to reorder them.
 
 <a name="other-custom-css"></a>
 

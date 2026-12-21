@@ -14,7 +14,11 @@
 			</div>
 		</SettingsPreview>
 		<div class="card">
-			<SettingSwitch v-model="config['player.settings.subtitleStyle']" label-key="player.subtitles.style.enable" />
+			<SettingSwitch
+				v-model="config['player.settings.subtitleStyle']"
+				label-key="player.subtitles.style.enable"
+				help="player-subtitle-style"
+			/>
 		</div>
 		<template v-if="enabled">
 			<SettingsTabs

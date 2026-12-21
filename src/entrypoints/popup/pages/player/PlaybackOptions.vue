@@ -6,7 +6,7 @@
 		<section id="music-playback">
 			<h2>YouTube Music</h2>
 			<div class="card">
-				<SettingSwitch v-model="config['music.speed']" label-key="player.music.speed" />
+				<SettingSwitch v-model="config['music.speed']" label-key="player.music.speed" help="player-music-controls" />
 				<SettingSwitch
 					v-model="config['music.showPitchButton']"
 					label-key="player.playbackSpeed.checkbox.showPitchButton"

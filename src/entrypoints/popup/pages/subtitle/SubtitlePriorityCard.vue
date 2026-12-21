@@ -8,7 +8,11 @@
 		<SettingsPanels :index="tabs.indexOf(mode)">
 			<section v-if="mode === 'simple'">
 				<div class="card">
-					<SettingSwitch v-model="config['player.settings.subtitleTranslation']" label-key="player.subtitles.priority.title" />
+					<SettingSwitch
+						v-model="config['player.settings.subtitleTranslation']"
+						label-key="player.subtitles.priority.title"
+						help="player-subtitle-mode"
+					/>
 					<template v-if="config['player.settings.subtitleTranslation']">
 						<div class="form-item mode">
 							<span>{{ $t("translate.subtitle.select.mode") }}</span>
