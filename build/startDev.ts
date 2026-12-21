@@ -2,7 +2,6 @@ import { type ChildProcess, fork, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
-import type { Readable, Writable } from "node:stream";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -33,89 +32,40 @@ async function openChrome() {
 	if (!chromePath || !existsSync(chromePath)) throw Error("Chrome not found. Set CHROME_PATH in .env.");
 	const userData = resolve(process.env.CHROME_USER_DATA_DIR || process.env.CHROME_PROFILE || ".profile/chrome");
 
+	// Keep port-only CDP and load the unpacked extension manually in this profile.
+	// With --remote-debugging-pipe and --enable-unsafe-extension-debugging, YouTube returned
+	// empty HTTP 200 responses for /api/timedtext. Removing both restored subtitles.
 	const chrome = spawn(
 		chromePath,
-		[
-			`--user-data-dir=${userData}`,
-			`--profile-directory=${profile}`,
-			`--remote-debugging-port=${port}`,
-			"--remote-debugging-pipe",
-			"--enable-unsafe-extension-debugging",
-			"about:blank",
-		],
-		// Keep console Ctrl+C from reaching Chrome before Browser.close.
-		{ detached: true, stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
+		[`--user-data-dir=${userData}`, `--profile-directory=${profile}`, `--remote-debugging-port=${port}`, VIDEO_URL],
+		{ detached: true, stdio: "ignore" },
 	);
-	const input = chrome.stdio[3] as Writable;
-	const output = chrome.stdio[4] as Readable;
-	output.setEncoding("utf8");
-
-	// Chrome reads NUL-delimited CDP messages on fd 3 and replies on fd 4.
-	let id = 0;
-	let buffer = "";
-	async function send(method: string, params: object, sessionId?: string) {
-		input.write(JSON.stringify({ id: ++id, method, params, sessionId }) + "\0");
-		for await (const chunk of output.iterator({ destroyOnReturn: false })) {
-			buffer += chunk;
-			let end;
-			while ((end = buffer.indexOf("\0")) >= 0) {
-				const message = JSON.parse(buffer.slice(0, end));
-				buffer = buffer.slice(end + 1);
-				if (message.id !== id) continue;
-				if (message.error) throw Error(`${method}: ${message.error.message}`);
-				return message.result;
+	closeBrowser = async () => {
+		if (chrome.exitCode !== null || chrome.signalCode || !chrome.pid) return;
+		const signal = AbortSignal.timeout(5000);
+		const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal });
+		const { webSocketDebuggerUrl } = await response.json();
+		const socket = new WebSocket(webSocketDebuggerUrl);
+		try {
+			await once(socket, "open", { signal });
+			// A pre-existing Chrome may own the port. Only close our own process.
+			socket.send(JSON.stringify({ id: 1, method: "SystemInfo.getProcessInfo" }));
+			for (;;) {
+				const [event] = await once(socket, "message", { signal });
+				const message = JSON.parse(event.data);
+				if (message.id !== 1) continue;
+				if (!message.result?.processInfo?.some((p: { type: string; id: number }) => p.type === "browser" && p.id === chrome.pid))
+					throw Error(`Chrome on port ${port} does not belong to this launcher`);
+				break;
 			}
+			socket.send(JSON.stringify({ id: 2, method: "Browser.close" }));
+			await once(chrome, "exit", { signal });
+		} finally {
+			socket.close();
 		}
-		throw Error(`Chrome pipe closed. Close the Chrome instance using ${userData} before restarting.`);
-	}
-
-	const timeout = setTimeout(() => output.destroy(Error("Chrome startup timed out")), 30000);
-	input.on("error", (error) => output.destroy(error));
-	const exited = new Promise<void>((resolve) => {
-		chrome.once("exit", () => {
-			input.destroy();
-			output.destroy();
-			resolve();
-		});
-		chrome.once("error", () => resolve());
-	});
-	let closing = false;
-	closeBrowser = () => {
-		if (!closing && chrome.exitCode === null && !chrome.signalCode && input.writable) {
-			closing = true;
-			clearTimeout(timeout);
-			input.write(JSON.stringify({ id: 0, method: "Browser.close" }) + "\0");
-		}
-		return exited;
 	};
-	try {
-		await once(chrome, "spawn");
-		const extension = await send("Extensions.loadUnpacked", { path: resolve(".output/chrome-mv3-dev") });
-		console.log(`[Chrome] ${profile} :${port} — ${extension.id}`);
-		// Reuse Chrome's startup tab after the extension is ready.
-		for (let attempt = 0; ; attempt++) {
-			const { targetInfos } = await send("Target.getTargets", {});
-			const tab = targetInfos.find((t: { type: string; url: string }) => t.type === "page" && t.url === "about:blank");
-			if (tab) {
-				const { sessionId } = await send("Target.attachToTarget", { targetId: tab.targetId, flatten: true });
-				await send("Page.navigate", { url: VIDEO_URL }, sessionId);
-				await send("Target.detachFromTarget", { sessionId });
-				await send("Target.activateTarget", { targetId: tab.targetId });
-				break;
-			}
-			if (attempt === 20) {
-				await send("Target.createTarget", { url: VIDEO_URL });
-				break;
-			}
-			await sleep(100);
-		}
-		output.resume();
-	} catch (error) {
-		await closeBrowser();
-		throw error;
-	} finally {
-		clearTimeout(timeout);
-	}
+	await once(chrome, "spawn");
+	console.log(`[Chrome] ${profile} :${port} — enable .output/chrome-mv3-dev in chrome://extensions on first use`);
 }
 
 function running() {
@@ -152,7 +102,7 @@ async function quit() {
 	if (quitting) return;
 	quitting = true;
 	if (closeBrowser) console.log("[Chrome] Closing the development browser…");
-	await closeBrowser?.();
+	await closeBrowser?.().catch((error) => console.warn("[Chrome]", error));
 	child?.kill();
 	process.exit();
 }
