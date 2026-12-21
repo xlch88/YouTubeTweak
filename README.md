@@ -2,14 +2,14 @@
 
 ## Latest · [v3.2.0](releases/v3.2.0.md)
 
-**3/5 stores live** · Released 2026-12-21 13:36 UTC · [GitHub Release](https://github.com/xlch88/YouTubeTweak/releases/tag/v3.2.0)
+**4/5 stores live** · Released 2026-12-21 13:36 UTC · [GitHub Release](https://github.com/xlch88/YouTubeTweak/releases/tag/v3.2.0)
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
 | Chrome | ✅ Live | 2026-12-21 14:06 | ≤ 2026-12-21 13:58 | — |
 | Edge | ✅ Live | 2026-12-21 13:37 | ≤ 2026-12-21 18:28 | 4h 50m |
 | Firefox | ✅ Live | 2026-12-21 13:37 | 2026-12-21 13:42 | 5m |
-| iOS | In review | 2026-12-21 13:59 | — | — |
+| iOS | ✅ Live | 2026-12-21 13:59 | ≤ 2026-12-21 22:18 | 8h 19m |
 | macOS | Waiting for review | 2026-12-21 13:59 | — | — |
 
 ≤ marks the first confirmation available to the monitor. Edge tracks the public listing.
