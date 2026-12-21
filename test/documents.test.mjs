@@ -25,13 +25,12 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 		}
 	});
 
-	test(file + " requests the production changelog and retries the same page without dropping entries", async () => {
+	test(file + " retries GitHub and paginates the localized archive locally", async () => {
 		const html = readFileSync("dist/changelog/" + file, "utf8");
-		const api = html.match(/data-api="([^"]+)"/)[1];
-		assert.equal(api, "https://api.yttweak.com/v1/changelog");
+		assert.ok(html.includes('<div id="releases">'));
 		const requests = [];
 		const element = () => ({ children: [], append(...nodes) { this.children.push(...nodes); } });
-		const list = { ...element(), dataset: { api } };
+		const list = element();
 		const status = {};
 		const button = {};
 		const page = { querySelector: (s) => s === "#releases" ? list : s === "button" ? button : status };
@@ -46,50 +45,28 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 			document, URL, AbortSignal,
 			async fetch(url, options) {
 				requests.push({ url, options });
-				if (requests.length === 2) return { ok: false, status: 503 };
-				const first = requests.length === 1;
-				return {
-					ok: true,
-					json: async () => ({
-						releases: [{ version: first ? "2.0" : "1.0", changes: { [lang]: { added: [{ text: "<literal>" }] } } }],
-						nextStart: first ? "2.0" : null,
-						hasMore: first,
-					}),
-				};
-			},
-		});
-		await setImmediate();
-		assert.equal(requests[0].url.searchParams.get("lang"), locale);
-		assert.equal(requests[0].options.credentials, "omit");
-		assert.equal(list.children.length, 1);
-		await button.onclick();
-		assert.ok(status.textContent && !button.hidden);
-		await button.onclick();
-		assert.equal(requests[1].url.searchParams.get("start"), "2.0");
-		assert.equal(requests[1].url.href, requests[2].url.href);
-		assert.equal(list.children.length, 2);
-		assert.ok(button.hidden);
-		assert.ok(JSON.stringify(list).includes("<literal>"));
-
-		list.children.length = 0;
-		const fallback = [];
-		runInNewContext(script, {
-			document, URL, AbortSignal,
-			async fetch(url) {
-				fallback.push(String(url));
-				if (fallback.length === 1) throw new TypeError("Network error");
+				if (requests.length === 1) return { ok: false, status: 503 };
 				return { ok: true, json: async () => ({
-					releases: Array.from({ length: 6 }, (_, i) => ({ version: String(i + 1), changes: {} })),
+					releases: Array.from({ length: 6 }, (_, i) => ({
+						version: String(6 - i), changes: { [lang]: { added: [{ text: "<literal>" + locale }] } },
+					})),
 				}) };
 			},
 		});
 		await setImmediate();
-		assert.match(fallback[1], /raw\.githubusercontent\.com\/xlch88\/YouTubeTweak\/refs\/heads\/main\/changelog\.json$/);
+		assert.ok(status.textContent && !button.hidden);
+		assert.equal(requests.length, 1);
+		await button.onclick();
 		assert.equal(list.children[0].children.length, 5);
+		assert.ok(JSON.stringify(list).includes("<literal>" + locale));
 		assert.ok(!button.hidden);
 		await button.onclick();
-		assert.equal(fallback.length, 2);
 		assert.equal(list.children[1].children.length, 1);
 		assert.ok(button.hidden);
+		assert.equal(requests.length, 2);
+		for (const request of requests) {
+			assert.equal(String(request.url), "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json");
+			assert.equal(request.options.credentials, "omit");
+		}
 	});
 }

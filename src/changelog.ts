@@ -19,12 +19,12 @@ type Release = {
 	changes: Record<string, Record<string, { scope?: string; text: string }[]>>;
 };
 
-async function fetchReleases(url: URL | string): Promise<{ releases: Release[]; hasMore?: boolean; nextStart?: string }> {
-	const response = await fetch(url, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
+async function fetchReleases(): Promise<Release[]> {
+	const response = await fetch("https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json", { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
 	if (!response.ok) throw new Error(String(response.status));
 	const data = await response.json();
 	if (!Array.isArray(data.releases)) throw new Error("Invalid releases");
-	return data;
+	return data.releases;
 }
 
 export function loadChangelog(page: HTMLElement) {
@@ -35,35 +35,17 @@ export function loadChangelog(page: HTMLElement) {
 	const button = page.querySelector("button")!;
 	const shown = new Set<string>();
 	let archive: Release[] | undefined;
-	let cursor = "";
-
-	async function getPage() {
-		if (!archive) {
-			const url = new URL(list.dataset.api!);
-			url.searchParams.set("lang", t.locale);
-			url.searchParams.set("limit", "5");
-			if (cursor) url.searchParams.set("start", cursor);
-			try {
-				return await fetchReleases(url);
-			} catch (error) {
-				// Never mix two pagination schemes or mask a local API failure.
-				if (cursor || url.hostname !== "api.yttweak.com") throw error;
-				archive = (await fetchReleases("https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json")).releases;
-			}
-		}
-		const start = Number(cursor);
-		return { releases: archive.slice(start, start + 5), hasMore: start + 5 < archive.length, nextStart: String(start + 5) };
-	}
+	let cursor = 0;
 
 	async function next() {
 		button.disabled = true;
 		button.hidden = true;
 		status.textContent = t.loading;
 		try {
-			const data = await getPage();
+			archive ??= await fetchReleases();
 			const fragment = document.createDocumentFragment();
 			const batch = new Set<string>();
-			for (const release of data.releases) {
+			for (const release of archive.slice(cursor, cursor + 5)) {
 				if (typeof release.version !== "string" || !release.version) throw new Error("Invalid version");
 				if (shown.has(release.version) || batch.has(release.version)) continue;
 				const groups = release.changes[t.locale] ?? release.changes[lang] ?? release.changes.en ?? Object.values(release.changes)[0];
@@ -99,9 +81,10 @@ export function loadChangelog(page: HTMLElement) {
 			batch.forEach((version) => shown.add(version));
 			status.textContent = shown.size ? "" : t.empty;
 			button.textContent = t.more;
-			button.hidden = !data.hasMore || !data.nextStart || data.nextStart === cursor || !batch.size;
-			cursor = data.nextStart ?? "";
+			cursor += 5;
+			button.hidden = cursor >= archive.length;
 		} catch {
+			archive = undefined;
 			status.textContent = t.error;
 			button.textContent = t.retry;
 			button.hidden = false;

@@ -7,7 +7,7 @@ import { discoveryFiles } from "./src/seo/discovery.ts";
 import { readMarkdown, readSource } from "./src/documents.ts";
 import site from "./package.json" with { type: "json" };
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
 	base: "./",
 	build: {
 		// Library filenames already include assets/ when Vite resolves relative CSS URLs.
@@ -45,9 +45,6 @@ export default defineConfig(({ mode }) => ({
 						.replace(/data-browser="[^"]*"/, `data-browser="${isSafari ? "safari" : "chrome"}"`)
 						.replace(/<title>.*?<\/title>/, `<title>${appName} · Demo</title>`),
 				});
-				const changelogApi = mode === "development" || mode === "dev"
-					? "https://api.local.yttweak.com/v1/changelog"
-					: "https://api.yttweak.com/v1/changelog";
 				const version = process.env.YTT_RELEASE || site.version;
 				const docs: Record<string, string> = {};
 				for (const lang of languages) {
@@ -61,7 +58,7 @@ export default defineConfig(({ mode }) => ({
 						this.emitFile({
 							type: "asset",
 							fileName: section === "home" ? file : section + "/" + file,
-							source: renderPage(lang, version, section, changelogApi, markdown),
+							source: renderPage(lang, version, section, markdown),
 						});
 					}
 				}
@@ -84,4 +81,4 @@ export default defineConfig(({ mode }) => ({
 			},
 		},
 	],
-}));
+});

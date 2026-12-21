@@ -161,7 +161,7 @@ function renderHome(lang: keyof typeof content, version: string) {
 	</main>`;
 }
 
-export function renderPage(lang: keyof typeof content, version: string, section: Section, changelogApi: string, markdown: string) {
+export function renderPage(lang: keyof typeof content, version: string, section: Section, markdown: string) {
 	const t = content[lang];
 	const root = section === "home" ? "./" : "../";
 	const home = section === "home" ? "" : root + t.file;
@@ -170,7 +170,7 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 		body = renderHome(lang, version);
 	} else if (section === "changelog") {
 		body = `<main class="history wrap"><h1>${t.nav.changelog}</h1>
-			<div id="releases" data-api="${changelogApi}"></div>
+			<div id="releases"></div>
 			<p role="status"></p><button type="button" hidden></button>
 			<noscript><a href="https://github.com/xlch88/YouTubeTweak/blob/main/CHANGELOG.md">CHANGELOG.md</a></noscript></main>`;
 	} else {
