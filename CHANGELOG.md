@@ -6,6 +6,30 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
 
+## [3.2.0] - 2026-12-21
+
+### Updated
+
+- **Player:** The progress bar and control animations run more smoothly when you move the pointer, expand controls or adjust playback speed.
+- **Subtitles:** Bilingual subtitles now prefer the video’s own tracks. Improved alignment for tracks with different timings and repeated lyrics. Translated styled subtitles retain their timing and layers.
+- **Home:** The display ad filter now also hides Playables and featured movie shelves.
+
+### Added
+
+- **Subtitle settings:** Search and rank source languages in simple mode or set separate priorities for each track in advanced mode. Switch sources and swap rows in the player. Customize fonts, outlines and shadows for each track.
+- **YouTube Music:** Adjust speed, pitch following, gain and volume from the player bar. Read translated lyrics alongside the original, view track details and export lyrics in Insights, or turn off the prompt when leaving the page.
+- **Volume normalization:** Enabled by default to reduce volume differences between videos. A full audio track is downloaded for analysis only when both loudness data and a cached result are unavailable.
+- **Pitch and widgets:** Let pitch follow playback speed, remember the choice per channel or enable it automatically for music videos. Try the experimental metronome and audio visualizer. Add controls to the player and drag to reorder them.
+- **Content filters:** Block users or channels from comment and video menus and undo the action in place.
+- **Playlists:** Select several playlists without reopening the Save dialog for each one.
+- **Layout:** Restore the classic sidebar and mini guide, set a fixed gap below the player or jump back to the main player from the floating mini player.
+
+### Fixed
+
+- **Playback speed:** Fixed delayed speed restoration when switching videos and cases where a manual speed choice in Shorts was overwritten.
+- **Translation and comments:** Fixed failed comment translations that could not be retried, stale translated descriptions after switching videos and nicknames shown on the wrong comments.
+- **Compatibility:** Improved compatibility with extensions such as SponsorBlock and fixed controls that stopped working when YouTube replaced the player.
+
 ## [3.1.0] - 2026-12-14
 
 ### Added

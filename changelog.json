@@ -7,6 +7,192 @@
 	},
 	"releases": [
 		{
+			"version": "3.2.0",
+			"date": "2026-12-21",
+			"changes": {
+				"zh-CN": {
+					"updated": [
+						{
+							"scope": "播放器",
+							"text": "优化进度条和按钮动画，减少播放时移动鼠标、展开控件和调节倍速造成的卡顿。"
+						},
+						{
+							"scope": "字幕",
+							"text": "双语字幕优先使用视频自带的字幕，改善不同时间轴的对齐和重复歌词的匹配。翻译特效字幕时保留原有时间和层次。"
+						},
+						{
+							"scope": "首页",
+							"text": "图文广告屏蔽现在也能隐藏小游戏和精选电影栏。"
+						}
+					],
+					"added": [
+						{
+							"scope": "字幕设置",
+							"text": "简单模式可搜索并排列原字幕语言，高级模式可分别设置主副字幕的语言优先级。通过播放器字幕面板切换来源、交换上下位置，还能分别设置字体、描边和阴影。"
+						},
+						{
+							"scope": "YouTube Music",
+							"text": "播放栏支持倍速、音调跟随、音量增强和滚轮调节。可对照原文查看翻译歌词，在洞察中查看曲目信息和导出歌词，也可关闭离开页面时的确认提示。"
+						},
+						{
+							"scope": "音量均衡",
+							"text": "默认开启，减小视频之间的音量差异。仅在视频没有提供响度信息且无缓存时额外加载完整音轨。"
+						},
+						{
+							"scope": "音调和小组件",
+							"text": "音调可跟随倍速变化，支持按频道记忆或仅对音乐视频自动启用。新增实验性节拍器和音频可视化，可将常用按钮放到播放器并拖动排序。"
+						},
+						{
+							"scope": "内容过滤",
+							"text": "可从评论和视频菜单直接屏蔽用户或频道，也能就地撤销。"
+						},
+						{
+							"scope": "播放列表",
+							"text": "保存视频时可以连续勾选多个播放列表，无需反复打开保存窗口。"
+						},
+						{
+							"scope": "页面布局",
+							"text": "可恢复经典侧边栏和迷你导航栏，设置播放器下方的固定留白，或从悬浮迷你播放器一键返回主播放器。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "播放速度",
+							"text": "修复切换视频时倍速恢复过晚、Shorts 手动选择的速度被覆盖的问题。"
+						},
+						{
+							"scope": "翻译与评论",
+							"text": "修复部分评论翻译失败后无法重试、切换视频后残留旧简介译文及评论作者昵称错位的问题。"
+						},
+						{
+							"scope": "兼容性",
+							"text": "改善与 SponsorBlock 等扩展同时使用时的兼容性，修复播放器被替换后部分控件失效的问题。"
+						}
+					]
+				},
+				"en": {
+					"updated": [
+						{
+							"scope": "Player",
+							"text": "The progress bar and control animations run more smoothly when you move the pointer, expand controls or adjust playback speed."
+						},
+						{
+							"scope": "Subtitles",
+							"text": "Bilingual subtitles now prefer the video’s own tracks. Improved alignment for tracks with different timings and repeated lyrics. Translated styled subtitles retain their timing and layers."
+						},
+						{
+							"scope": "Home",
+							"text": "The display ad filter now also hides Playables and featured movie shelves."
+						}
+					],
+					"added": [
+						{
+							"scope": "Subtitle settings",
+							"text": "Search and rank source languages in simple mode or set separate priorities for each track in advanced mode. Switch sources and swap rows in the player. Customize fonts, outlines and shadows for each track."
+						},
+						{
+							"scope": "YouTube Music",
+							"text": "Adjust speed, pitch following, gain and volume from the player bar. Read translated lyrics alongside the original, view track details and export lyrics in Insights, or turn off the prompt when leaving the page."
+						},
+						{
+							"scope": "Volume normalization",
+							"text": "Enabled by default to reduce volume differences between videos. A full audio track is downloaded for analysis only when both loudness data and a cached result are unavailable."
+						},
+						{
+							"scope": "Pitch and widgets",
+							"text": "Let pitch follow playback speed, remember the choice per channel or enable it automatically for music videos. Try the experimental metronome and audio visualizer. Add controls to the player and drag to reorder them."
+						},
+						{
+							"scope": "Content filters",
+							"text": "Block users or channels from comment and video menus and undo the action in place."
+						},
+						{
+							"scope": "Playlists",
+							"text": "Select several playlists without reopening the Save dialog for each one."
+						},
+						{
+							"scope": "Layout",
+							"text": "Restore the classic sidebar and mini guide, set a fixed gap below the player or jump back to the main player from the floating mini player."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Playback speed",
+							"text": "Fixed delayed speed restoration when switching videos and cases where a manual speed choice in Shorts was overwritten."
+						},
+						{
+							"scope": "Translation and comments",
+							"text": "Fixed failed comment translations that could not be retried, stale translated descriptions after switching videos and nicknames shown on the wrong comments."
+						},
+						{
+							"scope": "Compatibility",
+							"text": "Improved compatibility with extensions such as SponsorBlock and fixed controls that stopped working when YouTube replaced the player."
+						}
+					]
+				},
+				"ja": {
+					"updated": [
+						{
+							"scope": "プレーヤー",
+							"text": "進行バーとボタンのアニメーションを改善し、マウス移動や操作ボタンの展開、速度変更時の引っかかりを軽減しました。"
+						},
+						{
+							"scope": "字幕",
+							"text": "二言語表示では動画に付属する字幕を優先します。表示時刻がずれる字幕や繰り返しの歌詞の同期を改善し、装飾付き字幕の翻訳時もタイミングと重なり順を維持します。"
+						},
+						{
+							"scope": "ホーム",
+							"text": "画像・テキスト広告のブロックで、ミニゲームとおすすめ映画のセクションも非表示にできます。"
+						}
+					],
+					"added": [
+						{
+							"scope": "字幕設定",
+							"text": "シンプルモードで原文の言語を検索して並べ替えたり、詳細モードで主字幕と副字幕の優先言語を個別に設定したりできます。プレーヤーで字幕の切り替えや上下の入れ替えができ、フォント、縁取り、影も個別に調整できます。"
+						},
+						{
+							"scope": "YouTube Music",
+							"text": "再生バーで速度、音程の連動、音量増幅、ホイールによる音量調整が可能になりました。歌詞と訳文を並べて表示し、インサイトで曲の情報を確認して歌詞を書き出せます。ページを離れる際の確認も無効にできます。"
+						},
+						{
+							"scope": "音量の均一化",
+							"text": "動画ごとの音量差を抑える機能が初期設定で有効になりました。ラウドネス情報もキャッシュもない場合に限り、解析用に音声トラック全体を追加で読み込みます。"
+						},
+						{
+							"scope": "音程とウィジェット",
+							"text": "音程を再生速度に連動させ、チャンネルごとに記憶したり、音楽動画だけで自動的に有効にしたりできます。試験運用中のメトロノームとオーディオビジュアライザーも追加しました。プレーヤーにボタンを追加してドラッグで並べ替えられます。"
+						},
+						{
+							"scope": "コンテンツフィルター",
+							"text": "コメントや動画のメニューからユーザーやチャンネルをブロックし、その場で取り消せます。"
+						},
+						{
+							"scope": "再生リスト",
+							"text": "保存画面を開き直さずに複数の再生リストを続けて選べます。"
+						},
+						{
+							"scope": "レイアウト",
+							"text": "従来のサイドバーとミニガイドの復元、プレーヤー下の余白の固定、フローティング表示からメインプレーヤーへの移動ができます。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "再生速度",
+							"text": "動画を切り替えた際に速度の復元が遅れる問題と、ショート動画で手動設定した速度が上書きされる問題を修正しました。"
+						},
+						{
+							"scope": "翻訳とコメント",
+							"text": "コメント翻訳の失敗後に再試行できない問題、動画を切り替えても前の説明の訳文が残る問題、コメントに別の投稿者の名前が表示される問題を修正しました。"
+						},
+						{
+							"scope": "互換性",
+							"text": "SponsorBlock などの拡張機能との互換性を改善し、YouTube がプレーヤーを入れ替えると一部の操作が効かなくなる問題を修正しました。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"version": "3.1.0",
 			"date": "2026-12-14",
 			"changes": {
