@@ -10,25 +10,28 @@ If you have questions, bug reports, or feature suggestions, please go to the [Gi
 
 ### Updated
 
-- **Player:** The progress bar and control animations run more smoothly when you move the pointer, expand controls or adjust playback speed.
-- **Subtitles:** Bilingual subtitles now prefer the video’s own tracks. Improved alignment for tracks with different timings and repeated lyrics. Translated styled subtitles retain their timing and layers.
-- **Home:** The display ad filter now also hides Playables and featured movie shelves.
+- **Player:** Improved progress bar and button animations to reduce stuttering during playback.
+- **Subtitles:** Bilingual subtitles now prefer the video’s own tracks. Improved synchronization between tracks with different timings and matching of repeated lyrics. Translated styled subtitles retain their original timing and layer order.
+- **Ad blocking:** The display ad filter now also hides Playables and featured movie shelves on the home page.
+- **Mini player:** Click the return button in the upper-right corner of the floating mini player to go back to the main player.
+- **Rollback:** Restore the classic sidebar from before the December 20, 2026 rollout. When using the old video description or compact recommendations, you can also set a fixed gap below the player.
 
 ### Added
 
-- **Subtitle settings:** Search and rank source languages in simple mode or set separate priorities for each track in advanced mode. Switch sources and swap rows in the player. Customize fonts, outlines and shadows for each track.
-- **YouTube Music:** Adjust speed, pitch following, gain and volume from the player bar. Read translated lyrics alongside the original, view track details and export lyrics in Insights, or turn off the prompt when leaving the page.
-- **Volume normalization:** Enabled by default to reduce volume differences between videos. A full audio track is downloaded for analysis only when both loudness data and a cached result are unavailable.
-- **Pitch and widgets:** Let pitch follow playback speed, remember the choice per channel or enable it automatically for music videos. Try the experimental metronome and audio visualizer. Add controls to the player and drag to reorder them.
-- **Content filters:** Block users or channels from comment and video menus and undo the action in place.
-- **Playlists:** Select several playlists without reopening the Save dialog for each one.
-- **Layout:** Restore the classic sidebar and mini guide, set a fixed gap below the player or jump back to the main player from the floating mini player.
+- **Bilingual subtitles:** Set language priorities separately for primary and secondary subtitles and choose between original and automatically translated tracks. Switch sources or swap rows in the player.
+- **Subtitle styles:** Customize the font, size, color, background, outline and shadow for each track, or choose a preset.
+- **YouTube Music:** Adjust playback speed and gain, read translated lyrics alongside the original, export lyrics, filter content and translate comments on YouTube Music.
+- **Volume normalization:** Enabled by default. Automatically lowers the volume of loud videos and raises it for quiet ones, so you need fewer manual adjustments between videos or songs.
+- **Pitch follows speed:** Turn this on to raise the pitch when speeding up playback and lower it when slowing down.
+- **Widgets:** Two new experimental widgets let you follow the beat with a metronome or visualize the audio spectrum.
+- **Content filters:** Block users or channels from comment or video menus and undo the action in place. Choose separately for each blocked user whether to show a notice when their comments are hidden.
+- **Playlists:** Select multiple playlists without reopening the Save dialog for each one.
 
 ### Fixed
 
 - **Playback speed:** Fixed delayed speed restoration when switching videos and cases where a manual speed choice in Shorts was overwritten.
 - **Translation and comments:** Fixed failed comment translations that could not be retried, stale translated descriptions after switching videos and nicknames shown on the wrong comments.
-- **Compatibility:** Improved compatibility with extensions such as SponsorBlock and fixed controls that stopped working when YouTube replaced the player.
+- **Compatibility:** Improved compatibility with other extensions and fixed controls that stopped working when YouTube replaced the player.
 
 ## [3.1.0] - 2026-12-14
 
