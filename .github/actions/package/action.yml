@@ -3,7 +3,10 @@ description: Check release notes, build, sign and verify all four files
 inputs:
     signing_key:
         description: CRX signing key
-        required: true
+        required: false
+    preflight:
+        description: Run additional checks without signing
+        default: "false"
 runs:
     using: composite
     steps:
@@ -25,20 +28,34 @@ runs:
               [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
               git merge-base --is-ancestor HEAD origin/main
               latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then test "$latest" != "$TAG"; fi
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+                test "$latest" != "$TAG"
+                node build/store/preflight.mjs --gate "$GITHUB_SHA"
+              fi
               printf '%s\n' "$latest" "$TAG" | sort -V -C
+              node build/store/preflight.mjs
               node build/store/apple-release.mjs --tag "$TAG" --check
               node build/store/release.ts "$TAG"
         - name: Build unsigned packages and Firefox sources
           shell: bash
           run: |
               npm ci --include=dev --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
-              npm test
+              env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 node -e "require('node:assert/strict').equal(navigator.language, 'en-US')"
+              env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npm test
               npm run compile
               npx --no-install wxt build
               npx --no-install wxt zip -b edge
               npx --no-install wxt zip -b firefox
+        - name: Test Chinese locale and build Safari
+          if: inputs.preflight == 'true'
+          shell: bash
+          run: |
+              env LANG=zh_CN.UTF-8 LC_ALL=zh_CN.UTF-8 node -e "require('node:assert/strict').equal(navigator.language, 'zh-CN')"
+              env LANG=zh_CN.UTF-8 LC_ALL=zh_CN.UTF-8 npm test
+              python3 -B test/apple_package_test.py
+              npx --no-install wxt zip -b safari
         - name: Sign Chrome archive and validate all packages
+          if: inputs.preflight != 'true'
           env:
               CHROME_PRIVATE_KEY_PEM: ${{ inputs.signing_key }}
           shell: bash

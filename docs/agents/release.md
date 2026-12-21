@@ -52,29 +52,7 @@ git log --oneline "$base..HEAD"
 
 ```powershell
 $verified = $null
-@'
-const fs = require("node:fs");
-const dir = "src/assets/i18n";
-const files = fs.readdirSync(dir).filter(name => name.endsWith(".json"));
-const source = require("./" + dir + "/zh-CN.json");
-function check(expected, actual, path) {
-    if (typeof expected === "string") {
-        if (typeof actual !== "string" || (expected.trim() && !actual.trim())) throw Error(path);
-    } else if (expected && typeof expected === "object") {
-        for (const [key, value] of Object.entries(expected)) check(value, actual?.[key], path + "." + key);
-    }
-}
-for (const file of files) {
-    const data = JSON.parse(fs.readFileSync(dir + "/" + file, "utf8"));
-    if (JSON.stringify(data).includes("NEED_TRANSLATE")) throw Error(file + " contains NEED_TRANSLATE");
-    check(source, data, file);
-}
-console.log(files.length, "locales checked");
-const version = require("./package.json").version;
-const lock = require("./package-lock.json");
-if ([lock.version, lock.packages[""].version, require("./changelog.json").releases[0].version]
-    .some(v => v !== version)) throw Error("Version mismatch");
-'@ | node --input-type=commonjs
+node build/store/preflight.mjs
 node build/store/apple-release.mjs --tag $tag --check
 node build/store/release.ts $tag
 ```
@@ -96,7 +74,7 @@ $verified = git rev-parse HEAD
 
 确认四个目标均生成本次产物。Safari 在本地验证扩展部分，原生 iOS 和 macOS 由 Xcode Cloud 构建。正式 CRX 签名留给 GitHub 受限环境。缺翻译、测试失败、类型错误或任一目标构建失败时，修复并更新候选提交，重新跑完整预检。
 
-## 4. 推送已验证的提交和唯一正式标签
+## 4. 推送候选提交，完成云端预检后再打标签
 
 回到原仓库，确认当前版本的更新日志仍是人工确认过的稿件，核对本地 main 与通过预检的 SHA 一致。若日志有变更，返回第 2 节重新审阅并重新预检。不要另行执行 `gh release create`、`npm run pushstore` 或手动启动第二次云构建。
 
@@ -107,6 +85,28 @@ if (!$verified -or $sha -ne $verified) { throw 'Candidate changed, repeat prefli
 git -c push.followTags=false push origin HEAD:refs/heads/main
 git fetch origin main
 if ((git rev-parse origin/main) -ne $sha) { throw 'Remote main changed' }
+gh workflow run release-preflight.yml --ref main -f baseline=$previous
+gh run list --workflow release-preflight.yml --commit $sha --limit 5
+```
+
+找到本次 `Preflight against $previous` 的运行编号，用 `gh run watch <编号> --exit-status` 等待完成并打开 Actions 摘要。不要把触发成功当作预检通过。[预检](../../.github/workflows/release-preflight.yml)只读，在 Ubuntu 上用 Node 24 复用正式打包步骤，检查版本、三语更新日志与 JSON、界面翻译、Apple 说明，运行英中两种语言环境的测试、类型检查和四个浏览器构建。无需签名密钥，不发布、不部署、不送审。
+
+### 权限变更必须人工确认
+
+[权限检查](../../build/store/permissions.mjs)从最新正式 Release 下载 Chrome CRX、Edge 和 Firefox ZIP、iOS 未签名 IPA 中的 Safari 扩展，核对附件摘要、版本及包结构，与本次生成的 Manifest 比较。缺包或校验失败时停止，先修复基准。检查必需及可选权限、主机范围、内容脚本匹配与排除规则、可公开访问的资源、外部连接和 CSP。脚本文件名变化不计入权限变化。
+
+- 无差异时无需填写 `reviewed_diff`。有差异时首次预检会失败。向负责人展示每个浏览器的增删项、用途及影响，核对商店权限理由、数据使用声明和隐私政策。需要后台补填时先处理，自动检查无法验证商店后台。
+- 负责人明确确认后才能复制摘要里的 Review digest，执行 `gh workflow run release-preflight.yml --ref main -f baseline=$previous -f reviewed_diff=<替换为摘要值>` 并等待新运行通过。禁止自动回填或仅重跑失败任务。摘要绑定提交、基准版本和差异，代码变化后重新预检。
+- 排查历史变化时可用 `gh workflow run release-preflight.yml --ref main -f baseline=v3.1.0 -f replay=true` 对照当前 main。Replay 只用于查看报告，不能放行发版。下文的签名演练也不能代替预检。
+
+### 正式标签
+
+仅在获准发版后执行。再次核对远端 main、当前 SHA 和最新正式版对应的最后一次正式预检。标签工作流在签名前也会执行同一检查，缺失、失败或未完成都会中止。若用户要求停在打标签之前，到这里停止。
+
+```powershell
+git fetch origin main
+if ((git rev-parse HEAD) -ne $sha -or (git rev-parse origin/main) -ne $sha) { throw 'Candidate changed, repeat preflight' }
+node build/store/preflight.mjs --gate $sha
 if ((git tag --list $tag) -or (git ls-remote --tags origin "refs/tags/$tag")) { throw 'Tag already exists' }
 git tag $tag $sha
 git -c push.followTags=false push origin "refs/tags/$tag"

@@ -1,0 +1,59 @@
+name: Release preflight
+run-name: ${{ inputs.replay && 'Replay' || 'Preflight' }} against ${{ inputs.baseline }}
+on:
+    workflow_dispatch:
+        inputs:
+            baseline:
+                description: Previous stable release tag (vX.Y.Z)
+                required: true
+                type: string
+            reviewed_diff:
+                description: Digest from a manually reviewed permission report
+                type: string
+            replay:
+                description: Historical comparison only, never authorizes release
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    preflight:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        env:
+            BASELINE: ${{ inputs.baseline }}
+            REPLAY: ${{ inputs.replay }}
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Verify candidate and fetch published manifests
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  test "$GITHUB_REPOSITORY" = xlch88/YouTubeTweak
+                  test "$GITHUB_REF" = refs/heads/main
+                  [[ "$BASELINE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+                  git merge-base --is-ancestor "refs/tags/$BASELINE" HEAD
+                  tag="v$(jq -r .version package.json)"
+                  printf '%s\n' "$BASELINE" "$tag" | sort -V -C -u
+                  if [[ "$REPLAY" != true ]]; then
+                    test "$BASELINE" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+                    if git show-ref --verify --quiet "refs/tags/$tag"; then echo "Tag already exists: $tag"; exit 1; fi
+                  fi
+                  dir="$RUNNER_TEMP/baseline"
+                  mkdir "$dir"
+                  gh release view "$BASELINE" --json assets,tagName,isDraft,isPrerelease > "$dir/release.json"
+                  base="youtube-tweak-${BASELINE#v}"
+                  gh release download "$BASELINE" -D "$dir" -p "$base-chrome.crx" -p "$base-edge.zip" -p "$base-firefox.zip" -p "$base-ios-unsigned.ipa"
+            - uses: ./.github/actions/package
+              with:
+                  preflight: "true"
+            - name: Compare permissions and access scopes
+              env:
+                  REVIEWED_DIFF: ${{ inputs.reviewed_diff }}
+              run: node build/store/permissions.mjs "$RUNNER_TEMP/baseline" "$BASELINE"

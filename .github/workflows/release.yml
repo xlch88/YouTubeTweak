@@ -18,6 +18,7 @@ jobs:
         environment: crx-signing
         permissions:
             contents: write
+            actions: read
         steps:
             - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
               with:

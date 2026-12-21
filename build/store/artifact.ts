@@ -64,8 +64,13 @@ export function verifyArtifact(file: Buffer, kind: string, version: string, asse
 	if (end < 0 || end + 22 + file.readUInt16LE(end + 20) !== file.length || file.readUInt32LE(0) !== 0x04034b50)
 		throw Error("Invalid ZIP archive");
 	let offset = file.readUInt32LE(end + 16);
-	const metadata = kind === "sources" ? "package.json" : "manifest.json";
-	let found = false;
+	const metadata =
+		kind === "sources"
+			? "package.json"
+			: kind === "ios"
+				? "Payload/YouTweak.app/PlugIns/YouTweakExtension.appex/manifest.json"
+				: "manifest.json";
+	let manifest;
 	for (let i = 0; i < file.readUInt16LE(end + 10); i++) {
 		if (file.readUInt32LE(offset) !== 0x02014b50) throw Error("Corrupt ZIP directory");
 		const length = file.readUInt16LE(offset + 28);
@@ -87,8 +92,8 @@ export function verifyArtifact(file: Buffer, kind: string, version: string, asse
 			throw Error("Corrupt entry: " + name);
 		if (/-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/.test(raw.toString("latin1"))) throw Error("Private key in " + kind + ": " + name);
 		if (name === metadata) {
-			if (found) throw Error("Duplicate " + metadata);
-			const manifest = JSON.parse(raw.toString());
+			if (manifest) throw Error("Duplicate " + metadata);
+			manifest = JSON.parse(raw.toString());
 			if (manifest.version !== version) throw Error("Invalid " + kind + " " + metadata + " or version mismatch");
 			if (kind === "chrome") {
 				const id = createHash("sha256")
@@ -98,9 +103,9 @@ export function verifyArtifact(file: Buffer, kind: string, version: string, asse
 					.replace(/./g, (c) => String.fromCharCode(97 + parseInt(c, 16)));
 				if (id !== "malfbchbmmlhkjjbepjodfkmnbngckoi") throw Error("Wrong Chrome extension ID");
 			}
-			found = true;
 		}
 		offset += 46 + length + file.readUInt16LE(offset + 30) + file.readUInt16LE(offset + 32);
 	}
-	if (!found || offset !== end) throw Error("Invalid ZIP or missing " + metadata);
+	if (!manifest || offset !== end) throw Error("Invalid ZIP or missing " + metadata);
+	return manifest;
 }
