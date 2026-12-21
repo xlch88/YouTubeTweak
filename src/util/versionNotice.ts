@@ -1,13 +1,8 @@
 import type { Config } from "@/defaultConfig";
 
-const isDevBuild = typeof __IS_DEV__ !== "undefined" && __IS_DEV__;
-
 export const READ_CHANGELOG_VERSION_STORAGE_KEY = "readChangelogVersion";
-export const API_BASE_URL = isDevBuild ? "https://api.local.yttweak.com" : "https://api.yttweak.com";
 export const PRIVACY_POLICY_URL = "https://yttweak.com/privacy";
-export const CHANGELOG_URL = `${API_BASE_URL}/v1/changelog`;
-export const FALLBACK_CHANGELOG_URL =
-	"https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json";
+export const CHANGELOG_URL = "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json";
 
 export interface ChangelogItem {
 	scope?: string;
@@ -34,19 +29,6 @@ export interface ChangelogQuery {
 	oldVersion?: string;
 	start?: string;
 	limit?: number;
-	lang?: string;
-}
-
-export function buildChangelogUrl(query: ChangelogQuery = {}, baseUrl = CHANGELOG_URL) {
-	const url = new URL(baseUrl);
-	if (query.newVersion) url.searchParams.set("newVersion", query.newVersion);
-	if (query.oldVersion) url.searchParams.set("oldVersion", query.oldVersion);
-	if (query.start) url.searchParams.set("start", query.start);
-	if (typeof query.limit === "number" && Number.isInteger(query.limit) && query.limit > 0) {
-		url.searchParams.set("limit", String(query.limit));
-	}
-	if (query.lang) url.searchParams.set("lang", query.lang);
-	return url.toString();
 }
 
 export function isValidChangelogResponse(data: unknown): data is ChangelogResponse {
@@ -89,61 +71,27 @@ export function sliceChangelogReleases(releases: ChangelogRelease[], query: Chan
 	};
 }
 
-export function createChangelogFetcher(
-	options: {
-		fetchImpl?: typeof fetch;
-		primaryUrl?: string;
-		fallbackUrl?: string;
-		primaryTimeoutMs?: number;
-		fallbackTimeoutMs?: number;
-	} = {},
-) {
-	const fetchImpl = options.fetchImpl ?? fetch;
-	const primaryUrl = options.primaryUrl ?? CHANGELOG_URL;
-	const fallbackUrl = options.fallbackUrl ?? FALLBACK_CHANGELOG_URL;
-	const primaryTimeoutMs = options.primaryTimeoutMs ?? 8_000;
-	const fallbackTimeoutMs = options.fallbackTimeoutMs ?? 15_000;
+export function createChangelogFetcher(fetchImpl = fetch) {
+	let releasesPromise: Promise<ChangelogRelease[]> | undefined;
 
-	let fallbackCache: ChangelogRelease[] | null = null;
-	let fallbackInFlight: Promise<ChangelogRelease[]> | null = null;
-
-	async function fetchJson(url: string, timeoutMs: number): Promise<ChangelogResponse> {
-		const response = await fetchImpl(url, {
+	async function loadReleases() {
+		const response = await fetchImpl(CHANGELOG_URL, {
 			cache: "no-store",
 			credentials: "omit",
-			signal: AbortSignal.timeout?.(timeoutMs),
+			signal: AbortSignal.timeout?.(15_000),
 		});
 		if (!response.ok) throw new Error(`HTTP ${response.status}`);
 		const data: unknown = await response.json();
 		if (!isValidChangelogResponse(data)) throw new Error("Invalid changelog");
-		return data;
+		return data.releases;
 	}
 
-	async function loadFallbackReleases(): Promise<ChangelogRelease[]> {
-		if (fallbackCache) return fallbackCache;
-		if (!fallbackInFlight) {
-			fallbackInFlight = fetchJson(fallbackUrl, fallbackTimeoutMs)
-				.then((data) => {
-					fallbackCache = data.releases;
-					return data.releases;
-				})
-				.finally(() => {
-					fallbackInFlight = null;
-				});
-		}
-		return fallbackInFlight;
-	}
-
-	return async function fetchChangelog(query: ChangelogQuery = {}): Promise<ChangelogResponse> {
-		if (fallbackCache) {
-			return sliceChangelogReleases(fallbackCache, query);
-		}
-		try {
-			return await fetchJson(buildChangelogUrl(query, primaryUrl), primaryTimeoutMs);
-		} catch {
-			const releases = await loadFallbackReleases();
-			return sliceChangelogReleases(releases, query);
-		}
+	return async function fetchChangelog(query: ChangelogQuery = {}) {
+		releasesPromise ??= loadReleases().catch((error) => {
+			releasesPromise = undefined;
+			throw error;
+		});
+		return sliceChangelogReleases(await releasesPromise, query);
 	};
 }
 

@@ -191,9 +191,7 @@ import {
 	markChangelogVersionRead,
 	type ChangelogGroupType,
 	type ChangelogItem,
-	type ChangelogQuery,
 	type ChangelogRelease,
-	type ChangelogResponse,
 } from "@/util/versionNotice";
 import useConfigStore from "../../util/config";
 import { needsCaptionHook } from "@/util/subtitleTracks";
@@ -264,7 +262,7 @@ type ChangelogBadgeType = "added" | "updated" | "fixed";
 type ChangelogMode = "unread" | "manual";
 
 const CHANGELOG_PAGE_LIMIT = 5;
-const fetchChangelogWithFallback = createChangelogFetcher();
+const fetchChangelogPage = createChangelogFetcher();
 const changelogGroupTypes: ChangelogGroupType[] = ["added", "updated", "changed", "fixed", "removed", "deprecated", "security"];
 const changelogModalVisible = ref(false);
 const changelogMode = ref<ChangelogMode>("manual");
@@ -324,10 +322,6 @@ function formatReleases(list: ChangelogRelease[]) {
 			};
 		})
 		.filter((release) => release.groups.length > 0);
-}
-
-async function fetchChangelogPage(query: ChangelogQuery): Promise<ChangelogResponse> {
-	return fetchChangelogWithFallback({ ...query, lang: locale.value });
 }
 
 const summaryReleases = shallowRef<ChangelogRelease[]>([]);
@@ -449,10 +443,6 @@ watch([changelogModalVisible, modalLoading], ([open, pending]) => {
 	// Closing the automatic notice also dismisses it while the request is pending.
 	noticePending = false;
 	if (!demo) markChangelogVersionRead().catch((error) => console.warn("Failed to dismiss the changelog notice:", error));
-});
-watch(locale, () => {
-	void loadSummaryChangelog();
-	if (changelogModalVisible.value) void loadModalChangelog();
 });
 void loadSummaryChangelog();
 if (params.get("changelog") === "1") {
