@@ -33,7 +33,9 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 		const list = element();
 		const status = {};
 		const button = {};
-		const page = { querySelector: (s) => s === "#releases" ? list : s === "button" ? button : status };
+		const version = process.env.YTT_RELEASE || JSON.parse(readFileSync("package.json", "utf8")).version;
+		assert.ok(html.includes('data-version="' + version + '"'));
+		const page = { dataset: { version }, querySelector: (s) => s === "#releases" ? list : s === "button" ? button : status };
 		const document = {
 			documentElement: { lang },
 			addEventListener() {},
@@ -65,7 +67,7 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 		assert.ok(button.hidden);
 		assert.equal(requests.length, 2);
 		for (const request of requests) {
-			assert.equal(String(request.url), "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json");
+			assert.equal(String(request.url), "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/tags/v" + version + "/changelog.json");
 			assert.equal(request.options.credentials, "omit");
 		}
 	});

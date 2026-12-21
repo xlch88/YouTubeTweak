@@ -169,10 +169,10 @@ export function renderPage(lang: keyof typeof content, version: string, section:
 	if (section === "home") {
 		body = renderHome(lang, version);
 	} else if (section === "changelog") {
-		body = `<main class="history wrap"><h1>${t.nav.changelog}</h1>
+		body = `<main class="history wrap" data-version="${version}"><h1>${t.nav.changelog}</h1>
 			<div id="releases"></div>
 			<p role="status"></p><button type="button" hidden></button>
-			<noscript><a href="https://github.com/xlch88/YouTubeTweak/blob/main/CHANGELOG.md">CHANGELOG.md</a></noscript></main>`;
+			<noscript><a href="https://github.com/xlch88/YouTubeTweak/blob/v${version}/CHANGELOG.md">CHANGELOG.md</a></noscript></main>`;
 	} else {
 		body = renderDocument(lang, markdown);
 	}

@@ -19,8 +19,8 @@ type Release = {
 	changes: Record<string, Record<string, { scope?: string; text: string }[]>>;
 };
 
-async function fetchReleases(): Promise<Release[]> {
-	const response = await fetch("https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json", { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
+async function fetchReleases(version: string): Promise<Release[]> {
+	const response = await fetch(`https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/tags/v${version}/changelog.json`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
 	if (!response.ok) throw new Error(String(response.status));
 	const data = await response.json();
 	if (!Array.isArray(data.releases)) throw new Error("Invalid releases");
@@ -42,7 +42,7 @@ export function loadChangelog(page: HTMLElement) {
 		button.hidden = true;
 		status.textContent = t.loading;
 		try {
-			archive ??= await fetchReleases();
+			archive ??= await fetchReleases(page.dataset.version!);
 			const fragment = document.createDocumentFragment();
 			const batch = new Set<string>();
 			for (const release of archive.slice(cursor, cursor + 5)) {
