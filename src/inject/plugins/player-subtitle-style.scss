@@ -1,16 +1,34 @@
 @mixin caption {
 	color: var(--yttweak-caption-color) !important;
-	background-color: var(--yttweak-caption-bg) !important;
+	fill: currentColor !important;
+	background: var(--yttweak-caption-bg) !important;
 	-webkit-text-stroke: var(--yttweak-caption-edge);
 	paint-order: stroke fill;
-	font-weight: var(--yttweak-caption-weight);
+	font-weight: var(--yttweak-caption-weight) !important;
+	font-style: normal !important;
+	font-variant: normal !important;
 	font-family: var(--yttweak-caption-font) !important;
 	zoom: var(--yttweak-caption-scale);
-	text-shadow: var(--yttweak-caption-shadow);
+	text-shadow: var(--yttweak-caption-shadow) !important;
 	border-radius: 0.13em;
 }
 
 .ytp-caption-window-container > [data-yttweak-plain] {
+	// YouTube measures the box using its native font before our font and zoom apply.
+	width: max-content !important;
+	height: auto !important;
+	background: transparent !important;
+	translate: var(--yttweak-caption-x, 0) var(--yttweak-caption-y, 0);
+
+	&[style*="margin-left:"] {
+		margin-left: 0 !important;
+		--yttweak-caption-x: -50%;
+	}
+	&[style*="margin-top:"] {
+		margin-top: 0 !important;
+		--yttweak-caption-y: -50%;
+	}
+
 	[data-yttweak-secondary] {
 		@each $key in color, bg, edge, weight, scale, font, shadow {
 			--yttweak-caption-#{$key}: var(--yttweak-secondary-#{$key});
@@ -18,5 +36,6 @@
 	}
 	.ytp-caption-segment {
 		@include caption;
+		font-size: var(--yttweak-caption-size) !important;
 	}
 }

@@ -1,6 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clearCaptionTranslations, trackCaptionTranslations, secondaryLineCount } from "../src/inject/util/captionTranslation";
+import {
+	clearCaptionTranslations,
+	hasAuthoredLayout,
+	rememberCaptionLayout,
+	trackCaptionTranslations,
+	secondaryLineCount,
+} from "../src/inject/util/captionTranslation";
+
+test("authored caption layout follows the active video and the final track after composition", (t) => {
+	const location = new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA");
+	Object.assign(globalThis, { location });
+	t.after(() => {
+		clearCaptionTranslations();
+		Reflect.deleteProperty(globalThis, "location");
+	});
+	const url = new URL("/api/timedtext?v=AAAAAAAAAAA&lang=zh", location);
+	const styled = { events: [{ tStartMs: 0, dDurationMs: 1000, segs: [{ utf8: "A", pPenId: 1 }] }] };
+	rememberCaptionLayout(url, styled);
+	assert.equal(hasAuthoredLayout(), true);
+	rememberCaptionLayout(url, { events: [{ tStartMs: 505933, dDurationMs: 867, segs: [{ utf8: "所以\nSo," }] }] });
+	assert.equal(hasAuthoredLayout(), false);
+	rememberCaptionLayout(url, styled);
+	location.search = "?v=BBBBBBBBBBB";
+	assert.equal(hasAuthoredLayout(), false);
+	clearCaptionTranslations();
+	location.search = "?v=AAAAAAAAAAA";
+	assert.equal(hasAuthoredLayout(), false);
+});
 
 test("secondary styles cover wrapped and secondary-only cues without styling the primary", (t) => {
 	const location = new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA");

@@ -68,6 +68,7 @@ body.yttweak-mini-player-mode #movie_player.yttweak-mini-player-active:not(.ytp-
 		z-index: 40;
 	}
 	&[data-yttweak-mini-player-caption-minimum] .caption-window {
+		--yttweak-caption-x: 0;
 		max-width: calc(100% - 24px) !important;
 		left: 50% !important;
 		right: auto !important;

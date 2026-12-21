@@ -1,5 +1,6 @@
 import { watchVideoId } from "../../util/watchVideoId";
-import { captionLanguage, captionSide, preferredTrack, type CaptionChoice } from "../../util/subtitleTracks";
+import { captionLanguage, captionSide, preferredTrack, styledTrack, type CaptionChoice } from "../../util/subtitleTracks";
+import type { Json3 } from "../../util/subtitleExport";
 import type { Config } from "../../defaultConfig";
 
 // Only the source moves up the saved list. A matching native primary stays available on other videos.
@@ -49,10 +50,22 @@ export function rankedCaptions<T extends CaptionChoice>(tracks: T[], current: T,
 // Index only composed cues. A newline alone can also be a wrapped original.
 let videoId = "";
 let boundaries = new Map<string, number>();
+let authoredVideo = "";
+
+// Use the final cue data to distinguish authored effects from the viewer's own styling.
+export function rememberCaptionLayout(url: URL, data: Json3) {
+	const id = url.searchParams.get("v");
+	if (id && id === watchVideoId(location.href)) authoredVideo = styledTrack(data) ? id : "";
+}
+
+export function hasAuthoredLayout() {
+	return !!authoredVideo && authoredVideo === watchVideoId(location.href);
+}
 
 export function clearCaptionTranslations() {
 	nativeSource = undefined;
 	videoId = "";
+	authoredVideo = "";
 	boundaries.clear();
 }
 

@@ -13,7 +13,7 @@ import {
 } from "../../util/subtitleTracks";
 import { parseCues, type Json3 } from "../../util/subtitleExport";
 import { watchVideoId } from "../../util/watchVideoId";
-import { clearCaptionTranslations, rankedCaptions, trackCaptionTranslations } from "../util/captionTranslation";
+import { clearCaptionTranslations, rankedCaptions, rememberCaptionLayout, trackCaptionTranslations } from "../util/captionTranslation";
 import { createLogger } from "@/logger";
 import type { Plugin } from "../types";
 import xmlHttpRequestHooker from "../xmlHttpRequestHooker";
@@ -243,7 +243,11 @@ export default {
 				},
 				async handler(data: Json3, url) {
 					try {
-						return await composeCaptions(data, new URL(url, location.origin), signal);
+						const request = new URL(url, location.origin);
+						const result = await composeCaptions(data, request, signal);
+						if (!signal.aborted && config.get("player.settings.subtitleStyle") && Array.isArray(result?.events))
+							rememberCaptionLayout(request, result);
+						return result;
 					} catch (error) {
 						if (!signal.aborted) logger.warn("Could not compose captions", error);
 						return data;

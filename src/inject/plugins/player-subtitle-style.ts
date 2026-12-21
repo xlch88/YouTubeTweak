@@ -1,61 +1,19 @@
 import { subtitleStyle } from "../../util/subtitleStyle";
 import config from "../config";
 import { videoPlayer } from "../shared/player";
-import { secondaryLineCount } from "../util/captionTranslation";
+import { secondaryLineCount, hasAuthoredLayout } from "../util/captionTranslation";
 import type { Plugin } from "../types";
 
-// Use YouTube's inline declarations, never the computed values after our overrides.
+// Dragging and player preferences change inline styles, not the structure of a text cue.
 function plainCaption(box: Element) {
-	if (
-		!(box instanceof HTMLElement) ||
-		!box.matches(".caption-window.ytp-caption-window-bottom") ||
-		box.classList.length !== 2 ||
-		box.style.textAlign !== "center" ||
-		// A single plain bottom caption may be anchored to a side. Leave multi-window layouts alone.
-		(box.style.left !== "50%" && (box.parentElement?.childElementCount !== 1 || !(box.style.left || box.style.right).endsWith("%"))) ||
-		box.style.bottom !== "2%" ||
-		Array.from(box.style).some(
-			(key) => !["touch-action", "text-align", "left", "right", "max-width", "width", "margin-left", "bottom"].includes(key),
-		)
-	)
-		return false;
-
-	const text = box.firstElementChild;
-	if (
-		!(text instanceof HTMLElement) ||
-		box.childElementCount !== 1 ||
-		text.className !== "captions-text" ||
-		Array.from(text.style).some((key) => key !== "overflow-wrap" && key !== "display") ||
-		!text.childElementCount
-	)
-		return false;
-
-	let size = "";
+	if (!box.matches(".caption-window") || box.childElementCount !== 1) return false;
+	const text = box.firstElementChild!;
+	if (!text.matches(".captions-text") || !text.childElementCount) return false;
 	for (const line of Array.from(text.children)) {
-		if (
-			!(line instanceof HTMLElement) ||
-			line.className !== "caption-visual-line" ||
-			Array.from(line.style).some((key) => key !== "display") ||
-			line.childElementCount !== 1
-		)
-			return false;
-		const segment = line.firstElementChild;
-		if (!(segment instanceof HTMLElement) || segment.className !== "ytp-caption-segment" || segment.childElementCount) return false;
-		const style = segment.style;
-		size ||= style.fontSize;
-		if (
-			!size ||
-			style.fontSize !== size ||
-			style.color !== "rgb(255, 255, 255)" ||
-			(style.fill && style.fill !== style.color) ||
-			!style.fontFamily.includes("YouTube Noto") ||
-			!["rgba(8, 8, 8, 0.75)", "rgba(0, 0, 0, 0.75)"].includes(style.backgroundColor) ||
-			!["", "initial", "none"].includes(style.backgroundImage) ||
-			Array.from(style).some(
-				(key) => !/^(display|white-space(-collapse)?|text-wrap-mode|background-.+|font-size|color|fill|font-family)$/.test(key),
-			)
-		)
-			return false;
+		if (!line.matches(".caption-visual-line") || !line.childElementCount) return false;
+		for (const segment of Array.from(line.children)) {
+			if (!segment.matches(".ytp-caption-segment") || segment.childElementCount) return false;
+		}
 	}
 	return true;
 }
@@ -77,8 +35,9 @@ function attach() {
 	const update = () => {
 		if (!container) return;
 		// YouTube shows a separate language notice alongside the first cue after switching tracks.
+		const authored = hasAuthoredLayout();
 		for (const box of Array.from(container.children)) {
-			const plain = plainCaption(box);
+			const plain = !authored && plainCaption(box);
 			box.toggleAttribute("data-yttweak-plain", plain);
 			if (!plain || secondary === "inherit") {
 				box.querySelectorAll("[data-yttweak-secondary]").forEach((line) => line.removeAttribute("data-yttweak-secondary"));
@@ -89,9 +48,16 @@ function attach() {
 			lines.forEach((line, index) => line.toggleAttribute("data-yttweak-secondary", index >= lines.length - count));
 		}
 	};
+	// Match YouTube's 100% size on a 16:9 player, independent of the user's native font size.
+	const resize = new ResizeObserver(([entry]) => {
+		if (entry.target === container && entry.contentRect.height)
+			container.style.setProperty("--yttweak-caption-size", entry.contentRect.height / 22.5 + "px");
+	});
 	const captions = new MutationObserver(update);
 	const detach = () => {
 		captions.disconnect();
+		resize.disconnect();
+		container?.style.removeProperty("--yttweak-caption-size");
 		container?.querySelectorAll("[data-yttweak-plain]").forEach((box) => box.removeAttribute("data-yttweak-plain"));
 		container?.querySelectorAll("[data-yttweak-secondary]").forEach((line) => line.removeAttribute("data-yttweak-secondary"));
 		for (const key in vars) container?.style.removeProperty(key);
@@ -103,6 +69,7 @@ function attach() {
 		container = next;
 		if (!container) return;
 		for (const [key, value] of Object.entries(vars)) container.style.setProperty(key, value);
+		resize.observe(container);
 		captions.observe(container, { childList: true, characterData: true, subtree: true, attributeFilter: ["style", "class"] });
 		update();
 	};
