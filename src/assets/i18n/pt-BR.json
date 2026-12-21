@@ -1015,7 +1015,7 @@
 		"warning": {
 			"tips": {
 				"title": "⚠ Aviso",
-				"fetchHooker": "Alguns recursos (como legendas bilíngues, bloqueio de anúncios em vídeo e simulação do logotipo Premium) usam a reescrita de requisições HTTP e podem causar problemas na página. Isso pode afetar especialmente recursos relacionados a pagamentos (como comprar o Premium, tornar-se membro de um canal ou fazer doações em transmissões ao vivo). Se tiver problemas ao navegar por essas páginas, tente desativar esse recurso."
+				"fetchHooker": "Se a página apresentar problemas, tente desativar temporariamente, um de cada vez, estes recursos que processam solicitações de rede: {features}."
 			}
 		},
 		"sponsor": {

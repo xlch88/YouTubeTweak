@@ -1015,7 +1015,7 @@
 		"warning": {
 			"tips": {
 				"title": "⚠ Avertissement",
-				"fetchHooker": "Certaines fonctionnalités (comme les sous-titres bilingues, le blocage des publicités vidéo et l’affichage d’un faux logo Premium) utilisent la réécriture des requêtes HTTP et peuvent entraîner des problèmes sur la page. Cela concerne tout particulièrement les fonctions de paiement (comme l’achat de Premium, l’adhésion à une chaîne ou les dons pendant un direct). Si vous rencontrez des problèmes en consultant ces pages, essayez de désactiver cette fonction."
+				"fetchHooker": "En cas de problème sur la page, essayez de désactiver temporairement une à une ces fonctions qui traitent les requêtes réseau : {features}."
 			}
 		},
 		"sponsor": {

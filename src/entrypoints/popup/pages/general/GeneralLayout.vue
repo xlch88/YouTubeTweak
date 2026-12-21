@@ -58,7 +58,7 @@
 								<path
 									d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"
 								/></svg
-							>{{ $t("general.preferences") }}<i v-if="warningFetchHooker" :title="$t('general.warning.tips.title')" />
+							>{{ $t("general.preferences") }}<i v-if="networkFeatures" :title="$t('general.warning.tips.title')" />
 						</button>
 						<button v-if="!demo" @click="page = 'manage'">
 							<svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 10h18" /></svg>{{ $t("general.manage") }}
@@ -113,8 +113,8 @@
 								<DocsHelpLink anchor="general-update-notice-disable" />
 							</SettingSwitch>
 						</div>
-						<div class="notice" v-if="warningFetchHooker">
-							<b>{{ $t("general.warning.tips.title") }}</b><br />{{ $t("general.warning.tips.fetchHooker") }}
+						<div class="notice" v-if="networkFeatures">
+							<b>{{ $t("general.warning.tips.title") }}</b><br />{{ $t("general.warning.tips.fetchHooker", { features: networkFeatures }) }}
 						</div>
 					</template>
 					<ConfigCard v-else-if="!demo" />
@@ -207,7 +207,14 @@ const { t, locale } = useI18n();
 
 const APP_INFO = window.__APP_INFO__;
 
-const warningFetchHooker = computed(() => needsCaptionHook(config) || config["other.premiumLogo.enable"]);
+const networkFeatures = computed(() => {
+	const features: string[] = [];
+	if (needsCaptionHook(config)) features.push(t("tabs.subtitle.title"));
+	if (config["player.settings.volumeBalance"]) features.push(t("player.other.checkbox.volumeBalance"));
+	if (config["other.premiumLogo.enable"]) features.push(t("other.appearance.checkbox.premiumLogo"));
+	if (config["other.logoCountryCode"]) features.push(t("other.appearance.logoCountryCode"));
+	return features.join(" · ");
+});
 const toast = inject(toastKey)!;
 
 if (!demo) {

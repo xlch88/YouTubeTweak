@@ -1,4 +1,5 @@
 import config from "../config";
+import { decodeHtmlEntities } from "../util/translate";
 import { createLogger } from "../../logger";
 
 import type { Plugin } from "../types";
@@ -83,7 +84,8 @@ async function lookupNickname(url: string, channelId?: string) {
 	if (Date.now() < retryAt || !config.get("comment.nickname")) return;
 	const response = await fetch(url);
 	if (rateLimited(response) || !response.ok) return;
-	return /<meta property="og:title" content="(.*?)">/.exec(await response.text())?.[1];
+	const title = /<meta property="og:title" content="(.*?)">/.exec(await response.text())?.[1];
+	return title && decodeHtmlEntities(title);
 }
 
 function fetchNickname(url: string, channelId?: string) {

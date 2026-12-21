@@ -1015,7 +1015,7 @@
 		"warning": {
 			"tips": {
 				"title": "⚠ Amaran",
-				"fetchHooker": "Sesetengah ciri (seperti sari kata dwibahasa, menyekat iklan video dan menyamarkan logo Premium) menggunakan penulisan semula permintaan HTTP dan mungkin menyebabkan masalah pada halaman. Ini terutamanya boleh menjejaskan ciri berkaitan pembayaran (seperti membeli Premium, menyertai keahlian saluran atau membuat sumbangan semasa siaran langsung). Jika anda menghadapi masalah semasa melayari halaman tersebut, cuba matikan ciri ini."
+				"fetchHooker": "Jika halaman bermasalah, cuba matikan sementara ciri yang mengendalikan permintaan rangkaian ini satu demi satu: {features}."
 			}
 		},
 		"sponsor": {

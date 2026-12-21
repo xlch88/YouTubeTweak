@@ -173,11 +173,8 @@ export default async function mainWorld() {
 	if (["www.youtube.com", "m.youtube.com"].includes(location.host)) {
 		for (const init of pluginsDocumentStart) init();
 
-		let fetchHookerIsEnabled = false;
-		if (localStorage.getItem("YTTweak-EnableFetchHooker")) {
-			fetchHookerIsEnabled = true;
-			fetchHooker.init();
-		}
+		const fetchAtDocumentStart = !!localStorage.getItem("YTTweak-EnableFetchHooker");
+		if (fetchAtDocumentStart) fetchHooker.init();
 		if (localStorage.getItem("YTTweak-EnableXMLHttpRequestHooker")) {
 			xmlHttpRequestHooker.init();
 		}
@@ -187,7 +184,7 @@ export default async function mainWorld() {
 		if (!(await YouTubeTweakApp.init())) return;
 
 		if (Object.keys(fetchHooker.hooks).length > 0) {
-			if (!fetchHookerIsEnabled) {
+			if (!fetchAtDocumentStart) {
 				logger.warn("fetchHooker is not enabled, but has hooks! Enable it now.");
 				localStorage.setItem("YTTweak-EnableFetchHooker", "1");
 				debugger;
@@ -222,7 +219,7 @@ export default async function mainWorld() {
 				},
 			});
 		} else {
-			if (fetchHookerIsEnabled) {
+			if (fetchAtDocumentStart) {
 				logger.warn("fetchHooker is enabled, but has no hooks!");
 				localStorage.removeItem("YTTweak-EnableFetchHooker");
 				debugger;
@@ -238,7 +235,9 @@ export default async function mainWorld() {
 			videoPlayer,
 			metadata,
 			youtubeiAPIv1,
-			fetchHookerIsEnabled: fetchHookerIsEnabled,
+			get fetchHookerIsEnabled() {
+				return fetchHooker.initializedWindow === window;
+			},
 			get xmlHttpRequestHookerIsEnabled() {
 				return Boolean((window as any).__HookedXHRInstalled);
 			},

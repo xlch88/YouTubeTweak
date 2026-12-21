@@ -36,9 +36,9 @@ test("nickname requests share one author lookup, reject stale nodes and retry un
 	assert.equal(requests.length, 1);
 	comments[0].link.href = "https://www.youtube.com/@other";
 	comments[1].isConnected = false;
-	requests[0](new Response('<meta property="og:title" content="First">'));
+	requests[0](new Response('<meta property="og:title" content="Tom &amp; Jerry&#39;s &quot;First&quot; &amp;lt;">'));
 	await setImmediate();
-	assert.deepEqual(rendered, Array(8).fill("First"));
+	assert.deepEqual(rendered, Array(8).fill(`Tom & Jerry's "First" &lt;`));
 
 	comments.splice(2);
 	comments[1].isConnected = true;

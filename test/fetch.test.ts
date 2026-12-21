@@ -9,6 +9,13 @@ test("fetch hooks compose with wrappers installed both before and after YouTweak
 		async fetch(input: RequestInfo | URL) {
 			calls.push("earlier");
 			response = Response.json({ id: input instanceof Request ? input.url : String(input) });
+			response.headers.set("content-length", "123");
+			response.headers.set("content-encoding", "gzip");
+			Object.defineProperties(response, {
+				url: { value: "https://example.invalid/final" },
+				redirected: { value: true },
+				type: { value: "cors" },
+			});
 			return response;
 		},
 	};
@@ -35,7 +42,18 @@ test("fetch hooks compose with wrappers installed both before and after YouTweak
 	});
 	hooker.addHook("noop", { match: "/", mutator: true, handler: () => UNCHANGED });
 	const url = "https://example.invalid/player";
-	assert.deepEqual(await (await page.fetch(new Request(url))).json(), { id: url, changed: true });
+	const rewritten = await page.fetch(new Request(url));
+	for (const result of [rewritten, rewritten.clone().clone()]) {
+		assert.equal(result.url, "https://example.invalid/final");
+		assert.equal(result.redirected, true);
+		assert.equal(result.type, "cors");
+		assert.equal(result.headers.get("content-type"), "application/json");
+		assert.equal(result.headers.get("content-length"), null);
+		assert.equal(result.headers.get("content-encoding"), null);
+		assert.deepEqual(await result.json(), { id: url, changed: true });
+	}
+	assert.throws(() => rewritten.clone(), TypeError);
+	assert.equal(response!.headers.get("content-encoding"), "gzip");
 	assert.deepEqual(calls.splice(0), ["later", "earlier", "modify"]);
 	assert.equal(await page.fetch("/plain"), response!);
 	assert.deepEqual(calls.splice(0), ["later", "earlier"]);

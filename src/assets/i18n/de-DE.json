@@ -1015,7 +1015,7 @@
 		"warning": {
 			"tips": {
 				"title": "⚠ Warnung",
-				"fetchHooker": "Einige Funktionen (z. B. zweisprachige Untertitel, das Blockieren von Videoanzeigen und das Vortäuschen des Premium-Logos) schreiben HTTP-Anfragen um und können dadurch Seitenfehler verursachen. Dies gilt besonders für zahlungsbezogene Funktionen (z. B. den Kauf von Premium, den Beitritt zu einer Kanalmitgliedschaft oder Spenden in Livestreams). Wenn beim Aufrufen solcher Seiten Probleme auftreten, deaktiviere diese Funktion."
+				"fetchHooker": "Bei Seitenproblemen diese Funktionen, die Netzwerkanfragen verarbeiten, testweise einzeln deaktivieren: {features}."
 			}
 		},
 		"sponsor": {

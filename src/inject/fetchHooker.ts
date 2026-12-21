@@ -77,11 +77,31 @@ export default {
 					if (!modified) return response;
 					const body = JSON.stringify(data);
 					if (body === undefined) throw new Error("Fetch hook returned no JSON response");
-					return new Response(body, {
+					const headers = new Headers(response.headers);
+					headers.delete("content-length");
+					headers.delete("content-encoding");
+					const rewritten = new Response(body, {
 						status: response.status,
 						statusText: response.statusText,
-						headers: new Headers(response.headers),
+						headers,
 					});
+					// A constructed Response and its native clones lack the original network metadata.
+					const { url: responseUrl, redirected, type } = response;
+					function preserveMetadata(copy: Response): Response {
+						return Object.defineProperties(copy, {
+							url: { value: responseUrl, configurable: true },
+							redirected: { value: redirected, configurable: true },
+							type: { value: type, configurable: true },
+							clone: {
+								value(this: Response) {
+									return preserveMetadata(Response.prototype.clone.call(this));
+								},
+								configurable: true,
+								writable: true,
+							},
+						});
+					}
+					return preserveMetadata(rewritten);
 				} catch (error) {
 					console.warn("Unable to transform fetch response:", error);
 					return response;

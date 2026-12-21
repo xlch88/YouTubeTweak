@@ -8,6 +8,7 @@ contentScript = defineContentScript({
 	allFrames: true,
 	runAt: "document_start",
 	matches: ["*://*.youtube.com/*"],
+	excludeMatches: ["*://*.youtube.com/live_chat*"],
 	registration: "manifest",
 	main: isolatedWorld,
 });
