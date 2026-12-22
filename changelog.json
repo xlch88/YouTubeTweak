@@ -7,6 +7,108 @@
 	},
 	"releases": [
 		{
+			"version": "3.2.1",
+			"date": "2026-12-23",
+			"changes": {
+				"zh-CN": {
+					"updated": [
+						{
+							"scope": "默认设置",
+							"text": "调整了首次安装扩展时的默认配置，部分功能需手动开启。老用户已保存的设置不受影响。"
+						},
+						{
+							"scope": "设置界面",
+							"text": "在窗口右上角显示当前扩展版本号，方便确认版本及反馈问题。"
+						}
+					],
+					"added": [
+						{
+							"scope": "广告屏蔽",
+							"text": "可单独屏蔽首页推荐流中「你对这个视频有何看法？」这类视频评分问卷。"
+						},
+						{
+							"scope": "使用统计",
+							"text": "新增可选的使用情况统计，默认关闭。您可以在「通用」中预览将要发送的数据，并自行决定是否开启。此功能不收集浏览记录、观看记录、账号及评论内容。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "设置界面",
+							"text": "修复了部分情况下配置项下拉菜单无法正常关闭的问题。"
+						},
+						{
+							"scope": "更新日志",
+							"text": "修复了部分情况下更新日志显示不完整的问题。"
+						}
+					]
+				},
+				"en": {
+					"updated": [
+						{
+							"scope": "Default settings",
+							"text": "Some features are now off by default on new installations. If you’re upgrading, your saved settings stay the same."
+						},
+						{
+							"scope": "Settings window",
+							"text": "The extension version now appears in the upper-right corner, so it’s easy to find when reporting a problem."
+						}
+					],
+					"added": [
+						{
+							"scope": "Ad blocking",
+							"text": "You can now hide video rating surveys in your Home feed without turning on other ad filters."
+						},
+						{
+							"scope": "Usage statistics",
+							"text": "Sharing usage statistics is optional and off by default. Under General, you can preview the data before deciding whether to share it. Usage statistics never include your browsing history, watch history, account information or the contents of comments."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Settings window",
+							"text": "Fixed an issue that could cause a dropdown menu to reopen as soon as you closed it."
+						},
+						{
+							"scope": "Changelog",
+							"text": "Fixed an issue where opening the changelog from an update notification could show incomplete release notes."
+						}
+					]
+				},
+				"ja": {
+					"updated": [
+						{
+							"scope": "初期設定",
+							"text": "新規インストール時の設定を見直し、一部の機能を初期設定でオフにしました。アップデートしても、保存済みの設定は変わりません。"
+						},
+						{
+							"scope": "設定画面",
+							"text": "ウィンドウの右上に拡張機能のバージョンを表示するようにしました。不具合を報告する際にすぐに確認できます。"
+						}
+					],
+					"added": [
+						{
+							"scope": "広告ブロック",
+							"text": "ホームのおすすめに表示される動画の評価アンケートだけを非表示にできるようになりました。"
+						},
+						{
+							"scope": "利用状況の統計",
+							"text": "利用状況の統計を任意で送信できるようになりました。初期設定ではオフです。「全般」で送信内容を確認してから、送信するかどうかを選べます。閲覧履歴、視聴履歴、アカウント情報、コメントの内容は収集しません。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "設定画面",
+							"text": "プルダウンメニューを閉じても、すぐに開き直ってしまうことがある問題を修正しました。"
+						},
+						{
+							"scope": "更新履歴",
+							"text": "更新通知から更新履歴を開いたときに、一部の内容が表示されないことがある問題を修正しました。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"version": "3.2.0",
 			"date": "2026-12-21",
 			"changes": {

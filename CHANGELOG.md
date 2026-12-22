@@ -6,6 +6,23 @@ All release version update records are listed in this file.
 
 If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
 
+## [3.2.1] - 2026-12-23
+
+### Updated
+
+- **Default settings:** Some features are now off by default on new installations. If you’re upgrading, your saved settings stay the same.
+- **Settings window:** The extension version now appears in the upper-right corner, so it’s easy to find when reporting a problem.
+
+### Added
+
+- **Ad blocking:** You can now hide video rating surveys in your Home feed without turning on other ad filters.
+- **Usage statistics:** Sharing usage statistics is optional and off by default. Under General, you can preview the data before deciding whether to share it. Usage statistics never include your browsing history, watch history, account information or the contents of comments.
+
+### Fixed
+
+- **Settings window:** Fixed an issue that could cause a dropdown menu to reopen as soon as you closed it.
+- **Changelog:** Fixed an issue where opening the changelog from an update notification could show incomplete release notes.
+
 ## [3.2.0] - 2026-12-21
 
 ### Updated
