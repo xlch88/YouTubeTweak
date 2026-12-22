@@ -960,6 +960,7 @@
 			"manualTitle": "更新履歴",
 			"subtitle": "v{from} から v{to} までの変更内容",
 			"currentSubtitle": "現在のバージョン v{version}",
+			"moreItems": "ほか{count}件...",
 			"loading": "更新履歴を読み込み中...",
 			"empty": "このバージョン範囲の更新履歴は見つかりませんでした。",
 			"error": "更新履歴の取得に失敗しました。後でもう一度お試しください。",

@@ -960,6 +960,7 @@
 			"manualTitle": "Registro de alterações",
 			"subtitle": "Alterações de v{from} para v{to}",
 			"currentSubtitle": "Versão atual v{version}",
+			"moreItems": "Mais {count}...",
 			"loading": "Carregando registro de alterações...",
 			"empty": "Nenhuma entrada do registro de alterações foi encontrada para este intervalo de versões.",
 			"error": "Falha ao carregar o registro de alterações. Tente novamente mais tarde.",

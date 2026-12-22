@@ -960,6 +960,7 @@
 			"manualTitle": "Log perubahan",
 			"subtitle": "Perubahan daripada v{from} kepada v{to}",
 			"currentSubtitle": "Versi semasa v{version}",
+			"moreItems": "{count} lagi...",
 			"loading": "Memuatkan log perubahan...",
 			"empty": "Tiada entri log perubahan ditemui untuk julat versi ini.",
 			"error": "Gagal memuatkan log perubahan. Sila cuba lagi kemudian.",

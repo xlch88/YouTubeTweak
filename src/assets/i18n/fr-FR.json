@@ -960,6 +960,7 @@
 			"manualTitle": "Journal des modifications",
 			"subtitle": "Modifications de v{from} à v{to}",
 			"currentSubtitle": "Version actuelle v{version}",
+			"moreItems": "{count} de plus...",
 			"loading": "Chargement du journal des modifications...",
 			"empty": "Aucune entrée du journal des modifications n’a été trouvée pour cette plage de versions.",
 			"error": "Échec du chargement du journal des modifications. Veuillez réessayer plus tard.",

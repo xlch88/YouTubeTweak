@@ -960,6 +960,7 @@
 			"manualTitle": "更新日誌",
 			"subtitle": "從 v{from} 到 v{to} 的更新內容",
 			"currentSubtitle": "目前版本 v{version}",
+			"moreItems": "更多 {count} 項...",
 			"loading": "正在取得更新日誌...",
 			"empty": "沒有找到這個版本範圍內的更新日誌。",
 			"error": "更新日誌取得失敗，請稍後再試。",

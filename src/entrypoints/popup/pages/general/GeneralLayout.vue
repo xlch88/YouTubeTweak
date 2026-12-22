@@ -42,13 +42,22 @@
 							<button @click="loadSummaryChangelog">{{ $t("other.experiments.retry") }}</button>
 						</div>
 						<div class="highlights" v-else-if="recent">
-							<div class="entry" v-for="group in recent.groups.slice(0, 3)" :key="group.type">
+							<button
+								type="button"
+								class="entry"
+								v-for="group in recent.groups.slice(0, 3)"
+								:key="group.type"
+								@click="showChangelog('current')"
+							>
 								<strong :class="group.badge">{{ $t("general.changelog.groups." + group.badge) }}</strong>
-								<div>
+								<span>
 									<b v-if="group.items[0].scope">{{ group.items[0].scope }}</b>
-									<p :title="group.items[0].text">{{ group.items[0].text }}</p>
-								</div>
-							</div>
+									<span class="description" :title="group.items[0].text">{{ group.items[0].text }}</span>
+									<span v-if="group.items.length > 1" class="more-count">
+										{{ $t("general.changelog.moreItems", { count: group.items.length - 1 }) }}
+									</span>
+								</span>
+							</button>
 						</div>
 						<button v-else class="history" @click="showChangelog('manual')">{{ $t("general.changelog.buttons.view") }}</button>
 					</div>
@@ -119,7 +128,9 @@
 							</SettingSwitch>
 						</div>
 						<div class="notice" v-if="networkFeatures">
-							<b>{{ $t("general.warning.tips.title") }}</b><br />{{ $t("general.warning.tips.fetchHooker", { features: networkFeatures }) }}
+							<b>{{ $t("general.warning.tips.title") }}</b><br />{{
+								$t("general.warning.tips.fetchHooker", { features: networkFeatures })
+							}}
 						</div>
 					</template>
 					<TelemetryCard v-else-if="page === 'telemetry'" />
@@ -145,8 +156,9 @@
 					:open="!i || changelogMode === 'unread' || release.version === recent?.version"
 				>
 					<summary>
-						v{{ release.version }} <small v-if="release.version === recent?.version">{{ $t("general.current") }}</small
-						><time>{{ release.date }}</time>
+						v{{ release.version }} <small v-if="release.version === recent?.version">{{ $t("general.current") }}</small><time>{{
+							release.date
+						}}</time>
 					</summary>
 					<div class="change" v-for="group in release.groups" :key="group.type">
 						<strong :class="group.badge">{{ $t("general.changelog.groups." + group.badge) }}</strong>
@@ -205,7 +217,10 @@ import useConfigStore from "../../util/config";
 import { needsCaptionHook } from "@/util/subtitleTracks";
 const demo = import.meta.env.MODE === "demo";
 const ConfigCard = demo ? null : defineAsyncComponent(() => import("./ConfigCard.vue"));
-const page = usePanel("general", demo ? (["", "preferences", "telemetry"] as const) : (["", "preferences", "manage", "telemetry"] as const));
+const page = usePanel(
+	"general",
+	demo ? (["", "preferences", "telemetry"] as const) : (["", "preferences", "manage", "telemetry"] as const),
+);
 const container = ref<HTMLElement>();
 const restoreScroll = useScrollPosition(container, () => "general." + page.value);
 const config = useConfigStore();
@@ -270,10 +285,7 @@ async function requestUpdateCheck() {
 	try {
 		const animation = new Promise<void>((resolve) => window.setTimeout(resolve, 1050));
 		if (demo) return await animation;
-		const [check] = await Promise.allSettled([
-			Promise.resolve().then(() => browser.runtime.requestUpdateCheck()),
-			animation,
-		]);
+		const [check] = await Promise.allSettled([Promise.resolve().then(() => browser.runtime.requestUpdateCheck()), animation]);
 		if (check.status === "rejected") throw check.reason;
 		const result = check.value as {
 			status: "throttled" | "no_update" | "update_available";
@@ -298,7 +310,7 @@ function updateNow() {
 }
 
 type ChangelogBadgeType = "added" | "updated" | "fixed";
-type ChangelogMode = "unread" | "manual";
+type ChangelogMode = "unread" | "manual" | "current";
 
 const CHANGELOG_PAGE_LIMIT = 5;
 const fetchChangelogPage = createChangelogFetcher();
@@ -412,6 +424,10 @@ async function loadModalChangelog() {
 	modalHasMore.value = false;
 	modalNextStart.value = null;
 	try {
+		if (changelogMode.value === "current") {
+			modalRawReleases.value = summaryReleases.value.filter((release) => release.version === recent.value?.version);
+			return;
+		}
 		const isUnread =
 			changelogMode.value === "unread" &&
 			!!changelogFromVersion.value &&
@@ -468,7 +484,10 @@ async function showChangelog(mode: ChangelogMode) {
 			: "";
 	noticePending = mode === "unread";
 	changelogFromVersion.value = typeof from === "string" ? from : "";
-	changelogMode.value = changelogFromVersion.value && compareVersions(APP_INFO.version, changelogFromVersion.value) > 0 ? mode : "manual";
+	changelogMode.value =
+		mode === "unread" && (!changelogFromVersion.value || compareVersions(APP_INFO.version, changelogFromVersion.value) <= 0)
+			? "manual"
+			: mode;
 	changelogModalVisible.value = true;
 	void loadModalChangelog();
 }
@@ -700,15 +719,27 @@ if (params.get("changelog") === "1") {
 			display: flex;
 			align-items: flex-start;
 			gap: 12px;
-			padding: 15px 0;
-			margin: 0 17px;
+			width: 100%;
+			padding: 15px 17px;
+			text-align: start;
+			&:hover {
+				background: rgba(#000, 0.05);
+			}
+			.more-count {
+				display: block;
+				width: fit-content;
+				margin-top: 4px;
+				font-size: 12px;
+				font-weight: 600;
+				color: var(--settings-accent-ink);
+			}
 			& + .entry {
 				border-top: 1px solid var(--settings-divider);
 			}
 			b {
 				font-size: 14px;
 			}
-			p {
+			.description {
 				color: var(--settings-muted);
 				line-height: 1.6;
 				font-size: 12px;

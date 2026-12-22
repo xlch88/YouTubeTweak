@@ -960,6 +960,7 @@
 			"manualTitle": "Changelog",
 			"subtitle": "Changes from v{from} to v{to}",
 			"currentSubtitle": "Current version v{version}",
+			"moreItems": "{count} more...",
 			"loading": "Loading changelog...",
 			"empty": "No changelog entries were found for this version range.",
 			"error": "Failed to load the changelog. Please try again later.",

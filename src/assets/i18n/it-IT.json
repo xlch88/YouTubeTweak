@@ -960,6 +960,7 @@
 			"manualTitle": "Registro delle modifiche",
 			"subtitle": "Modifiche da v{from} a v{to}",
 			"currentSubtitle": "Versione attuale v{version}",
+			"moreItems": "Altre {count}...",
 			"loading": "Caricamento del registro delle modifiche...",
 			"empty": "Nessuna voce del registro delle modifiche trovata per questo intervallo di versioni.",
 			"error": "Impossibile caricare il registro delle modifiche. Riprova più tardi.",

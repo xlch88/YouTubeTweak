@@ -960,6 +960,7 @@
 			"manualTitle": "Änderungsprotokoll",
 			"subtitle": "Änderungen von v{from} bis v{to}",
 			"currentSubtitle": "Aktuelle Version v{version}",
+			"moreItems": "{count} weitere...",
 			"loading": "Änderungsprotokoll wird geladen...",
 			"empty": "Für diesen Versionsbereich wurden keine Einträge gefunden.",
 			"error": "Änderungsprotokoll konnte nicht geladen werden. Bitte versuche es später erneut.",

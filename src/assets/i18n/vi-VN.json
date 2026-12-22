@@ -960,6 +960,7 @@
 			"manualTitle": "Nhật ký thay đổi",
 			"subtitle": "Thay đổi từ v{from} đến v{to}",
 			"currentSubtitle": "Phiên bản hiện tại v{version}",
+			"moreItems": "Xem thêm {count} mục...",
 			"loading": "Đang tải nhật ký thay đổi...",
 			"empty": "Không tìm thấy mục nhật ký thay đổi nào cho khoảng phiên bản này.",
 			"error": "Không thể tải nhật ký thay đổi. Vui lòng thử lại sau.",

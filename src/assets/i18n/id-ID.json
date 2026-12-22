@@ -960,6 +960,7 @@
 			"manualTitle": "Catatan perubahan",
 			"subtitle": "Perubahan dari v{from} ke v{to}",
 			"currentSubtitle": "Versi saat ini v{version}",
+			"moreItems": "{count} lainnya...",
 			"loading": "Memuat catatan perubahan...",
 			"empty": "Tidak ada entri catatan perubahan untuk rentang versi ini.",
 			"error": "Gagal memuat catatan perubahan. Coba lagi nanti.",

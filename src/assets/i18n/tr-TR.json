@@ -960,6 +960,7 @@
 			"manualTitle": "Değişiklik günlüğü",
 			"subtitle": "v{from} ile v{to} arasındaki değişiklikler",
 			"currentSubtitle": "Geçerli sürüm v{version}",
+			"moreItems": "{count} tane daha...",
 			"loading": "Değişiklik günlüğü yükleniyor...",
 			"empty": "Bu sürüm aralığı için değişiklik günlüğü girişi bulunamadı.",
 			"error": "Değişiklik günlüğü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
