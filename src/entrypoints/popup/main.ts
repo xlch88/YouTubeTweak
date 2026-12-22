@@ -22,6 +22,31 @@ window.__APP_INFO__ = {
 document.title = __APP_BRANDING__.compactName;
 document.documentElement.classList.toggle("apple-branding", __APP_BRANDING__.isSafari);
 
+// Chrome dismisses an open picker before click, then label activation would reopen it.
+if (CSS.supports("appearance: base-select") && CSS.supports("selector(select:open)")) {
+	let closingLabel: HTMLLabelElement | null = null;
+	document.addEventListener(
+		"pointerdown",
+		(event) => {
+			closingLabel = null;
+			if (event.button !== 0 || !(event.target instanceof Element)) return;
+			const label = event.target.closest("label, select, a, button, input, textarea");
+			if (label instanceof HTMLLabelElement && label.control?.matches("select:open")) closingLabel = label;
+		},
+		true,
+	);
+	document.addEventListener(
+		"click",
+		(event) => {
+			if (closingLabel && event.detail && event.target instanceof Element && event.target.closest("label") === closingLabel) {
+				event.preventDefault();
+			}
+			closingLabel = null;
+		},
+		true,
+	);
+}
+
 const app = createApp(App);
 const pinia = createPinia();
 
