@@ -194,7 +194,12 @@ test("watch startup restores before buffering, survives a player move and never 
 	const { default: config } = await import("../src/inject/config");
 	const { default: memory } = await import("../src/inject/memory");
 	const previous = config.config;
-	config.config = { ...previous, "player.ui.showPitchButton": false, "player.ui.collapseSpeedButtons": "always" };
+	config.config = {
+		...previous,
+		"player.ui.enableSpeedButtons": true,
+		"player.ui.showPitchButton": false,
+		"player.ui.collapseSpeedButtons": "always",
+	};
 	t.after(() => {
 		config.config = previous;
 		videoPlayer.player = videoPlayer.controls = videoPlayer.videoStream = null;
@@ -281,11 +286,17 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	const { default: memory } = await import("../src/inject/memory");
 	const reads = t.mock.method(memory, "get", async () => 2);
 	const writes = t.mock.method(memory, "setMany", async () => true);
-	Object.assign(config.config, {
+	const previousConfig = config.config;
+	config.config = {
+		...previousConfig,
+		"player.ui.enableSpeedButtons": true,
 		"player.settings.keepMusicVideosAtNormalSpeed": true,
 		"player.settings.lockQuality": true,
 		"player.settings.saveSpeed": true,
 		"player.settings.saveSpeedByChannel": true,
+	};
+	t.after(() => {
+		config.config = previousConfig;
 	});
 	syncShorts(true);
 	await setImmediate();
@@ -369,6 +380,12 @@ test("Music keeps a single wheel handler across narrow and wide layouts and repl
 		s === "#movie_player" ? player : s.includes("ytmusic-player-controls") ? expanded : bar,
 	);
 	const player = Object.assign(new Control(), { querySelector: () => video, getVolume: () => 50 });
+	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	config.config = { ...previous, "music.speed": true, "music.wheel": true };
+	t.after(() => {
+		config.config = previous;
+	});
 	const { syncMusicPlayer } = await import("../src/inject/util/musicPlayer");
 	syncMusicPlayer();
 	const controls = right.firstChild;

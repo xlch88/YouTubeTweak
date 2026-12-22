@@ -12,7 +12,14 @@ test("automatic pitch keeps independent music and non-music exceptions and leave
 	const { default: memory } = await import("../src/inject/memory");
 	const { createPitchButton, syncPitch } = await import("../src/inject/util/pitch");
 	const previous = config.config;
-	config.config = { ...previous, "player.settings.autoPitchForMusic": true };
+	config.config = {
+		...previous,
+		"player.ui.enableSpeedButtons": true,
+		"music.speed": true,
+		"music.showPitchButton": true,
+		"music.saveSpeed": true,
+		"player.settings.autoPitchForMusic": true,
+	};
 	t.after(() => {
 		syncPitch(null, null);
 		config.config = previous;
@@ -95,6 +102,17 @@ test("pitch follows the current channel only while the control is enabled", asyn
 		for (const key of ["__IS_DEV__", "location", "document"]) Reflect.deleteProperty(globalThis, key);
 	});
 	const { default: config } = await import("../src/inject/config");
+	const previous = config.config;
+	config.config = {
+		...previous,
+		"player.ui.enableSpeedButtons": true,
+		"music.speed": true,
+		"music.showPitchButton": true,
+		"music.saveSpeed": true,
+	};
+	t.after(() => {
+		config.config = previous;
+	});
 	const { default: memory } = await import("../src/inject/memory");
 	const { createPitchButton, syncPitch } = await import("../src/inject/util/pitch");
 	const saved = new Map([

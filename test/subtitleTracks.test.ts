@@ -531,6 +531,7 @@ test("following YouTube keeps the requested source, uses available translations 
 	const saved = config.config;
 	config.config = {
 		...saved,
+		"player.settings.subtitleTranslation": true,
 		"comment.targetLanguage": "auto",
 		"player.settings.subtitleLanguages": ["ru"],
 		"player.settings.secondaryLanguages": ["ko"],
