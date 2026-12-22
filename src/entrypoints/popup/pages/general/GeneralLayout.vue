@@ -25,7 +25,7 @@
 				<button @click="updateNow">{{ $t("general.update.buttons.update") }}</button>
 			</div>
 			<footer>
-				© {{ new Date().getFullYear() }} <a href="https://dark495.me/" target="_blank" rel="noopener noreferrer">Dark495</a>
+				© {{ new Date().getFullYear() }} <a href="https://yttweak.com/" target="_blank" rel="noopener noreferrer">Dark495</a>
 			</footer>
 		</div>
 		<div class="side">

@@ -7,7 +7,7 @@
 					dir="ltr"
 					:aria-label="branding.displayName"
 					target="_blank"
-					href="https://github.com/xlch88/YouTubeTweak"
+					href="https://yttweak.com/"
 				>
 					<img :src="branding.logo" alt="logo" />
 					<span
