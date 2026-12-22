@@ -16,8 +16,8 @@ test("subtitle styles are opt-in and invalid CSS or out-of-range imports fall ba
 	const base = defaults[key];
 	const translation = "player.settings.secondaryAppearance";
 	assert.equal(mergeSettings({})[translation], "inherit");
-	const yyets = { ...base, background: "#00336c", bold: true, scale: 67 };
-	assert.deepEqual(parseSettings({ [translation]: yyets }, true)[translation], yyets);
+	const blueOutline = { ...base, background: "#00336c", bold: true, scale: 67 };
+	assert.deepEqual(parseSettings({ [translation]: blueOutline }, true)[translation], blueOutline);
 	const large = { ...base, scale: 200, outline: 40, shadowOpacity: 50, shadowX: -50, shadowY: 50, shadowBlur: 50 };
 	assert.deepEqual(parseSettings({ [key]: large }, true)[key], large);
 	assert.equal(subtitleStyle(large)["--yttweak-caption-shadow"], "-0.5em 0.5em 0.5em #00000080");
@@ -30,7 +30,7 @@ test("subtitle styles are opt-in and invalid CSS or out-of-range imports fall ba
 		{ shadowColor: "url(x)" },
 		{ bold: "false" },
 	]) {
-		assert.throws(() => parseSettings({ [translation]: { ...yyets, ...patch } }, true), /Invalid setting/);
+		assert.throws(() => parseSettings({ [translation]: { ...blueOutline, ...patch } }, true), /Invalid setting/);
 	}
 	assert.equal(mergeSettings({})["player.settings.subtitleStyle"], false);
 	for (const patch of [{ color: "inherit" }, { background: "url(x)" }, { opacity: 101 }, { outline: -1 }, { outline: 2.5 }]) {
