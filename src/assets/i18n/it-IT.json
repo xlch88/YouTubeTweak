@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - Migliora la tua esperienza su YouTube",
-		"name_edge": "YouTubeTweak: Migliora la tua esperienza su YouTube",
-		"description": "Con tutte le funzioni che desideri: blocca la qualità, pulsanti di velocità, mostra e traduci il nome dei commenti, nascondi le distrazioni e altro ancora.",
+		"name": "YouTube Tweak – Riproduzione, sottotitoli e layout",
+		"name_edge": "YouTubeTweak: Riproduzione, sottotitoli e layout",
+		"description": "Salva la velocità per canale, attiva i sottotitoli bilingui, nascondi gli Shorts e riporta la descrizione sotto il video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Migliora i siti di video con qualità bloccata, pulsanti velocità, commenti e pagine più pulite."
 	},

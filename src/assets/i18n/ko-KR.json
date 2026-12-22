@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - YouTube 사용 경험 향상",
-		"name_edge": "YouTubeTweak: YouTube 사용 경험 향상",
-		"description": "원하는 기능이 모두 담겨 있습니다: 화질 고정, 속도 버튼, 댓글 이름 표시와 번역, 방해 요소 숨기기 등.",
+		"name": "YouTube Tweak – 재생 속도, 이중 자막, 레이아웃",
+		"name_edge": "YouTubeTweak: 재생 속도, 이중 자막, 레이아웃",
+		"description": "채널별로 재생 속도를 저장하고 두 언어의 자막을 함께 보세요. Shorts를 숨기거나 동영상 설명을 플레이어 아래로 되돌릴 수도 있습니다.",
 		"name_apple": "YouTweak",
 		"description_apple": "화질 고정, 속도 버튼, 댓글 도구, 방해 요소 숨기기로 동영상 웹사이트를 더 편하게."
 	},

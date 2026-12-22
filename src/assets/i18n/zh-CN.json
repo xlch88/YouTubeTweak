@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - YouTube增强插件,极致优化YouTube使用体验",
-		"name_edge": "YouTubeTweak: 极致优化YouTube使用体验",
-		"description": "几乎有你想要的所有增强 YouTube 功能：锁定画质、倍速按钮、显评论昵称、自动翻译评论、隐藏干扰元素等，提升整体使用体验。",
+		"name": "YouTube Tweak – 播放控制、双语字幕与布局自定义",
+		"name_edge": "YouTubeTweak: 播放控制、双语字幕与布局自定义",
+		"description": "按频道记住播放速度，双语字幕同屏显示。还可以隐藏 Shorts，把视频简介移回播放器下方。",
 		"name_apple": "YouTweak",
 		"description_apple": "增强视频网站：锁定画质、倍速按钮、评论工具、隐藏干扰元素。"
 	},

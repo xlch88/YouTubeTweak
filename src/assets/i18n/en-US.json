@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - Boost Your YouTube Experience",
-		"name_edge": "YouTubeTweak: Boost Your YouTube Experience",
-		"description": "Packed with all the features you want: lock quality, speed buttons, show comments name and translate, hide distractions, and more.",
+		"name": "YouTube Tweak – Playback, Subtitles & Layout",
+		"name_edge": "YouTubeTweak: Playback, Subtitles & Layout",
+		"description": "Save playback speeds by channel, show bilingual subtitles, hide Shorts, and move video descriptions back below the player.",
 		"name_apple": "YouTweak",
 		"description_apple": "Enhance video websites with quality lock, speed buttons, comment tools, and cleaner pages."
 	},

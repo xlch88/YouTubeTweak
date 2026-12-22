@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - Aprimore sua experiência no YouTube",
-		"name_edge": "YouTubeTweak: Aprimore sua experiência no YouTube",
-		"description": "Repleto de todos os recursos que você quer: travar qualidade, botões de velocidade, mostrar e traduzir nomes e comentários, ocultar distrações e muito mais.",
+		"name": "YouTube Tweak – Reprodução, legendas e layout",
+		"name_edge": "YouTubeTweak: Reprodução, legendas e layout",
+		"description": "Salve a velocidade por canal, ative legendas bilíngues, oculte os Shorts e volte a ver a descrição abaixo do vídeo.",
 		"name_apple": "YouTweak",
 		"description_apple": "Melhore sites de vídeo com trava de qualidade, botões de velocidade, comentários e páginas mais limpas."
 	},

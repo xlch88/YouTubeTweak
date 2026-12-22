@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - YouTube強化拡張機能、快適な視聴体験を実現",
-		"name_edge": "YouTubeTweak: YouTube強化拡張機能",
-		"description": "画質ロック、再生速度ボタン、コメントのニックネーム表示、自動翻訳、不要な要素の非表示など、YouTubeの体験を徹底強化！",
+		"name": "YouTube Tweak – 再生速度・2言語字幕・レイアウト",
+		"name_edge": "YouTubeTweak: 再生速度・2言語字幕・レイアウト",
+		"description": "チャンネルごとに再生速度を記憶し、2言語の字幕を同時に表示。ショート動画を非表示にしたり、動画の説明欄をプレーヤーの下に戻したりできます。",
 		"name_apple": "YouTweak",
 		"description_apple": "画質ロック、速度ボタン、コメント機能、不要な要素の非表示で動画サイトを快適に。"
 	},

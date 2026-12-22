@@ -1,8 +1,8 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak - Nâng cao trải nghiệm YouTube của bạn",
-		"name_edge": "YouTubeTweak: Nâng cao trải nghiệm YouTube của bạn",
-		"description": "Tích hợp đủ tính năng bạn cần: khóa chất lượng, nút tốc độ, hiển thị và dịch tên bình luận, ẩn yếu tố gây xao nhãng và nhiều hơn nữa.",
+		"name": "YouTube Tweak – Phát video, phụ đề và bố cục",
+		"name_edge": "YouTubeTweak: Phát video, phụ đề và bố cục",
+		"description": "Lưu tốc độ phát cho từng kênh, xem phụ đề song ngữ, ẩn Shorts và đưa phần mô tả trở lại bên dưới video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Nâng cấp các trang web video với khóa chất lượng, nút tốc độ, công cụ bình luận và trang gọn hơn."
 	},
