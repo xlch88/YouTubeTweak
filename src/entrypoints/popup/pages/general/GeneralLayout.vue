@@ -21,7 +21,7 @@
 			</button>
 			<div v-else class="update">
 				<b>{{ $t("general.update.tips.0", { version: waitUpdate }) }}</b><br />{{ $t("general.update.tips.1") }}
-				<button @click="showChangelog('manual')">{{ $t("general.update.buttons.log") }}</button>
+				<button @click="showChangelog('pending')">{{ $t("general.update.buttons.log") }}</button>
 				<button @click="updateNow">{{ $t("general.update.buttons.update") }}</button>
 			</div>
 			<footer>
@@ -310,7 +310,7 @@ function updateNow() {
 }
 
 type ChangelogBadgeType = "added" | "updated" | "fixed";
-type ChangelogMode = "unread" | "manual" | "current";
+type ChangelogMode = "unread" | "manual" | "current" | "pending";
 
 const CHANGELOG_PAGE_LIMIT = 5;
 const fetchChangelogPage = createChangelogFetcher();
@@ -318,13 +318,18 @@ const changelogGroupTypes: ChangelogGroupType[] = ["added", "updated", "changed"
 const changelogModalVisible = ref(false);
 const changelogMode = ref<ChangelogMode>("manual");
 const changelogFromVersion = ref("");
+const changelogRange = computed(() => {
+	if (changelogMode.value === "pending") return { oldVersion: APP_INFO.version, newVersion: waitUpdate.value };
+	if (changelogMode.value === "unread") return { oldVersion: changelogFromVersion.value, newVersion: APP_INFO.version };
+	return null;
+});
 
 const changelogModalTitle = computed(() => {
 	return changelogMode.value === "unread" ? t("general.changelog.title") : t("general.changelog.manualTitle");
 });
 const changelogModalSubtitle = computed(() => {
-	if (changelogMode.value === "unread" && changelogFromVersion.value) {
-		return t("general.changelog.subtitle", { from: changelogFromVersion.value, to: APP_INFO.version });
+	if (changelogRange.value) {
+		return t("general.changelog.subtitle", { from: changelogRange.value.oldVersion, to: changelogRange.value.newVersion });
 	}
 	return t("general.changelog.currentSubtitle", { version: APP_INFO.version });
 });
@@ -356,7 +361,6 @@ function formatReleases(list: ChangelogRelease[]) {
 		if (!deduped.has(release.version)) deduped.set(release.version, release);
 	}
 	return [...deduped.values()]
-		.filter((release) => compareVersions(release.version, APP_INFO.version) <= 0)
 		.sort((left, right) => compareVersions(right.version, left.version))
 		.map((release) => {
 			const changes = getReleaseChanges(release);
@@ -428,17 +432,9 @@ async function loadModalChangelog() {
 			modalRawReleases.value = summaryReleases.value.filter((release) => release.version === recent.value?.version);
 			return;
 		}
-		const isUnread =
-			changelogMode.value === "unread" &&
-			!!changelogFromVersion.value &&
-			compareVersions(APP_INFO.version, changelogFromVersion.value) > 0;
-		let data = await fetchChangelogPage(
-			isUnread
-				? { newVersion: APP_INFO.version, oldVersion: changelogFromVersion.value }
-				: { newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT },
-		);
+		let data = await fetchChangelogPage(changelogRange.value ?? { newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT });
 		if (requestId !== modalRequestId) return;
-		if (isUnread && !data.releases.length) {
+		if (changelogMode.value === "unread" && !data.releases.length) {
 			changelogMode.value = "manual";
 			data = await fetchChangelogPage({ newVersion: APP_INFO.version, limit: CHANGELOG_PAGE_LIMIT });
 			if (requestId !== modalRequestId) return;
@@ -492,6 +488,7 @@ async function showChangelog(mode: ChangelogMode) {
 	void loadModalChangelog();
 }
 watch([changelogModalVisible, modalLoading], ([open, pending]) => {
+	if (changelogMode.value === "pending") return;
 	if (open) {
 		if (pending || modalError.value || !changelogReleases.value.length) return;
 		if (!changelogReleases.value.some((release) => compareVersions(release.version, APP_INFO.version) === 0)) {
