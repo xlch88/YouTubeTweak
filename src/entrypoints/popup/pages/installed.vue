@@ -4,7 +4,7 @@
 			<img :src="branding.logo" alt="logo" />
 			<p class="title">{{ branding.displayName }}</p>
 			<p class="version">
-				v{{ APP_INFO.version }}<br /><span>Build at {{ APP_INFO.build }}</span>
+				v{{ APP_INFO.version }}<br /><span dir="ltr">Built at {{ APP_INFO.build }}</span>
 			</p>
 
 			<h1>{{ $t("installed.title") }}</h1>

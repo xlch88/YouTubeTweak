@@ -17,6 +17,8 @@ declare global {
 
 window.__APP_INFO__ = {
 	...__APP_INFO__,
+	// A running dev server may still inject "YYYY-MM-DD HH:mm:ss +08:00".
+	build: new Date(__APP_INFO__.build.replace(" ", "T").replace(" ", "")).toISOString().replace(/\.\d{3}Z$/, "Z"),
 	version: browser.runtime.getManifest().version,
 };
 document.title = __APP_BRANDING__.compactName;

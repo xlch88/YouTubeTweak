@@ -7,7 +7,7 @@
 				v{{ APP_INFO.version }} <i />
 				<a :href="APP_INFO.commit.url" target="_blank" rel="noopener noreferrer">{{ APP_INFO.commit.id }} ↗</a>
 			</div>
-			<time dir="ltr">{{ APP_INFO.build }}</time>
+			<time dir="ltr" :datetime="APP_INFO.build">Built at {{ APP_INFO.build }}</time>
 			<button
 				v-if="demo || !waitUpdate"
 				class="check"

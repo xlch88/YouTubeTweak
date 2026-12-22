@@ -22,7 +22,7 @@ export default defineConfig({
 	define: {
 		__APP_INFO__: JSON.stringify({
 			version: pkg.version,
-			build: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
+			build: new Date().toISOString(),
 			commit: { id: commit || "main", url: "https://github.com/xlch88/YouTubeTweak/commit/" + (commit || "main") },
 		}),
 		"import.meta.env.DEMO_BROWSER": JSON.stringify(browser),
