@@ -21,14 +21,14 @@ npm run store:update -- --platform=edge --port=$cdpPort --verify
 
 ## Firefox AMO
 
-先按 [webstore.md](webstore.md) 准备素材。[Firefox 脚本](../../build/store/firefox.mjs) 通过 [AMO API](https://mozilla.github.io/addons-server/topics/api/addons.html) 直接修改线上商品，没有 Chrome 式的草稿步骤。确认已获线上修改和替换旧图授权后再执行写入。仅修改长描述和截图（含顺序和图注），保留名称、摘要、图标和版本。
+先按 [webstore.md](webstore.md) 准备素材。[Firefox 脚本](../../build/store/firefox.mjs) 通过 [AMO API](https://mozilla.github.io/addons-server/topics/api/addons.html) 直接修改线上商品，没有 Chrome 式的草稿步骤。确认已获线上修改和替换旧图授权后再执行写入。可更新名称、摘要、长描述和截图（含顺序和图注），保留图标、版本和版本许可证。
 
 使用 Node 24，共用发布脚本的 `.secret/stores.json` 中的 `firefox.jwtIssuer` 和 `firefox.jwtSecret`，也可设置 `STORE_CONFIG_PATH` 或 `FIREFOX_JWT_ISSUER`、`FIREFOX_JWT_SECRET`。不要输出密钥。无需浏览器或 CDP，不传 `--port`、`--lang`、`--global`。
 
 ```powershell
 # 只读预检，核对作者、扩展、语言和本地素材
 npm run store:update -- --platform=firefox
-# 仅更新长描述
+# 仅更新名称、摘要和长描述
 npm run store:update -- --platform=firefox --text --apply
 # 仅替换截图及图注
 npm run store:update -- --platform=firefox --images --apply --replace
@@ -38,7 +38,7 @@ npm run store:update -- --platform=firefox --apply --replace
 npm run store:update -- --platform=firefox --verify
 ```
 
-从 `.output/web-store-info/descriptions` 读取文案，从 `firefox` 子目录读取共用的 1～5.png 和各语言 JSON 图注。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
+名称和摘要取自 `src/assets/i18n/<locale>.json` 的 `manifest.name` 和 `manifest.description`，分别最多 50 和 250 个字符。名称过长时，在该语言的 `manifest.name_amo` 中提供完整短标题。长描述取自 `.output/web-store-info/descriptions`，共用的 1～5.png 和各语言 JSON 图注取自 `.output/web-store-info/firefox`。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
 
 写入前检查 `.output/web-store-info/firefox-backups` 有足够空间保存原始资料。脚本依次上传并校验像素、顺序和图注，全部通过才删除原图。期间新旧截图可能同时可见。保留同目录下的 `firefox-draft.json` 本地进度记录，不要并发运行。失败后先只读预检，记录和线上一致才可用原命令继续。出现 pending 或 ID 不符时，先核对线上截图及备份，禁止删除记录盲目重试。
 

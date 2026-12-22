@@ -3,10 +3,46 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
+import privacy from "../build/store/privacy.json" with { type: "json" };
+
+test("Store descriptions include localized privacy once and enforce the final length on both brands", async (t) => {
+	const { storeDescription } = await import(new URL("../build/store/description.mjs", import.meta.url).href);
+	await mkdir(resolve(".output"), { recursive: true });
+	const root = await mkdtemp(resolve(".output", "store-description-test-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await mkdir(resolve(root, "descriptions"));
+	const locales = (await import("../build/store/screenshots.json", { with: { type: "json" } })).default.locales;
+	assert.deepEqual(Object.keys(privacy).sort(), [...Object.keys(locales), "pa-IN"].sort());
+	for (const [locale, { heading, processing, statistics, ip }] of Object.entries(privacy)) {
+		const file = resolve(root, "descriptions", locale + ".txt");
+		for (const apple of [false, true]) {
+			const original = apple ? "🎬 YouTweak" : "https://github.com/xlch88/YouTubeTweak\n" + "Example ".repeat(35).trim();
+			await writeFile(file, original);
+			const text = await storeDescription(root, locale, { apple });
+			assert.equal(await readFile(file, "utf8"), original);
+			if (apple) {
+				assert.ok(text.startsWith("YouTweak\n\n" + heading + "\n\n"));
+				assert.doesNotMatch(text, /youtube/i);
+				assert.ok(text.endsWith(ip));
+			} else assert.equal(text, [original, heading, processing, statistics, ip].join("\n\n"));
+			await writeFile(file, text);
+			assert.equal(await storeDescription(root, locale, { apple }), text);
+		}
+	}
+	for (const apple of [false, true]) {
+		await writeFile(
+			resolve(root, "descriptions/en-US.txt"),
+			(apple ? "YouTweak" : "https://github.com/xlch88/YouTubeTweak").padEnd(3900, "."),
+		);
+		await assert.rejects(storeDescription(root, "en-US", { apple }), /exceeds 4000/);
+	}
+	await assert.rejects(storeDescription(root, "xx-XX"), /Missing store privacy/);
+});
 
 test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", async (t) => {
 	const { updateListing } = await import(new URL("../build/store/update.mjs", import.meta.url).href);
-	const root = await mkdtemp(resolve(".store-update-test-"));
+	await mkdir(resolve(".output"), { recursive: true });
+	const root = await mkdtemp(resolve(".output", "store-update-test-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(resolve(root, "descriptions"));
 	const description = resolve(root, "descriptions/zh-CN.txt");
@@ -70,7 +106,8 @@ test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", a
 	failUpload = false;
 	await run(apply);
 	assert.equal(uploads[3], resolve(images, "3.png"));
-	assert.equal(state.description, copy);
+	assert.ok(state.description.startsWith(copy + "\n\n隐私\n\n"));
+	assert.ok(state.description.endsWith(privacy["zh-CN"].ip));
 	await run({ verify: true });
 	await run(apply);
 	assert.equal(uploads.length, 6);

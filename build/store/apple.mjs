@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { appleClient, app } from "./apple-api.mjs";
+import { storeDescription } from "./description.mjs";
 import sharp from "sharp";
 
 const { values: options } = parseArgs({
@@ -86,9 +87,7 @@ const language =
 		"ms-MY": "ms",
 		"tr-TR": "tr",
 	}[locale] ?? locale;
-const description = (await readFile(root + "/descriptions/" + locale + ".txt", "utf8"))
-	.replace(/^[\p{Extended_Pictographic}\ufe0f]+[ \t]*/gmu, "")
-	.trim();
+const description = await storeDescription(root, locale, { apple: true });
 const text = { description };
 if (options.notes) {
 	const { whatsNew, promotionalText, keywords } = JSON.parse(await readFile(options.notes, "utf8"));
@@ -100,7 +99,7 @@ if (options.notes) {
 		throw Error("Invalid notes");
 	Object.assign(text, { whatsNew, promotionalText });
 }
-if (!description || description.length > 4000 || /youtube|NEED_TRANSLATE/i.test(JSON.stringify(text))) throw Error("Invalid Apple copy");
+if (/youtube|NEED_TRANSLATE/i.test(JSON.stringify(text))) throw Error("Invalid Apple copy");
 const files = [];
 const screenshotLocale = locale === "pa-IN" ? "pa-PK" : locale;
 for (let i = 1; i <= 5; i++) {

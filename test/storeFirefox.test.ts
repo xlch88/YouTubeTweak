@@ -1,8 +1,75 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
+import { firefoxListing, languages } from "../build/store/firefox-listing.ts";
+import privacy from "../build/store/privacy.json" with { type: "json" };
+import english from "../src/assets/i18n/en-US.json" with { type: "json" };
+import japanese from "../src/assets/i18n/ja-JP.json" with { type: "json" };
+
+test("AMO text sync backs up the listing, patches changed translations only and verifies readback", async (t) => {
+	const { updateFirefox } = await import(new URL("../build/store/firefox.mjs", import.meta.url).href);
+	await mkdir(resolve(".output"), { recursive: true });
+	const root = await mkdtemp(resolve(".output", "store-test-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	await mkdir(resolve(root, "descriptions"));
+	const description: Record<string, string> = {};
+	for (const [lang, locale] of Object.entries(languages)) {
+		description[lang] = locale + " https://github.com/xlch88/YouTubeTweak " + "Example ".repeat(30).trim();
+		await writeFile(resolve(root, "descriptions", locale + ".txt"), description[lang]);
+		const { heading, processing, statistics, ip } = privacy[locale as keyof typeof privacy];
+		description[lang] += "\n\n" + [heading, processing, statistics, ip].join("\n\n");
+	}
+	const { name, summary } = firefoxListing();
+	assert.equal(Object.keys(name).length, 15);
+	assert.equal(name["en-US"], english.manifest.name);
+	assert.equal(summary.ja, japanese.manifest.description);
+	assert.ok(name.ru.length <= 50);
+	const addon = {
+		id: 2953695,
+		guid: "youtubetweak@dark495.me",
+		slug: "youtube-tweak",
+		authors: [{ id: 1 }],
+		default_locale: "zh-CN",
+		current_version: { version: "3" },
+		previews: [],
+		name: { ...name, "en-US": "Old name", nl: "Unmanaged" },
+		summary: { ...summary, ja: "Old summary" },
+		description: { ...description, "zh-CN": "Old description" },
+	};
+	let writes = 0;
+	const client = {
+		extensionId: addon.guid,
+		async request(path: string, { method, body }: RequestInit) {
+			if (path === "accounts/profile/") return Response.json({ id: 1 });
+			if (method === "GET") return Response.json(addon);
+			assert.equal(method, "PATCH");
+			writes++;
+			const patch = JSON.parse(String(body));
+			assert.deepEqual(patch, {
+				name: { "en-US": english.manifest.name },
+				summary: { ja: japanese.manifest.description },
+				description: { "zh-CN": description["zh-CN"] },
+			});
+			Object.assign(addon.name, patch.name);
+			Object.assign(addon.summary, patch.summary);
+			Object.assign(addon.description, patch.description);
+			return Response.json(addon);
+		},
+	};
+	await updateFirefox({ text: true }, root, client);
+	await assert.rejects(updateFirefox({ text: true, verify: true }, root, client), /name.*summary.*description/);
+	assert.equal(writes, 0);
+	await updateFirefox({ text: true, apply: true }, root, client);
+	const backups = resolve(root, "firefox-backups");
+	const backup = JSON.parse(await readFile(resolve(backups, (await readdir(backups))[0], "listing.json"), "utf8"));
+	assert.equal(backup.name["en-US"], "Old name");
+	assert.equal(backup.summary.ja, "Old summary");
+	await updateFirefox({ text: true, verify: true }, root, client);
+	await updateFirefox({ text: true, apply: true }, root, client);
+	assert.equal(writes, 1);
+});
 
 test("AMO keeps old images until all five replacements pass readback", async (t) => {
 	const { updateFirefox } = await import(new URL("../build/store/firefox.mjs", import.meta.url).href);

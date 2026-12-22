@@ -2,6 +2,7 @@ import { chromeClient } from "./store/chrome.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { amoClient } from "./store/amo.ts";
+import { firefoxListing, listingChanges } from "./store/firefox-listing.ts";
 import { verifyArtifact } from "./store/artifact.ts";
 import pkg from "../package.json" with { type: "json" };
 
@@ -431,9 +432,10 @@ async function publishFirefox(opts: {
 	}
 
 	const encodedId = encodeURIComponent(extensionId);
-	const addonRes = await request(`addons/addon/${encodedId}/`);
+	const addonPath = `addons/addon/${encodedId}/`;
+	const addonRes = await request(addonPath);
 	const addonBody = await readResponseBody(addonRes);
-	if (!addonRes.ok) {
+	if (!addonRes.ok || !addonBody.json) {
 		throw new Error(`Firefox AMO addon lookup failed (${addonRes.status}): ${addonBody.text}`);
 	}
 	const currentVer = (addonBody.json?.current_version as { version?: string } | undefined)?.version ?? "none";
@@ -447,6 +449,9 @@ async function publishFirefox(opts: {
 		console.log("[firefox] Version already exists or has been superseded, skipping.");
 		return;
 	}
+	const listing = firefoxListing();
+	const patch = listingChanges(addonBody.json, listing);
+	console.log("[firefox] License:", pkg.license, "Listing changes:", Object.keys(patch).join(", ") || "none");
 	if (opts.dryRun) {
 		console.log("[firefox] Dry-run check passed.");
 		return;
@@ -495,9 +500,23 @@ async function publishFirefox(opts: {
 		return;
 	}
 
+	// Listing edits go live immediately. Only write after validation, before creating a version that would skip retries.
+	if (Object.keys(patch).length) {
+		const response = await request(addonPath, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(patch),
+		});
+		const body = await readResponseBody(response);
+		if (!response.ok || !body.json) throw Error(`Firefox AMO listing update failed (${response.status}): ${body.text}`);
+		if (Object.keys(listingChanges(body.json, listing)).length) throw Error("Firefox AMO name or summary mismatch after update");
+		console.log("[firefox] Verified localized names and summaries.");
+	}
+
 	console.log("[firefox] Creating version and uploading sources.zip...");
 	const versionForm = new FormData();
 	versionForm.set("upload", uploadUuid);
+	versionForm.set("license", pkg.license);
 	versionForm.set("source", new Blob([new Uint8Array(sourcesZipBuf)], { type: "application/zip" }), path.basename(sourcesZipPath));
 	versionForm.set("approval_notes", opts.approvalNotes);
 

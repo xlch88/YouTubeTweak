@@ -1,0 +1,184 @@
+{
+	"ar-SA": {
+		"heading": "الخصوصية",
+		"appleSite": "موقع الفيديو",
+		"processing": "تعالج إضافة YouTube Tweak محتوى YouTube وتفضيلات تشغيل الفيديو محليًا على جهازك. عند استخدام الترجمة عبر الإنترنت، يُرسَل النص مباشرةً إلى «ترجمة Google».",
+		"statistics": "مشاركة إحصاءات الاستخدام اختيارية ومتوقفة تلقائيًا. يمكنك معاينة البيانات التي ستُرسَل قبل الموافقة. تستخدم الإحصاءات معرّفًا عشوائيًا يمكنك إعادة تعيينه، ولا تتضمن أبدًا سجل التصفّح أو الفيديوهات التي شاهدتها أو حسابك على YouTube أو محتوى التعليقات.",
+		"ip": "تُستخدم عناوين IP للحدّ من معدّل الطلبات وتجميع الإحصاءات حسب البلد. لا نبيع أي بيانات ولا نستخدمها لأغراض إعلانية."
+	},
+	"bn-BD": {
+		"heading": "গোপনীয়তা",
+		"appleSite": "ভিডিও সাইট",
+		"processing": "YouTube Tweak বিভিন্ন ফিচার চালাতে YouTube থেকে নেওয়া কনটেন্ট ও ভিডিও চালানোর ক্ষেত্রে আপনার পছন্দগুলো আপনার ডিভাইসেই প্রক্রিয়া করে। অনলাইনে অনুবাদ করলে লেখাটি সরাসরি Google Translate-এ পাঠানো হয়।",
+		"statistics": "ব্যবহারের পরিসংখ্যান শেয়ার করা ঐচ্ছিক এবং ডিফল্টভাবে বন্ধ থাকে। সম্মতি দেওয়ার আগে কী কী ডেটা পাঠানো হবে তা দেখে নিতে পারেন। পরিসংখ্যানের জন্য এলোমেলোভাবে তৈরি একটি আইডি ব্যবহার করা হয়, যা আপনি রিসেট করতে পারেন। এতে আপনার ব্রাউজিং ইতিহাস, দেখা ভিডিও, YouTube অ্যাকাউন্ট বা মন্তব্যের বিষয়বস্তু কখনোই অন্তর্ভুক্ত হয় না।",
+		"ip": "নির্দিষ্ট সময়ে অনুরোধের সংখ্যা সীমিত করতে এবং দেশভিত্তিক সামগ্রিক পরিসংখ্যান তৈরিতে IP ঠিকানা ব্যবহার করা হয়। কোনো ডেটা বিক্রি করা হয় না বা বিজ্ঞাপনের জন্য ব্যবহার করা হয় না।"
+	},
+	"de-DE": {
+		"heading": "Datenschutz",
+		"appleSite": "der Videoplattform",
+		"processing": "YouTube Tweak verarbeitet Inhalte von YouTube und deine Wiedergabeeinstellungen lokal auf deinem Gerät. Bei der Onlineübersetzung wird der Text direkt an Google Übersetzer gesendet.",
+		"statistics": "Nutzungsstatistiken sind freiwillig und standardmäßig deaktiviert. Bevor du zustimmst, kannst du dir ansehen, welche Daten gesendet würden. Die Statistiken verwenden eine zufällige Kennung, die du zurücksetzen kannst. Sie enthalten weder deinen Browserverlauf noch angesehene Videos, Angaben zu deinem Konto bei YouTube oder den Inhalt von Kommentaren.",
+		"ip": "IP-Adressen dienen dazu, die Anzahl der Anfragen pro Zeitraum zu begrenzen und Statistiken nach Ländern zusammenzufassen. Wir verkaufen keine Daten und verwenden sie nicht für Werbung."
+	},
+	"en-US": {
+		"heading": "Privacy",
+		"appleSite": "video site",
+		"processing": "YouTube Tweak processes YouTube content and video preferences locally to provide its features. Online translation sends text directly to Google Translate.",
+		"statistics": "Optional usage statistics are disabled by default. You can preview the data that would be sent before opting in. Statistics use a random, resettable identifier and never include your browsing history, watched videos, YouTube account, or comment content.",
+		"ip": "IP addresses are used for rate limiting and aggregate country-level statistics. No data is sold or used for advertising."
+	},
+	"es-ES": {
+		"heading": "Privacidad",
+		"appleSite": "la plataforma de vídeo",
+		"processing": "YouTube Tweak procesa el contenido de YouTube y tus preferencias de reproducción en tu dispositivo. Al usar la traducción en línea, el texto se envía directamente al Traductor de Google.",
+		"statistics": "Compartir estadísticas de uso es opcional y está desactivado de forma predeterminada. Puedes ver los datos que se enviarían antes de dar tu consentimiento. Las estadísticas usan un identificador aleatorio que puedes restablecer. Nunca incluyen tu historial de navegación, los vídeos que has visto, tu cuenta de YouTube ni el contenido de los comentarios.",
+		"ip": "Las direcciones IP se usan para limitar la frecuencia de las solicitudes y agrupar las estadísticas por país. No vendemos datos ni los usamos con fines publicitarios."
+	},
+	"fa-IR": {
+		"heading": "حریم خصوصی",
+		"appleSite": "سایت ویدیو",
+		"processing": "افزونهٔ YouTube Tweak محتوای YouTube و تنظیمات پخش ویدیو را روی دستگاه شما پردازش می‌کند. هنگام استفاده از ترجمهٔ آنلاین، متن مستقیماً به مترجم Google فرستاده می‌شود.",
+		"statistics": "اشتراک‌گذاری آمار استفاده اختیاری است و به‌طور پیش‌فرض خاموش است. پیش از موافقت می‌توانید داده‌هایی را که ارسال خواهند شد ببینید. برای آمار از شناسه‌ای تصادفی استفاده می‌شود که می‌توانید آن را بازنشانی کنید. سابقهٔ مرور، ویدیوهای تماشاشده، حساب شما در YouTube و محتوای دیدگاه‌ها هرگز در این آمار گنجانده نمی‌شوند.",
+		"ip": "از نشانی‌های IP برای محدود کردن تعداد درخواست‌ها در بازهٔ زمانی مشخص و تهیهٔ آمار تجمیعی به تفکیک کشور استفاده می‌شود. هیچ داده‌ای فروخته یا برای تبلیغات استفاده نمی‌شود."
+	},
+	"fr-FR": {
+		"heading": "Confidentialité",
+		"appleSite": "la plateforme vidéo",
+		"processing": "YouTube Tweak traite les contenus de YouTube et vos préférences de lecture directement sur votre appareil. La traduction en ligne envoie le texte directement à Google Traduction.",
+		"statistics": "Le partage des statistiques d’utilisation est facultatif et désactivé par défaut. Vous pouvez prévisualiser les données qui seraient envoyées avant de donner votre accord. Les statistiques utilisent un identifiant aléatoire réinitialisable. Elles ne contiennent jamais votre historique de navigation, les vidéos regardées, les informations de votre compte sur YouTube ni le contenu des commentaires.",
+		"ip": "Les adresses IP servent à limiter la fréquence des requêtes et à regrouper les statistiques par pays. Aucune donnée n’est vendue ni utilisée à des fins publicitaires."
+	},
+	"hi-IN": {
+		"heading": "निजता",
+		"appleSite": "वीडियो साइट",
+		"processing": "YouTube Tweak अपनी सुविधाओं के लिए YouTube की सामग्री और वीडियो चलाने से जुड़ी आपकी प्राथमिकताओं को आपके डिवाइस पर ही प्रोसेस करता है। ऑनलाइन अनुवाद के लिए टेक्स्ट सीधे Google Translate को भेजा जाता है।",
+		"statistics": "इस्तेमाल के आँकड़े साझा करना वैकल्पिक है और डिफ़ॉल्ट रूप से बंद रहता है। सहमति देने से पहले आप देख सकते हैं कि कौन-सा डेटा भेजा जाएगा। आँकड़ों के लिए रैंडम तरीके से बनाई गई एक आईडी का इस्तेमाल होता है, जिसे आप रीसेट कर सकते हैं। इनमें आपका ब्राउज़िंग इतिहास, देखे गए वीडियो, आपका YouTube खाता या टिप्पणियों की सामग्री कभी शामिल नहीं होती।",
+		"ip": "आईपी पते का इस्तेमाल अनुरोधों की दर सीमित करने और देश के हिसाब से आँकड़े एक साथ जोड़ने के लिए होता है। हम कोई डेटा बेचते नहीं हैं और न ही विज्ञापन के लिए उसका इस्तेमाल करते हैं।"
+	},
+	"id-ID": {
+		"heading": "Privasi",
+		"appleSite": "situs video",
+		"processing": "YouTube Tweak memproses konten YouTube dan preferensi pemutaran video secara lokal di perangkat Anda. Saat Anda menggunakan terjemahan daring, teks dikirim langsung ke Google Terjemahan.",
+		"statistics": "Berbagi statistik penggunaan bersifat opsional dan dinonaktifkan secara default. Anda dapat meninjau data yang akan dikirim sebelum memberikan persetujuan. Statistik menggunakan ID acak yang dapat Anda setel ulang dan tidak pernah menyertakan riwayat penelusuran, video yang ditonton, akun YouTube Anda, atau isi komentar.",
+		"ip": "Alamat IP digunakan untuk membatasi frekuensi permintaan dan merangkum statistik per negara. Tidak ada data yang dijual atau digunakan untuk iklan."
+	},
+	"it-IT": {
+		"heading": "Privacy",
+		"appleSite": "questa piattaforma video",
+		"processing": "YouTube Tweak elabora i contenuti di YouTube e le tue preferenze di riproduzione sul tuo dispositivo. Quando usi la traduzione online, il testo viene inviato direttamente a Google Traduttore.",
+		"statistics": "La condivisione delle statistiche di utilizzo è facoltativa e disattivata per impostazione predefinita. Puoi vedere in anteprima i dati che verrebbero inviati prima di dare il consenso. Le statistiche usano un identificatore casuale che puoi reimpostare e non includono mai la cronologia di navigazione, i video guardati, il tuo account su YouTube o il contenuto dei commenti.",
+		"ip": "Gli indirizzi IP servono a limitare la frequenza delle richieste e ad aggregare le statistiche per Paese. Nessun dato viene venduto o usato per la pubblicità."
+	},
+	"ja-JP": {
+		"heading": "プライバシー",
+		"appleSite": "動画サイト",
+		"processing": "YouTube Tweak は、各機能に必要な YouTube のコンテンツや動画の再生設定を端末内で処理します。オンライン翻訳を使うと、翻訳するテキストが Google 翻訳に直接送信されます。",
+		"statistics": "利用統計の送信は任意で、初期設定ではオフです。送信するデータをプレビューしてから、協力するかどうかを決められます。統計にはランダムに生成された識別子を使用し、いつでもリセットできます。閲覧履歴、視聴した動画、YouTube のアカウント、コメントの内容は統計に含まれません。",
+		"ip": "IP アドレスは、リクエスト頻度の制限と国・地域別の集計に使用します。データの販売や広告への利用は一切行いません。"
+	},
+	"ko-KR": {
+		"heading": "개인정보 보호",
+		"appleSite": "동영상 사이트",
+		"processing": "YouTube Tweak은 각 기능에 필요한 YouTube 콘텐츠와 동영상 재생 설정을 기기에서 처리합니다. 온라인 번역을 사용하면 번역할 텍스트가 Google 번역으로 직접 전송됩니다.",
+		"statistics": "사용 통계 공유는 선택 사항이며 기본적으로 꺼져 있습니다. 공유에 동의하기 전에 전송할 데이터를 미리 볼 수 있습니다. 통계에는 재설정할 수 있는 무작위 식별자가 사용되며, 방문 기록, 시청한 동영상, YouTube 계정, 댓글 내용은 포함되지 않습니다.",
+		"ip": "IP 주소는 요청 빈도를 제한하고 국가별 통계를 집계하는 데 사용됩니다. 데이터를 판매하거나 광고에 사용하지 않습니다."
+	},
+	"mr-IN": {
+		"heading": "गोपनीयता",
+		"appleSite": "व्हिडिओ साइट",
+		"processing": "YouTube Tweak मधील सुविधा चालवण्यासाठी YouTube वरील मजकूर आणि व्हिडिओ प्लेबॅकसाठी तुमच्या पसंती यांवर तुमच्या डिव्हाइसवरच प्रक्रिया केली जाते. ऑनलाइन भाषांतरासाठी मजकूर थेट Google Translate कडे पाठवला जातो.",
+		"statistics": "वापराची आकडेवारी शेअर करणे ऐच्छिक आहे आणि हा पर्याय डीफॉल्टनुसार बंद असतो. संमती देण्यापूर्वी कोणता डेटा पाठवला जाईल ते तुम्ही पाहू शकता. आकडेवारीसाठी यादृच्छिकपणे तयार केलेला आयडी वापरला जातो. तो तुम्ही रीसेट करू शकता. तुमचा ब्राउझिंग इतिहास, पाहिलेले व्हिडिओ, YouTube खाते किंवा टिप्पण्यांमधील मजकूर यांचा आकडेवारीत कधीही समावेश होत नाही.",
+		"ip": "विनंत्यांचा दर मर्यादित ठेवण्यासाठी आणि देशानुसार एकत्रित आकडेवारी तयार करण्यासाठी IP पत्ते वापरले जातात. कोणताही डेटा विकला जात नाही किंवा जाहिरातींसाठी वापरला जात नाही."
+	},
+	"ms-MY": {
+		"heading": "Privasi",
+		"appleSite": "laman video",
+		"processing": "YouTube Tweak memproses kandungan YouTube dan pilihan main balik video pada peranti anda. Apabila anda menggunakan terjemahan dalam talian, teks dihantar terus kepada Google Translate.",
+		"statistics": "Perkongsian statistik penggunaan adalah pilihan dan dimatikan secara lalai. Anda boleh melihat data yang akan dihantar sebelum memberikan persetujuan. Statistik menggunakan ID rawak yang boleh anda tetapkan semula dan tidak pernah merangkumi sejarah penyemakan imbas, video yang ditonton, akaun YouTube anda atau kandungan ulasan.",
+		"ip": "Alamat IP digunakan untuk mengehadkan kadar permintaan dan mengumpulkan statistik mengikut negara. Tiada data dijual atau digunakan untuk pengiklanan."
+	},
+	"pa-IN": {
+		"heading": "ਪਰਦੇਦਾਰੀ",
+		"appleSite": "ਵੀਡੀਓ ਸਾਈਟ",
+		"processing": "YouTube Tweak ਆਪਣੀਆਂ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਲਈ YouTube ਦੀ ਸਮੱਗਰੀ ਅਤੇ ਵੀਡੀਓ ਚਲਾਉਣ ਸੰਬੰਧੀ ਤੁਹਾਡੀਆਂ ਪਸੰਦਾਂ ਨੂੰ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਉੱਤੇ ਹੀ ਪ੍ਰੋਸੈਸ ਕਰਦਾ ਹੈ। ਆਨਲਾਈਨ ਅਨੁਵਾਦ ਵੇਲੇ ਲਿਖਤ ਸਿੱਧੀ Google Translate ਨੂੰ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।",
+		"statistics": "ਵਰਤੋਂ ਦੇ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰਨਾ ਤੁਹਾਡੀ ਮਰਜ਼ੀ ਹੈ ਅਤੇ ਇਹ ਚੋਣ ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ ਹੁੰਦੀ ਹੈ। ਸਹਿਮਤੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਸੀਂ ਵੇਖ ਸਕਦੇ ਹੋ ਕਿ ਕਿਹੜਾ ਡਾਟਾ ਭੇਜਿਆ ਜਾਵੇਗਾ। ਅੰਕੜਿਆਂ ਲਈ ਬੇਤਰਤੀਬ ਢੰਗ ਨਾਲ ਬਣਾਈ ਆਈਡੀ ਵਰਤੀ ਜਾਂਦੀ ਹੈ, ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਰੀਸੈੱਟ ਕਰ ਸਕਦੇ ਹੋ। ਇਨ੍ਹਾਂ ਵਿੱਚ ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਿੰਗ ਇਤਿਹਾਸ, ਵੇਖੀਆਂ ਵੀਡੀਓਜ਼, YouTube ਖਾਤਾ ਜਾਂ ਟਿੱਪਣੀਆਂ ਦੀ ਲਿਖਤ ਕਦੇ ਸ਼ਾਮਲ ਨਹੀਂ ਹੁੰਦੀ।",
+		"ip": "IP ਪਤੇ ਬੇਨਤੀਆਂ ਦੀ ਦਰ ਸੀਮਤ ਕਰਨ ਅਤੇ ਦੇਸ਼ ਮੁਤਾਬਕ ਅੰਕੜੇ ਇਕੱਠੇ ਕਰਨ ਲਈ ਵਰਤੇ ਜਾਂਦੇ ਹਨ। ਕੋਈ ਵੀ ਡਾਟਾ ਵੇਚਿਆ ਨਹੀਂ ਜਾਂਦਾ ਤੇ ਨਾ ਹੀ ਇਸ਼ਤਿਹਾਰਾਂ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।"
+	},
+	"pa-PK": {
+		"heading": "رازداری",
+		"appleSite": "ویڈیو سائٹ",
+		"processing": "YouTube Tweak اپنی سہولتاں لئی YouTube دا مواد تے ویڈیو چلاؤن دیاں تہاڈیاں پسنداں نوں تہاڈے آلے اُتے ای پراسیس کردا اے۔ آن لائن ترجمے ویلے لکھت سدھی Google Translate نوں بھیجی جاندی اے۔",
+		"statistics": "ورتوں دے اعداد و شمار سانجھے کرنا تہاڈی مرضی اے تے ایہہ آپشن شروع وچ بند ہوندا اے۔ ہاں کرن توں پہلاں تُسی ویکھ سکدے او کہ کیہڑا ڈیٹا بھیجیا جاوے گا۔ اعداد و شمار لئی اک بے ترتیب آئی ڈی ورتی جاندی اے جیہنوں تُسی ری سیٹ کر سکدے او۔ ایہناں وچ تہاڈی براؤزنگ دی ہسٹری، ویکھیاں ویڈیوز، تہاڈا YouTube اکاؤنٹ یا تبصریاں دی لکھت کدے وی شامل نئیں ہوندی۔",
+		"ip": "IP پتے اک مقررہ ویلے وچ درخواستاں دی گنتی محدود کرن تے ملک دے حساب نال مجموعی اعداد و شمار تیار کرن لئی ورتے جاندے نیں۔ کوئی وی ڈیٹا نہ ویچیا جاندا اے تے نہ اشتہاراں لئی ورتیا جاندا اے۔"
+	},
+	"pt-BR": {
+		"heading": "Privacidade",
+		"appleSite": "site de vídeos",
+		"processing": "O YouTube Tweak processa o conteúdo do YouTube e suas preferências de reprodução no seu dispositivo. Ao usar a tradução on-line, o texto é enviado diretamente ao Google Tradutor.",
+		"statistics": "O compartilhamento de estatísticas de uso é opcional e vem desativado por padrão. Você pode conferir os dados que seriam enviados antes de aceitar. As estatísticas usam um identificador aleatório que você pode redefinir e nunca incluem seu histórico de navegação, os vídeos assistidos, sua conta no YouTube ou o conteúdo dos comentários.",
+		"ip": "Os endereços IP são usados para limitar a frequência das solicitações e agrupar as estatísticas por país. Nenhum dado é vendido ou usado para publicidade."
+	},
+	"ru-RU": {
+		"heading": "Конфиденциальность",
+		"appleSite": "видеосайте",
+		"processing": "YouTube Tweak обрабатывает материалы со страниц на YouTube и настройки воспроизведения на вашем устройстве. При онлайн-переводе текст отправляется напрямую в Google Переводчик.",
+		"statistics": "Отправка статистики использования добровольна и по умолчанию отключена. Перед тем как дать согласие, вы можете посмотреть, какие данные будут отправлены. Для статистики используется случайный идентификатор, который можно сбросить. В статистику не входят история браузера, просмотренные видео, сведения о вашем аккаунте на YouTube и содержание комментариев.",
+		"ip": "IP-адреса используются для ограничения частоты запросов и сбора сводной статистики по странам. Мы не продаём данные и не используем их для рекламы."
+	},
+	"ta-IN": {
+		"heading": "தனியுரிமை",
+		"appleSite": "வீடியோ தளத்தின்",
+		"processing": "YouTube Tweak தனது அம்சங்களுக்குத் தேவையான YouTube உள்ளடக்கத்தையும் உங்கள் வீடியோ இயக்க விருப்பங்களையும் உங்கள் சாதனத்திலேயே செயலாக்குகிறது. ஆன்லைன் மொழிபெயர்ப்பின்போது உரை நேரடியாக Google Translate சேவைக்கு அனுப்பப்படும்.",
+		"statistics": "பயன்பாட்டுப் புள்ளிவிவரங்களைப் பகிர்வது உங்கள் விருப்பம். இயல்பாக இது முடக்கப்பட்டிருக்கும். ஒப்புதல் அளிக்கும் முன் அனுப்பப்படும் தரவைப் பார்க்கலாம். புள்ளிவிவரங்களுக்குச் சீரற்ற முறையில் உருவாக்கப்பட்ட அடையாள எண் பயன்படுத்தப்படுகிறது. அதை நீங்கள் மீட்டமைக்கலாம். உங்கள் உலாவல் வரலாறு, பார்த்த வீடியோக்கள், YouTube கணக்கு அல்லது கருத்துகளின் உள்ளடக்கம் இதில் ஒருபோதும் சேர்க்கப்படாது.",
+		"ip": "கோரிக்கைகளின் வீதத்தைக் கட்டுப்படுத்தவும் நாடு வாரியாகப் புள்ளிவிவரங்களைத் தொகுக்கவும் IP முகவரிகள் பயன்படுத்தப்படுகின்றன. தரவு எதுவும் விற்கப்படுவதில்லை அல்லது விளம்பரத்துக்குப் பயன்படுத்தப்படுவதில்லை."
+	},
+	"te-IN": {
+		"heading": "గోప్యత",
+		"appleSite": "వీడియో సైట్",
+		"processing": "YouTube Tweak తన ఫీచర్ల కోసం YouTube కంటెంట్‌ను, వీడియో ప్లేబ్యాక్‌కు సంబంధించిన మీ ప్రాధాన్యతలను మీ పరికరంలోనే ప్రాసెస్ చేస్తుంది. ఆన్‌లైన్ అనువాదం కోసం వచనం నేరుగా Google Translateకు పంపబడుతుంది.",
+		"statistics": "వినియోగ గణాంకాలను పంచుకోవడం మీ ఇష్టం. డిఫాల్ట్‌గా ఈ ఎంపిక ఆఫ్‌లో ఉంటుంది. అంగీకరించే ముందు ఏ డేటా పంపబడుతుందో మీరు చూడవచ్చు. గణాంకాల కోసం యాదృచ్ఛికంగా రూపొందించిన ఐడీని ఉపయోగిస్తాం. దాన్ని మీరు రీసెట్ చేయవచ్చు. మీ బ్రౌజింగ్ చరిత్ర, చూసిన వీడియోలు, YouTube ఖాతా లేదా కామెంట్‌లలోని విషయాలు గణాంకాల్లో ఎప్పుడూ ఉండవు.",
+		"ip": "అభ్యర్థనల రేటును పరిమితం చేయడానికి, దేశాల వారీగా గణాంకాలను సమీకరించడానికి IP చిరునామాలను ఉపయోగిస్తాం. ఏ డేటానూ విక్రయించము లేదా ప్రకటనల కోసం ఉపయోగించము."
+	},
+	"th-TH": {
+		"heading": "ความเป็นส่วนตัว",
+		"appleSite": "เว็บไซต์วิดีโอ",
+		"processing": "YouTube Tweak ประมวลผลเนื้อหาจาก YouTube และการตั้งค่าการเล่นวิดีโอบนอุปกรณ์ของคุณเพื่อให้ฟีเจอร์ต่าง ๆ ทำงานได้ เมื่อใช้การแปลออนไลน์ ระบบจะส่งข้อความไปยัง Google แปลภาษาโดยตรง",
+		"statistics": "คุณเลือกได้ว่าจะแชร์สถิติการใช้งานหรือไม่ โดยค่าเริ่มต้นจะปิดไว้ คุณดูตัวอย่างข้อมูลที่จะส่งได้ก่อนให้ความยินยอม สถิติใช้รหัสระบุที่สร้างขึ้นแบบสุ่มและรีเซ็ตได้ โดยจะไม่รวมประวัติการท่องเว็บ วิดีโอที่ดู บัญชี YouTube หรือเนื้อหาความคิดเห็นของคุณ",
+		"ip": "เราใช้ที่อยู่ IP เพื่อจำกัดอัตราการส่งคำขอและรวบรวมสถิติในภาพรวมแยกตามประเทศ เราไม่ขายข้อมูลหรือนำข้อมูลไปใช้เพื่อการโฆษณา"
+	},
+	"tr-TR": {
+		"heading": "Gizlilik",
+		"appleSite": "video sitesi",
+		"processing": "YouTube Tweak, YouTube içeriklerini ve video oynatma tercihlerinizi cihazınızda işler. Çevrimiçi çeviriyi kullandığınızda metin doğrudan Google Çeviri’ye gönderilir.",
+		"statistics": "Kullanım istatistiklerini paylaşmak isteğe bağlıdır ve varsayılan olarak kapalıdır. Onay vermeden önce gönderilecek verileri inceleyebilirsiniz. İstatistiklerde sıfırlayabileceğiniz rastgele bir tanımlayıcı kullanılır. Tarama geçmişiniz, izlediğiniz videolar, YouTube hesabınız ve yorum içerikleri istatistiklere hiçbir zaman dahil edilmez.",
+		"ip": "IP adresleri, istek sıklığını sınırlamak ve ülke bazında toplu istatistikler oluşturmak için kullanılır. Hiçbir veri satılmaz veya reklam amacıyla kullanılmaz."
+	},
+	"uk-UA": {
+		"heading": "Конфіденційність",
+		"appleSite": "відеосайті",
+		"processing": "YouTube Tweak обробляє вміст сторінок на YouTube і налаштування відтворення на вашому пристрої. Коли ви користуєтеся онлайн-перекладом, текст надсилається безпосередньо в Google Перекладач.",
+		"statistics": "Ви самі вирішуєте, чи надсилати статистику використання. За замовчуванням цю функцію вимкнено. Перш ніж дати згоду, можна переглянути дані, які буде надіслано. Для статистики використовується випадковий ідентифікатор, який можна скинути. Статистика не містить історії перегляду вебсторінок, переглянутих відео, даних вашого облікового запису на YouTube чи вмісту коментарів.",
+		"ip": "IP-адреси використовуються для обмеження частоти запитів і зведення статистики за країнами. Ми не продаємо дані й не використовуємо їх для реклами."
+	},
+	"vi-VN": {
+		"heading": "Quyền riêng tư",
+		"appleSite": "trang web video",
+		"processing": "YouTube Tweak xử lý nội dung trên YouTube và các tùy chọn phát video ngay trên thiết bị của bạn để cung cấp các tính năng của tiện ích. Khi bạn dùng tính năng dịch trực tuyến, văn bản được gửi thẳng đến Google Dịch.",
+		"statistics": "Việc chia sẻ số liệu thống kê sử dụng là tùy chọn và mặc định ở trạng thái tắt. Bạn có thể xem trước dữ liệu sẽ gửi trước khi đồng ý. Số liệu thống kê dùng một mã định danh ngẫu nhiên mà bạn có thể đặt lại và không bao giờ bao gồm lịch sử duyệt web, video đã xem, tài khoản YouTube hay nội dung bình luận của bạn.",
+		"ip": "Địa chỉ IP được dùng để giới hạn tần suất yêu cầu và tổng hợp số liệu thống kê theo quốc gia. Chúng tôi không bán dữ liệu hoặc dùng dữ liệu cho quảng cáo."
+	},
+	"zh-CN": {
+		"heading": "隐私",
+		"appleSite": "视频网站",
+		"processing": "YouTube Tweak 在本地处理 YouTube 页面内容和视频播放偏好。使用在线翻译时，待翻译的文本会直接发送给 Google 翻译。",
+		"statistics": "使用统计默认关闭。你可以先预览将要发送的数据，再决定是否开启。统计使用随机生成、可重置的标识符，不包含你的浏览记录、看过的视频、YouTube 账号或评论内容。",
+		"ip": "IP 地址用于限制请求频率和按国家或地区汇总统计。我们不会出售任何数据，也不会将数据用于广告。"
+	},
+	"zh-TW": {
+		"heading": "隱私權",
+		"appleSite": "影音網站",
+		"processing": "YouTube Tweak 在你的裝置上處理 YouTube 網頁內容和影片播放偏好。使用線上翻譯時，要翻譯的文字會直接傳送給 Google 翻譯。",
+		"statistics": "使用統計預設為關閉。你可以先預覽即將傳送的資料，再決定是否開啟。統計使用隨機產生且可重設的識別碼，不包含你的瀏覽記錄、看過的影片、YouTube 帳戶或留言內容。",
+		"ip": "IP 位址用於限制請求頻率，以及依國家或地區彙整統計資料。我們不會出售任何資料，也不會將資料用於廣告。"
+	}
+}

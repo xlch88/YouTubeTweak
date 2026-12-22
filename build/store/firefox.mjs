@@ -4,42 +4,17 @@ import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import sharp from "sharp";
 import { amoClient } from "./amo.ts";
+import { firefoxListing, languages, listingChanges, listingText } from "./firefox-listing.ts";
 import { storeDescription } from "./description.mjs";
 
 const guid = "youtubetweak@dark495.me";
 const endpoint = "addons/addon/" + encodeURIComponent(guid) + "/";
-const languages = {
-	de: "de-DE",
-	"en-US": "en-US",
-	"es-ES": "es-ES",
-	fa: "fa-IR",
-	fr: "fr-FR",
-	it: "it-IT",
-	ja: "ja-JP",
-	ko: "ko-KR",
-	"pt-BR": "pt-BR",
-	ru: "ru-RU",
-	tr: "tr-TR",
-	uk: "uk-UA",
-	vi: "vi-VN",
-	"zh-CN": "zh-CN",
-	"zh-TW": "zh-TW",
-};
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const ids = (previews) =>
 	previews
 		.map((p) => p.id)
 		.sort((a, b) => a - b)
 		.join(",");
-// AMO renders plain URLs as outgoing links and strips ZWNJ and emoji variation selectors.
-const listingText = (value) =>
-	value
-		?.replace(/[\r\u200c\ufe0f]/g, "")
-		.trim()
-		.replace(
-			/<a href="https:\/\/prod\.outgoing\.prod\.webservices\.mozgcp\.net\/v1\/[a-f0-9]+\/([^"]+)" rel="nofollow">([^<]+)<\/a>/g,
-			(link, target, label) => (decodeURIComponent(target) === label ? label : link),
-		);
 const matches = (actual, expected) => Object.entries(expected).every(([key, value]) => listingText(actual?.[key]) === listingText(value));
 async function readOptional(file) {
 	try {
@@ -100,11 +75,11 @@ export async function updateFirefox(options, root = resolve(".output/web-store-i
 		return a;
 	}
 	let addon = await readAddon();
-	const descriptions = {},
-		captions = Array.from({ length: 5 }, () => ({})),
-		files = [];
+	const listing = images ? {} : { ...firefoxListing(), description: {} };
+	const captions = Array.from({ length: 5 }, () => ({}));
+	const files = [];
 	for (const [lang, locale] of Object.entries(languages)) {
-		if (!images) descriptions[lang] = await storeDescription(root, locale);
+		if (!images) listing.description[lang] = await storeDescription(root, locale);
 		if (!text) {
 			const lines = JSON.parse(await readFile(resolve(root, "firefox", locale + ".json"), "utf8"));
 			if (
@@ -125,7 +100,8 @@ export async function updateFirefox(options, root = resolve(".output/web-store-i
 			if (files.some((f) => f.pixels === pixels)) throw Error("Duplicate Firefox screenshot " + i);
 			files.push({ data, pixels });
 		}
-	const changes = Object.keys(descriptions).filter((lang) => !matches(addon.description, { [lang]: descriptions[lang] }));
+	const patch = listingChanges(addon, listing);
+	const changes = Object.entries(patch).map(([field, values]) => field + " (" + Object.keys(values).join(", ") + ")");
 	const statePath = resolve(root, "firefox-draft.json");
 	const fingerprint = hash(JSON.stringify(files.map((f) => f.pixels)));
 	let state = await readOptional(statePath);
@@ -145,7 +121,7 @@ export async function updateFirefox(options, root = resolve(".output/web-store-i
 		"AMO",
 		addon.slug,
 		addon.current_version.version,
-		"description changes:",
+		"listing changes:",
 		changes.join(", ") || "none",
 		"preview IDs:",
 		ids(addon.previews),
@@ -154,22 +130,22 @@ export async function updateFirefox(options, root = resolve(".output/web-store-i
 	if (!text)
 		console.log("Images to upload:", 5 - (state?.added.length || 0), "old images to remove:", (state?.old || addon.previews).length);
 	if (!apply && !verify) return;
-	if (verify && changes.length) throw Error("AMO descriptions differ");
+	if (verify && changes.length) throw Error("AMO listing differs: " + changes.join(", "));
 	if (apply && !text && (state?.old || addon.previews).length && !replace)
 		throw Error("Replacing existing screenshots requires --replace");
 	if (apply && (changes.length || (!text && !state))) {
 		const dir = resolve(root, "firefox-backups", new Date().toISOString().replaceAll(":", "-"));
 		await mkdir(dir, { recursive: true });
-		const { id, guid, slug, description, previews } = addon;
-		await writeFile(resolve(dir, "listing.json"), JSON.stringify({ id, guid, slug, description, previews }, null, 2));
+		const { id, guid, slug, name, summary, description, previews } = addon;
+		await writeFile(resolve(dir, "listing.json"), JSON.stringify({ id, guid, slug, name, summary, description, previews }, null, 2));
 		if (!text && !state) for (const p of previews) await writeFile(resolve(dir, p.id + ".png"), await download(p));
 		console.log("Backup:", dir);
 	}
 	if (changes.length) {
-		await api(endpoint, "PATCH", { description: { ...addon.description, ...descriptions } });
+		await api(endpoint, "PATCH", patch);
 		addon = await readAddon();
-		if (!matches(addon.description, descriptions)) throw Error("Description readback mismatch");
-		console.log("Verified descriptions");
+		if (Object.keys(listingChanges(addon, listing)).length) throw Error("AMO listing readback mismatch");
+		console.log("Verified names, summaries and descriptions");
 	}
 	if (text) return;
 	if (!state) {
