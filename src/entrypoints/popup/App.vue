@@ -41,6 +41,7 @@
 				</button>
 			</div>
 			<div class="actions">
+				<small class="version" dir="ltr">v{{ version }}</small>
 				<span v-if="demo" class="demo-label">Demo</span>
 				<button
 					v-else-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
@@ -79,6 +80,7 @@ import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
 import { isExtensionIncognito } from "@/util/telemetry";
 
+const { version } = window.__APP_INFO__;
 const demo = import.meta.env.MODE === "demo";
 const Installed = demo ? null : defineAsyncComponent(() => import("./pages/installed.vue"));
 const GeneralLayout = defineAsyncComponent(() => import("./pages/general/GeneralLayout.vue"));
@@ -373,6 +375,14 @@ header {
 		&.actions {
 			margin-inline-start: auto;
 			padding-inline-end: 8px;
+			gap: 6px;
+			flex-shrink: 0;
+
+			.version {
+				font-size: 10px;
+				line-height: 1;
+				color: var(--settings-disabled);
+			}
 
 			.demo-label {
 				color: var(--settings-badge);
@@ -500,6 +510,7 @@ header {
 					color: var(--settings-muted);
 				}
 			}
+
 			@media (max-width: 560px) {
 				img {
 					margin: 0;
