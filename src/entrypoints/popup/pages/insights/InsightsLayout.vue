@@ -21,6 +21,7 @@
 			<div class="hero">
 				<div class="cover">
 					<img v-if="thumbnail" :src="thumbnail" alt="" crossorigin="anonymous" />
+					<VideoThumbnail v-else-if="demo" scene="title" />
 					<time v-if="duration">{{ duration }}</time>
 				</div>
 				<div class="summary">
@@ -130,6 +131,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { MediaListItem, MediaSection, InsightFlag } from "./types";
+import VideoThumbnail from "../../components/VideoThumbnail.vue";
 import LyricsPanel from "./LyricsPanel.vue";
 import MediaPanel from "./MediaPanel.vue";
 import SubtitlesPanel from "./SubtitlesPanel.vue";
@@ -139,6 +141,7 @@ import RegionsPanel from "./RegionsPanel.vue";
 import RestrictionsPanel from "./RestrictionsPanel.vue";
 import RawDataPanel from "./RawDataPanel.vue";
 
+const demo = import.meta.env.MODE === "demo";
 const { t } = useI18n();
 const {
 	music,
@@ -809,7 +812,8 @@ const flags = computed<InsightFlag[]>(() => {
 			background: var(--settings-bg);
 			border-radius: 10px;
 			overflow: hidden;
-			img {
+			img,
+			svg {
 				display: block;
 				width: 100%;
 				height: 100%;

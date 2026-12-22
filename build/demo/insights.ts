@@ -38,7 +38,6 @@ export const sample = {
 			author: branding.displayName,
 			lengthSeconds: "12",
 			viewCount: "12345",
-			thumbnail: { thumbnails: [{ url: branding.logo }] },
 			keywords: ["Demo", "4K", "60 FPS"],
 		},
 		microformat: {
