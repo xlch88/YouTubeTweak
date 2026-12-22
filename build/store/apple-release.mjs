@@ -48,15 +48,23 @@ export async function findBuilds(api, tag, sha, version) {
 	if (latest) return checkRun(api, latest, tag, version);
 }
 
-export async function startCloudBuild(api, tag, sha) {
+export async function startCloudBuild(api, tag, sha, wait = delay) {
 	// Reuse the run on submission retries, including a failed run awaiting manual rebuild.
 	if (await findCloudRun(api, tag, sha)) return;
 	const repo = await api(workflow + "/repository");
-	const refs = await api("/scmRepositories/" + repo.data.id + "/gitReferences?limit=100");
-	const tags = refs.data.filter(
-		({ attributes }) => attributes.kind === "TAG" && !attributes.isDeleted && attributes.canonicalName === "refs/tags/" + tag,
-	);
-	if (tags.length !== 1) throw Error("Expected one active Xcode Cloud tag for " + tag);
+	let tags;
+	for (let attempt = 0; ; attempt++) {
+		const refs = await api("/scmRepositories/" + repo.data.id + "/gitReferences?limit=100");
+		tags = refs.data.filter(
+			({ attributes }) => attributes.kind === "TAG" && !attributes.isDeleted && attributes.canonicalName === "refs/tags/" + tag,
+		);
+		if (tags.length === 1) break;
+		if (tags.length > 1) throw Error("Expected one active Xcode Cloud tag for " + tag);
+		if (attempt >= 20) throw Error("Timed out waiting for Xcode Cloud to sync tag " + tag);
+		console.log(`Waiting for Xcode Cloud to sync tag ${tag}, retry ${attempt + 1}/20 in 30s`);
+		await wait(30000);
+		if (await findCloudRun(api, tag, sha)) return;
+	}
 	const run = await api("/ciBuildRuns", "POST", {
 		type: "ciBuildRuns",
 		relationships: {

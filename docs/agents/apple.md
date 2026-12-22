@@ -32,7 +32,7 @@ iOS 和 macOS 的分发准备均选 `App Store Connect`，无需先分发给测�
 ## 日常自动送审
 
 1. 执行 [release.md](release.md) 时，先依据本次变更准备 `build/store/apple-notes.json`，再打标签。可运行 `node build/store/apple-release.mjs --tag vX.Y.Z --check` 离线校验。工作流只读取标签内已有的译文，缺译、重复译文、版本不符会中止。直接在 GitHub 网页发布时也需提前将此文件合入 main。
-2. 标签工作流创建正式 Release 后直接调用 [apple-release.yml](../../.github/workflows/apple-release.yml)。它也支持人工发布正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 轮询 Xcode Cloud 的 Default 工作流及双端构建处理，等待预算为 90 分钟。构建失败、重建关系不明确或加密合规需要人工确认时停止。
+2. 标签工作流创建正式 Release 后直接调用 [apple-release.yml](../../.github/workflows/apple-release.yml)。它也支持人工发布正式 Release 的 published 事件，校验稳定版标签、已发布状态和 main 提交历史。[送审脚本](../../build/store/apple-release.mjs) 在 Xcode Cloud 尚未同步标签时每隔 30 秒重试一次，最多重试 20 次。等待期间若已有同一标签和提交的构建，直接复用。发现多个同名有效标签时立即停止。随后轮询 Default 工作流及双端构建处理，等待预算为 90 分钟。构建失败、重建关系不明确或加密合规需要人工确认时停止。
 3. 脚本创建或复用对应版本，绑定构建，检查继承的本地化，逐语言写入并核对 `whatsNew`，设置 `AFTER_APPROVAL`。不修改截图、描述、关键词、推广文本、销售地区或审核联系人。双端草稿都核对后依次提交，已送审或已发布的平台会跳过。两次提交互相独立，一端成功后另一端仍可能失败。
 4. 标签发布用 `gh run list --workflow release.yml`，单独送审用 `gh run list --workflow apple-release.yml`，再用 `gh run view <运行编号> --log-failed` 定位失败。先到 App Store Connect 查看两端状态。对于处理延迟等可恢复问题，重新运行失败任务，或使用 `gh workflow run apple-release.yml --ref vX.Y.Z` 针对原正式标签重试。不要撤销已成功的审核。标签内说明有误时使用人工流程，重跑无法取得 main 的后续修改。
 

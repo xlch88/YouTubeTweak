@@ -54,13 +54,42 @@ test("Xcode Cloud starts once for the exact active release tag and reuses the ma
 		runs.push({ attributes: { sourceCommit: { commitSha: "sha" } }, relationships: body.relationships });
 		return { data: { id: "run" } };
 	};
-	await assert.rejects(startCloudBuild(api, "v4.0.1", "sha"), /one active/);
+	const waits: number[] = [];
+	await assert.rejects(startCloudBuild(api, "v4.0.1", "sha", async (ms: number) => waits.push(ms)), /Timed out.*v4\.0\.1/);
+	assert.deepEqual(waits, Array(20).fill(30000));
+	assert.equal(requests, 0);
 	refs.push(ref);
-	await assert.rejects(startCloudBuild(api, tag, "sha"), /one active/);
+	await assert.rejects(startCloudBuild(api, tag, "sha", assert.fail), /one active/);
 	refs.pop();
-	await startCloudBuild(api, tag, "sha");
+	refs.shift();
+	let retries = 0;
+	await startCloudBuild(api, tag, "sha", async (ms: number) => {
+		assert.equal(ms, 30000);
+		assert.equal(requests, 0);
+		if (++retries === 2) refs.push(ref);
+	});
+	assert.equal(retries, 2);
 	await startCloudBuild(api, tag, "sha");
 	assert.equal(requests, 1);
+});
+
+test("Xcode Cloud reuses a matching build started while the tag was syncing", async () => {
+	const { startCloudBuild } = await import(script);
+	const ref = { id: "tag", attributes: { canonicalName: "refs/tags/v4.0.0", kind: "TAG", isDeleted: false } };
+	const run = { attributes: { sourceCommit: { commitSha: "sha" } }, relationships: { sourceBranchOrTag: { data: { id: ref.id } } } };
+	let synced = false;
+	const api = async (path: string, method = "GET") => {
+		assert.equal(method, "GET");
+		if (path.includes("/buildRuns?")) return { data: synced ? [run] : [], included: [ref] };
+		if (path.endsWith("/repository")) return { data: { id: "repo" } };
+		assert.equal(path, "/scmRepositories/repo/gitReferences?limit=100");
+		return { data: synced ? [ref] : [] };
+	};
+	await startCloudBuild(api, "v4.0.0", "sha", async () => {
+		assert.equal(synced, false);
+		synced = true;
+	});
+	assert.equal(synced, true);
 });
 
 test("Apple notes require the exact version and all translations", async () => {
