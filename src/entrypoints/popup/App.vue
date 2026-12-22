@@ -77,6 +77,7 @@ import { panels } from "./pages";
 import PanelLayout from "./pages/PanelLayout.vue";
 import { ref, provide, defineAsyncComponent, onBeforeUnmount } from "vue";
 import { cleanupLanguageVersionsCache, renewLanguageVersionsCache } from "./util/insightsLanguageCache";
+import { isExtensionIncognito } from "@/util/telemetry";
 
 const demo = import.meta.env.MODE === "demo";
 const Installed = demo ? null : defineAsyncComponent(() => import("./pages/installed.vue"));
@@ -258,6 +259,9 @@ if (!demo && action === "popup") {
 				window.close();
 				return;
 			}
+		}
+		if (!isExtensionIncognito()) {
+			void browser.runtime.sendMessage({ type: "telemetry:popupOpened", incognito: false }).catch(() => {});
 		}
 		await initConfig(config, (error) => show(t(saveErrorKey(error))));
 		ready.value = true;

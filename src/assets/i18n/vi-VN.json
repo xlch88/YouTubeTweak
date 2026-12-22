@@ -1028,7 +1028,42 @@
 				"noThanks": "Không, cảm ơn"
 			}
 		},
-		"privacyPolicy": "Chính sách quyền riêng tư"
+		"telemetry": {
+			"title": "Thống kê sử dụng",
+			"noticeDesc": "Đây là dự án miễn phí và mã nguồn mở; tôi muốn biết có khoảng bao nhiêu người đang dùng và tính năng nào được ưa chuộng nhất. Không có dữ liệu thống kê sử dụng nào được gửi trước khi bạn chủ động bật. Chúng tôi không bao giờ thu thập lịch sử xem, ID video, tài khoản, bộ nhớ đã lưu hay từ khóa lọc, và bạn có thể đổi bất cứ lúc nào trong Cài đặt chung.",
+			"intro": "Đây là dự án miễn phí và mã nguồn mở. Thống kê sử dụng giúp tôi biết số người dùng và tính năng nào cần ưu tiên phát triển. Không có dữ liệu thống kê sử dụng nào được gửi trước khi bạn chủ động bật, và chúng tôi không bao giờ thu thập lịch sử xem, ID video, tài khoản YouTube hay bộ nhớ cục bộ.",
+			"dnsHint": "Thống kê dùng tên miền riêng {domain}, bạn có thể chặn bất cứ lúc nào qua DNS hoặc trình chặn quảng cáo mà không ảnh hưởng tính năng nào.",
+			"privacyPolicy": "Chính sách quyền riêng tư",
+			"saved": "Đã lưu tùy chọn thống kê",
+			"saveFailed": "Lưu thất bại. Vui lòng thử lại.",
+			"loadFailed": "Không thể tải cài đặt thống kê sử dụng. Vui lòng thử lại.",
+			"incognitoNotice": "Cửa sổ riêng tư/ẩn danh không bao giờ gửi bất kỳ dữ liệu thống kê sử dụng nào.",
+			"firefoxDeniedTitle": "Quyền thu thập dữ liệu trên Firefox đang tắt",
+			"firefoxDeniedDesc": "Bạn đã tắt quyền dữ liệu kỹ thuật và tương tác trong trình quản lý tiện ích Firefox. Thống kê sử dụng hiện đang tạm dừng.",
+			"firefoxGrant": "Cấp quyền",
+			"firefoxDeniedToast": "Chưa được cấp quyền thu thập dữ liệu Firefox. Thống kê sử dụng vẫn tắt.",
+			"levels": {
+				"0": {
+					"title": "Cảm ơn, tôi tạm thời không tham gia",
+					"desc": "Sẽ không gửi bất kỳ dữ liệu thống kê sử dụng nào. Mọi tính năng vẫn hoàn toàn miễn phí.",
+					"result": "Sẽ không có thông tin thống kê nào được gửi. Cảm ơn bạn đã sử dụng {appName}, hy vọng tiện ích giúp trải nghiệm YouTube của bạn tốt hơn!"
+				},
+				"1": {
+					"title": "Tôi sẵn sàng chia sẻ thông tin cơ bản",
+					"desc": "Chỉ gửi mã định danh thống kê ngẫu nhiên, phiên bản tiện ích, trình duyệt, hệ điều hành và ngôn ngữ — không kèm lịch sử hay cài đặt.",
+					"result": "Cảm ơn sự ủng hộ của bạn! Biết rằng có nhiều người đang dùng tiện ích miễn phí này là động lực để tiếp tục cập nhật."
+				},
+				"2": {
+					"title": "Tôi sẵn sàng chia sẻ thêm cài đặt tính năng",
+					"desc": "Ngoài thông tin cơ bản, còn gửi các cài đặt tính năng đã được chọn lọc và làm sạch (không có bộ nhớ, từ khóa lọc hay CSS tùy chỉnh) để ưu tiên phát triển.",
+					"result": "Cảm ơn bạn rất nhiều! Phản hồi cài đặt của bạn giúp chúng tôi ưu tiên hoàn thiện những tính năng được yêu thích nhất."
+				}
+			},
+			"preview": {
+				"title": "Xem trước chính xác dữ liệu sẽ gửi ở chế độ hiện tại (JSON)",
+				"disabled": "Thống kê sử dụng hiện đang tắt. Sẽ không có yêu cầu thống kê nào được gửi."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Tiện ích đã cài đặt thành công!",

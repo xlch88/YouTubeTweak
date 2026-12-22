@@ -1028,7 +1028,42 @@
 				"noThanks": "No, thanks"
 			}
 		},
-		"privacyPolicy": "Privacy Policy"
+		"telemetry": {
+			"title": "Usage Statistics",
+			"noticeDesc": "This is a free, open-source project and I'd love to know roughly how many people use it and which features matter most. No usage statistics are sent until you explicitly opt in. We never collect watch history, video IDs, accounts, memory, or filter keywords, and you can change this anytime in General settings.",
+			"intro": "This is a free, open-source project. Usage statistics help me see how many people use it and which features deserve priority. No usage statistics are sent until you explicitly opt in, and we never collect watch history, video IDs, YouTube accounts, or saved memory.",
+			"dnsHint": "Statistics use the dedicated domain {domain}, so you can also block it via DNS or an ad blocker at any time without affecting any feature.",
+			"privacyPolicy": "Privacy Policy",
+			"saved": "Statistics preference saved",
+			"saveFailed": "Failed to save preference. Please try again.",
+			"loadFailed": "Could not load usage statistics settings. Please try again.",
+			"incognitoNotice": "Private/Incognito windows never send any usage statistics.",
+			"firefoxDeniedTitle": "Firefox Data Collection Permission Is Off",
+			"firefoxDeniedDesc": "You disabled technical and interaction data permission in Firefox Add-ons Manager. Usage statistics are currently paused.",
+			"firefoxGrant": "Grant permission",
+			"firefoxDeniedToast": "Firefox data collection permission was not granted. Usage statistics remain off.",
+			"levels": {
+				"0": {
+					"title": "No thanks, not right now",
+					"desc": "No usage statistics will be sent at all. Every feature stays completely free.",
+					"result": "No statistics will be sent. Thank you for using {appName} — we hope it makes your YouTube experience better!"
+				},
+				"1": {
+					"title": "I'm happy to share basic info",
+					"desc": "Only sends a random statistics identifier, extension version, browser, OS, and UI language — no watch history or settings.",
+					"result": "Thank you for helping out! Knowing people actively use this free extension keeps development going."
+				},
+				"2": {
+					"title": "I'm happy to share feature settings too",
+					"desc": "Shares basic info plus filtered and sanitized feature settings (no memory, filter keywords, or custom CSS) so I know which features to prioritize.",
+					"result": "Huge thanks! Your feature settings feedback directly helps us polish what everyone loves most."
+				}
+			},
+			"preview": {
+				"title": "Preview exact data sent in the current mode (JSON)",
+				"disabled": "Usage statistics are currently off. No statistical requests will be sent."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Extension successfully installed!",

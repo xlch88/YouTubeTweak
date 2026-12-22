@@ -1028,7 +1028,42 @@
 				"noThanks": "Nein, danke"
 			}
 		},
-		"privacyPolicy": "Datenschutzerklärung"
+		"telemetry": {
+			"title": "Nutzungsstatistiken",
+			"noticeDesc": "Dies ist ein kostenloses Open-Source-Projekt. Ich möchte grob verstehen, wie viele Personen es nutzen und welche Funktionen am wichtigsten sind. Vor Ihrer ausdrücklichen Aktivierung werden keinerlei Nutzungsstatistiken gesendet. Wir erfassen niemals Wiedergabeverlauf, Video-IDs, Konten, Speicherdaten oder Filterbegriffe; Sie können dies jederzeit in den allgemeinen Einstellungen ändern.",
+			"intro": "Dies ist ein kostenloses Open-Source-Projekt. Nutzungsstatistiken helfen zu erkennen, wie viele Personen die Erweiterung nutzen und welche Funktionen Vorrang haben. Vor Ihrer ausdrücklichen Aktivierung werden keinerlei Nutzungsstatistiken gesendet; Wiedergabeverlauf, Video-IDs, YouTube-Konten oder lokale Speicherdaten werden nie erfasst.",
+			"dnsHint": "Statistiken nutzen die eigene Domain {domain} und können jederzeit per DNS oder Werbeblocker gesperrt werden, ohne Funktionen zu beeinträchtigen.",
+			"privacyPolicy": "Datenschutzerklärung",
+			"saved": "Statistikeinstellung gespeichert",
+			"saveFailed": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
+			"loadFailed": "Die Einstellungen für die Nutzungsstatistik konnten nicht geladen werden. Bitte versuche es erneut.",
+			"incognitoNotice": "In privaten bzw. Inkognito-Fenstern werden keinerlei Nutzungsstatistiken gesendet.",
+			"firefoxDeniedTitle": "Firefox-Datenerfassungsberechtigung deaktiviert",
+			"firefoxDeniedDesc": "Sie haben die Berechtigung für technische und Interaktionsdaten in Firefox deaktiviert. Die Nutzungsstatistiken sind derzeit pausiert.",
+			"firefoxGrant": "Berechtigung erteilen",
+			"firefoxDeniedToast": "Die Firefox-Datenerfassungsberechtigung wurde nicht erteilt. Nutzungsstatistiken bleiben aus.",
+			"levels": {
+				"0": {
+					"title": "Nein danke, im Moment nicht",
+					"desc": "Es werden keinerlei Nutzungsstatistiken gesendet. Alle Funktionen bleiben vollständig kostenlos.",
+					"result": "Es werden keine Statistikdaten gesendet. Vielen Dank für die Nutzung von {appName} – wir hoffen, es macht Ihr YouTube-Erlebnis besser!"
+				},
+				"1": {
+					"title": "Ich teile gerne Basisinformationen",
+					"desc": "Sendet nur eine zufällige Statistik-Kennung, Erweiterungsversion, Browser, Betriebssystem und Sprache – keinen Verlauf und keine Einstellungen.",
+					"result": "Vielen Dank für Ihre Unterstützung! Zu wissen, dass viele diese kostenlose Erweiterung nutzen, motiviert zur Weiterentwicklung."
+				},
+				"2": {
+					"title": "Ich teile auch gerne Funktionseinstellungen",
+					"desc": "Sendet neben Basisinformationen auch gefilterte und bereinigte Funktionseinstellungen (ohne Speicherdaten, Filterwörter oder eigenes CSS), um Prioritäten besser zu setzen.",
+					"result": "Herzlichen Dank! Ihr Feedback zu den Funktionseinstellungen hilft direkt dabei, die beliebtesten Funktionen vorrangig zu verbessern."
+				}
+			},
+			"preview": {
+				"title": "Genau gesendete Daten im aktuellen Modus anzeigen (JSON-Vorschau)",
+				"disabled": "Nutzungsstatistiken sind derzeit deaktiviert. Es werden keine Anfragen gesendet."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Erweiterung erfolgreich installiert!",

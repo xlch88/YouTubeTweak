@@ -13,6 +13,8 @@
 		EE0000000000000000000001 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000010 /* assets */; };
 		FF0000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000010 /* Assets.xcassets */; };
 		FF0000000000000000000002 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000011 /* LaunchScreen.storyboard */; platformFilter = ios; };
+		FF0000000000000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000012 /* PrivacyInfo.xcprivacy */; };
+		FF0000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000013 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,6 +56,8 @@
 		EE0000000000000000000010 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = "<group>"; };
 		FF0000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FF0000000000000000000011 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		FF0000000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FF0000000000000000000013 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,6 +98,7 @@
 				FF0000000000000000000010 /* Assets.xcassets */,
 				EE0000000000000000000010 /* assets */,
 				CC0000000000000000000011 /* YouTweak.entitlements */,
+				FF0000000000000000000012 /* PrivacyInfo.xcprivacy */,
 			);
 			path = YouTweak;
 			sourceTree = "<group>";
@@ -105,6 +110,7 @@
 				CC0000000000000000000012 /* YouTweakExtension.entitlements */,
 				DD0000000000000000000011 /* ../.output */,
 				AA0000000000000000000025 /* SafariWebExtensionHandler.swift */,
+				FF0000000000000000000013 /* PrivacyInfo.xcprivacy */,
 			);
 			path = YouTweakExtension;
 			sourceTree = "<group>";
@@ -203,6 +209,7 @@
 				FF0000000000000000000001 /* Assets.xcassets in Resources */,
 				FF0000000000000000000002 /* LaunchScreen.storyboard in Resources */,
 				EE0000000000000000000001 /* assets in Resources */,
+				FF0000000000000000000003 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -210,6 +217,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF0000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

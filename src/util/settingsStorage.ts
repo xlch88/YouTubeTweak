@@ -15,7 +15,7 @@ export const separateSettings = [
 
 type Items = Record<string, unknown>;
 
-function isSettingsKey(key: string) {
+export function isSettingsKey(key: string) {
 	return key === "settings" || separateSettings.some((field) => key === field || key.startsWith(field + "."));
 }
 

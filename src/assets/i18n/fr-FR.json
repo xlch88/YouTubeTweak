@@ -1028,7 +1028,42 @@
 				"noThanks": "Non, merci"
 			}
 		},
-		"privacyPolicy": "Politique de confidentialité"
+		"telemetry": {
+			"title": "Statistiques d'utilisation",
+			"noticeDesc": "C'est un projet gratuit et open source, et j'aimerais savoir combien de personnes l'utilisent et quelles fonctions comptent le plus. Aucune statistique d'utilisation n'est envoyée tant que vous ne l'activez pas volontairement. Nous ne collectons jamais l'historique, les ID de vidéos, les comptes, la mémoire locale ou les mots filtrés ; modifiable à tout moment dans Général.",
+			"intro": "C'est un projet gratuit et open source. Les statistiques d'utilisation aident à estimer le nombre d'utilisateurs et les fonctions prioritaires. Aucune statistique d'utilisation n'est envoyée avant votre activation volontaire, et nous ne collectons jamais l'historique, les ID de vidéos, les comptes YouTube ni la mémoire locale.",
+			"dnsHint": "Les statistiques utilisent le domaine dédié {domain}, que vous pouvez bloquer à tout moment par DNS ou bloqueur sans gêner aucune fonction.",
+			"privacyPolicy": "Politique de confidentialité",
+			"saved": "Préférence de statistiques enregistrée",
+			"saveFailed": "Échec de l'enregistrement. Veuillez réessayer.",
+			"loadFailed": "Impossible de charger les paramètres des statistiques d’utilisation. Veuillez réessayer.",
+			"incognitoNotice": "Les fenêtres privées/incognito n'envoient jamais de statistiques d'utilisation.",
+			"firefoxDeniedTitle": "Autorisation de collecte Firefox désactivée",
+			"firefoxDeniedDesc": "Vous avez désactivé l'autorisation de données techniques et d'interaction dans Firefox. Les statistiques d'utilisation sont en pause.",
+			"firefoxGrant": "Autoriser",
+			"firefoxDeniedToast": "Autorisation Firefox refusée. Les statistiques d'utilisation restent désactivées.",
+			"levels": {
+				"0": {
+					"title": "Non merci, pas pour le moment",
+					"desc": "Aucune statistique d'utilisation ne sera envoyée. Toutes les fonctions restent entièrement gratuites.",
+					"result": "Aucune statistique ne sera envoyée. Merci d'utiliser {appName} — nous espérons qu'il améliore votre expérience YouTube !"
+				},
+				"1": {
+					"title": "Je veux bien partager les infos de base",
+					"desc": "Envoie uniquement un identifiant statistique aléatoire, la version, le navigateur, l'OS et la langue — sans historique ni réglages.",
+					"result": "Merci pour votre soutien ! Savoir que vous utilisez cette extension gratuite nous motive à poursuivre les mises à jour."
+				},
+				"2": {
+					"title": "Je veux bien aussi partager mes réglages",
+					"desc": "Envoie les infos de base ainsi que des paramètres de fonctions filtrés et nettoyés (sans mémoire, filtres ni CSS personnalisé) pour guider nos priorités.",
+					"result": "Un grand merci ! Vos retours de configuration nous aident directement à peaufiner vos fonctions préférées."
+				}
+			},
+			"preview": {
+				"title": "Aperçu des données réellement envoyées dans ce mode (JSON)",
+				"disabled": "Les statistiques d'utilisation sont désactivées. Aucune requête ne sera envoyée."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Extension installée avec succès !",

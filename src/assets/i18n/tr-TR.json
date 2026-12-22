@@ -1028,7 +1028,42 @@
 				"noThanks": "Hayır, teşekkürler"
 			}
 		},
-		"privacyPolicy": "Gizlilik Politikası"
+		"telemetry": {
+			"title": "Kullanım İstatistikleri",
+			"noticeDesc": "Bu ücretsiz ve açık kaynaklı bir proje; kaç kişinin kullandığını ve hangi özelliklerin daha önemli olduğunu bilmek istiyorum. Siz açıkça etkinleştirmeden hiçbir kullanım istatistiği gönderilmez. İzleme geçmişi, video kimliği, hesap, kayıtlı bellek veya filtre kelimeleri asla toplanmaz; Genel ayarlarından istediğiniz zaman değiştirebilirsiniz.",
+			"intro": "Bu ücretsiz ve açık kaynaklı bir projedir. Kullanım istatistikleri, kaç kişinin eklentiyi kullandığını ve hangi özelliklere öncelik verilmesi gerektiğini anlamama yardımcı olur. Siz açıkça etkinleştirmeden hiçbir kullanım istatistiği gönderilmez; izleme geçmişi, video kimliği, YouTube hesabı veya yerel bellek asla toplanmaz.",
+			"dnsHint": "İstatistikler ayrı {domain} alan adını kullanır; istediğiniz zaman DNS veya reklam engelleyiciyle hiçbir özelliği etkilemeden engelleyebilirsiniz.",
+			"privacyPolicy": "Gizlilik Politikası",
+			"saved": "İstatistik tercihi kaydedildi",
+			"saveFailed": "Tercih kaydedilemedi. Lütfen tekrar deneyin.",
+			"loadFailed": "Kullanım istatistikleri ayarları yüklenemedi. Lütfen tekrar deneyin.",
+			"incognitoNotice": "Gizli pencerelerde hiçbir kullanım istatistiği gönderilmez.",
+			"firefoxDeniedTitle": "Firefox Veri Toplama İzni Kapalı",
+			"firefoxDeniedDesc": "Firefox eklenti yöneticisinde teknik ve etkileşim verisi iznini kapattınız. Kullanım istatistikleri şu an duraklatıldı.",
+			"firefoxGrant": "İzin ver",
+			"firefoxDeniedToast": "Firefox veri toplama izni verilmedi. Kullanım istatistikleri kapalı kalır.",
+			"levels": {
+				"0": {
+					"title": "Teşekkürler, şimdilik katılmayacağım",
+					"desc": "Hiçbir kullanım istatistiği gönderilmez. Tüm özellikler tamamen ücretsiz kalır.",
+					"result": "Hiçbir istatistik bilgisi gönderilmeyecek. {appName} kullandığınız için teşekkürler, YouTube deneyiminizi daha iyi hâle getirmesini dileriz!"
+				},
+				"1": {
+					"title": "Temel bilgileri paylaşabilirim",
+					"desc": "Yalnızca rastgele istatistik tanımlayıcısı, eklenti sürümü, tarayıcı, işletim sistemi ve arayüz dilini gönderir; geçmiş veya ayar içermez.",
+					"result": "Desteğiniz için teşekkürler! Bu ücretsiz eklentinin aktif olarak kullanıldığını bilmek geliştirmeye devam etmemizi sağlıyor."
+				},
+				"2": {
+					"title": "Özellik ayarlarını da paylaşabilirim",
+					"desc": "Temel bilgilere ek olarak filtrelenmiş ve arındırılmış özellik ayarlarını (bellek, filtre kelimeleri ve özel CSS hariç) göndererek öncelik belirlemeye yardımcı olur.",
+					"result": "Çok teşekkürler! Özellik ayarlarınız en sevilen özellikleri öncelikli olarak geliştirmemize doğrudan yardımcı oluyor."
+				}
+			},
+			"preview": {
+				"title": "Geçerli modda gönderilecek verileri önizle (JSON)",
+				"disabled": "Kullanım istatistikleri şu anda kapalı. Hiçbir istek gönderilmeyecek."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Uzantı başarıyla yüklendi!",

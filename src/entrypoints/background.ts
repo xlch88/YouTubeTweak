@@ -2,6 +2,7 @@ import { defineBackground } from "wxt/utils/define-background";
 import { READ_CHANGELOG_VERSION_STORAGE_KEY } from "@/util/versionNotice";
 import { initSettingsWindows } from "@/util/settingsWindow";
 import { createMemoryService, isMemoryStorageKey, PartialImportError, type MemoryReply } from "@/memory";
+import { createTelemetryService, TELEMETRY_SYNC_STORAGE_KEY, type TelemetrySetLevelResult } from "@/util/telemetry";
 
 function reloadAllYouTubeTabs() {
 	return browser.tabs
@@ -22,8 +23,17 @@ export default defineBackground({
 						.then((allowed) => (allowed === false ? undefined : browser.extension?.inIncognitoContext === true))
 				: undefined;
 		const memory = createMemoryService(browser.storage, splitContext);
+		const telemetry = createTelemetryService({
+			isIncognito: async () => (await splitContext) === true,
+		});
 		browser.storage.onChanged.addListener((changes, area) => {
 			if (area === "sync" || Object.keys(changes).some(isMemoryStorageKey)) memory.invalidate(area);
+			if (area === "sync" && TELEMETRY_SYNC_STORAGE_KEY in changes) {
+				telemetry.handleConsentChanged(changes[TELEMETRY_SYNC_STORAGE_KEY].newValue);
+			}
+		});
+		browser.permissions?.onRemoved?.addListener?.((permissions) => {
+			telemetry.handlePermissionsRemoved(permissions as { data_collection?: string[] });
 		});
 
 		browser.runtime.onInstalled.addListener((details) => {
@@ -59,11 +69,78 @@ export default defineBackground({
 			console.log(details);
 		});
 
-		browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+		browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+			const senderIncognito = sender?.tab?.incognito === true || message?.incognito === true;
+			if (typeof message?.type === "string" && message.type.startsWith("telemetry:")) {
+				const handle = async () => {
+					switch (message.type) {
+						case "telemetry:getState": {
+							const snapshot = await telemetry.getSnapshot();
+							return senderIncognito ? { ...snapshot, incognito: true } : snapshot;
+						}
+						case "telemetry:pageHeartbeat":
+						case "telemetry:popupOpened": {
+							if (senderIncognito) return false;
+							return telemetry.maybeSendHeartbeat();
+						}
+						case "telemetry:setLevel": {
+							if (senderIncognito) {
+								const snapshot = await telemetry.getSnapshot();
+								return {
+									ok: false,
+									error: "incognito",
+									snapshot: { ...snapshot, incognito: true },
+								} satisfies TelemetrySetLevelResult;
+							}
+							const level = message.level;
+							if (level !== 0 && level !== 1 && level !== 2) {
+								return { ok: false, error: "invalid_level" } satisfies TelemetrySetLevelResult;
+							}
+							const snapshot = await telemetry.setLevel(level);
+							return { ok: true, snapshot } satisfies TelemetrySetLevelResult;
+						}
+						case "telemetry:markMenuSeen":
+							if (senderIncognito) {
+								const snapshot = await telemetry.getSnapshot();
+								return { ...snapshot, incognito: true };
+							}
+							return telemetry.markMenuSeen();
+						case "telemetry:getPreview":
+							return telemetry.getPreview();
+						default:
+							return null;
+					}
+				};
+				handle().then(sendResponse, (error) => {
+					console.error("Telemetry message failed:", message.type, error);
+					if (message.type === "telemetry:setLevel") {
+						sendResponse({
+							ok: false,
+							error: error instanceof Error ? error.message : String(error),
+						} satisfies TelemetrySetLevelResult);
+					} else {
+						sendResponse(null);
+					}
+				});
+				return true;
+			}
 			if (message?.type === "memoryRequest") {
 				// WXT exposes the native API: keep the response channel open even without Promise-listener support.
 				memory.handle(message.request).then(
-					(value) => sendResponse({ ok: true, value } satisfies MemoryReply),
+					(value) => {
+						// Shared storage events don't identify the private window that wrote a setting.
+						const request = message.request;
+						if (
+							!senderIncognito &&
+							(sender?.tab?.incognito === false || message.incognito === false) &&
+							(request.action === "patchSettings" || request.action === "import") &&
+							request.settings &&
+							Object.keys(request.settings).length
+						) {
+							telemetry.handleSettingsSaved();
+						}
+						sendResponse({ ok: true, value } satisfies MemoryReply);
+					},
 					(error) => {
 						console.error("Memory request failed:", error);
 						sendResponse({

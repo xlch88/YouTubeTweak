@@ -3,6 +3,7 @@ import defaultConfig, { type Config } from "@/defaultConfig";
 import { isMemoryReply, PartialImportError, type MemoryRequest } from "@/memory";
 import { mergeSettings } from "@/util/settings";
 import { watchSettings } from "@/util/settingsStorage";
+import { isExtensionIncognito } from "@/util/telemetry";
 
 const useConfigStore = defineStore("config", {
 	state: () => structuredClone(defaultConfig),
@@ -16,7 +17,7 @@ export async function saveSettings(settings: Partial<Config>, memory: { memoryCh
 		return;
 	}
 	const request: MemoryRequest = { action: "patchSettings", settings, ...memory };
-	const reply: unknown = await browser.runtime.sendMessage({ type: "memoryRequest", request });
+	const reply: unknown = await browser.runtime.sendMessage({ type: "memoryRequest", request, incognito: isExtensionIncognito() });
 	if (!isMemoryReply(reply)) throw new Error("Missing or invalid settings response from background");
 	if (!reply.ok) throw reply.syncApplied ? new PartialImportError(reply.error) : new Error(reply.error);
 	if (reply.value !== true) throw new Error("Settings save not confirmed");

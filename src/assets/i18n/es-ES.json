@@ -1028,7 +1028,42 @@
 				"noThanks": "No, gracias"
 			}
 		},
-		"privacyPolicy": "Política de privacidad"
+		"telemetry": {
+			"title": "Estadísticas de uso",
+			"noticeDesc": "Es un proyecto gratuito y de código abierto; me gustaría saber cuánta gente lo usa y qué funciones importan más. No se envía ningún dato de uso hasta que lo actives voluntariamente. Nunca recopilamos historial, IDs de vídeo, cuentas, memoria guardada ni filtros, y puedes cambiarlo cuando quieras en General.",
+			"intro": "Es un proyecto gratuito y de código abierto. Las estadísticas de uso ayudan a saber cuánta gente usa la extensión y qué funciones priorizar. No se envía ningún dato de uso hasta que lo actives voluntariamente, y nunca recopilamos historial, IDs de vídeo, cuentas de YouTube ni memoria local.",
+			"dnsHint": "Las estadísticas usan el dominio dedicado {domain}; puedes bloquearlo en cualquier momento por DNS o bloqueador sin afectar ninguna función.",
+			"privacyPolicy": "Política de privacidad",
+			"saved": "Preferencia de estadísticas guardada",
+			"saveFailed": "No se pudo guardar la preferencia. Inténtalo de nuevo.",
+			"loadFailed": "No se pudieron cargar los ajustes de estadísticas de uso. Vuelve a intentarlo.",
+			"incognitoNotice": "Las ventanas privadas o de incógnito nunca envían estadísticas de uso.",
+			"firefoxDeniedTitle": "Permiso de recopilación de Firefox desactivado",
+			"firefoxDeniedDesc": "Desactivaste el permiso de datos técnicos y de interacción en Firefox. Las estadísticas de uso están pausadas.",
+			"firefoxGrant": "Conceder permiso",
+			"firefoxDeniedToast": "No se concedió el permiso en Firefox. Las estadísticas de uso siguen desactivadas.",
+			"levels": {
+				"0": {
+					"title": "No gracias, por ahora no",
+					"desc": "No se enviará ninguna estadística de uso. Todas las funciones siguen siendo totalmente gratuitas.",
+					"result": "No se enviará ninguna información estadística. ¡Gracias por usar {appName}, esperamos que mejore tu experiencia en YouTube!"
+				},
+				"1": {
+					"title": "Estoy dispuesto a compartir información básica",
+					"desc": "Solo envía un identificador estadístico aleatorio, versión, navegador, sistema e idioma, sin historial ni ajustes.",
+					"result": "¡Gracias por tu apoyo! Saber que tantas personas usan esta extensión gratuita nos anima a seguir mejorándola."
+				},
+				"2": {
+					"title": "También puedo compartir ajustes de funciones",
+					"desc": "Además de lo básico, envía ajustes de funciones filtrados y anonimizados (sin memoria, palabras filtradas ni CSS personalizado) para priorizar mejoras.",
+					"result": "¡Muchísimas gracias! Tus ajustes nos ayudan directamente a pulir primero las funciones más queridas."
+				}
+			},
+			"preview": {
+				"title": "Ver los datos exactos que se enviarán en este modo (JSON)",
+				"disabled": "Las estadísticas de uso están desactivadas. No se enviará ninguna solicitud."
+			}
+		}
 	},
 	"installed": {
 		"title": "¡Extensión instalada correctamente!",

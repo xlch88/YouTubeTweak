@@ -1028,7 +1028,42 @@
 				"noThanks": "Tidak, terima kasih"
 			}
 		},
-		"privacyPolicy": "Dasar Privasi"
+		"telemetry": {
+			"title": "Statistik Penggunaan",
+			"noticeDesc": "Ini ialah projek percuma dan sumber terbuka; saya ingin tahu anggaran bilangan pengguna dan ciri yang paling penting. Tiada data statistik penggunaan dihantar sebelum anda mengaktifkannya sendiri. Kami tidak pernah mengumpul sejarah tontonan, ID video, akaun, memori tersimpan atau kata penapis, dan anda boleh menukarnya bila-bila masa dalam tetapan Umum.",
+			"intro": "Ini ialah projek percuma dan sumber terbuka. Statistik penggunaan membantu saya mengetahui jumlah pengguna dan ciri mana yang perlu diutamakan. Tiada data statistik penggunaan dihantar sebelum anda mengaktifkannya sendiri, dan kami tidak pernah mengumpul sejarah tontonan, ID video, akaun YouTube atau memori tempatan.",
+			"dnsHint": "Statistik menggunakan domain khusus {domain}; anda juga boleh menyekatnya melalui DNS atau penyekat iklan pada bila-bila masa tanpa menjejaskan mana-mana ciri.",
+			"privacyPolicy": "Dasar Privasi",
+			"saved": "Pilihan statistik disimpan",
+			"saveFailed": "Gagal menyimpan pilihan. Sila cuba lagi.",
+			"loadFailed": "Tetapan statistik penggunaan tidak dapat dimuatkan. Sila cuba lagi.",
+			"incognitoNotice": "Tetingkap peribadi/inkognito tidak pernah menghantar sebarang statistik penggunaan.",
+			"firefoxDeniedTitle": "Kebenaran Pengumpulan Data Firefox Dimatikan",
+			"firefoxDeniedDesc": "Anda mematikan kebenaran data teknikal dan interaksi dalam pengurus tambahan Firefox. Statistik penggunaan dijeda buat masa ini.",
+			"firefoxGrant": "Beri kebenaran",
+			"firefoxDeniedToast": "Kebenaran pengumpulan data Firefox tidak diberikan. Statistik penggunaan kekal dimatikan.",
+			"levels": {
+				"0": {
+					"title": "Terima kasih, saya tidak menyertai buat masa ini",
+					"desc": "Tiada statistik penggunaan akan dihantar langsung. Semua ciri kekal percuma sepenuhnya.",
+					"result": "Tiada maklumat statistik akan dihantar. Terima kasih kerana menggunakan {appName}, semoga ia menjadikan pengalaman YouTube anda lebih baik!"
+				},
+				"1": {
+					"title": "Saya sudi berkongsi maklumat asas",
+					"desc": "Hanya menghantar pengecam statistik rawak, versi sambungan, pelayar, OS dan bahasa antara muka — tiada sejarah tontonan atau tetapan.",
+					"result": "Terima kasih atas sokongan anda! Mengetahui ramai yang menggunakan sambungan percuma ini menjadi pemangkin untuk terus mengemas kini."
+				},
+				"2": {
+					"title": "Saya juga sudi berkongsi tetapan ciri",
+					"desc": "Selain info asas, turut menghantar tetapan ciri yang telah ditapis dan dibersihkan (tanpa memori, kata penapis atau CSS tersuai) untuk menentukan keutamaan.",
+					"result": "Terima kasih banyak! Maklum balas tetapan anda membantu kami mengutamakan penambahbaikan ciri kegemaran ramai."
+				}
+			},
+			"preview": {
+				"title": "Pratonton data tepat yang dihantar dalam mod semasa (JSON)",
+				"disabled": "Statistik penggunaan sedang dimatikan. Tiada permintaan statistik akan dihantar."
+			}
+		}
 	},
 	"installed": {
 		"title": "✅ Sambungan dipasang dengan jayanya!",
