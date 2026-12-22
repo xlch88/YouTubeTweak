@@ -10,8 +10,8 @@ This Privacy Policy applies to the **YouTube Tweak** browser extension across al
 
 The Extension is free and open-source. It does not require an account, contains no ads or monetization, never performs cross-site or cross-app tracking, and never sells or rents user data.
 
-- **Off by default:** For both new installations and updates, no usage statistics are sent until you explicitly opt in.
-- **Optional usage statistics:** You can choose between **No thanks, not right now**, **Share basic info**, and **Share basic info & feature settings**, preview the exact JSON payload, or turn statistics completely off at any time in **General → Usage Statistics**. Private/Incognito windows never send usage statistics.
+- **Off by default.** The Extension sends usage statistics only if you opt in. If your browser syncs extension settings, it can carry your choice and random statistics ID over to another device.
+- **Your choice.** In **General → Usage Statistics**, you can keep statistics off, share basic information, or also share filtered feature settings. You can preview each option before deciding. The Extension sends no usage statistics from private windows.
 - **Dedicated domain separation:** Usage statistics use `analytics.yttweak.com` while changelogs use `raw.githubusercontent.com`. Blocking `analytics.yttweak.com` via DNS or a blocker never affects any extension functionality.
 
 ## Data We Never Collect
@@ -43,7 +43,8 @@ This data is used solely to understand active user counts, browser/platform dist
 ## Network Requests, Standard Metadata, and Third-Party Services
 
 - **Usage statistics request metadata (opt-in only):** Only when you explicitly enable usage statistics and send requests to `https://analytics.yttweak.com/v1/telemetry`, the gateway receives standard HTTPS metadata (IP address and User-Agent) strictly for rate limiting and aggregate country/region distribution; raw IP addresses are not permanently stored and are never linked to any personal identity or account.
-- **YouTube and Google services:** The Extension runs on `*.youtube.com` and sends requests to YouTube needed for enabled features. When translation features are enabled, selected page text, comments, or subtitles are sent directly to Google Translate; the developer does not receive or retain that content.
+- **YouTube.** Features such as showing a commenter’s channel name or looking up video details may send a channel or video ID to YouTube. These requests go directly to YouTube.
+- **Google Translate.** When you use online translation, the browser sends the relevant text directly to Google Translate. This can include titles, descriptions, summaries, comments, captions, or lyrics. Language detection may send text even when the extension ultimately skips the translation. The developer does not receive this text.
 - **GitHub:** The extension downloads the public changelog from `raw.githubusercontent.com` without credentials, a statistics ID, settings, or YouTube data. Links to source code, issues, documentation, and release notes also open GitHub in your browser.
 
 Third-party services operate under their own privacy policies: [Google Privacy Policy](https://policies.google.com/privacy), [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), and [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
@@ -56,12 +57,14 @@ Core extension features (playback controls, UI customization, content filters, s
 
 - **YouTube website access (`*://*.youtube.com/*`):** Used solely to provide enabled features on YouTube pages. Statistics do not request any additional host permissions.
 - **Storage (`storage`):** Saves settings, local memory, and statistics preferences.
-- **Tabs (`tabs`):** Opens onboarding/help links, manages the standalone settings window, and reloads YouTube tabs when requested.
+- **Tabs (`tabs`).** The browser may describe this permission as access to your browsing history. The Extension checks tab URLs locally to identify the active YouTube video, find an existing settings window, and reload YouTube tabs when you ask. It does not build a browsing history or include page URLs or video IDs in usage statistics.
+- **Fonts (`fontSettings`, Chrome and Edge).** When you open the subtitle font picker, the browser lists installed fonts locally. The Extension does not upload the font list. If you opt to share feature settings, they may include the font you selected.
+- **Firefox data categories (`websiteContent` and `browsingActivity`).** Firefox asks for consent to these categories at installation. They cover website content and information about pages you visit. For example, online translation sends text to Google Translate, and video lookups send video IDs to YouTube. Approving these categories does not enable usage statistics.
 - **Firefox optional data collection permission (`technicalAndInteraction`):** On Firefox versions with built-in data collection consent, the Extension honors the `about:addons` permission toggle and stops all telemetry immediately if you disable it there.
 
 ## Data Retention, Deletion, and Your Choices
 
-- **Opt out anytime:** Switch back to **No thanks, not right now** in **General → Usage Statistics** at any time to stop all usage statistics with zero impact on any feature.
+- **Stop sharing or delete the ID.** Choose **No thanks, not right now** to stop sending statistics without losing any features. This keeps the current ID, if one exists. **Delete ID and turn off statistics** also clears the ID from browser sync storage. Neither action sends a request to delete previous reports from the server.
 - **DNS blocking:** You may block `analytics.yttweak.com` directly at the DNS or blocker level without affecting extension functionality.
 - **Retention and deletion requests:** Statistical records are retained only as needed for aggregate product analytics and are not tied to personal accounts. If you have questions or privacy requests, contact the developer below.
 
