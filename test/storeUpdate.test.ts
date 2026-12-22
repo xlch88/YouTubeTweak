@@ -24,7 +24,11 @@ test("Store descriptions include localized privacy once and enforce the final le
 				assert.ok(text.startsWith("YouTweak\n\n" + heading + "\n\n"));
 				assert.doesNotMatch(text, /youtube/i);
 				assert.ok(text.endsWith(ip));
-			} else assert.equal(text, [original, heading, processing, statistics, ip].join("\n\n"));
+			} else {
+				assert.equal(text, [original, "🔒 " + heading, processing, statistics, ip].join("\n\n"));
+				await writeFile(file, text.replace("🔒 ", "").replaceAll("\n", "\r\n"));
+				assert.equal(await storeDescription(root, locale), text);
+			}
 			await writeFile(file, text);
 			assert.equal(await storeDescription(root, locale, { apple }), text);
 		}
@@ -106,7 +110,7 @@ test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", a
 	failUpload = false;
 	await run(apply);
 	assert.equal(uploads[3], resolve(images, "3.png"));
-	assert.ok(state.description.startsWith(copy + "\n\n隐私\n\n"));
+	assert.ok(state.description.startsWith(copy + "\n\n🔒 隐私\n\n"));
 	assert.ok(state.description.endsWith(privacy["zh-CN"].ip));
 	await run({ verify: true });
 	await run(apply);

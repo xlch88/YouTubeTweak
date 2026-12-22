@@ -4,7 +4,7 @@ import privacy from "./privacy.json" with { type: "json" };
 
 export async function storeDescription(root, locale, { apple = false } = {}) {
 	if (!Object.hasOwn(privacy, locale)) throw Error("Missing store privacy text for " + locale);
-	let description = (await readFile(resolve(root, "descriptions", locale + ".txt"), "utf8")).trim();
+	let description = (await readFile(resolve(root, "descriptions", locale + ".txt"), "utf8")).replaceAll("\r\n", "\n").trim();
 	if (apple) {
 		description = description.replace(/^[\p{Extended_Pictographic}\ufe0f]+[ \t]*/gmu, "").trim();
 		if (!description || /youtube/i.test(description)) throw Error("Invalid Apple description " + locale);
@@ -21,7 +21,11 @@ export async function storeDescription(root, locale, { apple = false } = {}) {
 		section = section
 			.replaceAll("YouTube Tweak", "YouTweak")
 			.replace(/^(zh|ja)-/.test(locale) ? / ?YouTube ?/g : /YouTube/g, appleSite);
-	if (!description.replaceAll("\r\n", "\n").endsWith(section)) description += "\n\n" + section;
+	if (!apple) {
+		if (description.endsWith("\n\n" + section)) description = description.slice(0, -section.length - 2);
+		section = "🔒 " + section;
+	}
+	if (!description.endsWith(section)) description += "\n\n" + section;
 	if (description.length > 4000)
 		throw Error(`Description including privacy exceeds 4000 characters for ${locale} (${description.length})`);
 	if (/NEED_TRANSLATE|\uFFFD|\bundefined\b/.test(description)) throw Error("Invalid description " + locale);

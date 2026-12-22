@@ -19,7 +19,7 @@ test("AMO text sync backs up the listing, patches changed translations only and 
 		description[lang] = locale + " https://github.com/xlch88/YouTubeTweak " + "Example ".repeat(30).trim();
 		await writeFile(resolve(root, "descriptions", locale + ".txt"), description[lang]);
 		const { heading, processing, statistics, ip } = privacy[locale as keyof typeof privacy];
-		description[lang] += "\n\n" + [heading, processing, statistics, ip].join("\n\n");
+		description[lang] += "\n\n" + ["🔒 " + heading, processing, statistics, ip].join("\n\n");
 	}
 	const { name, summary } = firefoxListing();
 	assert.equal(Object.keys(name).length, 15);
