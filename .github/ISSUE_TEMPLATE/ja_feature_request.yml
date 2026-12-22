@@ -1,0 +1,58 @@
+name: ✨ 機能リクエスト
+description: YouTube Tweak の新機能や改善を提案します。
+title: "[機能リクエスト] "
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              💡 対象ページ、操作の流れ、ほしい結果を具体的に書いてください。具体的な情報があるほど検討しやすくなります。
+
+    - type: input
+      id: related-page
+      attributes:
+          label: 🔗 関連ページの URL
+          description: |
+              この機能を使いたい具体的な URL 例を書いてください。
+          placeholder: "例: https://www.youtube.com/watch?v=xxxxxxxxxxx"
+      validations:
+          required: true
+
+    - type: textarea
+      id: feature-details
+      attributes:
+          label: 🧩 機能の詳細
+          description: |
+              表示場所、動作内容、設定項目の必要性、デフォルト動作、例外ケース、変更してほしくない部分を書いてください。
+          placeholder: |
+              表示場所:
+
+              動作内容:
+
+              設定項目は必要ですか？デフォルトは何ですか？
+
+              対象外にしたいケースやページ:
+      validations:
+          required: true
+
+    - type: textarea
+      id: reason
+      attributes:
+          label: 💡 この機能が必要な理由
+          description: |
+              実際の利用場面、困っている点、または不足している動作を書いてください。
+          placeholder: |
+              これが必要な理由は ...
+      validations:
+          required: true
+
+    - type: textarea
+      id: alternatives
+      attributes:
+          label: 🔄 試した代替手段
+          description: |
+              任意項目です。試した設定、スクリプト、他の拡張機能、手動回避策があれば書いてください。
+          placeholder: |
+              試した代替手段:
+      validations:
+          required: false
