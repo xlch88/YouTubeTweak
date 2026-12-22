@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="246" viewBox="0 0 1200 246" role="img" aria-labelledby="title">
+  <title id="title">YouTube Tweak（别名 YouTweak）</title>
+  <defs>
+    <clipPath id="edge"><rect width="1200" height="246" rx="32"/></clipPath>
+    <linearGradient id="tweak" x1="0" y1="0.1" x2="1" y2="0.8">
+      <stop stop-color="#ff374d"/><stop offset=".55" stop-color="#ff477d"/><stop offset="1" stop-color="#ce39de"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="1" y2=".2">
+      <stop stop-color="#ffab82"/><stop offset=".32" stop-color="#ffb5d9"/><stop offset=".61" stop-color="#ffc8dd"/><stop offset="1" stop-color="#9885ff"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1.65" fill="#fff"/>
+    </pattern>
+    <path id="spark" d="M0-18C2-6 5-2 16 0 5 2 2 6 0 18-2 6-5 2-16 0-5-2-2-6 0-18Z"/>
+  </defs>
+  <style>
+    .paper { fill: #fff; }
+    .ink { fill: #19172b; }
+    .wash { opacity: .5; }
+    .light { opacity: .98; }
+    .trim { opacity: .76; }
+    @media (max-width: 540px) {
+      .alias { transform: translate(850px, 192px) scale(1.6); }
+    }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #10101c; }
+      .ink { fill: #faf9ff; }
+      .wash { opacity: .16; }
+      .light { opacity: .04; }
+      .trim { opacity: .21; }
+    }
+  </style>
+  <g clip-path="url(#edge)">
+    <rect class="paper" width="1200" height="246"/>
+    <rect class="wash" width="1200" height="246" fill="url(#sky)"/>
+    <ellipse class="light" cx="575" cy="107" rx="620" ry="320" fill="url(#glow)"/>
+    <g class="trim">
+      <path fill="url(#dots)" d="M0 75Q162 73 257 246H0ZM1200 0V156Q1024 114 985 0Z"/>
+      <path stroke="#fff" fill="none" stroke-width="2" d="M-36 217Q43 28 257-19M-34 143Q35 28 204-22M1065 180Q1171 133 1227 36M1143 167Q1192 139 1224 91"/>
+    </g>
+    <use xlink:href="#spark" x="116" y="145" fill="#ff7a72"/>
+    <use xlink:href="#spark" transform="translate(141 124) scale(.57)" fill="#ffad48"/>
+    <use xlink:href="#spark" x="1094" y="120" fill="#9a72ff"/>
+    <use xlink:href="#spark" transform="translate(1073 141) scale(.55)" fill="#ff73ae"/>
+  </g>
+  <g transform="translate(0 -12)">
+    <!-- Original project logo from src/assets/img/logo.svg. -->
+    <g transform="translate(198 76) scale(3.85)">
+      <defs>
+          <linearGradient id="youtubeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff7ba8" />
+              <stop offset="100%" stop-color="#ff2525" />
+          </linearGradient>
+          <linearGradient id="youtubeTweakGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d232ed" />
+              <stop offset="100%" stop-color="#ff7191" />
+          </linearGradient>
+      </defs>
+      <g transform="translate(1, 0)">
+          <path d="M14.4848 20C14.4848 20 23.5695 20 25.8229 19.4C27.0917 19.06 28.0459 18.08 28.3808 16.87C29 14.65 29 9.98 29 9.98C29 9.98 29 5.34 28.3808 3.14C28.0459 1.9 27.0917 0.94 25.8229 0.61C23.5695 0 14.4848 0 14.4848 0C14.4848 0 5.42037 0 3.17711 0.61C1.9286 0.94 0.954148 1.9 0.59888 3.14C0 5.34 0 9.98 0 9.98C0 9.98 0 14.65 0.59888 16.87C0.954148 18.08 1.9286 19.06 3.17711 19.4C5.42037 20 14.4848 20 14.4848 20Z" fill="url(#youtubeGradient)" />
+          <polygon points="18.15,10 12.15,6.6 12.15,13.4" fill="white" stroke="white" stroke-width="2" stroke-linejoin="round" />
+
+          <g transform="translate(20,12) scale(0.25)">
+              <rect x="0" y="0" width="40" height="40" rx="8" fill="url(#youtubeTweakGradient)" />
+              <rect x="6" y="12" width="28" height="3" rx="2" fill="white" />
+              <circle cx="16" cy="13.5" r="4" fill="white" />
+              <rect x="6" y="24" width="28" height="3" rx="2" fill="white" />
+              <circle cx="25" cy="25.5" r="4" fill="white" />
+          </g>
+      </g>
+    </g>
+    <g font-family="Arial Black, Segoe UI, Arial, sans-serif" font-weight="900" font-size="83" letter-spacing="-4">
+      <text class="ink" x="339" y="149" textLength="371" lengthAdjust="spacingAndGlyphs">YouTube</text>
+      <text x="737" y="149" textLength="264" lengthAdjust="spacingAndGlyphs" fill="url(#tweak)">Tweak</text>
+    </g>
+    <path fill="url(#tweak)" opacity=".76" d="M737 174Q842 149 990 170C1003 173 998 180 987 178Q844 165 740 180Q730 181 737 174Z"/>
+    <path d="M1017 68l5-16m10 28 16-14m-8 30 18-3" stroke="#ff5884" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+  <!-- Apple edition mark from src/assets/img/logo_apple.svg, using the same two gradients. -->
+  <g class="alias" transform="translate(968 202)" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+    <circle class="ink" cx="4" cy="10" r="2.5" opacity=".78"/>
+    <text class="ink" x="13" y="17" font-size="19" font-weight="500" opacity=".78">别名</text>
+    <g transform="translate(58 0) scale(1.06)">
+      <g transform="translate(1,0.952381) scale(1,0.952381)">
+          <path d="M0 5.2H29V16.3C29 18.34 27.34 20 25.3 20H3.7C1.66 20 0 18.34 0 16.3V5.2Z" fill="url(#youtubeGradient)" />
+          <g transform="translate(0,-1)">
+              <path d="M2.2 1.25L26.7 0.05C27.7 0 28.55 0.72 28.72 1.7L29 5L0 6.2L0.05 4.35C-0.18 2.8 0.83 1.38 2.2 1.25Z" fill="url(#youtubeGradient)" />
+              <path d="M5.6 1.08L9.5 0.89L5.75 5.91L1.85 6.1L5.6 1.08ZM13.5 0.69L17.4 0.5L13.65 5.51L9.75 5.71L13.5 0.69ZM21.4 0.3L25.3 0.11L21.55 5.12L17.65 5.32L21.4 0.3Z" fill="white" opacity="0.3" />
+          </g>
+          <rect x="5" y="17" width="19" height="1" rx="0.5" fill="white" opacity="0.35" />
+          <circle cx="20.5" cy="17.5" r="1" fill="white" opacity="0.8" />
+
+          <g transform="translate(10,5.5) scale(0.375)">
+              <path d="M19.43 12.98C19.47 12.66 19.5 12.33 19.5 12S19.47 11.34 19.43 11.02L21.54 9.37C21.73 9.22 21.78 8.95 21.66 8.73L19.66 5.27C19.54 5.05 19.29 4.96 19.06 5.05L16.57 6.05C16.05 5.65 15.49 5.32 14.88 5.07L14.5 2.42C14.47 2.18 14.25 2 14 2H10C9.75 2 9.54 2.18 9.5 2.42L9.12 5.07C8.51 5.32 7.94 5.66 7.43 6.05L4.94 5.05C4.71 4.97 4.46 5.05 4.34 5.27L2.34 8.73C2.21 8.95 2.27 9.22 2.46 9.37L4.57 11.02C4.53 11.34 4.5 11.68 4.5 12S4.53 12.66 4.57 12.98L2.46 14.63C2.27 14.78 2.22 15.05 2.34 15.27L4.34 18.73C4.46 18.95 4.71 19.04 4.94 18.95L7.43 17.95C7.95 18.35 8.51 18.68 9.12 18.93L9.5 21.58C9.54 21.82 9.75 22 10 22H14C14.25 22 14.46 21.82 14.5 21.58L14.88 18.93C15.49 18.68 16.05 18.35 16.57 17.95L19.06 18.95C19.29 19.04 19.54 18.95 19.66 18.73L21.66 15.27C21.78 15.05 21.73 14.78 21.54 14.63L19.43 12.98Z" fill="white" />
+              <circle cx="12" cy="12" r="3.2" fill="url(#youtubeTweakGradient)" />
+          </g>
+      </g>
+    </g>
+    <text class="ink" x="97" y="17.5" font-size="20" font-weight="600" letter-spacing="-.35">YouTweak</text>
+  </g>
+</svg>

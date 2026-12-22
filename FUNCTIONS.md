@@ -125,7 +125,7 @@ Notes:
 
 ### Disable Automatic Video Pause
 
-Default: `On` | Version: `v1.1.5 (2026-04-11)`
+Default: `Off` | Version: `v1.1.5 (2026-04-11)`
 
 After enabling this, the extension will try to prevent YouTube's automatic pause prompt after long playback and automatically handle dialogs such as "Video paused. Continue playing?" when detected.
 
@@ -143,7 +143,7 @@ Notes:
 
 ### Volume normalization
 
-Default: `On` | Version: `v3.2.0 (2026-12-21)`
+Default: `Off` | Version: `v3.2.0 (2026-12-21)`
 
 Reduce volume differences between videos. The extension uses the video’s loudness data first. If neither loudness data nor a cached result is available, it downloads the full audio track for analysis. This uses extra data.
 
@@ -151,9 +151,9 @@ Reduce volume differences between videos. The extension uses the video’s loudn
 
 ### YouTube Music playback controls
 
-Default: `Speed, pitch button, volume wheel and gain controls on` | Version: `v3.2.0 (2026-12-21)`
+Default: `All YouTube Music controls and memory options off` | Version: `v3.2.0 (2026-12-21)`
 
-Use the player bar to adjust speed, pitch following and gain. Speed and volume are remembered by default. You can also remember gain or disable the confirmation when leaving or reloading the page. View translated lyrics alongside the original and open Insights for track details and lyric export.
+In Player → Playback, scroll to YouTube Music. Enable the speed control before showing the pitch button. You can enable wheel volume control and the volume booster separately, remember speed, volume and gain independently, or disable the prompt when leaving or reloading the page. For translated lyrics, turn on Translate → Watch page → Translate lyrics. Open Insights to view track details or export lyrics.
 
 <a name="player-subtitle"></a>
 
@@ -304,7 +304,7 @@ Notes:
 
 ### Real-Time Network Speed
 
-Default: `Bottom-right of the video and control bar; fixed MB/s; page traffic total off` | Version: `v2.0.0 (2026-09-14)`
+Default: `Off, MB/s selected, page traffic total off` | Version: `v2.0.0 (2026-09-14)`
 
 Shows the current player transfer speed so you can tell when the video is loading data. These settings are under Player → UI.
 
@@ -343,7 +343,7 @@ Notes:
 
 ### Zoom the Video with the Mouse Wheel
 
-Default: `On` | Version: `v1.1.8 (2026-07-03)`
+Default: `Off` | Version: `v1.1.8 (2026-07-03)`
 
 After enabling this, you can scroll the mouse wheel over the video image to zoom in or out. After zooming in, you can drag the image to move the viewing area.
 
@@ -376,7 +376,7 @@ Notes:
 
 ### Float the Video While Scrolling
 
-Default: `Off; 480×270; bottom-right; margin 16px; trigger distance 48px` | Version: `v1.1.7 (2026-06-12)`
+Default: `On, 480×270, bottom-right, 16px margin, 48px trigger distance` | Version: `v1.1.7 (2026-06-12)`
 
 After enabling this, when you scroll down and leave the player on a video watch page, the current video becomes a floating mini player, making it easier to browse comments or recommendations while watching.
 
@@ -515,7 +515,7 @@ To save space on the control bar, you can group rotation, mirroring, screenshots
 
 ### Add Real Volume Gain in the Player
 
-Default: `Show control on; volume boost off; boost level 2x` | Version: `v1.1.7 (2026-06-12)`
+Default: `Control hidden, boost off, gain set to 2×` | Version: `v1.1.7 (2026-06-12)`
 
 After enabling this, the extension can raise the sound above YouTube's built-in 100% volume and show a volume booster button in the player.
 
@@ -560,7 +560,7 @@ Turn this on under Player → Extension features. The inactive boost button show
 
 ### Control Native Player Button Display
 
-Default: `Mini player, picture-in-picture, theater mode, and cast buttons hidden; all others automatic` | Version: `v1.0.0 (2025-05-19)`
+Default: `All buttons set to automatic` | Version: `v1.0.0 (2025-05-19)`
 
 This feature controls the display mode of some native buttons in the YouTube player, making the player control bar cleaner.
 
@@ -600,7 +600,7 @@ Notes:
 
 ### Show Speed Buttons and Speed Slider
 
-Default: `On, showing 0.5x, 1x, 1.5x, 2x, automatic button collapsing, speed slider on, wheel follows button speeds, custom step 0.25×` | Version: `v1.0.0 (2025-05-19)`
+Default: `Off. When enabled, the presets are 0.5×, 1×, 1.5× and 2×. Buttons collapse automatically. The slider is on and the wheel follows the presets. Custom step 0.25×` | Version: `v1.0.0 (2025-05-19)`
 
 After enabling this, custom speed buttons will appear in the player control bar. You can click the buttons directly to change playback speed without opening YouTube's original settings menu.
 
@@ -629,7 +629,7 @@ Notes:
 
 ### Let pitch follow playback speed
 
-Default: `Button shown, automatic mode for music off` | Version: `v3.2.0 (2026-12-21)`
+Default: `Button shown when speed controls are enabled, automatic mode for music off` | Version: `v3.2.0 (2026-12-21)`
 
 Use the pitch button next to the speed controls to raise or lower pitch with playback speed. The choice can be remembered per channel. Enable automatic mode to apply the effect to music videos.
 
@@ -690,7 +690,7 @@ Notes:
 
 ### Translate Video List Titles
 
-Default: `On` | Version: `v1.2.1 (2026-07-21)`
+Default: `Off` | Version: `v1.2.1 (2026-07-21)`
 
 After enabling this, the extension displays translations below the original titles in video lists, allowing you to understand video content directly while browsing without first opening the watch page.
 
@@ -723,7 +723,7 @@ Notes:
 
 ### Translate Watch Page Video Title
 
-Default: `On` | Version: `v1.2.1 (2026-07-21)`
+Default: `Off` | Version: `v1.2.1 (2026-07-21)`
 
 After enabling this, regular video watch pages display a title translation below the original title while retaining the original title.
 
@@ -743,7 +743,7 @@ Notes:
 
 ### Translate Video Description
 
-Default: `On` | Version: `v1.2.1 (2026-07-21)`
+Default: `Off` | Version: `v1.2.1 (2026-07-21)`
 
 After enabling this, regular video watch pages display a translated description near the original description. The corresponding translation remains visible whether the description is collapsed or expanded.
 
@@ -764,7 +764,7 @@ Notes:
 
 ### Translate Video Summary
 
-Default: `On` | Version: `v1.2.1 (2026-07-21)`
+Default: `Off` | Version: `v1.2.1 (2026-07-21)`
 
 After enabling this, if YouTube provides a video summary on a regular video watch page, the extension displays a translated summary near the original summary. The appropriate translation is shown whether the summary is collapsed or expanded.
 
@@ -789,7 +789,7 @@ Notes:
 
 ### Enable Subtitle Translation
 
-Default: `On; bilingual translation` | Version: `v1.1.3 (2025-12-03)`
+Default: `Off, bilingual mode preselected` | Version: `v1.1.3 (2025-12-03)`
 
 After enabling this, the extension translates subtitle content when YouTube loads subtitles and displays the translation in the player subtitles.
 
@@ -825,7 +825,7 @@ Notes:
 
 ### Translate Comment Content
 
-Default: `On` | Version: `v1.0.0 (2025-05-19)`
+Default: `Off` | Version: `v1.0.0 (2025-05-19)`
 
 After enabling this, the extension automatically translates comments in the comment area and displays the translation near the original comment.
 
@@ -1041,7 +1041,7 @@ The three Shorts blocking options work independently.
 
 ### Shorts controls and caption placement
 
-Default: `Shared player settings, captions at the bottom` | Version: `v3.1.0 (2026-12-14)`
+Default: `Shared player settings, bottom captions off` | Version: `v3.1.0 (2026-12-14)`
 
 On desktop Shorts, hover over the speed button to see your presets. Rotation, mirroring, screenshots, volume boost and shortcuts use the regular player settings. Turn off bottom captions in Other → Shorts to restore the original position.
 
