@@ -1,5 +1,5 @@
 name: 🚨 Bug report
-description: Report a reproducible problem with YouTube Tweak.
+description: Tell us about a problem you ran into while using YouTube Tweak.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -8,34 +8,14 @@ body:
           value: |
               🔒 Do not paste secrets. Redact account names, email addresses, profile paths, tokens, private URLs, cookies, and anything else that should not be public.
 
-              📝 Please provide enough information to reproduce the bug. If the issue only happens together with another extension, mention that clearly.
+              📝 Tell us what you did and what went wrong. If it only happens with another extension enabled, its name would help us investigate.
 
     - type: textarea
       id: system-info
       attributes:
-          label: 🖥️ System information
-          description: |
-              Chrome users can open `chrome://version/` and paste the relevant fields below. Firefox users can open `about:support` and paste Application Basics, User Agent, OS, build/version info, and extension-related context if relevant.
-
-              Redact local usernames, profile paths, private command-line flags, tokens, emails, and account identifiers.
-          placeholder: |
-              Browser:
-              Google Chrome 149.0.7827.104 (Official Build) (64-bit) (cohort: Control)
-
-              Revision:
-              2a7ea099bbc21597cd8b76519bdae9144cbd9573-refs/branch-heads/7827@{#2562}
-
-              OS:
-              Windows 11 Version 25H2 (Build 26200.8655)
-
-              JavaScript:
-              V8 14.9.207.27
-
-              User agent:
-              Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
-
-              Command line:
-              "C:\Program Files\Google\Chrome\Application\chrome.exe" --profile-directory=Default --disable-features=ExtensionManifestV2Unsupported,ExtensionManifestV2Disabled --flag-switches-begin --enable-features=AIPromptAPI,AIPromptAPIMultimodalInput,OnDeviceModelPerformanceParams --flag-switches-end --origin-trial-disabled-features=CanvasTextNg|WebAssemblyCustomDescriptors --flag-switches-begin --flag-switches-end
+          label: 🖥️ Which operating system and browser are you using?
+          description: A short answer in your own words is fine. Include version numbers if you know them.
+          placeholder: I’m using Chrome on Windows 11 with YouTube Tweak 3.2.0.
       validations:
           required: true
 
@@ -43,11 +23,10 @@ body:
       id: page-url
       attributes:
           label: 🔗 Problem page URL
-          description: |
-              Paste the exact page URL where the problem happens.
+          description: If this happens on a specific page, you can share a link to it here.
           placeholder: "Example: https://www.youtube.com/watch?v=xxxxxxxxxxx"
       validations:
-          required: true
+          required: false
 
     - type: textarea
       id: what-happened
@@ -102,21 +81,14 @@ body:
           required: false
 
     - type: checkboxes
-      id: required-checks
+      id: additional-info
       attributes:
-          label: ✅ Required confirmations
-          description: |
-              Please confirm the following before submitting.
-
-              - I understand that bugs caused by using this extension together with other extensions may not be prioritized, but may still be fixed.
-
-              - I have tested with all other extensions disabled and only this extension loaded.
-
-              - If I am able to fix this bug, a PR is welcome instead of only opening an issue; normal users can simply acknowledge this.
+          label: ✅ Anything else to share? (optional)
+          description: Check any that apply, or leave them all blank. You can submit without testing first.
           options:
-              - label: 🧩 Other-extension conflict policy
-                required: true
-              - label: 🧪 Tested with only this extension enabled
-                required: true
-              - label: 🛠️ PRs are welcome
-                required: true
+              - label: 🧩 I only see this problem when another extension is enabled.
+                required: false
+              - label: 🧪 I tried using YouTube Tweak on its own and the problem still happened.
+                required: false
+              - label: 🛠️ I’d like to try fixing this and submit a pull request.
+                required: false

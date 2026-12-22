@@ -1,5 +1,5 @@
 name: 🚨 バグ報告
-description: YouTube Tweak で再現できる不具合を報告します。
+description: YouTube Tweak を使っていて困ったことを教えてください。
 title: "[バグ] "
 labels: ["bug"]
 body:
@@ -8,34 +8,14 @@ body:
           value: |
               🔒 公開できない情報は貼り付けないでください。アカウント名、メールアドレス、プロファイルパス、トークン、非公開の URL、Cookie などは伏せてください。
 
-              📝 再現できるだけの情報を書いてください。他の拡張機能と同時に使った時だけ起きる問題なら、そのことを明記してください。
+              📝 どんな操作をして、何が起きたかを教えてください。ほかの拡張機能と一緒に使ったときだけ起きる場合は、その名前もわかると助かります。
 
     - type: textarea
       id: system-info
       attributes:
-          label: 🖥️ システム情報
-          description: |
-              Chrome の場合は `chrome://version/` を開き、関連する項目を貼り付けてください。Firefox の場合は `about:support` を開き、アプリケーション基本情報、User Agent、OS、ビルド/バージョン情報、拡張機能に関係する情報を貼り付けてください。
-
-              ローカルユーザー名、プロファイルパス、非公開の起動フラグ、トークン、メール、アカウント識別子は伏せてください。
-          placeholder: |
-              ブラウザ:
-              Google Chrome 149.0.7827.104 (Official Build) (64-bit) (cohort: Control)
-
-              リビジョン:
-              2a7ea099bbc21597cd8b76519bdae9144cbd9573-refs/branch-heads/7827@{#2562}
-
-              OS:
-              Windows 11 Version 25H2 (Build 26200.8655)
-
-              JavaScript:
-              V8 14.9.207.27
-
-              ユーザー エージェント:
-              Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
-
-              コマンドライン:
-              "C:\Program Files\Google\Chrome\Application\chrome.exe" --profile-directory=Default --disable-features=ExtensionManifestV2Unsupported,ExtensionManifestV2Disabled --flag-switches-begin --enable-features=AIPromptAPI,AIPromptAPIMultimodalInput,OnDeviceModelPerformanceParams --flag-switches-end --origin-trial-disabled-features=CanvasTextNg|WebAssemblyCustomDescriptors --flag-switches-begin --flag-switches-end
+          label: 🖥️ お使いの OS とブラウザは何ですか？
+          description: 書き方は自由です。バージョンもわかれば教えてください。
+          placeholder: Windows 11 で Chrome を使っています。YouTube Tweak は 3.2.0 です。
       validations:
           required: true
 
@@ -43,11 +23,10 @@ body:
       id: page-url
       attributes:
           label: 🔗 問題が発生したページの URL
-          description: |
-              問題が発生した正確なページ URL を貼り付けてください。
+          description: 特定のページで起きる場合は、よければそのページのリンクを貼ってください。
           placeholder: "例: https://www.youtube.com/watch?v=xxxxxxxxxxx"
       validations:
-          required: true
+          required: false
 
     - type: textarea
       id: what-happened
@@ -102,21 +81,14 @@ body:
           required: false
 
     - type: checkboxes
-      id: required-checks
+      id: additional-info
       attributes:
-          label: ✅ 送信前の確認
-          description: |
-              送信前に以下を確認してください。
-
-              - 他の拡張機能との併用が原因のバグは優先対応されない場合がありますが、修正を試す可能性はあることを理解しています。
-
-              - 他の拡張機能をすべて無効にし、この拡張機能だけを読み込んで試しました。
-
-              - 自分で修正できる場合は issue だけでなく PR も歓迎されることを理解しています。一般ユーザーは確認だけで問題ありません。
+          label: ✅ 追加でわかっていること（任意）
+          description: 当てはまるものがあれば選んでください。何も選ばずに送信しても大丈夫です。
           options:
-              - label: 🧩 他の拡張機能との競合について
-                required: true
-              - label: 🧪 この拡張機能のみで確認済み
-                required: true
-              - label: 🛠️ PR 歓迎
-                required: true
+              - label: 🧩 ほかの拡張機能と一緒に使ったときだけ問題が起きます。
+                required: false
+              - label: 🧪 YouTube Tweak だけを有効にしても問題が起きました。
+                required: false
+              - label: 🛠️ 自分で修正してプルリクエストを送ってみたいです。
+                required: false

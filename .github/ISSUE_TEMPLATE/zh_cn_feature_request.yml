@@ -6,17 +6,16 @@ body:
     - type: markdown
       attributes:
           value: |
-              💡 请尽量具体说明页面、操作流程和想要的效果。信息越明确，越容易判断和实现。
+              💡 你希望 YouTube Tweak 帮你做什么？可以举一个平时使用 YouTube 的例子。
 
     - type: input
       id: related-page
       attributes:
           label: 🔗 相关页面链接
-          description: |
-              请给出一个希望此功能生效的具体 URL 示例。
+          description: 如果有合适的例子，可以贴一个你希望用上这个功能的页面链接。
           placeholder: "示例: https://www.youtube.com/watch?v=xxxxxxxxxxx"
       validations:
-          required: true
+          required: false
 
     - type: textarea
       id: feature-details

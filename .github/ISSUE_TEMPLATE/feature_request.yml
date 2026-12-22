@@ -6,17 +6,16 @@ body:
     - type: markdown
       attributes:
           value: |
-              💡 Please describe the exact page, workflow, and result you want. Specific details make the request easier to evaluate and implement.
+              💡 What would you like YouTube Tweak to do? An example from how you use YouTube would help.
 
     - type: input
       id: related-page
       attributes:
           label: 🔗 Related page URL
-          description: |
-              Give one concrete URL example where this feature should work.
+          description: If you have an example page where you’d use this feature, you can share the link here.
           placeholder: "Example: https://www.youtube.com/watch?v=xxxxxxxxxxx"
       validations:
-          required: true
+          required: false
 
     - type: textarea
       id: feature-details

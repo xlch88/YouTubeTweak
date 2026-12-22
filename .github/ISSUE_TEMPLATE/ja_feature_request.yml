@@ -6,17 +6,16 @@ body:
     - type: markdown
       attributes:
           value: |
-              💡 対象ページ、操作の流れ、ほしい結果を具体的に書いてください。具体的な情報があるほど検討しやすくなります。
+              💡 YouTube Tweak にどんな機能があると便利ですか？普段の使い方を例に教えてください。
 
     - type: input
       id: related-page
       attributes:
           label: 🔗 関連ページの URL
-          description: |
-              この機能を使いたい具体的な URL 例を書いてください。
+          description: この機能を使いたいページがあれば、よければリンクを貼ってください。
           placeholder: "例: https://www.youtube.com/watch?v=xxxxxxxxxxx"
       validations:
-          required: true
+          required: false
 
     - type: textarea
       id: feature-details
