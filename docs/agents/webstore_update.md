@@ -38,7 +38,7 @@ npm run store:update -- --platform=firefox --apply --replace
 npm run store:update -- --platform=firefox --verify
 ```
 
-名称和摘要取自 `src/assets/i18n/<locale>.json` 的 `manifest.name` 和 `manifest.description`，分别最多 50 和 250 个字符。名称过长时，在该语言的 `manifest.name_amo` 中提供完整短标题。长描述取自 `.output/web-store-info/descriptions`，共用的 1～5.png 和各语言 JSON 图注取自 `.output/web-store-info/firefox`。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
+名称和摘要取自 `src/assets/i18n/<locale>.json` 的 `manifest.name` 和 `manifest.description`，分别最多 50 和 250 个字符。俄语名称超长，专用短标题在 [firefox-listing.ts](../../build/store/firefox-listing.ts) 中维护。长描述取自 `.output/web-store-info/descriptions`，共用的 1～5.png 和各语言 JSON 图注取自 `.output/web-store-info/firefox`。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
 
 写入前检查 `.output/web-store-info/firefox-backups` 有足够空间保存原始资料。脚本依次上传并校验像素、顺序和图注，全部通过才删除原图。期间新旧截图可能同时可见。保留同目录下的 `firefox-draft.json` 本地进度记录，不要并发运行。失败后先只读预检，记录和线上一致才可用原命令继续。出现 pending 或 ID 不符时，先核对线上截图及备份，禁止删除记录盲目重试。
 

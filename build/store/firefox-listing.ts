@@ -25,7 +25,8 @@ export function firefoxListing() {
 	const summary: Translations = {};
 	for (const [lang, locale] of Object.entries(languages)) {
 		const { manifest } = JSON.parse(readFileSync(new URL("../../src/assets/i18n/" + locale + ".json", import.meta.url), "utf8"));
-		name[lang] = (manifest.name_amo ?? manifest.name).trim();
+		// The Russian manifest title exceeds AMO's 50-character limit.
+		name[lang] = lang === "ru" ? "YouTube Tweak – Скорость, субтитры и оформление" : manifest.name.trim();
 		summary[lang] = manifest.description.trim();
 		for (const [field, text, limit] of [
 			["name", name[lang], 50],

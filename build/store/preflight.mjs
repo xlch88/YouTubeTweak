@@ -15,10 +15,13 @@ function checkMetadata() {
 	const dir = "src/assets/i18n/";
 	const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
 	const source = JSON.parse(readFileSync(dir + "zh-CN.json", "utf8"));
+	const english = JSON.parse(readFileSync(dir + "en-US.json", "utf8"));
 	for (const file of files) {
 		const data = JSON.parse(readFileSync(dir + file, "utf8"));
 		if (JSON.stringify(data).includes("NEED_TRANSLATE")) throw Error(file + " contains NEED_TRANSLATE");
 		checkLocale(source, data, file);
+		// WXT requires English to cover keys introduced in any locale, including keys absent from zh-CN.
+		checkLocale(data, english, "en-US.json (from " + file + ")");
 	}
 	console.log(files.length, "locales checked");
 	const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
