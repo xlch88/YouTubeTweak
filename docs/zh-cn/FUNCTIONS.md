@@ -1025,6 +1025,12 @@ YouTube Tweak 用于桌面版 YouTube，在 Safari 中名为 YouTweak。点击�
 - 该功能只隐藏相关页面元素，不改变视频内容本身。
 - YouTube 页面结构变化后，个别商品模块可能暂时无法隐藏。
 
+<a name="other-anti-ad-survey"></a>
+
+### 屏蔽视频评分问卷
+
+默认关闭。开启后隐藏首页推荐流中“你对这个视频有何看法？”这类评分问卷，周围的视频推荐会自动补齐空位。
+
 <a name="other-shorts"></a>
 
 ## Shorts（短视频）

@@ -353,12 +353,14 @@
 			"title": "刪除廣告",
 			"checkbox": {
 				"enable": "屏蔽圖文廣告",
-				"enableMerch": "刪除頻道商品推薦"
+				"enableMerch": "刪除頻道商品推薦",
+				"enableSurvey": "隱藏影片評分問卷"
 			},
 			"tips": {
 				"enable": "實驗功能，部分廣告可能仍會顯示。"
 			},
 			"preview": {
+				"question": "你對這部影片有何看法？",
 				"sponsored": "贊助廣告",
 				"visit": "前往網站",
 				"shirt": "T 恤",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "傳送時機",
+				"consent": "啟用統計時",
+				"heartbeat": "定期回報",
+				"configChange": "變更設定時",
 				"title": "檢視目前模式下實際會傳送的資料（JSON 預覽）",
 				"disabled": "目前已關閉使用情況統計，不會傳送任何統計請求。"
 			}

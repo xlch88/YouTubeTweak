@@ -505,7 +505,7 @@ export function createTelemetryService(
 		});
 	}
 
-	async function getPreview(): Promise<TelemetryPayload | null> {
+	async function getPreview(trigger: TelemetryTrigger = "consent"): Promise<TelemetryPayload | null> {
 		const { state, uiLocale } = await readState();
 		if (!state.level || !state.clientId) return null;
 		return buildTelemetryPayload({
@@ -513,7 +513,7 @@ export function createTelemetryService(
 			clientId: state.clientId,
 			extVersion: browser.runtime.getManifest().version,
 			locale: resolveTelemetryLocale(uiLocale),
-			trigger: state.level === 2 ? "config_change" : "heartbeat",
+			trigger: trigger === "heartbeat" || (trigger === "config_change" && state.level === 2) ? trigger : "consent",
 			settings: state.level === 2 ? await readCurrentSettings() : undefined,
 		});
 	}

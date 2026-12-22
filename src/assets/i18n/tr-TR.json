@@ -353,12 +353,14 @@
 			"title": "Reklam Engelleme",
 			"checkbox": {
 				"enable": "Görsel+metin yerel reklamları engelle",
-				"enableMerch": "Kanal ürünlerini engelle"
+				"enableMerch": "Kanal ürünlerini engelle",
+				"enableSurvey": "Video değerlendirme anketlerini gizle"
 			},
 			"tips": {
 				"enable": "Deneysel özellik. Bazı reklamlar görünmeye devam edebilir."
 			},
 			"preview": {
+				"question": "Bu video hakkında ne düşünüyorsunuz?",
 				"sponsored": "Sponsorlu",
 				"visit": "Siteye git",
 				"shirt": "Tişört",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Gönderim nedeni",
+				"consent": "Etkinleştirme",
+				"heartbeat": "Düzenli bildirim",
+				"configChange": "Ayar değişikliği",
 				"title": "Geçerli modda gönderilecek verileri önizle (JSON)",
 				"disabled": "Kullanım istatistikleri şu anda kapalı. Hiçbir istek gönderilmeyecek."
 			}

@@ -353,12 +353,14 @@
 			"title": "Blokir Iklan",
 			"checkbox": {
 				"enable": "Blokir iklan native gambar+teks",
-				"enableMerch": "Blokir merchandise kanal"
+				"enableMerch": "Blokir merchandise kanal",
+				"enableSurvey": "Sembunyikan survei penilaian video"
 			},
 			"tips": {
 				"enable": "Fitur eksperimental. Beberapa iklan mungkin tetap muncul."
 			},
 			"preview": {
+				"question": "Bagaimana pendapat Anda tentang video ini?",
 				"sponsored": "Bersponsor",
 				"visit": "Kunjungi situs",
 				"shirt": "Kaus",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Waktu pengiriman",
+				"consent": "Saat diaktifkan",
+				"heartbeat": "Laporan berkala",
+				"configChange": "Saat setelan berubah",
 				"title": "Pratinjau data persis yang dikirim pada mode saat ini (JSON)",
 				"disabled": "Statistik penggunaan sedang nonaktif. Tidak ada permintaan statistik yang dikirim."
 			}

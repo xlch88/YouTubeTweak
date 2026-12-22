@@ -353,12 +353,14 @@
 			"title": "广告屏蔽",
 			"checkbox": {
 				"enable": "屏蔽图文广告",
-				"enableMerch": "屏蔽频道主商品推荐"
+				"enableMerch": "屏蔽频道主商品推荐",
+				"enableSurvey": "屏蔽视频评分问卷"
 			},
 			"tips": {
 				"enable": "实验功能，部分广告可能仍会显示。"
 			},
 			"preview": {
+				"question": "你对这个视频有何看法？",
 				"sponsored": "赞助商广告",
 				"visit": "访问网站",
 				"shirt": "T 恤",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "上报场景",
+				"consent": "开启统计时",
+				"heartbeat": "周期心跳",
+				"configChange": "配置变更时",
 				"title": "查看当前模式下实际将发送的数据（JSON 预览）",
 				"disabled": "当前已关闭使用情况统计，不会发送任何统计请求。"
 			}

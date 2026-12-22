@@ -126,6 +126,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"other.logoCountryCode": string;
 	"other.antiAD.enable": boolean;
 	"other.antiAD.enableMerch": boolean;
+	"other.antiAD.enableSurvey": boolean;
 	"shorts-blocker.enable.index": boolean;
 	"shorts-blocker.enable.watch": boolean;
 	"shorts-blocker.enable.menu": boolean;
@@ -260,6 +261,7 @@ const config: Config = {
 	"other.logoCountryCode": "",
 	"other.antiAD.enable": false,
 	"other.antiAD.enableMerch": false,
+	"other.antiAD.enableSurvey": false,
 	"shorts-blocker.enable.index": false,
 	"shorts-blocker.enable.watch": false,
 	"shorts-blocker.enable.menu": false,

@@ -1,8 +1,18 @@
 <template>
 	<div id="other-anti-ad" class="grouped-settings">
 		<SettingsPreview>
-			<HomePreview v-if="!merch" class="ad-preview" :count="4" :advert="!config['other.antiAD.enable']">
-				<div class="sponsor">
+			<HomePreview
+				v-if="preview !== 'enableMerch'"
+				class="ad-preview"
+				:class="{ survey: preview === 'enableSurvey' }"
+				:count="4"
+				:advert="!config[`other.antiAD.${preview}`]"
+			>
+				<div v-if="preview === 'enableSurvey'" class="rating">
+					<strong>{{ $t("other.antiAD.preview.question") }}</strong>
+					<span>☆ ☆ ☆ ☆ ☆</span>
+				</div>
+				<div v-else class="sponsor">
 					<svg viewBox="0 0 160 90" aria-hidden="true">
 						<rect width="160" height="90" rx="9" fill="#b2e9e0" />
 						<circle cx="114" cy="42" r="38" fill="#d4fff3" />
@@ -63,9 +73,9 @@
 				<SettingSwitch
 					v-for="item in controls"
 					:key="item.key"
-					@mouseenter="merch = item.key === 'enableMerch'"
-					@focusin="merch = item.key === 'enableMerch'"
-					@change="merch = item.key === 'enableMerch'"
+					@mouseenter="preview = item.key"
+					@focusin="preview = item.key"
+					@change="preview = item.key"
 					v-model="config[`other.antiAD.${item.key}`]"
 					:label-key="'other.antiAD.checkbox.' + item.key"
 					:help="item.anchor"
@@ -83,11 +93,12 @@ import PlayerLandscape from "../../components/player/PlayerLandscape.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
 const config = useConfigStore();
-const merch = ref(false);
 const controls = [
 	{ key: "enable", anchor: "other-anti-ad-image" },
 	{ key: "enableMerch", anchor: "other-anti-ad-merch" },
+	{ key: "enableSurvey", anchor: "other-anti-ad-survey" },
 ] as const;
+const preview = ref<(typeof controls)[number]["key"]>("enable");
 </script>
 <style scoped lang="scss">
 #other-anti-ad {
@@ -100,6 +111,24 @@ const controls = [
 				max-width: 360cqh;
 				margin-inline: auto;
 				padding-top: 6px;
+			}
+		}
+	}
+	.ad-preview.survey {
+		:deep(.feed aside) {
+			grid-column: 1 / -1;
+		}
+		.rating {
+			background: #f2f2f2;
+			border-radius: 10px;
+			padding: 10px;
+			text-align: center;
+			font-size: 12px;
+			color: #161616;
+
+			span {
+				display: block;
+				font-size: 20px;
 			}
 		}
 	}

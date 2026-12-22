@@ -353,12 +353,14 @@
 			"title": "광고 차단",
 			"checkbox": {
 				"enable": "이미지/텍스트 네이티브 광고 차단",
-				"enableMerch": "채널 상점 노출 차단"
+				"enableMerch": "채널 상점 노출 차단",
+				"enableSurvey": "동영상 평가 설문 숨기기"
 			},
 			"tips": {
 				"enable": "실험 기능으로 일부 광고가 표시될 수 있습니다."
 			},
 			"preview": {
+				"question": "이 동영상은 어떠셨나요?",
 				"sponsored": "스폰서",
 				"visit": "사이트 방문",
 				"shirt": "티셔츠",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "전송 시점",
+				"consent": "활성화 시",
+				"heartbeat": "정기 전송",
+				"configChange": "설정 변경 시",
 				"title": "현재 모드에서 실제로 전송되는 데이터 미리보기 (JSON)",
 				"disabled": "현재 사용 통계가 꺼져 있어 어떠한 통계 요청도 전송되지 않습니다."
 			}

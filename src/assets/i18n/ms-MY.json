@@ -353,12 +353,14 @@
 			"title": "Blok Iklan",
 			"checkbox": {
 				"enable": "Blok iklan asli imej+teks",
-				"enableMerch": "Blok barangan saluran"
+				"enableMerch": "Blok barangan saluran",
+				"enableSurvey": "Sembunyikan tinjauan penilaian video"
 			},
 			"tips": {
 				"enable": "Ciri percubaan. Sesetengah iklan mungkin masih muncul."
 			},
 			"preview": {
+				"question": "Apakah pendapat anda tentang video ini?",
 				"sponsored": "Ditaja",
 				"visit": "Lawati laman",
 				"shirt": "Kemeja-T",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Masa penghantaran",
+				"consent": "Apabila diaktifkan",
+				"heartbeat": "Laporan berkala",
+				"configChange": "Apabila tetapan berubah",
 				"title": "Pratonton data tepat yang dihantar dalam mod semasa (JSON)",
 				"disabled": "Statistik penggunaan sedang dimatikan. Tiada permintaan statistik akan dihantar."
 			}

@@ -353,12 +353,14 @@
 			"title": "Ad Block",
 			"checkbox": {
 				"enable": "Bloquer les publicités natives (image et texte)",
-				"enableMerch": "Bloquer les prospections des auteurs du canal"
+				"enableMerch": "Bloquer les prospections des auteurs du canal",
+				"enableSurvey": "Masquer les sondages sur les vidéos"
 			},
 			"tips": {
 				"enable": "Fonction expérimentale. Certaines annonces peuvent rester visibles."
 			},
 			"preview": {
+				"question": "Que pensez-vous de cette vidéo ?",
 				"sponsored": "Sponsorisé",
 				"visit": "Voir le site",
 				"shirt": "T-shirt",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Envoi",
+				"consent": "À l’activation",
+				"heartbeat": "Signal périodique",
+				"configChange": "Modification des paramètres",
 				"title": "Aperçu des données réellement envoyées dans ce mode (JSON)",
 				"disabled": "Les statistiques d'utilisation sont désactivées. Aucune requête ne sera envoyée."
 			}

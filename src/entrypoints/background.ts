@@ -106,7 +106,7 @@ export default defineBackground({
 							}
 							return telemetry.markMenuSeen();
 						case "telemetry:getPreview":
-							return telemetry.getPreview();
+							return telemetry.getPreview(message.trigger);
 						default:
 							return null;
 					}

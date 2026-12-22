@@ -1025,6 +1025,12 @@ Notes:
 - This feature only hides related page elements and does not change the video content itself.
 - After YouTube's page structure changes, individual product modules may temporarily fail to hide.
 
+<a name="other-anti-ad-survey"></a>
+
+### Hide video rating surveys
+
+Off by default. Hides the entire video rating survey row in the Home feed without hiding the surrounding recommendations.
+
 <a name="other-shorts"></a>
 
 ## Shorts

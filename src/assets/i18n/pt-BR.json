@@ -353,12 +353,14 @@
 			"title": "Bloqueio de anúncios",
 			"checkbox": {
 				"enable": "Bloquear anúncios nativos de imagem e texto",
-				"enableMerch": "Bloquear produtos do canal"
+				"enableMerch": "Bloquear produtos do canal",
+				"enableSurvey": "Ocultar pesquisas de avaliação de vídeos"
 			},
 			"tips": {
 				"enable": "Recurso experimental. Alguns anúncios ainda podem aparecer."
 			},
 			"preview": {
+				"question": "O que você achou deste vídeo?",
 				"sponsored": "Patrocinado",
 				"visit": "Visitar site",
 				"shirt": "Camiseta",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Quando enviar",
+				"consent": "Ao ativar",
+				"heartbeat": "Envio periódico",
+				"configChange": "Ao alterar configurações",
 				"title": "Ver os dados exatos enviados no modo atual (JSON)",
 				"disabled": "As estatísticas de uso estão desativadas. Nenhuma solicitação será enviada."
 			}

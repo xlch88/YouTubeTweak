@@ -353,12 +353,14 @@
 			"title": "Werbeblocker",
 			"checkbox": {
 				"enable": "Bild- und Textanzeigen blockieren",
-				"enableMerch": "Kanal-Merchandising blockieren"
+				"enableMerch": "Kanal-Merchandising blockieren",
+				"enableSurvey": "Videoumfragen ausblenden"
 			},
 			"tips": {
 				"enable": "Experimentell. Manche Anzeigen bleiben sichtbar."
 			},
 			"preview": {
+				"question": "Wie findest du dieses Video?",
 				"sponsored": "Gesponsert",
 				"visit": "Zur Website",
 				"shirt": "T-Shirt",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Sendeanlass",
+				"consent": "Beim Aktivieren",
+				"heartbeat": "Regelmäßige Meldung",
+				"configChange": "Geänderte Einstellungen",
 				"title": "Genau gesendete Daten im aktuellen Modus anzeigen (JSON-Vorschau)",
 				"disabled": "Nutzungsstatistiken sind derzeit deaktiviert. Es werden keine Anfragen gesendet."
 			}

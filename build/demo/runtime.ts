@@ -1,6 +1,6 @@
 import useConfigStore from "@/entrypoints/popup/util/config";
 import type { SubtitleRequest } from "@/util/subtitleExport";
-import { buildTelemetryPayload, type TelemetryLevel } from "@/util/telemetry";
+import { buildTelemetryPayload, type TelemetryLevel, type TelemetryTrigger } from "@/util/telemetry";
 import { getBranding } from "../branding";
 
 // The static site can select the matching popup without rebuilding the extension.
@@ -51,9 +51,8 @@ export const demoBrowser = {
 		async sendMessage(
 			message:
 				| { type: "telemetry:setLevel"; level: TelemetryLevel }
-				| {
-						type: "telemetry:getState" | "telemetry:getPreview" | "telemetry:markMenuSeen";
-				  },
+				| { type: "telemetry:getPreview"; trigger: TelemetryTrigger }
+				| { type: "telemetry:getState" | "telemetry:markMenuSeen" },
 		) {
 			switch (message.type) {
 				case "telemetry:markMenuSeen":
@@ -75,7 +74,7 @@ export const demoBrowser = {
 						clientId: "demo",
 						extVersion: __APP_INFO__.version,
 						locale: document.documentElement.lang,
-						trigger: "consent",
+						trigger: message.trigger,
 						browser: demoBranding.isSafari ? "safari" : "chrome",
 						os: "other",
 					});

@@ -49,6 +49,14 @@
 
 		<details class="card preview-card" @toggle="previewOpen = ($event.target as HTMLDetailsElement).open">
 			<summary>{{ $t("general.telemetry.preview.title") }}</summary>
+			<label v-if="currentLevel" class="form-item value-select">
+				{{ $t("general.telemetry.preview.trigger") }}
+				<select v-model="trigger">
+					<option value="consent">{{ $t("general.telemetry.preview.consent") }}</option>
+					<option value="heartbeat">{{ $t("general.telemetry.preview.heartbeat") }}</option>
+					<option v-if="currentLevel === 2" value="config_change">{{ $t("general.telemetry.preview.configChange") }}</option>
+				</select>
+			</label>
 			<p v-if="snapshot === undefined || previewLoading" class="muted" role="status">{{ $t("insights.label.raw.loading") }}</p>
 			<p v-else-if="currentLevel === 0" class="muted">{{ $t("general.telemetry.preview.disabled") }}</p>
 			<pre v-else-if="previewJson" dir="ltr">{{ previewJson }}</pre>
@@ -64,7 +72,7 @@
 import { inject, onMounted, ref, watch } from "vue";
 import { toastKey } from "../../util/feedback";
 import { telemetryLevels, useTelemetry } from "../../util/useTelemetry";
-import { isExtensionIncognito, TELEMETRY_URL, type TelemetryPayload } from "@/util/telemetry";
+import { isExtensionIncognito, TELEMETRY_URL, type TelemetryPayload, type TelemetryTrigger } from "@/util/telemetry";
 import { PRIVACY_POLICY_URL } from "@/util/versionNotice";
 
 const analyticsDomain = new URL(TELEMETRY_URL).host;
@@ -77,7 +85,12 @@ const previewOpen = ref(false);
 const previewLoading = ref(false);
 const previewJson = ref("");
 
-watch([previewOpen, snapshot], async ([open, current], _, onCleanup) => {
+const trigger = ref<TelemetryTrigger>("consent");
+watch(currentLevel, () => {
+	trigger.value = "consent";
+});
+
+watch([previewOpen, snapshot, trigger], async ([open, current, scenario], _, onCleanup) => {
 	previewJson.value = "";
 	previewLoading.value = false;
 	if (!open || !current?.state.level) return;
@@ -85,7 +98,9 @@ watch([previewOpen, snapshot], async ([open, current], _, onCleanup) => {
 	let stale = false;
 	onCleanup(() => (stale = true));
 	previewLoading.value = true;
-	const payload = (await browser.runtime.sendMessage({ type: "telemetry:getPreview" }).catch(() => null)) as TelemetryPayload | null;
+	const payload = (await browser.runtime
+		.sendMessage({ type: "telemetry:getPreview", trigger: scenario })
+		.catch(() => null)) as TelemetryPayload | null;
 	if (stale) return;
 	if (payload?.level === current.state.level && payload.clientId === current.state.clientId) {
 		previewJson.value = JSON.stringify(payload, null, 2);

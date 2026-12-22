@@ -438,6 +438,7 @@ test("telemetry service stores level & clientId only in sync key, never resurrec
 	assert.equal(requests[0].body.level, 1);
 	assert.equal("config" in requests[0].body, false);
 	assert.equal(requests[0].body.trigger, "consent");
+	assert.deepEqual(await service.getPreview("consent"), requests[0].body);
 
 	// Hourly page pings over the next 11 hours never emit extra heartbeats; once 12h passes, only one heartbeat is sent.
 	for (let h = 1; h <= 11; h++) {
@@ -450,6 +451,7 @@ test("telemetry service stores level & clientId only in sync key, never resurrec
 	assert.equal(concurrent.some(Boolean), true);
 	assert.equal(requests.length, 2);
 	assert.equal(requests[1].body.trigger, "heartbeat");
+	assert.deepEqual(await service.getPreview("heartbeat"), requests[1].body);
 
 	// Incognito blocks sending and rejects saving.
 	incognito = true;
@@ -474,6 +476,7 @@ test("telemetry service stores level & clientId only in sync key, never resurrec
 	assert.equal(requests[2].body.level, 2);
 	assert.equal(typeof requests[2].body.config, "object");
 	assert.equal(requests[2].body.clientId, initialId);
+	assert.deepEqual(await service.getPreview(), requests[2].body);
 
 	// Changing telemetrySync alone does not trigger a config_change report; changing settings does.
 	service.handleConsentChanged(syncStore[TELEMETRY_SYNC_STORAGE_KEY]);
@@ -484,6 +487,7 @@ test("telemetry service stores level & clientId only in sync key, never resurrec
 	await new Promise((r) => setTimeout(r, 30));
 	assert.equal(requests.length, 4);
 	assert.equal(requests[3].body.trigger, "config_change");
+	assert.deepEqual(await service.getPreview("config_change"), requests[3].body);
 
 	// Switching back to level 0 keeps clientId in sync storage and sends nothing.
 	snap = await service.setLevel(0);

@@ -353,12 +353,14 @@
 			"title": "Chặn quảng cáo",
 			"checkbox": {
 				"enable": "Chặn quảng cáo bản địa dạng hình ảnh và văn bản",
-				"enableMerch": "Chặn hàng hóa kênh"
+				"enableMerch": "Chặn hàng hóa kênh",
+				"enableSurvey": "Ẩn khảo sát đánh giá video"
 			},
 			"tips": {
 				"enable": "Tính năng thử nghiệm. Một số quảng cáo vẫn có thể xuất hiện."
 			},
 			"preview": {
+				"question": "Bạn nghĩ gì về video này?",
 				"sponsored": "Được tài trợ",
 				"visit": "Truy cập web",
 				"shirt": "Áo thun",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Thời điểm gửi",
+				"consent": "Khi bật",
+				"heartbeat": "Báo cáo định kỳ",
+				"configChange": "Khi thay đổi cài đặt",
 				"title": "Xem trước chính xác dữ liệu sẽ gửi ở chế độ hiện tại (JSON)",
 				"disabled": "Thống kê sử dụng hiện đang tắt. Sẽ không có yêu cầu thống kê nào được gửi."
 			}

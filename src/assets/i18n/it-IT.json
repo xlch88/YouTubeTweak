@@ -353,12 +353,14 @@
 			"title": "Blocco annunci",
 			"checkbox": {
 				"enable": "Blocca annunci nativi immagine+testo",
-				"enableMerch": "Blocca merchandising del canale"
+				"enableMerch": "Blocca merchandising del canale",
+				"enableSurvey": "Nascondi i sondaggi sui video"
 			},
 			"tips": {
 				"enable": "Funzione sperimentale. Alcuni annunci potrebbero restare visibili."
 			},
 			"preview": {
+				"question": "Cosa ne pensi di questo video?",
 				"sponsored": "Sponsorizzato",
 				"visit": "Visita il sito",
 				"shirt": "Maglietta",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Invio",
+				"consent": "All’attivazione",
+				"heartbeat": "Segnale periodico",
+				"configChange": "Modifica delle impostazioni",
 				"title": "Anteprima dei dati esatti inviati nella modalità attuale (JSON)",
 				"disabled": "Le statistiche di utilizzo sono disattivate. Non verrà inviata alcuna richiesta."
 			}

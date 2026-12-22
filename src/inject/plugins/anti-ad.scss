@@ -25,6 +25,12 @@ body.yttweak-anti-ad {
 	// }
 }
 
+body.yttweak-anti-ad-survey {
+	ytd-rich-grid-renderer ytd-rich-section-renderer:has(> #content > ytd-inline-survey-renderer) {
+		display: none !important;
+	}
+}
+
 body.yttweak-anti-ad-merch {
 	ytd-merch-shelf-item-renderer,
 	ytd-merch-shelf-renderer,

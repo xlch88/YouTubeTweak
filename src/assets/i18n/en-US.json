@@ -353,12 +353,14 @@
 			"title": "Ad Block",
 			"checkbox": {
 				"enable": "Block image-and-text native ads",
-				"enableMerch": "Block channel merchandise"
+				"enableMerch": "Block channel merchandise",
+				"enableSurvey": "Hide video rating surveys"
 			},
 			"tips": {
 				"enable": "Experimental. Some ads may still appear."
 			},
 			"preview": {
+				"question": "What did you think of this video?",
 				"sponsored": "Sponsored",
 				"visit": "Visit site",
 				"shirt": "T-shirt",
@@ -1060,6 +1062,10 @@
 				}
 			},
 			"preview": {
+				"trigger": "Send event",
+				"consent": "Opt-in",
+				"heartbeat": "Periodic heartbeat",
+				"configChange": "Settings change",
 				"title": "Preview exact data sent in the current mode (JSON)",
 				"disabled": "Usage statistics are currently off. No statistical requests will be sent."
 			}
