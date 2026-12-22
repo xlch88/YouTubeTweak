@@ -492,6 +492,7 @@ if (params.get("changelog") === "1") {
 </script>
 <style scoped lang="scss">
 #general-about {
+	--side-padding: clamp(14px, 4vw, 48px);
 	display: grid;
 	grid-template-columns: 40% minmax(0, 1fr);
 	height: calc(var(--settings-height) - 44px);
@@ -541,6 +542,7 @@ if (params.get("changelog") === "1") {
 		align-items: center;
 		text-align: center;
 		padding: 28px 16px 20px;
+		padding-inline-start: calc(16px + var(--side-padding));
 		.art {
 			width: 174px;
 			aspect-ratio: 1;
@@ -643,7 +645,7 @@ if (params.get("changelog") === "1") {
 	.side {
 		display: grid;
 		align-items: center;
-		padding: 24px clamp(14px, 4vw, 48px);
+		padding: 24px var(--side-padding);
 		min-width: 0;
 		> div {
 			width: 100%;
