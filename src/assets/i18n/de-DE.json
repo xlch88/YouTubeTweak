@@ -41,6 +41,7 @@
 		"currentPage": "Diese Seite neu laden",
 		"allYouTubePages": "Alle YouTube-Seiten neu laden"
 	},
+	"installExtension": "Erweiterung installieren",
 	"openWindow": "In neuem Fenster öffnen",
 	"openWindowFailed": "Das Einstellungsfenster konnte nicht geöffnet werden. Versuche es erneut.",
 	"tabs": {

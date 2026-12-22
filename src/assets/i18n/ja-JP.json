@@ -41,6 +41,7 @@
 		"currentPage": "このページを再読み込み",
 		"allYouTubePages": "すべての YouTube ページを再読み込み"
 	},
+	"installExtension": "この拡張機能をインストール",
 	"openWindow": "新しいウィンドウで開く",
 	"openWindowFailed": "設定ウィンドウを開けませんでした。もう一度お試しください。",
 	"tabs": {

@@ -41,6 +41,7 @@
 		"currentPage": "إعادة تحميل هذه الصفحة",
 		"allYouTubePages": "إعادة تحميل جميع صفحات YouTube"
 	},
+	"installExtension": "تثبيت هذه الإضافة",
 	"openWindow": "فتح في نافذة جديدة",
 	"openWindowFailed": "تعذّر فتح نافذة الإعدادات. يُرجى إعادة المحاولة.",
 	"tabs": {

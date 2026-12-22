@@ -41,6 +41,7 @@
 		"currentPage": "重新整理目前頁面",
 		"allYouTubePages": "重新整理所有 YouTube 頁面"
 	},
+	"installExtension": "安裝此擴充功能",
 	"openWindow": "在新視窗開啟",
 	"openWindowFailed": "無法開啟設定視窗，請再試一次。",
 	"tabs": {

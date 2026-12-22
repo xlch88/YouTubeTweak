@@ -41,6 +41,7 @@
 		"currentPage": "Recarregar esta página",
 		"allYouTubePages": "Recarregar todas as páginas do YouTube"
 	},
+	"installExtension": "Instalar esta extensão",
 	"openWindow": "Abrir em uma nova janela",
 	"openWindowFailed": "Não foi possível abrir a janela de configurações. Tente de novo.",
 	"tabs": {

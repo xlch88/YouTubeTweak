@@ -41,6 +41,7 @@
 		"currentPage": "刷新当前页面",
 		"allYouTubePages": "刷新全部 YouTube 页面"
 	},
+	"installExtension": "安装此扩展",
 	"openWindow": "在新窗口打开",
 	"openWindowFailed": "无法打开设置窗口，请重试。",
 	"tabs": {

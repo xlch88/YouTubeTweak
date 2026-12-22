@@ -41,6 +41,7 @@
 		"currentPage": "Reload this page",
 		"allYouTubePages": "Reload all YouTube pages"
 	},
+	"installExtension": "Install this extension",
 	"openWindow": "Open in new window",
 	"openWindowFailed": "Could not open the settings window. Please try again.",
 	"tabs": {

@@ -41,6 +41,7 @@
 		"currentPage": "โหลดหน้านี้ใหม่",
 		"allYouTubePages": "โหลดหน้า YouTube ทั้งหมดใหม่"
 	},
+	"installExtension": "ติดตั้งส่วนขยายนี้",
 	"openWindow": "เปิดในหน้าต่างใหม่",
 	"openWindowFailed": "เปิดหน้าต่างการตั้งค่าไม่ได้ โปรดลองอีกครั้ง",
 	"tabs": {

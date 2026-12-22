@@ -41,6 +41,7 @@
 		"currentPage": "Перезагрузить эту страницу",
 		"allYouTubePages": "Перезагрузить все страницы YouTube"
 	},
+	"installExtension": "Установить расширение",
 	"openWindow": "Открыть в новом окне",
 	"openWindowFailed": "Не удалось открыть окно настроек. Попробуйте ещё раз.",
 	"tabs": {

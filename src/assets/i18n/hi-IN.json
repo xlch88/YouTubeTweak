@@ -41,6 +41,7 @@
 		"currentPage": "यह पेज फिर से लोड करें",
 		"allYouTubePages": "सभी YouTube पेज फिर से लोड करें"
 	},
+	"installExtension": "यह एक्सटेंशन इंस्टॉल करें",
 	"openWindow": "नई विंडो में खोलें",
 	"openWindowFailed": "सेटिंग विंडो नहीं खुली। फिर से कोशिश करें।",
 	"tabs": {

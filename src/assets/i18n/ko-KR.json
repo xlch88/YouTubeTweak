@@ -41,6 +41,7 @@
 		"currentPage": "이 페이지 새로고침",
 		"allYouTubePages": "모든 YouTube 페이지 새로고침"
 	},
+	"installExtension": "이 확장 프로그램 설치",
 	"openWindow": "새 창에서 열기",
 	"openWindowFailed": "설정 창을 열 수 없습니다. 다시 시도하세요.",
 	"tabs": {

@@ -41,6 +41,7 @@
 		"currentPage": "Recharger cette page",
 		"allYouTubePages": "Recharger toutes les pages YouTube"
 	},
+	"installExtension": "Installer l’extension",
 	"openWindow": "Ouvrir dans une nouvelle fenêtre",
 	"openWindowFailed": "Impossible d’ouvrir la fenêtre des réglages. Réessayez.",
 	"tabs": {

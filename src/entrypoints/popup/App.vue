@@ -42,7 +42,12 @@
 			</div>
 			<div class="actions">
 				<small class="version" dir="ltr">v{{ version }}</small>
-				<span v-if="demo" class="demo-label">Demo</span>
+				<template v-if="demo">
+					<span class="demo-label">Demo</span>
+					<a v-if="standaloneDemo" class="install-link" href="https://yttweak.com/" target="_blank" rel="noopener noreferrer">
+						{{ $t("installExtension") }}<span aria-hidden="true">↗</span>
+					</a>
+				</template>
 				<button
 					v-else-if="!params.has('sourceWindow') && canOpenSettingsWindow()"
 					:disabled="opening"
@@ -82,6 +87,7 @@ import { isExtensionIncognito } from "@/util/telemetry";
 
 const { version } = window.__APP_INFO__;
 const demo = import.meta.env.MODE === "demo";
+const standaloneDemo = demo && window.self === window.top;
 const Installed = demo ? null : defineAsyncComponent(() => import("./pages/installed.vue"));
 const GeneralLayout = defineAsyncComponent(() => import("./pages/general/GeneralLayout.vue"));
 const { message, show } = useFeedback(1500);
@@ -391,6 +397,17 @@ header {
 				padding: 3px 7px;
 				font-size: 11px;
 				font-weight: 600;
+			}
+
+			.install-link {
+				color: var(--settings-accent-ink);
+				font-size: 12px;
+				font-weight: 600;
+				text-decoration: none;
+
+				&:hover {
+					text-decoration: underline;
+				}
 			}
 		}
 	}

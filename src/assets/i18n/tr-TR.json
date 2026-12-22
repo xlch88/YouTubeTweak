@@ -41,6 +41,7 @@
 		"currentPage": "Bu sayfayı yeniden yükle",
 		"allYouTubePages": "Tüm YouTube sayfalarını yeniden yükle"
 	},
+	"installExtension": "Uzantıyı yükle",
 	"openWindow": "Yeni pencerede aç",
 	"openWindowFailed": "Ayarlar penceresi açılamadı. Tekrar deneyin.",
 	"tabs": {
