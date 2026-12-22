@@ -1078,7 +1078,7 @@
 	"installed": {
 		"title": "✅ Extension successfully installed!",
 		"line1": "Thank you for installing this extension.",
-		"line2": "You can start using it by clicking the extension icon at the top right of your browser.",
+		"line2": "Click the extension icon in your browser’s toolbar to get started.",
 		"line3": "If you encounter any problems, feel free to report them on GitHub."
 	},
 	"translate": {

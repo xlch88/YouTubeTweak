@@ -1078,7 +1078,7 @@
 	"installed": {
 		"title": "✅ Erweiterung erfolgreich installiert!",
 		"line1": "Danke, dass du diese Erweiterung installiert hast.",
-		"line2": "Du kannst sie über das Erweiterungssymbol oben rechts im Browser öffnen.",
+		"line2": "Klicke zum Starten auf das Erweiterungssymbol in der Symbolleiste deines Browsers.",
 		"line3": "Falls du Probleme hast, melde sie gern auf GitHub."
 	},
 	"translate": {

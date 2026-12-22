@@ -1078,7 +1078,7 @@
 	"installed": {
 		"title": "✅ Uzantı başarıyla yüklendi!",
 		"line1": "Bu uzantıyı yüklediğiniz için teşekkürler.",
-		"line2": "Tarayıcınızın sağ üstündeki uzantı simgesine tıklayarak kullanmaya başlayabilirsiniz.",
+		"line2": "Başlamak için tarayıcınızın araç çubuğundaki uzantı simgesine tıklayın.",
 		"line3": "Sorun yaşarsanız GitHub'da bildirmekten çekinmeyin."
 	},
 	"translate": {

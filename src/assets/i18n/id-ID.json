@@ -1078,7 +1078,7 @@
 	"installed": {
 		"title": "✅ Ekstensi berhasil dipasang!",
 		"line1": "Terima kasih telah memasang ekstensi ini.",
-		"line2": "Anda bisa mulai menggunakannya dengan mengklik ikon ekstensi di kanan atas browser Anda.",
+		"line2": "Klik ikon ekstensi di bilah alat browser untuk mulai menggunakannya.",
 		"line3": "Jika mengalami masalah, silakan laporkan di GitHub."
 	},
 	"translate": {

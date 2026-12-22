@@ -1078,7 +1078,7 @@
 	"installed": {
 		"title": "✅ Estensione installata con successo!",
 		"line1": "Grazie per aver installato questa estensione.",
-		"line2": "Puoi iniziare a usarla facendo clic sull'icona dell'estensione in alto a destra del browser.",
+		"line2": "Per iniziare, fai clic sull’icona dell’estensione nella barra degli strumenti del browser.",
 		"line3": "Se riscontri problemi, segnalali su GitHub."
 	},
 	"translate": {
