@@ -1036,6 +1036,9 @@
 			"intro": "Bu ücretsiz ve açık kaynaklı bir projedir. Kullanım istatistikleri, kaç kişinin eklentiyi kullandığını ve hangi özelliklere öncelik verilmesi gerektiğini anlamama yardımcı olur. Siz açıkça etkinleştirmeden hiçbir kullanım istatistiği gönderilmez; izleme geçmişi, video kimliği, YouTube hesabı veya yerel bellek asla toplanmaz.",
 			"dnsHint": "İstatistikler ayrı {domain} alan adını kullanır; istediğiniz zaman DNS veya reklam engelleyiciyle hiçbir özelliği etkilemeden engelleyebilirsiniz.",
 			"privacyPolicy": "Gizlilik Politikası",
+			"id": "Telemetri kimliği",
+			"resetId": "Kimliği sıfırla",
+			"deleteId": "Kimliği sil ve istatistikleri kapat",
 			"saved": "İstatistik tercihi kaydedildi",
 			"saveFailed": "Tercih kaydedilemedi. Lütfen tekrar deneyin.",
 			"loadFailed": "Kullanım istatistikleri ayarları yüklenemedi. Lütfen tekrar deneyin.",
@@ -1066,8 +1069,9 @@
 				"consent": "Etkinleştirme",
 				"heartbeat": "Düzenli bildirim",
 				"configChange": "Ayar değişikliği",
-				"title": "Geçerli modda gönderilecek verileri önizle (JSON)",
-				"disabled": "Kullanım istatistikleri şu anda kapalı. Hiçbir istek gönderilmeyecek."
+				"title": "Gönderilecek verileri görüntüle",
+				"newId": "Etkinleştirildiğinde rastgele kimlik oluşturulur",
+				"disabled": "Bu seçenek veri göndermez."
 			}
 		}
 	},

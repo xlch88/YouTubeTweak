@@ -1036,6 +1036,9 @@
 			"intro": "Ini ialah projek percuma dan sumber terbuka. Statistik penggunaan membantu saya mengetahui jumlah pengguna dan ciri mana yang perlu diutamakan. Tiada data statistik penggunaan dihantar sebelum anda mengaktifkannya sendiri, dan kami tidak pernah mengumpul sejarah tontonan, ID video, akaun YouTube atau memori tempatan.",
 			"dnsHint": "Statistik menggunakan domain khusus {domain}; anda juga boleh menyekatnya melalui DNS atau penyekat iklan pada bila-bila masa tanpa menjejaskan mana-mana ciri.",
 			"privacyPolicy": "Dasar Privasi",
+			"id": "ID telemetri",
+			"resetId": "Tetapkan semula ID",
+			"deleteId": "Padam ID dan matikan statistik",
 			"saved": "Pilihan statistik disimpan",
 			"saveFailed": "Gagal menyimpan pilihan. Sila cuba lagi.",
 			"loadFailed": "Tetapan statistik penggunaan tidak dapat dimuatkan. Sila cuba lagi.",
@@ -1066,8 +1069,9 @@
 				"consent": "Apabila diaktifkan",
 				"heartbeat": "Laporan berkala",
 				"configChange": "Apabila tetapan berubah",
-				"title": "Pratonton data tepat yang dihantar dalam mod semasa (JSON)",
-				"disabled": "Statistik penggunaan sedang dimatikan. Tiada permintaan statistik akan dihantar."
+				"title": "Lihat data sebenar yang akan dihantar",
+				"newId": "ID rawak dijana apabila diaktifkan",
+				"disabled": "Pilihan ini tidak menghantar data."
 			}
 		}
 	},

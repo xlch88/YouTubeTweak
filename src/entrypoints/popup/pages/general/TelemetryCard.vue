@@ -24,90 +24,42 @@
 			</button>
 		</div>
 
-		<div ref="levelsContainer" class="levels" role="radiogroup" :aria-label="$t('general.telemetry.title')">
-			<button
-				v-for="level in telemetryLevels"
-				:key="level"
-				type="button"
-				role="radio"
-				class="level-card"
-				:class="{ active: currentLevel === level }"
-				:aria-checked="currentLevel === level"
-				:disabled="saving || isIncognito || !snapshot || (loadFailed && level !== 0)"
-				@click="selectLevel(level)"
-			>
-				<span class="radio-dot" aria-hidden="true" />
-				<span class="level-body">
-					<strong>{{ $t(`general.telemetry.levels.${level}.title`) }}</strong>
-					<span>{{ $t(`general.telemetry.levels.${level}.desc`) }}</span>
-				</span>
-			</button>
-			<div v-if="statusMessage && !statusWarning" class="result-banner" :class="{ positive: currentLevel }" role="status">
-				{{ statusMessage }}
+		<div ref="levelsContainer">
+			<TelemetryOptions
+				v-model:preview-level="previewLevel"
+				:selected="currentLevel"
+				:snapshot="snapshot"
+				:disabled="saving || isIncognito || !snapshot"
+				:load-failed="loadFailed"
+				@select="selectLevel"
+			/>
+		</div>
+		<div class="card identity">
+			<strong>{{ $t("general.telemetry.id") }}</strong>
+			<code dir="ltr">{{ snapshot?.state.clientId || "—" }}</code>
+			<div>
+				<button type="button" :disabled="!snapshot?.state.clientId || saving || isIncognito" @click="selectLevel('resetId')">
+					{{ $t("general.telemetry.resetId") }}
+				</button>
+				<button type="button" :disabled="!snapshot?.state.clientId || saving || isIncognito" @click="selectLevel('deleteId')">
+					{{ $t("general.telemetry.deleteId") }}
+				</button>
 			</div>
 		</div>
-
-		<details class="card preview-card" @toggle="previewOpen = ($event.target as HTMLDetailsElement).open">
-			<summary>{{ $t("general.telemetry.preview.title") }}</summary>
-			<label v-if="currentLevel" class="form-item value-select">
-				{{ $t("general.telemetry.preview.trigger") }}
-				<select v-model="trigger">
-					<option value="consent">{{ $t("general.telemetry.preview.consent") }}</option>
-					<option value="heartbeat">{{ $t("general.telemetry.preview.heartbeat") }}</option>
-					<option v-if="currentLevel === 2" value="config_change">{{ $t("general.telemetry.preview.configChange") }}</option>
-				</select>
-			</label>
-			<p v-if="snapshot === undefined || previewLoading" class="muted" role="status">{{ $t("insights.label.raw.loading") }}</p>
-			<p v-else-if="currentLevel === 0" class="muted">{{ $t("general.telemetry.preview.disabled") }}</p>
-			<pre v-else-if="previewJson" dir="ltr">{{ previewJson }}</pre>
-			<div v-else-if="snapshot && previewOpen" class="notice with-action" role="alert">
-				{{ $t("general.telemetry.loadFailed") }}
-				<button type="button" @click="refreshState">{{ $t("other.experiments.retry") }}</button>
-			</div>
-		</details>
 	</section>
 </template>
 
 <script setup lang="ts">
-import { inject, onMounted, ref, watch } from "vue";
-import { toastKey } from "../../util/feedback";
-import { telemetryLevels, useTelemetry } from "../../util/useTelemetry";
-import { isExtensionIncognito, TELEMETRY_URL, type TelemetryPayload, type TelemetryTrigger } from "@/util/telemetry";
+import TelemetryOptions from "../TelemetryOptions.vue";
+
+import { onMounted, ref } from "vue";
+import { useTelemetry } from "../../util/useTelemetry";
+import { isExtensionIncognito, TELEMETRY_URL } from "@/util/telemetry";
 import { PRIVACY_POLICY_URL } from "@/util/versionNotice";
 
 const analyticsDomain = new URL(TELEMETRY_URL).host;
 const levelsContainer = ref<HTMLElement | null>(null);
-const { snapshot, currentLevel, isIncognito, loadFailed, saving, statusMessage, statusWarning, refreshState, selectLevel } = useTelemetry(
-	levelsContainer,
-	inject(toastKey),
-);
-const previewOpen = ref(false);
-const previewLoading = ref(false);
-const previewJson = ref("");
-
-const trigger = ref<TelemetryTrigger>("consent");
-watch(currentLevel, () => {
-	trigger.value = "consent";
-});
-
-watch([previewOpen, snapshot, trigger], async ([open, current, scenario], _, onCleanup) => {
-	previewJson.value = "";
-	previewLoading.value = false;
-	if (!open || !current?.state.level) return;
-
-	let stale = false;
-	onCleanup(() => (stale = true));
-	previewLoading.value = true;
-	const payload = (await browser.runtime
-		.sendMessage({ type: "telemetry:getPreview", trigger: scenario })
-		.catch(() => null)) as TelemetryPayload | null;
-	if (stale) return;
-	if (payload?.level === current.state.level && payload.clientId === current.state.clientId) {
-		previewJson.value = JSON.stringify(payload, null, 2);
-	}
-	previewLoading.value = false;
-});
-
+const { previewLevel, snapshot, currentLevel, isIncognito, loadFailed, saving, refreshState, selectLevel } = useTelemetry(levelsContainer);
 onMounted(() => {
 	if (!isExtensionIncognito()) {
 		void browser.runtime.sendMessage({ type: "telemetry:markMenuSeen", incognito: false }).catch(() => {});
@@ -193,116 +145,34 @@ onMounted(() => {
 		}
 	}
 
-	.levels {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-
-		.result-banner {
-			padding: 11px 14px;
-			border-radius: 12px;
-			background: var(--settings-subtle);
-			color: var(--settings-muted);
-			font-size: 12.5px;
-			font-weight: 550;
-			line-height: 1.55;
-
-			&.positive {
-				background: linear-gradient(135deg, var(--settings-accent-soft), #fff0f6);
-				color: var(--settings-text);
-				border: 1px solid color-mix(in srgb, var(--settings-accent) 32%, transparent);
-			}
+	.identity {
+		font-size: 12px;
+		code {
+			user-select: text;
+			overflow-wrap: anywhere;
 		}
-
-		.level-card {
+		div {
 			display: flex;
-			align-items: flex-start;
+			flex-wrap: wrap;
 			gap: 12px;
-			width: 100%;
-			padding: 13px 15px;
-			border: 1.5px solid var(--settings-divider);
-			border-radius: 14px;
-			background: var(--settings-surface);
-			color: var(--settings-text);
-			text-align: start;
+		}
+		button {
+			background: none;
+			border: 0;
+			padding: 0;
 			font: inherit;
+			color: var(--settings-accent-ink);
 			cursor: pointer;
-			transition:
-				border-color 0.15s ease,
-				background 0.15s ease;
-
-			&:hover:not(:disabled) {
-				border-color: var(--settings-accent);
+			&:last-child {
+				color: var(--settings-warning);
 			}
-
-			&.active {
-				border-color: var(--settings-highlight);
-				background: var(--settings-accent-soft);
-
-				.radio-dot {
-					border-color: var(--settings-highlight);
-					background: radial-gradient(circle, var(--settings-highlight) 0 46%, transparent 50%);
-				}
-			}
-
 			&:disabled {
-				opacity: 0.6;
+				opacity: 0.5;
 				cursor: not-allowed;
 			}
-
-			.radio-dot {
-				flex: none;
-				width: 16px;
-				height: 16px;
-				margin-top: 2px;
-				border: 2px solid var(--settings-border-strong);
-				border-radius: 50%;
-				box-sizing: border-box;
+			&:hover:enabled {
+				text-decoration: underline;
 			}
-
-			.level-body {
-				display: flex;
-				flex-direction: column;
-				gap: 4px;
-				min-width: 0;
-
-				strong {
-					font-size: 13.5px;
-					font-weight: 650;
-				}
-
-				span {
-					font-size: 12px;
-					color: var(--settings-muted);
-					line-height: 1.55;
-				}
-			}
-		}
-	}
-
-	.preview-card {
-		summary {
-			cursor: pointer;
-			font-weight: 600;
-			font-size: 13px;
-			user-select: none;
-		}
-
-		pre {
-			margin: 8px 0 0;
-			padding: 12px;
-			border-radius: 10px;
-			background: var(--settings-subtle);
-			color: var(--settings-text);
-			font:
-				11.5px/1.5 Consolas,
-				monospace;
-			max-height: 260px;
-			overflow: auto;
-			user-select: text;
-			white-space: pre-wrap;
-			word-break: break-word;
 		}
 	}
 }

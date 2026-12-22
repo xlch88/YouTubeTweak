@@ -1036,6 +1036,9 @@
 			"intro": "È un progetto gratuito e open source. Le statistiche di utilizzo aiutano a capire quante persone usano l'estensione e quali funzioni migliorare per prime. Nessun dato di utilizzo viene inviato prima della tua attivazione esplicita, e non raccogliamo mai cronologia, ID video, account YouTube o memoria locale.",
 			"dnsHint": "Le statistiche usano il dominio dedicato {domain}, che puoi bloccare in qualsiasi momento via DNS o ad-blocker senza influire su alcuna funzione.",
 			"privacyPolicy": "Informativa sulla privacy",
+			"id": "ID telemetria",
+			"resetId": "Reimposta ID",
+			"deleteId": "Elimina ID e disattiva le statistiche",
 			"saved": "Preferenza sulle statistiche salvata",
 			"saveFailed": "Salvataggio non riuscito. Riprova.",
 			"loadFailed": "Impossibile caricare le impostazioni delle statistiche di utilizzo. Riprova.",
@@ -1066,8 +1069,9 @@
 				"consent": "All’attivazione",
 				"heartbeat": "Segnale periodico",
 				"configChange": "Modifica delle impostazioni",
-				"title": "Anteprima dei dati esatti inviati nella modalità attuale (JSON)",
-				"disabled": "Le statistiche di utilizzo sono disattivate. Non verrà inviata alcuna richiesta."
+				"title": "Vedi i dati che verrebbero inviati",
+				"newId": "ID casuale generato all’attivazione",
+				"disabled": "Questa opzione non invia dati."
 			}
 		}
 	},

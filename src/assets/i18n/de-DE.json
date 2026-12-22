@@ -1036,6 +1036,9 @@
 			"intro": "Dies ist ein kostenloses Open-Source-Projekt. Nutzungsstatistiken helfen zu erkennen, wie viele Personen die Erweiterung nutzen und welche Funktionen Vorrang haben. Vor Ihrer ausdrücklichen Aktivierung werden keinerlei Nutzungsstatistiken gesendet; Wiedergabeverlauf, Video-IDs, YouTube-Konten oder lokale Speicherdaten werden nie erfasst.",
 			"dnsHint": "Statistiken nutzen die eigene Domain {domain} und können jederzeit per DNS oder Werbeblocker gesperrt werden, ohne Funktionen zu beeinträchtigen.",
 			"privacyPolicy": "Datenschutzerklärung",
+			"id": "Telemetrie-ID",
+			"resetId": "ID zurücksetzen",
+			"deleteId": "ID löschen und Statistik deaktivieren",
 			"saved": "Statistikeinstellung gespeichert",
 			"saveFailed": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.",
 			"loadFailed": "Die Einstellungen für die Nutzungsstatistik konnten nicht geladen werden. Bitte versuche es erneut.",
@@ -1066,8 +1069,9 @@
 				"consent": "Beim Aktivieren",
 				"heartbeat": "Regelmäßige Meldung",
 				"configChange": "Geänderte Einstellungen",
-				"title": "Genau gesendete Daten im aktuellen Modus anzeigen (JSON-Vorschau)",
-				"disabled": "Nutzungsstatistiken sind derzeit deaktiviert. Es werden keine Anfragen gesendet."
+				"title": "Tatsächlich übermittelte Daten ansehen",
+				"newId": "Zufällige ID bei Aktivierung",
+				"disabled": "Bei dieser Auswahl werden keine Daten gesendet."
 			}
 		}
 	},

@@ -1036,6 +1036,9 @@
 			"intro": "Este é um projeto gratuito e de código aberto. As estatísticas de uso ajudam a entender quantas pessoas usam a extensão e quais recursos priorizar. Nenhum dado de uso é enviado antes de você ativar voluntariamente, e nunca coletamos histórico, IDs de vídeo, contas do YouTube ou memória local.",
 			"dnsHint": "As estatísticas usam o domínio dedicado {domain}; você também pode bloqueá-lo via DNS ou bloqueador a qualquer momento sem afetar nenhum recurso.",
 			"privacyPolicy": "Política de Privacidade",
+			"id": "ID de telemetria",
+			"resetId": "Redefinir ID",
+			"deleteId": "Excluir ID e desativar estatísticas",
 			"saved": "Preferência de estatísticas salva",
 			"saveFailed": "Falha ao salvar a preferência. Tente novamente.",
 			"loadFailed": "Não foi possível carregar as configurações de estatísticas de uso. Tente novamente.",
@@ -1066,8 +1069,9 @@
 				"consent": "Ao ativar",
 				"heartbeat": "Envio periódico",
 				"configChange": "Ao alterar configurações",
-				"title": "Ver os dados exatos enviados no modo atual (JSON)",
-				"disabled": "As estatísticas de uso estão desativadas. Nenhuma solicitação será enviada."
+				"title": "Ver os dados que seriam enviados",
+				"newId": "ID aleatório gerado na ativação",
+				"disabled": "Esta opção não envia dados."
 			}
 		}
 	},

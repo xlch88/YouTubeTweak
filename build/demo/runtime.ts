@@ -39,6 +39,7 @@ type Request =
 	| { action: "exportSubtitles"; payload: SubtitleRequest };
 
 let level: TelemetryLevel = 0;
+let clientId: string | null = null;
 let menuBadgeSeen = false;
 
 export const demoBrowser = {
@@ -50,8 +51,8 @@ export const demoBrowser = {
 		getManifest: () => __APP_INFO__,
 		async sendMessage(
 			message:
-				| { type: "telemetry:setLevel"; level: TelemetryLevel }
-				| { type: "telemetry:getPreview"; trigger: TelemetryTrigger }
+				| { type: "telemetry:setLevel"; level: TelemetryLevel | "resetId" | "deleteId" }
+				| { type: "telemetry:getPreview"; level: TelemetryLevel; trigger: TelemetryTrigger }
 				| { type: "telemetry:getState" | "telemetry:markMenuSeen" },
 		) {
 			switch (message.type) {
@@ -59,19 +60,27 @@ export const demoBrowser = {
 					menuBadgeSeen = true;
 					return;
 				case "telemetry:getState":
-					return { state: { level, clientId: "demo" }, firefoxPermission: "unsupported", incognito: false };
+					return { state: { level, clientId }, firefoxPermission: "unsupported", incognito: false };
 				case "telemetry:setLevel":
-					level = message.level;
+					if (message.level === "deleteId") {
+						level = 0;
+						clientId = null;
+					} else if (message.level === "resetId") clientId = crypto.randomUUID();
+					else {
+						level = message.level;
+						if (level) clientId ??= crypto.randomUUID();
+					}
 					return {
 						ok: true,
-						snapshot: { state: { level, clientId: "demo" }, firefoxPermission: "unsupported", incognito: false },
+						snapshot: { state: { level, clientId }, firefoxPermission: "unsupported", incognito: false },
 					};
 				case "telemetry:getPreview": {
+					const level = message.level;
 					if (!level) return null;
 					return buildTelemetryPayload({
 						level,
 						settings: level === 2 ? useConfigStore().$state : undefined,
-						clientId: "demo",
+						clientId: clientId ?? "",
 						extVersion: __APP_INFO__.version,
 						locale: document.documentElement.lang,
 						trigger: message.trigger,

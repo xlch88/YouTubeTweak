@@ -93,7 +93,7 @@ export default defineBackground({
 								} satisfies TelemetrySetLevelResult;
 							}
 							const level = message.level;
-							if (level !== 0 && level !== 1 && level !== 2) {
+							if (level !== 0 && level !== 1 && level !== 2 && level !== "deleteId" && level !== "resetId") {
 								return { ok: false, error: "invalid_level" } satisfies TelemetrySetLevelResult;
 							}
 							const snapshot = await telemetry.setLevel(level);
@@ -106,7 +106,7 @@ export default defineBackground({
 							}
 							return telemetry.markMenuSeen();
 						case "telemetry:getPreview":
-							return telemetry.getPreview(message.trigger);
+							return telemetry.getPreview(message.trigger, message.level);
 						default:
 							return null;
 					}

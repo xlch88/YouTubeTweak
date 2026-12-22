@@ -1036,6 +1036,9 @@
 			"intro": "C'est un projet gratuit et open source. Les statistiques d'utilisation aident à estimer le nombre d'utilisateurs et les fonctions prioritaires. Aucune statistique d'utilisation n'est envoyée avant votre activation volontaire, et nous ne collectons jamais l'historique, les ID de vidéos, les comptes YouTube ni la mémoire locale.",
 			"dnsHint": "Les statistiques utilisent le domaine dédié {domain}, que vous pouvez bloquer à tout moment par DNS ou bloqueur sans gêner aucune fonction.",
 			"privacyPolicy": "Politique de confidentialité",
+			"id": "ID de télémétrie",
+			"resetId": "Réinitialiser l’ID",
+			"deleteId": "Supprimer l’ID et désactiver les statistiques",
 			"saved": "Préférence de statistiques enregistrée",
 			"saveFailed": "Échec de l'enregistrement. Veuillez réessayer.",
 			"loadFailed": "Impossible de charger les paramètres des statistiques d’utilisation. Veuillez réessayer.",
@@ -1066,8 +1069,9 @@
 				"consent": "À l’activation",
 				"heartbeat": "Signal périodique",
 				"configChange": "Modification des paramètres",
-				"title": "Aperçu des données réellement envoyées dans ce mode (JSON)",
-				"disabled": "Les statistiques d'utilisation sont désactivées. Aucune requête ne sera envoyée."
+				"title": "Voir les données qui seraient envoyées",
+				"newId": "ID aléatoire généré à l’activation",
+				"disabled": "Cette option n’envoie aucune donnée."
 			}
 		}
 	},

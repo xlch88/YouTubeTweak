@@ -28,30 +28,15 @@
 						{{ $t("general.telemetry.firefoxGrant") }}
 					</button>
 				</div>
-				<div class="telemetry-options" role="radiogroup" :aria-label="$t('general.telemetry.title')">
-					<button
-						v-for="level in telemetryLevels"
-						:key="level"
-						type="button"
-						role="radio"
-						class="telemetry-option"
-						:class="{ active: snapshot?.state.decided && currentLevel === level }"
-						:aria-checked="!!snapshot?.state.decided && currentLevel === level"
-						:disabled="saving || isIncognito || !snapshot || (loadFailed && level !== 0)"
-						@click="selectLevel(level)"
-					>
-						<strong>{{ $t(`general.telemetry.levels.${level}.title`) }}</strong>
-						<span>{{ $t(`general.telemetry.levels.${level}.desc`) }}</span>
-					</button>
-				</div>
-				<p
-					v-if="statusMessage"
-					class="telemetry-status"
-					:class="{ warning: statusWarning, muted: !statusWarning && currentLevel === 0 }"
-					role="status"
-				>
-					{{ statusMessage }}
-				</p>
+				<TelemetryOptions
+					v-model:preview-level="previewLevel"
+					:selected="snapshot?.state.decided ? currentLevel : undefined"
+					:snapshot="snapshot"
+					:disabled="saving || isIncognito || !snapshot"
+					:load-failed="loadFailed"
+					@select="selectLevel"
+				/>
+
 				<a class="telemetry-privacy" :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer">
 					{{ $t("general.telemetry.privacyPolicy") }} ↗
 				</a>
@@ -147,7 +132,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { branding } from "../util/popup";
-import { telemetryLevels, useTelemetry } from "../util/useTelemetry";
+import TelemetryOptions from "./TelemetryOptions.vue";
+import { useTelemetry } from "../util/useTelemetry";
 import { PRIVACY_POLICY_URL, markChangelogVersionRead } from "@/util/versionNotice";
 
 const APP_INFO = window.__APP_INFO__;
@@ -164,8 +150,7 @@ const installedHint = (() => {
 })();
 
 const setupContainer = ref<HTMLElement | null>(null);
-const { snapshot, currentLevel, isIncognito, loadFailed, saving, statusMessage, statusWarning, refreshState, selectLevel } =
-	useTelemetry(setupContainer);
+const { previewLevel, snapshot, currentLevel, isIncognito, loadFailed, saving, refreshState, selectLevel } = useTelemetry(setupContainer);
 
 markChangelogVersionRead().catch(() => {});
 </script>
@@ -233,55 +218,6 @@ markChangelogVersionRead().catch(() => {});
 			color: var(--settings-muted);
 		}
 
-		.telemetry-options {
-			display: flex;
-			flex-direction: column;
-			gap: 8px;
-
-			.telemetry-option {
-				display: flex;
-				flex-direction: column;
-				gap: 3px;
-				width: 100%;
-				padding: 11px 14px;
-				border: 1.5px solid var(--settings-divider);
-				border-radius: 12px;
-				background: var(--settings-subtle);
-				color: var(--settings-text);
-				text-align: start;
-				font: inherit;
-				cursor: pointer;
-				transition:
-					border-color 0.15s ease,
-					background 0.15s ease;
-
-				&:hover:not(:disabled) {
-					border-color: var(--settings-accent);
-				}
-
-				&.active {
-					border-color: var(--settings-highlight);
-					background: var(--settings-accent-soft);
-				}
-
-				&:disabled {
-					opacity: 0.6;
-					cursor: progress;
-				}
-
-				strong {
-					font-size: 13.5px;
-					font-weight: 650;
-				}
-
-				span {
-					font-size: 12px;
-					color: var(--settings-muted);
-					line-height: 1.5;
-				}
-			}
-		}
-
 		.telemetry-status {
 			margin: 12px 0 0;
 			padding: 10px 12px;
@@ -292,11 +228,6 @@ markChangelogVersionRead().catch(() => {});
 			font-weight: 550;
 			line-height: 1.55;
 			color: var(--settings-text);
-
-			&.muted {
-				background: var(--settings-subtle);
-				color: var(--settings-muted);
-			}
 
 			&.warning {
 				background: var(--settings-warning-soft);

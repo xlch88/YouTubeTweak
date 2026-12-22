@@ -1036,6 +1036,9 @@
 			"intro": "Đây là dự án miễn phí và mã nguồn mở. Thống kê sử dụng giúp tôi biết số người dùng và tính năng nào cần ưu tiên phát triển. Không có dữ liệu thống kê sử dụng nào được gửi trước khi bạn chủ động bật, và chúng tôi không bao giờ thu thập lịch sử xem, ID video, tài khoản YouTube hay bộ nhớ cục bộ.",
 			"dnsHint": "Thống kê dùng tên miền riêng {domain}, bạn có thể chặn bất cứ lúc nào qua DNS hoặc trình chặn quảng cáo mà không ảnh hưởng tính năng nào.",
 			"privacyPolicy": "Chính sách quyền riêng tư",
+			"id": "ID đo từ xa",
+			"resetId": "Đặt lại ID",
+			"deleteId": "Xóa ID và tắt thống kê",
 			"saved": "Đã lưu tùy chọn thống kê",
 			"saveFailed": "Lưu thất bại. Vui lòng thử lại.",
 			"loadFailed": "Không thể tải cài đặt thống kê sử dụng. Vui lòng thử lại.",
@@ -1066,8 +1069,9 @@
 				"consent": "Khi bật",
 				"heartbeat": "Báo cáo định kỳ",
 				"configChange": "Khi thay đổi cài đặt",
-				"title": "Xem trước chính xác dữ liệu sẽ gửi ở chế độ hiện tại (JSON)",
-				"disabled": "Thống kê sử dụng hiện đang tắt. Sẽ không có yêu cầu thống kê nào được gửi."
+				"title": "Xem dữ liệu thực tế sẽ gửi",
+				"newId": "ID ngẫu nhiên được tạo khi bật",
+				"disabled": "Tùy chọn này không gửi dữ liệu."
 			}
 		}
 	},

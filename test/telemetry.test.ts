@@ -639,3 +639,23 @@ test("telemetry backs off for 12 hours after failed reports across heartbeats an
 	assert.equal(attempts.length, 4);
 	assert.equal(attempts[3].trigger, "config_change");
 });
+
+test("preview, reset and delete do not send reports or silently opt in", async (t) => {
+	const { sync, requests, fetchImpl } = mockTelemetry(t);
+	const service = createTelemetryService({ fetchImpl });
+	const oldId = (await service.getSnapshot()).state.clientId;
+	const reset = await service.setLevel("resetId");
+	assert.equal(reset.state.level, 2);
+	assert.ok(reset.state.clientId);
+	assert.notEqual(reset.state.clientId, oldId);
+	await service.setLevel("deleteId");
+	assert.deepEqual(sync.telemetrySync, { level: 0, clientId: null });
+	assert.equal(await service.getPreview("consent", 0), null);
+	assert.equal((await service.getPreview("config_change", 1))?.trigger, "consent");
+	const preview = await service.getPreview("config_change", 2);
+	assert.equal(preview?.level, 2);
+	assert.equal(preview?.clientId, "");
+	assert.deepEqual(sync.telemetrySync, { level: 0, clientId: null });
+	assert.equal(await service.maybeSendHeartbeat(), false);
+	assert.equal(requests.length, 0);
+});

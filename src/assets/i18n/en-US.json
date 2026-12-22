@@ -1036,6 +1036,9 @@
 			"intro": "This is a free, open-source project. Usage statistics help me see how many people use it and which features deserve priority. No usage statistics are sent until you explicitly opt in, and we never collect watch history, video IDs, YouTube accounts, or saved memory.",
 			"dnsHint": "Statistics use the dedicated domain {domain}, so you can also block it via DNS or an ad blocker at any time without affecting any feature.",
 			"privacyPolicy": "Privacy Policy",
+			"id": "Telemetry ID",
+			"resetId": "Reset ID",
+			"deleteId": "Delete ID and turn off statistics",
 			"saved": "Statistics preference saved",
 			"saveFailed": "Failed to save preference. Please try again.",
 			"loadFailed": "Could not load usage statistics settings. Please try again.",
@@ -1066,8 +1069,9 @@
 				"consent": "Opt-in",
 				"heartbeat": "Periodic heartbeat",
 				"configChange": "Settings change",
-				"title": "Preview exact data sent in the current mode (JSON)",
-				"disabled": "Usage statistics are currently off. No statistical requests will be sent."
+				"title": "View the actual data that would be sent",
+				"newId": "Random ID generated when enabled",
+				"disabled": "This option sends no data."
 			}
 		}
 	},

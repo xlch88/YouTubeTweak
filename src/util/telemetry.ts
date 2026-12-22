@@ -453,17 +453,24 @@ export function createTelemetryService(
 		return { state, incognito, firefoxPermission };
 	}
 
-	async function setLevel(level: TelemetryLevel): Promise<TelemetryClientSnapshot> {
+	async function setLevel(choice: TelemetryLevel | "resetId" | "deleteId"): Promise<TelemetryClientSnapshot> {
 		// Revoke immediately, even if a previous storage operation is still queued.
 		pendingSaves++;
 		cancelReports();
 		const saved = await runSerialized(async () => {
 			const { state, incognito, firefoxPermission } = await getSnapshot();
 			if (incognito) throw new Error("Incognito mode does not allow saving usage statistics preference");
-			if (level && firefoxPermission !== "granted" && firefoxPermission !== "unsupported") {
+			const level = choice === "deleteId" ? 0 : choice === "resetId" ? state.level : choice;
+			if (choice !== "resetId" && level && firefoxPermission !== "granted" && firefoxPermission !== "unsupported") {
 				throw new Error("Usage statistics permission unavailable");
 			}
-			const clientId = level ? (state.clientId ?? generateTelemetryClientId()) : state.clientId;
+			if (choice === "resetId" && !state.clientId) throw new Error("No telemetry ID to reset");
+			const clientId =
+				choice === "deleteId"
+					? null
+					: choice === "resetId" || (level && !state.clientId)
+						? generateTelemetryClientId()
+						: state.clientId;
 			const result = await browser.storage.sync.set({ [TELEMETRY_SYNC_STORAGE_KEY]: { level, clientId } });
 			if ((result as unknown) === false) throw new Error("Sync storage write failed");
 
@@ -482,8 +489,9 @@ export function createTelemetryService(
 				clientId,
 				decided: true,
 				menuBadgeSeen: true,
-				retryAfterAt: level === 0 ? 0 : state.retryAfterAt,
-				lastConfigHash: level === 2 ? state.lastConfigHash : "",
+				lastSentAt: clientId === state.clientId ? state.lastSentAt : 0,
+				retryAfterAt: level && clientId === state.clientId ? state.retryAfterAt : 0,
+				lastConfigHash: level === 2 && clientId === state.clientId ? state.lastConfigHash : "",
 			};
 			await writeLocalState(next);
 			return { state: next, incognito, firefoxPermission };
@@ -491,7 +499,7 @@ export function createTelemetryService(
 			pendingSaves--;
 		});
 
-		if (level) void sendReport("consent");
+		if (choice === 1 || choice === 2) void sendReport("consent");
 		return saved;
 	}
 
@@ -505,16 +513,17 @@ export function createTelemetryService(
 		});
 	}
 
-	async function getPreview(trigger: TelemetryTrigger = "consent"): Promise<TelemetryPayload | null> {
+	async function getPreview(trigger: TelemetryTrigger = "consent", requestedLevel?: TelemetryLevel): Promise<TelemetryPayload | null> {
 		const { state, uiLocale } = await readState();
-		if (!state.level || !state.clientId) return null;
+		const level = requestedLevel ?? state.level;
+		if (level !== 1 && level !== 2) return null;
 		return buildTelemetryPayload({
-			level: state.level,
-			clientId: state.clientId,
+			level,
+			clientId: state.clientId ?? "",
 			extVersion: browser.runtime.getManifest().version,
 			locale: resolveTelemetryLocale(uiLocale),
-			trigger: trigger === "heartbeat" || (trigger === "config_change" && state.level === 2) ? trigger : "consent",
-			settings: state.level === 2 ? await readCurrentSettings() : undefined,
+			trigger: trigger === "heartbeat" || (trigger === "config_change" && level === 2) ? trigger : "consent",
+			settings: level === 2 ? await readCurrentSettings() : undefined,
 		});
 	}
 
