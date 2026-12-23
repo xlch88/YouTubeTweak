@@ -206,7 +206,7 @@ npm i
 npm run dev
 ```
 
-After the initial install, use `npm run dev` for Chrome or `npm run dev:firefox` for Firefox. The extension rebuilds as you edit.
+For Chrome, load `.output/chrome-mv3-dev` as an unpacked extension. On Windows, `npm run dev:chrome` also opens the dedicated Chrome profile with debugging on port `9336`. For Firefox, run `npm run dev:firefox` and load `.output/firefox-mv2-dev/manifest.json` in `about:debugging`. Keep the terminal open while you edit.
 
 <details>
 <summary><strong>Build and load a local copy</strong> · Chrome, Edge, Firefox, and Safari</summary>

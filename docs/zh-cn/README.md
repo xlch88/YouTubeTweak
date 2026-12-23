@@ -204,7 +204,7 @@ npm i
 npm run dev
 ```
 
-首次运行时用 `npm i` 安装依赖。之后运行 `npm run dev` 即可启动 Chrome 开发环境，保存代码后会自动重新构建。开发 Firefox 版时，将第二行换成 `npm run dev:firefox`。
+在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上也可以用 `npm run dev:chrome` 启动独立的 Chrome 配置，调试端口为 `9336`。开发 Firefox 版时，运行 `npm run dev:firefox`，在 `about:debugging` 加载 `.output/firefox-mv2-dev/manifest.json`。开发时保持终端开启，保存后会自动更新。
 
 <details>
 <summary><strong>构建并加载本地扩展</strong>　Chrome、Edge、Firefox 和 Safari</summary>

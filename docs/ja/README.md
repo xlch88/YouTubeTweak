@@ -235,7 +235,7 @@ npm i
 npm run dev
 ```
 
-依存パッケージをインストールしたあとは、Chrome 版なら `npm run dev`、Firefox 版なら `npm run dev:firefox` で開発を始められます。コードを保存すると自動で再ビルドされます。
+Chrome では `.output/chrome-mv3-dev` をパッケージ化されていない拡張機能として読み込みます。Windows では `npm run dev:chrome` で専用の Chrome プロファイルをデバッグポート `9336` で起動できます。Firefox では `npm run dev:firefox` を実行し、`about:debugging` から `.output/firefox-mv2-dev/manifest.json` を読み込みます。ターミナルを開いたままにしておくと、保存時に変更が反映されます。
 
 <details>
 <summary><strong>自分でビルドしてブラウザーに読み込む</strong>　Chrome・Edge・Firefox・Safari</summary>

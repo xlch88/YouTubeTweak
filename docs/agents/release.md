@@ -65,10 +65,10 @@ node build/store/release.ts $tag
 npm ci --include=dev --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
 npm test
 npm run compile
-npx --no-install wxt build
-npx --no-install wxt zip -b edge
-npx --no-install wxt zip -b firefox
-npx --no-install wxt zip -b safari
+npx --no-install tsx build/extension.ts chrome
+npx --no-install tsx build/extension.ts edge
+npx --no-install tsx build/extension.ts firefox
+npx --no-install tsx build/extension.ts safari
 $verified = git rev-parse HEAD
 ```
 
