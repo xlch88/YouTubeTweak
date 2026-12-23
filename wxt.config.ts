@@ -70,6 +70,10 @@ export default defineConfig({
 	},
 
 	hooks: {
+		"build:manifestGenerated": (wxt, manifest) => {
+			// WXT injects "tabs" for development reloads. All our content scripts match the granted YouTube hosts.
+			if (wxt.config.command === "serve") manifest.permissions = manifest.permissions?.filter((permission) => permission !== "tabs");
+		},
 		"build:publicAssets": (wxt, files) => {
 			files.push({
 				relativeDest: "LICENSE",
@@ -130,7 +134,7 @@ export default defineConfig({
 					: { action: { default_title: compactName } }
 				: {}),
 			default_locale: "en",
-			permissions: ["storage", "tabs", ...(browser === "chrome" || browser === "edge" ? ["fontSettings" as const] : [])],
+			permissions: ["storage", ...(browser === "chrome" || browser === "edge" ? ["fontSettings" as const] : [])],
 			web_accessible_resources: [{ resources: ["metronome.js"], matches: ["https://www.youtube.com/*"] }],
 			// Chromium cannot load an extension page in a private window in spanning mode.
 			...(browser === "chrome" || browser === "edge" ? { incognito: "split" as const } : {}),

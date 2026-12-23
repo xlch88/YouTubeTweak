@@ -217,9 +217,12 @@ if (isPopup && action === "popup") {
 
 if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.windows.getCurrent) {
 	const current = browser.windows.getCurrent().catch(() => null);
+	let settingsWindowId: number | undefined;
 	let lastSource = activeTab;
 	void current.then((win) => {
-		if (win?.type !== "popup" || win.id == null || !win.width || !win.height) return;
+		if (win?.type !== "popup" || win.id == null) return;
+		settingsWindowId = win.id;
+		if (!win.width || !win.height) return;
 		return browser.windows
 			.update(win.id, {
 				width: win.width + 800 - window.innerWidth,
@@ -227,7 +230,15 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 			})
 			.catch(() => {});
 	});
-	function onSource(message: { type: string; id: number; sourceWindow: number; tab?: Tab; panel?: string; target?: string }) {
+	function onSource(
+		message: { type: string; id: number; sourceWindow: number; tab?: Tab; panel?: string; target?: string },
+		_sender: unknown,
+		reply: (ok: boolean) => void,
+	) {
+		if (message?.type === "identifySettingsWindow" && settingsWindowId != null && message.id === settingsWindowId) {
+			reply(true);
+			return;
+		}
 		if (message?.type !== "settingsSource") return;
 		void current.then(async (win) => {
 			if (!win || message.id !== win.id) return;

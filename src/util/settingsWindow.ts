@@ -12,7 +12,7 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 	const action = browser.action || browser.browserAction;
 	const supported = canOpenSettingsWindow();
 	const page = browser.runtime.getURL("/popup.html");
-	const windows = new Map<boolean, number>();
+	let windows = new Map<boolean, number>();
 	let defaultPopup = "popup.html";
 	let queue = Promise.resolve();
 
@@ -52,14 +52,31 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 
 	async function findWindows() {
 		const open = await browser.windows.getAll({ populate: true, windowTypes: ["popup"] });
-		windows.clear();
+		// Older Chromium masks even our own tab URL without "tabs". Inspect only
+		// extension documents in those windows, never infer ownership from a missing URL.
+		const hidden = open.flatMap((win) => (win.id != null && !win.tabs?.[0]?.pendingUrl && !win.tabs?.[0]?.url ? [win.id] : []));
+		const contexts =
+			hidden.length && browser.runtime.getContexts
+				? await browser.runtime.getContexts({ windowIds: hidden, frameIds: [0] }).catch(() => null)
+				: null;
+		const found = new Map<boolean, number>();
 		for (const win of open) {
+			if (win.id == null) continue;
 			const tab = win.tabs?.[0];
-			const url = tab?.pendingUrl || tab?.url;
-			if (win.id != null && url?.startsWith(page + "?") && new URL(url).searchParams.has("sourceWindow")) {
-				windows.set(win.incognito, win.id);
+			const url = tab?.pendingUrl || tab?.url || contexts?.find((c) => c.windowId === win.id && c.tabId === tab?.id)?.documentUrl;
+			if (url) {
+				if (url.startsWith(page + "?") && new URL(url).searchParams.has("sourceWindow")) found.set(win.incognito, win.id);
+				continue;
 			}
+			// A second click may arrive before the document exists. Only trust a window we just created.
+			if (tab?.status === "loading" && windows.get(win.incognito) === win.id) found.set(win.incognito, win.id);
+			else if (
+				!contexts &&
+				(await browser.runtime.sendMessage({ type: "identifySettingsWindow", id: win.id }).catch(() => false)) === true
+			)
+				found.set(win.incognito, win.id);
 		}
+		windows = found;
 		return open;
 	}
 

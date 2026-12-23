@@ -4,12 +4,14 @@ import { initSettingsWindows } from "@/util/settingsWindow";
 import { createMemoryService, isMemoryStorageKey, PartialImportError, type MemoryReply } from "@/memory";
 import { createTelemetryService, TELEMETRY_SYNC_STORAGE_KEY, type TelemetrySetLevelResult } from "@/util/telemetry";
 
-function reloadAllYouTubeTabs() {
-	return browser.tabs
-		.query({ url: "*://*.youtube.com/*", discarded: false })
-		.then((tabs) =>
-			Promise.allSettled(tabs.filter((tab) => typeof tab.id === "number").map((tab) => browser.tabs.reload(tab.id as number))),
-		);
+async function reloadAllYouTubeTabs() {
+	const tabs = await browser.tabs.query({ url: "*://*.youtube.com/*", discarded: false });
+	// Never reload an unrelated tab if the browser ignores the URL filter or masks the URL.
+	return Promise.allSettled(
+		tabs.flatMap(({ id, url }) =>
+			id != null && /^https?:\/\/(?:[\w-]+\.)*youtube\.com(?::\d+)?\//i.test(url ?? "") ? [browser.tabs.reload(id)] : [],
+		),
+	);
 }
 
 export default defineBackground({

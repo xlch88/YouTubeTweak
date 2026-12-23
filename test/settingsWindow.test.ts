@@ -72,7 +72,7 @@ test("missing or partial window APIs leave the toolbar popup usable", async (t) 
 
 test("one settings window per browsing mode, with toolbar and changelog restoration", async (t) => {
 	const page = "moz-extension://test/popup.html";
-	type Win = { id: number; incognito: boolean; type: string; state?: string; tabs?: { url: string }[] };
+	type Win = { id: number; incognito: boolean; type: string; state?: string; tabs?: { id?: number; url: string; status?: string }[] };
 	const windows: Win[] = [
 		{ id: 1, type: "normal", incognito: false },
 		{ id: 2, type: "normal", incognito: true },
@@ -98,6 +98,7 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 			onMessage: { addListener: (listener: Listener) => listeners.push(listener) },
 			sendMessage: async (msg: (typeof activations)[number]) => {
 				if (msg.type === "navigateSettingsPopup") return popupOpen;
+				if (msg.type === "identifySettingsWindow") return msg.id === 4 || msg.id === 5;
 				activations.push(msg);
 			},
 		},
@@ -195,6 +196,50 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 	assert.equal(windows[3].state, "normal");
 	assert.equal(activations.at(-1)?.id, 4);
 	assert.equal(windows.length, 5);
+
+	// Without "tabs", the URL can be hidden even for our own settings page.
+	windows[3].tabs = [{ id: 40, url: "" }];
+	windows[4].tabs = [{ id: 50, url: "" }];
+	windows.push({ id: 6, type: "popup", incognito: false, tabs: [{ id: 60, url: "" }] });
+	const contexts = t.mock.fn(async () => [
+		{ windowId: 4, tabId: 40, documentUrl: page + "?sourceWindow=1" },
+		{ windowId: 5, tabId: 50, documentUrl: page + "?sourceWindow=2" },
+		{ windowId: 6, tabId: 61, documentUrl: page + "?sourceWindow=1" },
+		{ windowId: 6, tabId: 60, documentUrl: page + "?action=installed" },
+	]);
+	Object.assign(api.runtime, { getContexts: contexts });
+	initSettingsWindows(true);
+	clicked({ windowId: 1 });
+	clicked({ windowId: 2 });
+	await setImmediate();
+	assert.deepEqual(contexts.mock.calls[0].arguments, [{ windowIds: [4, 5, 6], frameIds: [0] }]);
+	assert.deepEqual(
+		activations.slice(-2).map((msg) => msg.id),
+		[4, 5],
+	);
+	assert.equal(windows.length, 6);
+
+	// A repeated click may beat the first document's registration with getContexts.
+	windows[3].tabs = [{ id: 40, url: "", status: "loading" }];
+	contexts.mock.mockImplementationOnce(async () => []);
+	clicked({ windowId: 1 });
+	await setImmediate();
+	assert.equal(activations.at(-1)?.id, 4);
+	assert.equal(windows.length, 6);
+	windows[3].tabs = [{ id: 40, url: "", status: "complete" }];
+
+	// A browser without getContexts can ask live settings pages to identify themselves.
+	Reflect.deleteProperty(api.runtime, "getContexts");
+	initSettingsWindows(true);
+	clicked({ windowId: 2 });
+	clicked({ windowId: 1 });
+	await setImmediate();
+	assert.deepEqual(
+		activations.slice(-2).map((msg) => msg.id),
+		[5, 4],
+	);
+	assert.equal(windows.length, 6);
+	windows.pop();
 	removed(windows.pop()!.id);
 	await setImmediate();
 	assert.match(toolbar.get(2)!, /changelog=1/);

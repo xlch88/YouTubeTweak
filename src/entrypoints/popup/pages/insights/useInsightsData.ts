@@ -65,8 +65,10 @@ export function useInsightsData() {
 	const formatsError = ref<string | null>(null);
 	const extraFormats = ref<Record<string, any>[]>([]);
 
-	function onTabUpdated(tabId: number, change: { url?: string }) {
-		if (!music.value && tabId === activeTabId.value && change.url !== undefined && watchVideoId(change.url) !== activeVideoId.value)
+	function onTabUpdated(tabId: number, change: { url?: string; status?: string }, tab: { url?: string }) {
+		if (music.value || tabId !== activeTabId.value) return;
+		// Leaving YouTube can produce only a status update with the destination URL redacted.
+		if ((change.url !== undefined || change.status) && watchVideoId(change.url ?? tab.url) !== activeVideoId.value)
 			videoChanged.value = true;
 	}
 	const readingCaptions = ref(true);

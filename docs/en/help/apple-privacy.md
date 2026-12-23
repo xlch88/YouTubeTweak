@@ -55,9 +55,8 @@ Core extension features (playback controls, UI customization, content filters, s
 
 ## How Permissions Are Used
 
-- **YouTube website access (`*://*.youtube.com/*`):** Used solely to provide enabled features on YouTube pages. Statistics do not request any additional host permissions.
+- **YouTube website access (`*://*.youtube.com/*`).** The Extension uses this access to run the features you enable, identify the current video from the YouTube tab’s URL and title, and reload YouTube tabs when you ask. Usage statistics require no additional website access.
 - **Storage (`storage`):** Saves settings, local memory, and statistics preferences.
-- **Tabs (`tabs`).** The browser may describe this permission as access to your browsing history. The Extension checks tab URLs locally to identify the active YouTube video, find an existing settings window, and reload YouTube tabs when you ask. It does not build a browsing history or include page URLs or video IDs in usage statistics.
 - **Fonts (`fontSettings`, Chrome and Edge).** When you open the subtitle font picker, the browser lists installed fonts locally. The Extension does not upload the font list. If you opt to share feature settings, they may include the font you selected.
 - **Firefox data categories (`websiteContent` and `browsingActivity`).** Firefox asks for consent to these categories at installation. They cover website content and information about pages you visit. For example, online translation sends text to Google Translate, and video lookups send video IDs to YouTube. Approving these categories does not enable usage statistics.
 - **Firefox optional data collection permission (`technicalAndInteraction`):** On Firefox versions with built-in data collection consent, the Extension honors the `about:addons` permission toggle and stops all telemetry immediately if you disable it there.
