@@ -38,6 +38,9 @@ class Control extends EventTarget {
 		return null;
 	}
 	setAttribute() {}
+	hasAttribute() {
+		return false;
+	}
 	removeAttribute() {}
 	querySelector(selector: string): Control | undefined {
 		for (const child of this.children) {
@@ -162,6 +165,7 @@ test("watch startup restores before buffering, survives a player move and never 
 	const id = "AAAAAAAAAAA";
 	let embedded = false;
 	let ad = false;
+	const seekClasses = new Set<string>();
 	let owner = id;
 	const controls = new Control();
 	const left = Object.assign(new Control(), { parentElement: controls });
@@ -172,15 +176,17 @@ test("watch startup restores before buffering, survives a player move and never 
 		{ readyState: 0, src: "blob:first", isConnected: true },
 	);
 	const player = Object.assign(new Control(), {
-		classList: { contains: (name: string) => ad && name === "ad-showing" },
+		classList: { contains: (name: string) => (ad && name === "ad-showing") || seekClasses.has(name) },
 		querySelector: (s: string) => (s === ".video-stream" ? video : left),
 		getVideoData: () => ({ video_id: id }),
+		getPlaybackRate: () => video.playbackRate,
 		getPlayerResponse: () => ({
 			videoDetails: { videoId: owner },
-			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "https://www.youtube.com/@artist", category: "Games" } },
+			microformat: { playerMicroformatRenderer: { ownerProfileUrl: "http://www.youtube.com/@artist", category: "Games" } },
 		}),
 		setPlaybackRate(rate: number) {
 			video.playbackRate = rate;
+			player.dispatchEvent(new Event("onPlaybackRateChange"));
 		},
 	});
 	class Observer {
@@ -207,6 +213,8 @@ test("watch startup restores before buffering, survives a player move and never 
 		Reflect.deleteProperty(globalThis, "ResizeObserver");
 	});
 	const reads = t.mock.method(memory, "get", async (channel: string): Promise<number | null> => (channel ? null : 1.5));
+	const writes = t.mock.method(memory, "setMany", async () => true);
+	t.mock.timers.enable({ apis: ["setTimeout"] });
 	const ready = t.mock.fn();
 	const sync = trackWatchPlayer({ ...speed, probe: { videoSrcChange: ready } });
 	await setImmediate();
@@ -244,6 +252,45 @@ test("watch startup restores before buffering, survives a player move and never 
 	await setImmediate();
 	assert.equal(video.playbackRate, 2);
 	assert.equal(reads.mock.callCount(), 3);
+	t.mock.timers.tick(250);
+	assert.equal(writes.mock.callCount(), 0);
+	assert.equal(getEventListeners(player, "onPlaybackRateChange").length, 1);
+
+	config.config["player.ui.enableSpeedButtons"] = false;
+	ad = true;
+	player.setPlaybackRate(1);
+	ad = false;
+	t.mock.timers.tick(250);
+	assert.equal(writes.mock.callCount(), 0);
+	player.setPlaybackRate(1.05);
+	player.setPlaybackRate(1.1);
+	await Promise.resolve();
+	t.mock.timers.tick(250);
+	assert.equal(writes.mock.callCount(), 1);
+	assert.deepEqual(writes.mock.calls[0].arguments[0], [
+		{ channelId: "", key: "s", value: 1.1 },
+		{ channelId: "@artist", key: "s", value: 1.1 },
+	]);
+
+	// Native mouse/Space holds emit both rate changes before updating the seek classes.
+	player.setPlaybackRate(2);
+	seekClasses.add("ytp-unified-seek-active");
+	await Promise.resolve();
+	t.mock.timers.tick(1000);
+	assert.equal(writes.mock.callCount(), 1);
+	player.setPlaybackRate(1.1);
+	seekClasses.add("ytp-unified-seek-shrinking");
+	await Promise.resolve();
+	t.mock.timers.tick(250);
+	assert.equal(writes.mock.callCount(), 1);
+	player.setPlaybackRate(2);
+	await Promise.resolve();
+	t.mock.timers.tick(250);
+	assert.deepEqual(writes.mock.calls[1].arguments[0], [
+		{ channelId: "", key: "s", value: 2 },
+		{ channelId: "@artist", key: "s", value: 2 },
+	]);
+	seekClasses.clear();
 
 	// A late channel read must not change the next video, even when YouTube reuses the element.
 	video.readyState = 1;
@@ -255,6 +302,18 @@ test("watch startup restores before buffering, survives a player move and never 
 	await setImmediate();
 	assert.equal(reads.mock.callCount(), 4);
 	assert.equal(video.playbackRate, 2);
+
+	// A reused player may reset to normal without emitting a rate event.
+	location.search = "?v=" + id;
+	video.src = "blob:third";
+	video.readyState = 4;
+	video.playbackRate = 1;
+	config.config["player.settings.saveSpeed"] = false;
+	sync();
+	player.setPlaybackRate(2);
+	await setImmediate();
+	t.mock.timers.tick(250);
+	assert.deepEqual(writes.mock.calls[2].arguments[0], [{ channelId: "@artist", key: "s", value: 2 }]);
 });
 
 test("Shorts waits for matching channel, category and quality, and respects manual speed", async (t) => {
@@ -266,6 +325,7 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	const video = installPage(t, "https://www.youtube.com/shorts/" + id, (s) => (s === "ytd-shorts #shorts-player" ? player : null));
 	const player = Object.assign(new Control(), {
 		id: "shorts-player",
+		getPlaybackRate: () => video.playbackRate,
 		querySelector: () => video,
 		getVideoData: () => ({ video_id: id }),
 		getPlayerResponse: () => ({
@@ -366,6 +426,7 @@ test("Shorts waits for matching channel, category and quality, and respects manu
 	config.config["player.ui.speedButtons"] = previous;
 	config.config["player.ui.showPitchButton"] = pitch;
 	syncShorts(false);
+	assert.equal(getEventListeners(player, "onPlaybackRateChange").length, 0);
 });
 
 test("Music keeps a single wheel handler across narrow and wide layouts and replaces it with the bar", async (t) => {

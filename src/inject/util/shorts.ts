@@ -15,11 +15,12 @@ import {
 	toggleMirrorVideo,
 } from "../plugins/player-function-buttons";
 import { getEnabledSpeeds } from "../shared/speed";
-import { applyPlaybackSpeed, handleSpeedWheel, setMemorySpeed } from "../plugins/player-speedButton";
+import { applyPlaybackSpeed, handleSpeedWheel, setMemorySpeed, watchPlaybackSpeed } from "../plugins/player-speedButton";
 import { getBoosterLabel, adjustVolumeBooster, syncBoosterState, toggleVolumeBooster } from "../plugins/player-volumeBooster";
 import { setQuality } from "../plugins/player-lockQuality";
 
 let toolbar: HTMLDivElement | undefined;
+let stopWatchingSpeed: (() => void) | undefined;
 
 function animateIcon(button: HTMLButtonElement, frames: PropertyIndexedKeyframes) {
 	if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -112,6 +113,8 @@ export function syncShorts(enabled: boolean) {
 	const rect = player?.getBoundingClientRect();
 	if (!player || !video || !rect?.width || !rect.height) {
 		if (shortsPlayer.player) {
+			stopWatchingSpeed?.();
+			stopWatchingSpeed = undefined;
 			toolbar?.remove();
 			toolbar = undefined;
 			shortsPlayer.pending = null;
@@ -125,8 +128,10 @@ export function syncShorts(enabled: boolean) {
 
 	const id = player.getVideoData?.()?.video_id;
 	if (shortsPlayer.player !== player || shortsPlayer.videoStream !== video || shortsPlayer.pending?.id !== id) {
+		stopWatchingSpeed?.();
 		shortsPlayer.player = player;
 		shortsPlayer.videoStream = video;
+		stopWatchingSpeed = watchPlaybackSpeed(player);
 		mountNetworkSpeed();
 		shortsPlayer.pending = id ? { id, attempts: 0, speed: true, subtitles: true, quality: true } : null;
 		resetVideoRotationAndMirror();

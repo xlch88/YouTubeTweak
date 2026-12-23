@@ -131,7 +131,10 @@
 			border-radius: 6px;
 			background: transparent;
 			color: white;
-			cursor: pointer;
+
+			&:enabled {
+				cursor: pointer;
+			}
 
 			&[aria-pressed="false"] {
 				color: #ffffff75;

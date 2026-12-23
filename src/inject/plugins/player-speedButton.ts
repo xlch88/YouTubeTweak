@@ -206,20 +206,56 @@ function persistPlaybackSpeed(speed: number, delay = 0) {
 	else flushPlaybackSpeed();
 }
 
+function syncPlaybackSpeed(speed: number, preferredButton?: HTMLSpanElement | null) {
+	speedRevision++;
+	if (shortsPlayer.pending) shortsPlayer.pending.speed = false;
+	lastPlaybackSpeed = speed;
+	updateSpeedButtonState(speed, preferredButton);
+	updateSliderPosition(speed);
+}
+
+export function watchPlaybackSpeed(player: NonNullable<typeof videoPlayer.player>) {
+	lastPlaybackSpeed = getCurrentPlaybackSpeed();
+	const isTemporarySpeed = () =>
+		player.classList.contains("ytp-unified-seek-active") && !player.classList.contains("ytp-unified-seek-shrinking");
+	async function onPlaybackRateChange() {
+		const id = watchVideoId(location.href);
+		if (
+			player !== activePlayer.player ||
+			!id ||
+			player.classList.contains("ad-showing") ||
+			player.getVideoData?.()?.video_id !== id ||
+			player.getPlayerResponse?.()?.videoDetails?.videoId !== id ||
+			!activePlayer.videoStream ||
+			activePlayer.videoStream.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+		)
+			return;
+
+		const speed = player.getPlaybackRate();
+		// Extension writes (including temporary shortcuts and restores) already updated the UI.
+		if (!Number.isFinite(speed) || speed <= 0 || nearlyEqual(speed, lastPlaybackSpeed)) return;
+		// YouTube sets the hold marker just after the rate event and starts shrinking
+		// it just after release. Normal changes during the exit animation still count.
+		if (isTemporarySpeed()) return;
+		const revision = speedRevision;
+		await Promise.resolve();
+		if (revision !== speedRevision || player !== activePlayer.player || speed !== player.getPlaybackRate() || isTemporarySpeed()) return;
+		syncPlaybackSpeed(speed, findFallbackSpeedButton(speed));
+		persistPlaybackSpeed(speed, 250);
+	}
+	player.addEventListener("onPlaybackRateChange", onPlaybackRateChange);
+	return () => player.removeEventListener("onPlaybackRateChange", onPlaybackRateChange);
+}
+
 async function setPlaybackSpeed(
 	speed: number,
 	options: { persist?: boolean; persistDelay?: number; preferredButton?: HTMLSpanElement | null } = {},
 ) {
-	speedRevision++;
-	if (shortsPlayer.pending) shortsPlayer.pending.speed = false;
 	speed = Number(Math.min(Math.max(speed, 0.1), 16).toFixed(4));
-	lastPlaybackSpeed = speed;
+	syncPlaybackSpeed(speed, options.preferredButton);
 	activePlayer.player?.setPlaybackRate(speed);
 	if (activePlayer.videoStream) activePlayer.videoStream.playbackRate = speed;
 	logger.info("Set playback rate:", speed);
-
-	updateSpeedButtonState(speed, options.preferredButton);
-	updateSliderPosition(speed);
 
 	if (options.persist) {
 		persistPlaybackSpeed(speed, options.persistDelay ?? 0);
@@ -444,6 +480,7 @@ export default {
 			hideSpeedSlider();
 		},
 		initPlayer(signal) {
+			if (videoPlayer.player) signal.addEventListener("abort", watchPlaybackSpeed(videoPlayer.player), { once: true });
 			void restoreEarlySpeed();
 			videoPlayer.videoStream?.addEventListener("loadedmetadata", () => void restoreEarlySpeed(), { signal });
 			if (!speedButtonDiv) {
@@ -495,6 +532,7 @@ export default {
 			applySpeedButtonConfigState();
 		},
 		videoSrcChange() {
+			lastPlaybackSpeed = getCurrentPlaybackSpeed();
 			applySpeedButtonConfigState();
 			const video = videoPlayer.videoStream;
 			const start = video && startingSpeeds.get(video);

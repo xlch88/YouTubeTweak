@@ -81,7 +81,7 @@ Notes:
 
 Default: `On; remember by channel on` | Version: `v1.0.1 (2025-06-09)`
 
-After enabling this, the extension will remember the playback speed you set with its speed buttons, slider, or mouse wheel and automatically restore it in later videos.
+The extension remembers speeds set with YouTube’s playback menu or keyboard shortcuts, as well as its own buttons, slider, and mouse wheel controls. It restores the saved speed on later videos.
 
 Suitable use cases:
 
@@ -97,7 +97,7 @@ Configurable options:
 Notes:
 
 - When both global memory and per-channel memory are enabled, per-channel memory has priority; restoring global memory does not automatically overwrite the current channel's per-channel memory.
-- Speeds set using YouTube’s own menus or keyboard shortcuts are excluded from this memory.
+- You can hide the extension’s speed buttons and still save speeds through YouTube’s controls.
 - Dragging the speed slider saves the speed when you release the mouse; adjusting with the mouse wheel saves after a short pause or when leaving the page.
 - Restoring either global or per-channel speed memory requires the extension to identify the channel that owns the current video.
 - Memory data can be exported together with settings from the general settings.
@@ -613,7 +613,7 @@ Suitable use cases:
 Configurable options:
 
 - Show speed buttons/speed slider: controls whether the extension's speed entry is shown in the player.
-- Choose a speed from the “＋ Add” menu to add its button. Hover over a selected speed and click the remove button in the upper right, or click the speed directly in the preview to remove it. The menu lists only speeds you haven’t added yet.
+- Choose a speed from the “＋ Add” menu to add its button. The menu lists only speeds you haven’t added yet. To remove a speed, hover over it in the settings list and click the remove button in the upper right. The preview is read-only.
 - Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically.
 - Enable speed slider: after enabling this, you can hold and drag left or right on the speed area to adjust speed continuously.
 - Mouse wheel step: wheel speed adjustment can follow the enabled speed buttons, or use 0.0625, 0.125, 0.25, 0.5, 1, or a custom step.

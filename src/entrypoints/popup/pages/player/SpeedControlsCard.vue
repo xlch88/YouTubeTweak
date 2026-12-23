@@ -1,6 +1,6 @@
 <template>
 	<div class="grouped-settings">
-		<SettingsPreview compact :hint="config['player.ui.enableSpeedButtons'] ? 'click' : undefined">
+		<SettingsPreview compact>
 			<PlayerControlsPreview>
 				<div
 					v-if="config['player.ui.enableSpeedButtons']"
@@ -11,10 +11,9 @@
 						v-for="speed in selectedSpeeds"
 						:key="speed"
 						type="button"
-						:aria-label="$t('player.subtitles.priority.remove') + ' ' + speed + '×'"
+						disabled
 						:class="{ highlight: highlighted === String(speed), anchor: speed === previewAnchor }"
 						v-on="highlightEvents(String(speed))"
-						@click="removeSpeed(speed)"
 					>
 						<i class="icon speed" aria-hidden="true"></i>
 						<span>{{ speed }}×</span>
@@ -22,11 +21,11 @@
 					<button
 						v-if="config['player.ui.showPitchButton']"
 						type="button"
+						disabled
 						class="pitch-toggle anchor"
 						:title="$t('player.playbackSpeed.followPitch')"
 						:aria-label="$t('player.playbackSpeed.followPitch')"
-						:aria-pressed="previewPitch"
-						@click="previewPitch = !previewPitch"
+						aria-pressed="false"
 					></button>
 				</div>
 			</PlayerControlsPreview>
@@ -138,7 +137,6 @@ import PlayerControlsPreview from "../../components/PlayerControlsPreview.vue";
 import useConfigStore from "../../util/config";
 
 const config = useConfigStore();
-const previewPitch = ref(false);
 const { highlighted, highlightEvents } = useButtonHighlight();
 const selectedSpeeds = computed(() => speeds.filter((speed) => config["player.ui.speedButtons"].includes(speed)));
 const sliderAvailable = computed(() => config["player.ui.enableSpeedButtons"] && selectedSpeeds.value.length > 1);
@@ -268,9 +266,6 @@ const speedSliderWheelStepSelectValue = computed({
 
 		&.pitch-toggle {
 			@include icons.pitch-icon;
-			&[aria-pressed="true"] {
-				@include icons.active-control;
-			}
 		}
 
 		.icon {
@@ -286,7 +281,7 @@ const speedSliderWheelStepSelectValue = computed({
 		}
 	}
 
-	&.collapsed:not(:hover, :focus-within, :has(.highlight)) button:not(.anchor) {
+	&.collapsed:not(:hover, :has(.highlight)) button:not(.anchor) {
 		display: none;
 	}
 }

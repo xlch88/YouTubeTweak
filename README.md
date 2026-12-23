@@ -93,7 +93,7 @@ Open **Other → [Content filters](FUNCTIONS.md#other-filter-rules)** and select
 
 [![Speed controls with four presets, the music video override and the speed slider enabled](docs/en/images/player.webp)](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls)
 
-**Want to speed through just one intro?** Use YouTube’s own shortcuts or speed menu. Your saved channel speed stays the same.
+YouTube’s speed menu and keyboard shortcuts also update your saved speed, even when the extension’s speed buttons are hidden.
 
 | To do this                           | Try this                                                                                                                                                                                                                                 |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
