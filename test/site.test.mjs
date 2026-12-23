@@ -106,7 +106,7 @@ test("theme and menu still work when storage is unavailable", () => {
 });
 
 test("demo waits for a click and a mounted popup, with retry on timeout", () => {
-	let frame, timeout, notify, busy, removed;
+	let frame, timeout, delay, notify, busy, removed;
 	const label = {};
 	const button = {
 		dataset: { loading: "Loading", retry: "Retry" },
@@ -124,7 +124,7 @@ test("demo waits for a click and a mounted popup, with retry on timeout", () => 
 			observe() {}
 			disconnect() {}
 		},
-		setTimeout(callback) { timeout = callback; },
+		setTimeout(callback, ms) { timeout = callback; delay = ms; },
 		clearTimeout() { timeout = null; },
 	});
 	document.getElementById = () => ({ textContent: "Demo" });
@@ -137,7 +137,9 @@ test("demo waits for a click and a mounted popup, with retry on timeout", () => 
 	const first = frame;
 	button.onclick();
 	assert.equal(frame, first);
+	assert.equal(delay, 90_000);
 	frame.onload();
+	assert.equal(delay, 20_000);
 	notify();
 	assert.ok(frame.inert && !removed);
 	timeout();

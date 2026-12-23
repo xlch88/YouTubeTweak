@@ -17,7 +17,8 @@ export function launchDemo(launch: HTMLButtonElement) {
 	const observer = new MutationObserver(() => {
 		if (frame.contentDocument?.querySelector("#app > header")) finish(true);
 	});
-	const timeout = setTimeout(() => finish(false), 20000);
+	// The single-file demo downloads every panel before Vue can mount.
+	let timeout = setTimeout(() => finish(false), 90_000);
 	function finish(ready: boolean) {
 		clearTimeout(timeout);
 		observer.disconnect();
@@ -37,7 +38,11 @@ export function launchDemo(launch: HTMLButtonElement) {
 		const app = frame.contentDocument?.getElementById("app");
 		if (!app) return finish(false);
 		if (app.querySelector(":scope > header")) finish(true);
-		else observer.observe(app, { childList: true });
+		else {
+			clearTimeout(timeout);
+			timeout = setTimeout(() => finish(false), 20_000);
+			observer.observe(app, { childList: true });
+		}
 	};
 	launch.after(frame);
 }
