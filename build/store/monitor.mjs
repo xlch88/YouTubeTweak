@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { app, appleClient } from "./apple-api.mjs";
 import { publishStatus } from "./status.mjs";
@@ -233,34 +234,71 @@ export async function closePreviousRelease({ release, replacedBy, records, readS
 	await save(key, active[1] + " superseded");
 }
 
-async function sendTelegram(token, chatId, text, rich = false, messageId) {
+export async function sendTelegram(token, chatId, text, rich = false, messageId, wait = delay) {
 	const method = messageId ? "editMessageText" : rich ? "sendRichMessage" : "sendMessage";
-	const response = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
-		method: "POST",
-		redirect: "error",
-		signal: AbortSignal.timeout(20000),
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(
-			rich
-				? { chat_id: chatId, message_id: messageId, rich_message: { markdown: text } }
-				: { chat_id: chatId, text, link_preview_options: { is_disabled: true } },
-		),
-	}).catch(() => {
-		throw Error("Telegram request failed");
-	});
-	const message = await response.json();
-	if (messageId && response.status === 400 && message.description?.includes("message is not modified")) return messageId;
-	const id = message.result?.message_id;
-	if (
-		!message.ok ||
-		!Number.isSafeInteger(id) ||
-		id <= 0 ||
-		(messageId && id !== messageId) ||
-		String(message.result.chat.id) !== String(chatId)
-	)
-		throw Error("Telegram " + method + " failed: " + response.status);
-	console.log(method, id);
-	return id;
+	const body = JSON.stringify(
+		rich
+			? { chat_id: chatId, message_id: messageId, rich_message: { markdown: text } }
+			: { chat_id: chatId, text, link_preview_options: { is_disabled: true } },
+	);
+	const backoff = [2000, 5000, 10000];
+	let remainingWait = 120000;
+	for (let attempt = 0; ; attempt++) {
+		let response, message, failure;
+		try {
+			response = await fetch("https://api.telegram.org/bot" + token + "/" + method, {
+				method: "POST",
+				redirect: "error",
+				signal: AbortSignal.timeout(20000),
+				headers: { "Content-Type": "application/json" },
+				body,
+			});
+			message = await response.json();
+		} catch (error) {
+			// The URL contains the bot token. Never log or propagate raw fetch or JSON errors.
+			const code = error?.cause?.code ?? error?.code;
+			failure = ["TimeoutError", "AbortError", "TypeError", "SyntaxError"].includes(error?.name) ? error.name : "RequestError";
+			if (typeof code === "string" && /^(E[A-Z0-9]+|UND_ERR_[A-Z_]+)$/.test(code)) failure += " " + code;
+		}
+		if (
+			messageId &&
+			response?.status === 400 &&
+			typeof message?.description === "string" &&
+			message.description.includes("message is not modified")
+		)
+			return messageId;
+		if (response?.ok && !failure) {
+			const id = message?.result?.message_id;
+			if (
+				message?.ok !== true ||
+				!Number.isSafeInteger(id) ||
+				id <= 0 ||
+				(messageId && id !== messageId) ||
+				String(message.result.chat?.id) !== String(chatId)
+			)
+				throw Error("Telegram " + method + " returned an invalid receipt");
+			console.log(method, id);
+			return id;
+		}
+
+		// A new post may already have reached Telegram. Only an explicit rate-limit rejection is safe to repeat.
+		const retryAfter = message?.parameters?.retry_after;
+		let ms;
+		if (
+			response?.status === 429 &&
+			message?.ok === false &&
+			message.error_code === 429 &&
+			Number.isSafeInteger(retryAfter) &&
+			retryAfter > 0
+		)
+			ms = retryAfter * 1000;
+		else if (messageId && (!response || response.ok || response.status >= 500)) ms = backoff[attempt];
+		const reason = [response && "HTTP " + response.status, failure].filter(Boolean).join(" ");
+		if (!ms || attempt >= backoff.length || ms > remainingWait) throw Error("Telegram " + method + " failed: " + reason);
+		remainingWait -= ms;
+		console.warn("Telegram", method, reason, "retry", attempt + 1, "in", ms, "ms");
+		await wait(ms);
+	}
 }
 
 function releaseComplete(release, states) {

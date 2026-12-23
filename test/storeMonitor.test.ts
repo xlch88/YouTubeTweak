@@ -38,7 +38,9 @@ test("Markdown snapshots preserve history without time-only commits or invented 
 	assert.throws(() => statusFiles(release, states, packages, records, root, detail), /Incomplete/);
 });
 
-const { monitor, reviewTime, deliverRelease, packageStatus } = await import(new URL("../build/store/monitor.mjs", import.meta.url).href);
+const { monitor, reviewTime, deliverRelease, packageStatus, sendTelegram } = await import(
+	new URL("../build/store/monitor.mjs", import.meta.url).href
+);
 
 test("Late downloads edit the original post and wait for notarization of the matching DMG only", async () => {
 	const id = "12345678-abcd-1234-abcd-123456789abc";
@@ -257,6 +259,95 @@ test("Apple uses the latest submission of this version even after the review com
 		() => {},
 	);
 	assert.equal(reviewTime(states.iOS), "1h1m");
+});
+
+test("Telegram retries only the original edit and keeps the bot URL out of diagnostics", async (t) => {
+	const token = "12345:secret-test-token";
+	const warnings = t.mock.method(console, "warn", () => {});
+	const waits: number[] = [];
+	const wait = async (ms: number) => waits.push(ms);
+	const fetchMock = t.mock.method(globalThis, "fetch", async (url: string) => {
+		switch (waits.length) {
+			case 0:
+				throw new TypeError(url, { cause: { code: "ECONNRESET", message: url } });
+			case 1:
+				return new Response(url, { status: 502 });
+			case 2:
+				throw new DOMException(url, "TimeoutError");
+			default:
+				return Response.json({ ok: false, description: "Bad Request: message is not modified" }, { status: 400 });
+		}
+	});
+	assert.equal(await sendTelegram(token, "77", "status", true, 15, wait), 15);
+	assert.deepEqual(waits, [2000, 5000, 10000]);
+	assert.equal(fetchMock.mock.callCount(), 4);
+	for (const {
+		arguments: [url, init],
+	} of fetchMock.mock.calls) {
+		assert.match(String(url), /\/editMessageText$/);
+		assert.deepEqual(JSON.parse(String(init?.body)), { chat_id: "77", message_id: 15, rich_message: { markdown: "status" } });
+	}
+	const log = JSON.stringify(warnings.mock.calls.map((call) => call.arguments));
+	assert.match(log, /TypeError ECONNRESET/);
+	assert.match(log, /HTTP 502/);
+	assert.match(log, /TimeoutError/);
+	assert.doesNotMatch(log, /secret-test-token|api\.telegram\.org/);
+});
+
+test("Telegram respects confirmed flood control, caps retries and stops on permanent errors", async (t) => {
+	const waits: number[] = [];
+	const wait = async (ms: number) => waits.push(ms);
+	const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+		Response.json({ ok: false, error_code: 429, parameters: { retry_after: 7 } }, { status: 429 }),
+	);
+	fetchMock.mock.mockImplementationOnce(async () => Response.json({ ok: true, result: { message_id: 42, chat: { id: 77 } } }), 1);
+	assert.equal(await sendTelegram("token", "77", "alert", false, undefined, wait), 42);
+	assert.deepEqual(waits, [7000]);
+	for (const status of [400, 401, 403, 429]) {
+		fetchMock.mock.mockImplementation(async () => Response.json({ ok: false, description: "secret-test-token" }, { status }));
+		await assert.rejects(sendTelegram("token", "77", "status", true, 15, wait), {
+			message: "Telegram editMessageText failed: HTTP " + status,
+		});
+	}
+	assert.equal(fetchMock.mock.callCount(), 6);
+	fetchMock.mock.mockImplementation(async () => Response.json({ ok: false }, { status: 503 }));
+	await assert.rejects(sendTelegram("token", "77", "status", true, 15, wait), /HTTP 503/);
+	assert.deepEqual(waits, [7000, 2000, 5000, 10000]);
+	assert.equal(fetchMock.mock.callCount(), 10);
+	fetchMock.mock.mockImplementation(async () =>
+		Response.json({ ok: false, error_code: 429, parameters: { retry_after: 65 } }, { status: 429 }),
+	);
+	await assert.rejects(sendTelegram("token", "77", "announcement", true, undefined, wait), /HTTP 429/);
+	assert.deepEqual(waits.slice(4), [65000]);
+	assert.equal(fetchMock.mock.callCount(), 12);
+});
+
+test("Uncertain Telegram sends keep both sending receipts and never post again on the next run", async (t) => {
+	const errors = t.mock.method(console, "error", () => {});
+	const fetchMock = t.mock.method(globalThis, "fetch", async (url: string) => {
+		if (url.endsWith("/sendRichMessage")) throw Object.assign(new Error(url), { code: url });
+		return new Response(url, { status: 503 });
+	});
+	const changes = { added: [{ scope: "Test", text: "Notes" }] };
+	const records = new Map<string, { description: string }>();
+	const run = () =>
+		deliverRelease({
+			release: { version: "3.2.1", changes: { en: changes, ja: changes, "zh-CN": changes } },
+			states: Object.fromEntries([...browsers, "iOS", "macOS"].map((p) => [p, { state: "PUBLISHED" }])),
+			alerts: new Map([["Firefox", "approved"]]),
+			records,
+			save: async (key: string, description: string) => records.set(key, { description }),
+			post: (text: string, rich: boolean, id?: number) => sendTelegram("12345:secret-test-token", "77", text, rich, id, assert.fail),
+		});
+	await assert.rejects(run(), /announcement, Firefox/);
+	assert.equal(records.get("store-channel/v3.2.1")?.description, "sending");
+	assert.equal(records.get("store-notified/v3.2.1/Firefox")?.description, "sending");
+	await assert.rejects(run(), /announcement, Firefox/);
+	assert.equal(fetchMock.mock.callCount(), 2);
+	const log = JSON.stringify(errors.mock.calls.map((call) => call.arguments));
+	assert.match(log, /sendRichMessage failed: RequestError/);
+	assert.match(log, /sendMessage failed: HTTP 503/);
+	assert.doesNotMatch(log, /secret-test-token|api\.telegram\.org/);
 });
 
 test("One announcement per version, edit the same post and send each approval once", async () => {
