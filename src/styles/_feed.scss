@@ -2,19 +2,13 @@
 
 .cover {
 	background-image: url("/assets/img/feed.webp");
-	background-size: 308% 308%;
+	// One column keeps the same vertical crop for landscape, square and Shorts covers.
+	background-size: auto 1010%;
 	aspect-ratio: 16 / 9;
-
-	&.coast {
-		background: url("/assets/img/coast.webp") center / cover;
-	}
-
-	// Slightly overscan each cell to keep neighboring artwork outside the cover.
-	@each $x, $row in (0.65%, (coffee, fuji, beacon)), (50%, (tokyo, ramen, vinyl)), (99.35%, (drive, windmill, camp)) {
-		@each $name, $y in list.zip($row, (0.65%, 50%, 99.35%)) {
-			&.#{$name} {
-				background-position: $x $y;
-			}
+	$covers: coast coffee tokyo drive fuji ramen windmill beacon vinyl camp;
+	@each $name in $covers {
+		&.#{$name} {
+			background-position: center calc((#{list.index($covers, $name) - 1} * 101% + 0.5%) / 9.1);
 		}
 	}
 }
@@ -286,22 +280,6 @@
 			.cover {
 				aspect-ratio: 9 / 16;
 				overflow: hidden;
-				background-size: 974% 308%;
-
-				&.vinyl,
-				&.ramen {
-					background-position-x: 50%;
-				}
-
-				&.camp,
-				&.drive,
-				&.windmill {
-					background-position-x: 87%;
-				}
-
-				&.beacon {
-					background-position-x: 13%;
-				}
 			}
 		}
 	}

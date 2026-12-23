@@ -10,11 +10,12 @@ const version = process.env.YTT_RELEASE || JSON.parse(readFileSync("package.json
 test("local resources and links resolve under a Pages project path", () => {
 	const base = "https://example.org/project/";
 	const css = readFileSync("dist/assets/style/style.css", "utf8");
-	for (const image of ["feed.webp", "coast.webp"]) {
-		assert.ok([...css.matchAll(/url\(["']?([^"')]+\.webp)/g)].some(([, url]) =>
-			new URL(url, base + "assets/style/style.css").href === base + "assets/img/" + image));
-		assert.ok(existsSync("dist/assets/img/" + image));
-	}
+	assert.ok(!css.includes("coast.webp"));
+	const images = [...css.matchAll(/url\(["']?([^"')]+\.webp)/g)].map(([, url]) =>
+		new URL(url, base + "assets/style/style.css").href);
+	assert.deepEqual([...new Set(images)], [base + "assets/img/feed.webp"]);
+	assert.ok(existsSync("dist/assets/img/feed.webp"));
+	assert.ok(existsSync("dist/assets/img/coast.webp"));
 	for (const section of ["", "functions/", "privacy/", "changelog/", "demo/"]) {
 		for (const file of section === "demo/" ? ["index.html"] : ["index.html", "zh.html", "ja.html"]) {
 			const html = readFileSync("dist/" + section + file, "utf8");
