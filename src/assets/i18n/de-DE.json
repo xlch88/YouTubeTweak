@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Wiedergabe, Untertitel und Layout",
-		"name_edge": "YouTubeTweak: Wiedergabe, Untertitel und Layout",
+		"name": "YouTweak – Wiedergabe, zweisprachige Untertitel und Layout für YouTube",
+		"name_short": "YouTweak – YouTube-Tempo, Untertitel & Layout",
 		"description": "Tempo pro Kanal speichern, zweisprachige Untertitel anzeigen, Shorts ausblenden und die Beschreibung wieder unters Video setzen.",
 		"name_apple": "YouTweak",
 		"description_apple": "Video-Websites verbessern: Qualität sperren, Tempo-Tasten, Kommentar-Tools und weniger Ablenkung."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Keine Verbindung zur Erweiterung möglich."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak konnte den Speicher nicht lesen oder speichern. Bitte erneut versuchen.",
-		"quota": "YouTubeTweak konnte den Speicher nicht speichern: Das Limit für den Synchronisierungsspeicher oder die Schreibvorgänge wurde erreicht. Bitte später erneut versuchen; falls das Problem weiterhin besteht, zuerst die Einstellungen als Backup exportieren."
+		"saveFailed": "YouTweak konnte den Speicher nicht lesen oder speichern. Bitte erneut versuchen.",
+		"quota": "YouTweak konnte den Speicher nicht speichern: Das Limit für den Synchronisierungsspeicher oder die Schreibvorgänge wurde erreicht. Bitte später erneut versuchen; falls das Problem weiterhin besteht, zuerst die Einstellungen als Backup exportieren."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ wurde aktualisiert. Lade diese Seite neu, um das Update anzuwenden.",

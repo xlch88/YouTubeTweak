@@ -7,13 +7,10 @@
 					dir="ltr"
 					:aria-label="branding.displayName"
 					target="_blank"
-					href="https://yttweak.com/"
+					:href="branding.website"
 				>
 					<img :src="branding.logo" alt="logo" />
-					<span
-						><small>{{ branding.isSafari ? "You" : "YouTube" }}</small
-						>Tweak</span
-					>
+					<span><small>You</small>Tweak</span>
 				</a>
 			</div>
 			<div class="tabs">
@@ -44,7 +41,7 @@
 				<small class="version" dir="ltr">v{{ version }}</small>
 				<template v-if="demo">
 					<span class="demo-label">Demo</span>
-					<a v-if="standaloneDemo" class="install-link" href="https://yttweak.com/" target="_blank" rel="noopener noreferrer">
+					<a v-if="standaloneDemo" class="install-link" :href="branding.website" target="_blank" rel="noopener noreferrer">
 						{{ $t("installExtension") }}<span aria-hidden="true">↗</span>
 					</a>
 				</template>

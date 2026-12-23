@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Reprodução, legendas e layout",
-		"name_edge": "YouTubeTweak: Reprodução, legendas e layout",
+		"name": "YouTweak – Reprodução, legendas bilíngues e layout para o YouTube",
+		"name_short": "YouTweak – YouTube: velocidade, CC e layout",
 		"description": "Salve a velocidade por canal, ative legendas bilíngues, oculte os Shorts e volte a ver a descrição abaixo do vídeo.",
 		"name_apple": "YouTweak",
 		"description_apple": "Melhore sites de vídeo com trava de qualidade, botões de velocidade, comentários e páginas mais limpas."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Não foi possível conectar à extensão."
 	},
 	"memoryNotice": {
-		"saveFailed": "O YouTubeTweak não conseguiu ler ou salvar a memória. Tente novamente.",
-		"quota": "Falha ao salvar a memória do YouTubeTweak: o limite de armazenamento sincronizado ou de gravações foi atingido. Tente novamente mais tarde; se o problema persistir, exporte primeiro suas configurações como backup."
+		"saveFailed": "O YouTweak não conseguiu ler ou salvar a memória. Tente novamente.",
+		"quota": "Falha ao salvar a memória do YouTweak: o limite de armazenamento sincronizado ou de gravações foi atingido. Tente novamente mais tarde; se o problema persistir, exporte primeiro suas configurações como backup."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ foi atualizado. Recarregue esta página para aplicar a atualização.",

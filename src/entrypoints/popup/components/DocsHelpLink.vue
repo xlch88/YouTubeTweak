@@ -23,7 +23,7 @@ function openDocs() {
 		: locale.startsWith("ja")
 			? "docs/ja/FUNCTIONS.md"
 			: "FUNCTIONS.md";
-	const url = `https://github.com/xlch88/YouTubeTweak/blob/main/${docsPath}#${props.anchor}`;
+	const url = `https://github.com/xlch88/YouTweak/blob/main/${docsPath}#${props.anchor}`;
 
 	browser.tabs.create({ url }).catch(() => {
 		window.open(url, "_blank", "noopener,noreferrer");

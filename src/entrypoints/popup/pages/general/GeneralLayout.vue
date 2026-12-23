@@ -25,7 +25,7 @@
 				<button @click="updateNow">{{ $t("general.update.buttons.update") }}</button>
 			</div>
 			<footer>
-				© {{ new Date().getFullYear() }} <a href="https://yttweak.com/" target="_blank" rel="noopener noreferrer">Dark495</a>
+				© {{ new Date().getFullYear() }} <a :href="branding.website" target="_blank" rel="noopener noreferrer">Dark495</a>
 			</footer>
 		</div>
 		<div class="side">
@@ -79,15 +79,15 @@
 						</button>
 					</div>
 					<div class="links">
-						<a href="https://github.com/xlch88/YouTubeTweak" target="_blank" rel="noopener noreferrer"
+						<a href="https://github.com/xlch88/YouTweak" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg
 							>{{ $t("general.about.link.github") }}</a
 						>
-						<a href="https://github.com/xlch88/YouTubeTweak/issues" target="_blank" rel="noopener noreferrer"
+						<a href="https://github.com/xlch88/YouTweak/issues" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24"><path d="M6 18H3V4h18v14h-9l-6 4zM8 9h8m-8 4h5" /></svg
 							>{{ $t("general.about.link.issue") }}</a
 						>
-						<a :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer"
+						<a :href="branding.website + '/privacy'" target="_blank" rel="noopener noreferrer"
 							><svg viewBox="0 0 24 24">
 								<path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /></svg
 							>{{ $t("general.telemetry.privacyPolicy") }}</a
@@ -106,7 +106,7 @@
 							<div id="general-language" class="form-item">
 								<span>{{ $t("general.interfaceLanguage") }}</span>
 								<a
-									:href="'https://github.com/xlch88/YoutubeTweak/blob/main/docs/TRANSLATORS.md#' + locale"
+									:href="'https://github.com/xlch88/YouTweak/blob/main/docs/TRANSLATORS.md#' + locale"
 									target="_blank"
 									rel="noopener noreferrer"
 									>{{ $t("general.language.link.translator") }} ↗</a
@@ -203,7 +203,6 @@ import { usePanel, useScrollPosition } from "../../util/navigation";
 import Modal from "../../components/Modal.vue";
 
 import {
-	PRIVACY_POLICY_URL,
 	READ_CHANGELOG_VERSION_STORAGE_KEY,
 	compareVersions,
 	createChangelogFetcher,
@@ -334,9 +333,9 @@ const changelogModalSubtitle = computed(() => {
 	return t("general.changelog.currentSubtitle", { version: APP_INFO.version });
 });
 const changelogGithubUrl = computed(() => {
-	if (locale.value.startsWith("zh")) return "https://github.com/xlch88/YouTubeTweak/blob/main/docs/zh-cn/CHANGELOG.md";
-	if (locale.value.startsWith("ja")) return "https://github.com/xlch88/YouTubeTweak/blob/main/docs/ja/CHANGELOG.md";
-	return "https://github.com/xlch88/YouTubeTweak/blob/main/CHANGELOG.md";
+	if (locale.value.startsWith("zh")) return "https://github.com/xlch88/YouTweak/blob/main/docs/zh-cn/CHANGELOG.md";
+	if (locale.value.startsWith("ja")) return "https://github.com/xlch88/YouTweak/blob/main/docs/ja/CHANGELOG.md";
+	return "https://github.com/xlch88/YouTweak/blob/main/CHANGELOG.md";
 });
 
 function toBadgeType(type: ChangelogGroupType): ChangelogBadgeType {

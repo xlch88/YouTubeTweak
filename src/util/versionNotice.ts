@@ -1,8 +1,7 @@
 import type { Config } from "@/defaultConfig";
 
 export const READ_CHANGELOG_VERSION_STORAGE_KEY = "readChangelogVersion";
-export const PRIVACY_POLICY_URL = "https://yttweak.com/privacy";
-export const CHANGELOG_URL = "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json";
+export const CHANGELOG_URL = "https://raw.githubusercontent.com/xlch88/YouTweak/refs/heads/main/changelog.json";
 
 export interface ChangelogItem {
 	scope?: string;

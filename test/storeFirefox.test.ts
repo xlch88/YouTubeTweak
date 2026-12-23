@@ -16,14 +16,14 @@ test("AMO text sync backs up the listing, patches changed translations only and 
 	await mkdir(resolve(root, "descriptions"));
 	const description: Record<string, string> = {};
 	for (const [lang, locale] of Object.entries(languages)) {
-		description[lang] = locale + " https://github.com/xlch88/YouTubeTweak " + "Example ".repeat(30).trim();
+		description[lang] = locale + " https://github.com/xlch88/YouTweak " + "Example ".repeat(30).trim();
 		await writeFile(resolve(root, "descriptions", locale + ".txt"), description[lang]);
 		const { heading, processing, statistics, ip } = privacy[locale as keyof typeof privacy];
 		description[lang] += "\n\n" + ["🔒 " + heading, processing, statistics, ip].join("\n\n");
 	}
 	const { name, summary } = firefoxListing();
 	assert.equal(Object.keys(name).length, 15);
-	assert.equal(name["en-US"], english.manifest.name);
+	assert.equal(name["en-US"], english.manifest.name_short);
 	assert.equal(summary.ja, japanese.manifest.description);
 	assert.ok(name.ru.length <= 50);
 	const addon = {
@@ -48,7 +48,7 @@ test("AMO text sync backs up the listing, patches changed translations only and 
 			writes++;
 			const patch = JSON.parse(String(body));
 			assert.deepEqual(patch, {
-				name: { "en-US": english.manifest.name },
+				name: { "en-US": english.manifest.name_short },
 				summary: { ja: japanese.manifest.description },
 				description: { "zh-CN": description["zh-CN"] },
 			});

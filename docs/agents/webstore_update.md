@@ -2,7 +2,7 @@
 
 ## Microsoft Edge
 
-在用户提供的 CDP 端口中打开英文版 Partner Center，选择 YouTubeTweak 的 Store listings，停在 26 种语言的列表页。只保留一个该商品的列表标签，不在单语言编辑页启动。先核对商品 CRX ID 为 `eebgfpfoggpnfolkknkdkbjkbejdoedg`。脚本限定了商品和英文页面路径。
+在用户提供的 CDP 端口中打开英文版 Partner Center，选择 YouTweak 的 Store listings，停在 26 种语言的列表页。只保留一个该商品的列表标签，不在单语言编辑页启动。先核对商品 CRX ID 为 `eebgfpfoggpnfolkknkdkbjkbejdoedg`。脚本限定了商品和英文页面路径。
 
 如果已有 In review，禁止点击 Cancel submission。先获得用户授权，试存简中描述，再到 Extension overview 确认 In draft 与 In review 同时存在。若没有独立草稿或无法编辑，停止操作。仅使用 Save draft，不点 Publish。图片操作可能在保存前就已生效，须明确取得替换授权。
 
@@ -38,7 +38,7 @@ npm run store:update -- --platform=firefox --apply --replace
 npm run store:update -- --platform=firefox --verify
 ```
 
-名称和摘要取自 `src/assets/i18n/<locale>.json` 的 `manifest.name` 和 `manifest.description`，分别最多 50 和 250 个字符。俄语名称超长，专用短标题在 [firefox-listing.ts](../../build/store/firefox-listing.ts) 中维护。长描述取自 `.output/web-store-info/descriptions`，共用的 1～5.png 和各语言 JSON 图注取自 `.output/web-store-info/firefox`。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
+名称和摘要取自 `src/assets/i18n/<locale>.json` 的 `manifest.name` 和 `manifest.description`，分别最多 50 和 250 个字符。长描述取自 `.output/web-store-info/descriptions`，共用的 1～5.png 和各语言 JSON 图注取自 `.output/web-store-info/firefox`。当前同步 de、en-US、es-ES、fa、fr、it、ja、ko、pt-BR、ru、tr、uk、vi、zh-CN、zh-TW，其余语言跳过。AMO 会包装外链并移除部分不可见字符，回读时会核对链接目标。
 
 写入前检查 `.output/web-store-info/firefox-backups` 有足够空间保存原始资料。脚本依次上传并校验像素、顺序和图注，全部通过才删除原图。期间新旧截图可能同时可见。保留同目录下的 `firefox-draft.json` 本地进度记录，不要并发运行。失败后先只读预检，记录和线上一致才可用原命令继续。出现 pending 或 ID 不符时，先核对线上截图及备份，禁止删除记录盲目重试。
 
@@ -85,7 +85,7 @@ npm run store:update -- --port=$cdpPort --verify --global
 ## 连接并核对商品
 
 1. 使用用户为本次操作提供的 Chrome CDP 端口和已登录的商品详情页。不要启动第二个浏览器。先检查该端口的 `/json/version`。如果返回 404 或空响应，Windows Chrome 内置远程调试可从当前浏览器用户数据目录下的 `DevToolsActivePort` 读取端口和 WebSocket 路径。第一行必须等于授权端口，第二行拼到 `ws://127.0.0.1:<端口>` 后。不要保存或输出会话地址。
-2. 复用一个浏览器级 WebSocket，调用 `Target.getTargets` 找到商品详情页，以 `Target.attachToTarget` 和 `flatten: true` 连接。不要重复连接触发授权。只操作用户指定的商品，核对后台显示的名称和 ID，YouTube Tweak 的 ID 为 `malfbchbmmlhkjjbepjodfkmnbngckoi`，页面路径以 `/malfbchbmmlhkjjbepjodfkmnbngckoi/edit/listing` 结尾。
+2. 复用一个浏览器级 WebSocket，调用 `Target.getTargets` 找到商品详情页，以 `Target.attachToTarget` 和 `flatten: true` 连接。不要重复连接触发授权。只操作用户指定的商品，核对后台显示的名称和 ID，YouTweak 的 ID 为 `malfbchbmmlhkjjbepjodfkmnbngckoi`，页面路径以 `/malfbchbmmlhkjjbepjodfkmnbngckoi/edit/listing` 结尾。
 3. 先检查页面上的已有草稿和资源。图片移除会单独向商店发送请求，后台提示无法撤销。确保用户已授权替换旧图，且对应的新图已全部准备好。不要依赖离开页面或不保存草稿来恢复图片。
 
 ## 准备语言和素材

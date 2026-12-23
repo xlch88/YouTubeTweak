@@ -6,7 +6,7 @@ test("summary, unread releases and history share one static GitHub request", asy
 	let requests = 0;
 	const load = createChangelogFetcher(async (url, options) => {
 		requests++;
-		assert.equal(url, "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/heads/main/changelog.json");
+		assert.equal(url, "https://raw.githubusercontent.com/xlch88/YouTweak/refs/heads/main/changelog.json");
 		assert.equal(options?.credentials, "omit");
 		return Response.json({
 			releases: ["2.0.0", "4.0.0", "1.0.0", "3.0.0", "2.0.0"].map((version) => ({ version, changes: { en: {}, ja: {} } })),

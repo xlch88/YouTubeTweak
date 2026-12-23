@@ -11,16 +11,13 @@ export async function storeDescription(root, locale, { apple = false } = {}) {
 	} else if (
 		description.length < 250 ||
 		/\b(?:MIT|GPL-3)\b/.test(description) ||
-		!description.includes("https://github.com/xlch88/YouTubeTweak")
+		!description.includes("https://github.com/xlch88/YouTweak")
 	)
 		throw Error("Invalid description " + locale);
 
 	const { heading, processing, statistics, ip, appleSite } = privacy[locale];
 	let section = [heading, processing, statistics, ip].join("\n\n");
-	if (apple)
-		section = section
-			.replaceAll("YouTube Tweak", "YouTweak")
-			.replace(/^(zh|ja)-/.test(locale) ? / ?YouTube ?/g : /YouTube/g, appleSite);
+	if (apple) section = section.replace(/^(zh|ja)-/.test(locale) ? / ?YouTube ?/g : /YouTube/g, appleSite);
 	if (!apple) {
 		if (description.endsWith("\n\n" + section)) description = description.slice(0, -section.length - 2);
 		section = "🔒 " + section;

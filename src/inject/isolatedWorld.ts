@@ -76,7 +76,7 @@ export default function isolatedWorld() {
 		try {
 			const value =
 				key === "reload_notice_chrome_api_offline"
-					? browser.i18n.getMessage(key, __APP_BRANDING__.compactName)
+					? browser.i18n.getMessage(key, __APP_BRANDING__.displayName)
 					: browser.i18n.getMessage(key);
 			if (value?.trim()) messages[key] = value;
 		} catch (error) {

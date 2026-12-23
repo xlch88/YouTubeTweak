@@ -7,6 +7,7 @@ export default defineWxtModule({
 	setup(wxt) {
 		wxt.hooks.hook("build:before", () => {
 			const { isSafari } = getBranding(wxt.config);
+			const shortTitle = wxt.config.browser === "edge" || wxt.config.browser === "firefox";
 			const english = JSON.parse(fs.readFileSync("src/assets/i18n/en-US.json", "utf-8"));
 			const fallback = injectMessages(english);
 
@@ -25,8 +26,8 @@ export default defineWxtModule({
 				const messagesJsonFile = `${dir}/messages.json`;
 				const extName = isSafari
 					? manifest.name_apple || manifest.name || english.manifest.name_apple
-					: wxt.config.browser === "edge"
-						? manifest.name_edge || manifest.name || english.manifest.name_edge
+					: shortTitle
+						? manifest.name_short || manifest.name || english.manifest.name_short
 						: manifest.name || english.manifest.name;
 				const extDescription = isSafari
 					? manifest.description_apple || manifest.description || english.manifest.description_apple

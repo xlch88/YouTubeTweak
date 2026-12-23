@@ -8,7 +8,7 @@ import { initI18n } from "./util/i18n";
 
 declare global {
 	const __APP_INFO__: { version: string; build: string; commit: { id: string; url: string } };
-	const __APP_BRANDING__: { isSafari: boolean; displayName: string; compactName: string };
+	const __APP_BRANDING__: { isSafari: boolean; displayName: string };
 	interface Window {
 		__APP_INFO__: typeof __APP_INFO__;
 		browser: typeof browser;
@@ -21,7 +21,7 @@ window.__APP_INFO__ = {
 	build: new Date(__APP_INFO__.build.replace(" ", "T").replace(" ", "")).toISOString().replace(/\.\d{3}Z$/, "Z"),
 	version: browser.runtime.getManifest().version,
 };
-document.title = __APP_BRANDING__.compactName;
+document.title = __APP_BRANDING__.displayName;
 document.documentElement.classList.toggle("apple-branding", __APP_BRANDING__.isSafari);
 
 // Chrome dismisses an open picker before click, then label activation would reopen it.

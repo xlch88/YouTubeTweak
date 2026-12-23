@@ -22,7 +22,7 @@
 				</button>
 			</div>
 
-			<a href="https://github.com/xlch88/YouTubeTweak/issues" target="_blank" rel="noopener noreferrer">
+			<a href="https://github.com/xlch88/YouTweak/issues" target="_blank" rel="noopener noreferrer">
 				{{ $t("installed.feedback") }}
 			</a>
 			<p class="version" dir="ltr" :title="APP_INFO.build">v{{ APP_INFO.version }}</p>

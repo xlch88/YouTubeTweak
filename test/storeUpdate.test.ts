@@ -1,11 +1,24 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
 import privacy from "../build/store/privacy.json" with { type: "json" };
 
-test("Store descriptions include localized privacy once and enforce the final length on both brands", async (t) => {
+test("Localized YouTweak titles fit Chrome, Edge and Firefox and preserve the Apple name", async () => {
+	const dir = resolve("src/assets/i18n");
+	for (const file of await readdir(dir)) {
+		if (!file.endsWith(".json")) continue;
+		const { manifest } = JSON.parse(await readFile(resolve(dir, file), "utf8"));
+		for (const [key, limit] of [["name", 75], ["name_short", 45]] as const) {
+			assert.match(manifest[key], /^YouTweak – .*YouTube/, file);
+			assert.ok(manifest[key].length <= limit, file + " " + key);
+		}
+		assert.equal(manifest.name_apple, "YouTweak", file);
+	}
+});
+
+test("Store descriptions include localized privacy once and enforce the final length on both editions", async (t) => {
 	const { storeDescription } = await import(new URL("../build/store/description.mjs", import.meta.url).href);
 	await mkdir(resolve(".output"), { recursive: true });
 	const root = await mkdtemp(resolve(".output", "store-description-test-"));
@@ -16,7 +29,7 @@ test("Store descriptions include localized privacy once and enforce the final le
 	for (const [locale, { heading, processing, statistics, ip }] of Object.entries(privacy)) {
 		const file = resolve(root, "descriptions", locale + ".txt");
 		for (const apple of [false, true]) {
-			const original = apple ? "🎬 YouTweak" : "https://github.com/xlch88/YouTubeTweak\n" + "Example ".repeat(35).trim();
+			const original = apple ? "🎬 YouTweak" : "https://github.com/xlch88/YouTweak\n" + "Example ".repeat(35).trim();
 			await writeFile(file, original);
 			const text = await storeDescription(root, locale, { apple });
 			assert.equal(await readFile(file, "utf8"), original);
@@ -36,7 +49,7 @@ test("Store descriptions include localized privacy once and enforce the final le
 	for (const apple of [false, true]) {
 		await writeFile(
 			resolve(root, "descriptions/en-US.txt"),
-			(apple ? "YouTweak" : "https://github.com/xlch88/YouTubeTweak").padEnd(3900, "."),
+			(apple ? "YouTweak" : "https://github.com/xlch88/YouTweak").padEnd(3900, "."),
 		);
 		await assert.rejects(storeDescription(root, "en-US", { apple }), /exceeds 4000/);
 	}
@@ -50,7 +63,7 @@ test("Chrome listing refuses unsafe edits and resumes only confirmed uploads", a
 	t.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(resolve(root, "descriptions"));
 	const description = resolve(root, "descriptions/zh-CN.txt");
-	const copy = "免费开源" + "\nhttps://github.com/xlch88/YouTubeTweak\n" + "示例文案".repeat(60);
+	const copy = "免费开源" + "\nhttps://github.com/xlch88/YouTweak\n" + "示例文案".repeat(60);
 	await writeFile(description, copy);
 	const images = resolve(root, "img/screenshot/zh-CN");
 	await mkdir(images, { recursive: true });

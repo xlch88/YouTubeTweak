@@ -3,7 +3,7 @@
 		<div class="card intro">
 			<p>{{ $t("general.telemetry.intro") }}</p>
 			<p class="muted">{{ $t("general.telemetry.dnsHint", { domain: analyticsDomain }) }}</p>
-			<a :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer">{{ $t("general.telemetry.privacyPolicy") }} ↗</a>
+			<a :href="branding.website + '/privacy'" target="_blank" rel="noopener noreferrer">{{ $t("general.telemetry.privacyPolicy") }} ↗</a>
 		</div>
 
 		<div v-if="isIncognito" class="notice" role="status">
@@ -55,7 +55,7 @@ import TelemetryOptions from "../TelemetryOptions.vue";
 import { onMounted, ref } from "vue";
 import { useTelemetry } from "../../util/useTelemetry";
 import { isExtensionIncognito, TELEMETRY_URL } from "@/util/telemetry";
-import { PRIVACY_POLICY_URL } from "@/util/versionNotice";
+import { branding } from "../../util/popup";
 
 const analyticsDomain = new URL(TELEMETRY_URL).host;
 const levelsContainer = ref<HTMLElement | null>(null);

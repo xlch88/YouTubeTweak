@@ -59,7 +59,7 @@ const pluginsDocumentStart = Object.values(
 	import.meta.glob("./plugins_before/*.{js,ts}", { eager: true }) as Record<string, { default: () => void }>,
 ).map((m) => m.default);
 
-const YouTubeTweakApp = {
+const YouTweakApp = {
 	async init() {
 		await this.waitBody();
 		try {
@@ -166,7 +166,7 @@ export default async function mainWorld() {
 			true,
 		);
 		initMusicInsights();
-		if (!(await YouTubeTweakApp.init())) return;
+		if (!(await YouTweakApp.init())) return;
 		window.__YT_TWEAK__ = { WORLD: "main", plugins };
 		return;
 	}
@@ -181,7 +181,7 @@ export default async function mainWorld() {
 
 		wirelessRedstone.init("main");
 		initWatchInsights();
-		if (!(await YouTubeTweakApp.init())) return;
+		if (!(await YouTweakApp.init())) return;
 
 		if (Object.keys(fetchHooker.hooks).length > 0) {
 			if (!fetchAtDocumentStart) {

@@ -11,7 +11,7 @@ import UIKit
 private let safariExtensionIdentifier = "com.yttweak.appleapp.Extension"
 private let appVersion = bundleBuildInfoValue("CFBundleShortVersionString", fallback: "unknown")
 private let buildNumber = bundleBuildInfoValue("CFBundleVersion", fallback: "unknown")
-private let githubRepositoryURL = URL(string: "https://github.com/xlch88/YouTubeTweak")!
+private let githubRepositoryURL = URL(string: "https://github.com/xlch88/YouTweak")!
 private let appBuildDate = bundleBuildInfoValue("YTTweakBuildDate", fallback: "unknown")
 private let appCommitID = bundleBuildInfoValue("YTTweakCommitID", fallback: "unknown")
 private let appCommitURL = URL(
@@ -518,7 +518,7 @@ private struct IOSInstallView: View {
             docsPath = "docs/en/help/ios.md"
         }
 
-        if let url = URL(string: "https://github.com/xlch88/YouTubeTweak/blob/main/\(docsPath)#\(anchor)") {
+        if let url = URL(string: "https://github.com/xlch88/YouTweak/blob/main/\(docsPath)#\(anchor)") {
             AppDebugLog.write("iOS help link tapped: \(url.absoluteString)")
             UIApplication.shared.open(url, options: [:]) { success in
                 AppDebugLog.write("Opening iOS help link completed: \(success ? "success" : "failed")")
@@ -770,11 +770,11 @@ private struct FooterLinksView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 9) {
-                FooterLink(L10n.t("footer.github", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak")
+                FooterLink(L10n.t("footer.github", language: languageCode), url: "https://github.com/xlch88/YouTweak")
                 Circle()
                     .fill(separatorColor)
                     .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.reportIssue", language: languageCode), url: "https://github.com/xlch88/YouTubeTweak/issues")
+                FooterLink(L10n.t("footer.reportIssue", language: languageCode), url: "https://github.com/xlch88/YouTweak/issues")
                 Circle()
                     .fill(separatorColor)
                     .frame(width: 3.5, height: 3.5)
@@ -785,11 +785,11 @@ private struct FooterLinksView: View {
                 Circle()
                     .fill(separatorColor)
                     .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.website", language: languageCode), url: "https://yttweak.com")
+                FooterLink(L10n.t("footer.website", language: languageCode), url: "https://pineapple.youtweak.org")
                 Circle()
                     .fill(separatorColor)
                     .frame(width: 3.5, height: 3.5)
-                FooterLink(L10n.t("footer.privacy", language: languageCode), url: "https://yttweak.com/privacy")
+                FooterLink(L10n.t("footer.privacy", language: languageCode), url: "https://pineapple.youtweak.org/privacy")
             }
         }
         .font(.system(size: 14))
@@ -808,7 +808,7 @@ private struct FooterLinksView: View {
             docsPath = filename
         }
 
-        return "https://github.com/xlch88/YouTubeTweak/blob/main/\(docsPath)"
+        return "https://github.com/xlch88/YouTweak/blob/main/\(docsPath)"
     }
 }
 

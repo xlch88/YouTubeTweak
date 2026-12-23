@@ -10,7 +10,7 @@ import sharp from "sharp";
 import "dotenv/config";
 import { getBranding } from "./build/branding";
 
-const githubRepositoryUrl = "https://github.com/xlch88/YouTubeTweak";
+const githubRepositoryUrl = "https://github.com/xlch88/YouTweak";
 const extensionIconSizes = [16, 32, 48, 64, 128, 256, 512, 1024];
 const localDevDomain = "192.168.233.245.local-dev.yttweak.com";
 const localDevCertPath = "build/local-dev.yttweak.com.pem";
@@ -122,16 +122,16 @@ export default defineConfig({
 
 	manifest: (env) => {
 		const { browser, manifestVersion } = env;
-		const { isSafari, compactName } = getBranding(env);
+		const { isSafari, displayName } = getBranding(env);
 
 		return {
 			name: "__MSG_manifest_name__",
 			description: "__MSG_manifest_description__",
-			short_name: compactName,
+			short_name: displayName,
 			...(isSafari
 				? manifestVersion === 2
-					? { browser_action: { default_title: compactName } }
-					: { action: { default_title: compactName } }
+					? { browser_action: { default_title: displayName } }
+					: { action: { default_title: displayName } }
 				: {}),
 			default_locale: "en",
 			permissions: ["storage", ...(browser === "chrome" || browser === "edge" ? ["fontSettings" as const] : [])],

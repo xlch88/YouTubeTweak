@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Phát video, phụ đề và bố cục",
-		"name_edge": "YouTubeTweak: Phát video, phụ đề và bố cục",
+		"name": "YouTweak – Điều khiển phát, phụ đề song ngữ và bố cục YouTube",
+		"name_short": "YouTweak – YouTube: tốc độ, phụ đề và bố cục",
 		"description": "Lưu tốc độ phát cho từng kênh, xem phụ đề song ngữ, ẩn Shorts và đưa phần mô tả trở lại bên dưới video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Nâng cấp các trang web video với khóa chất lượng, nút tốc độ, công cụ bình luận và trang gọn hơn."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Không thể kết nối với tiện ích."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak không thể đọc hoặc lưu bộ nhớ, vui lòng thử lại.",
-		"quota": "Lưu bộ nhớ YouTubeTweak thất bại: đã đạt giới hạn dung lượng lưu trữ đồng bộ hoặc số lần ghi. Vui lòng thử lại sau; nếu sự cố vẫn tiếp diễn, hãy xuất cài đặt để sao lưu trước."
+		"saveFailed": "YouTweak không thể đọc hoặc lưu bộ nhớ, vui lòng thử lại.",
+		"quota": "Lưu bộ nhớ YouTweak thất bại: đã đạt giới hạn dung lượng lưu trữ đồng bộ hoặc số lần ghi. Vui lòng thử lại sau; nếu sự cố vẫn tiếp diễn, hãy xuất cài đặt để sao lưu trước."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ đã được cập nhật. Tải lại trang này để áp dụng bản cập nhật.",

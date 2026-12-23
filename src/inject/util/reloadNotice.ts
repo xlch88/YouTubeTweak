@@ -25,7 +25,7 @@ export function showReloadNotice(type: "chromeApiOffline" | "reloadOnToggle" | "
 		type === "unavailable"
 			? i18n.extension_unavailable
 			: type === "chromeApiOffline"
-				? i18n.reload_notice_chrome_api_offline.replaceAll("$APP_NAME$", __APP_BRANDING__.compactName)
+				? i18n.reload_notice_chrome_api_offline.replaceAll("$APP_NAME$", __APP_BRANDING__.displayName)
 				: i18n.reload_notice_on_toggle;
 
 	const actions = document.createElement("div");

@@ -76,7 +76,7 @@ export async function connect(port, edgePath) {
 		);
 		if (tabs.length !== 1)
 			throw Error(
-				"Open exactly one YouTube Tweak listing in " + (edgePath ? "Edge Partner Center" : "the Chrome developer dashboard"),
+				"Open exactly one YouTweak listing in " + (edgePath ? "Edge Partner Center" : "the Chrome developer dashboard"),
 			);
 		const { sessionId } = await send("Target.attachToTarget", { targetId: tabs[0].targetId, flatten: true });
 		return { socket, call: (method, params) => send(method, params, sessionId) };
@@ -99,7 +99,7 @@ function listing(item, action, code, group, value) {
 		location.origin !== "https://chrome.google.com" ||
 		!location.pathname.endsWith("/" + item + "/edit/listing") ||
 		!text.includes(item) ||
-		!text.includes("YouTube Tweak")
+		!/(?:YouTweak|YouTube ?Tweak)/.test(text)
 	)
 		throw Error("Unexpected item or login screen");
 	const dialog = all('[role="dialog"]').filter(visible);

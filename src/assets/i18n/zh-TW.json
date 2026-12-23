@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – 播放控制、雙語字幕與版面配置",
-		"name_edge": "YouTubeTweak: 播放控制、雙語字幕與版面配置",
+		"name": "YouTweak – YouTube 播放控制、雙語字幕與自訂頁面配置",
+		"name_short": "YouTweak – YouTube 播放控制、雙語字幕與版面配置",
 		"description": "依頻道記住播放速度，同時顯示雙語字幕。還能隱藏 Shorts，將影片說明移回播放器下方。",
 		"name_apple": "YouTweak",
 		"description_apple": "增強影音網站：鎖定畫質、倍速按鈕、留言工具、隱藏干擾元素。"
@@ -32,8 +32,8 @@
 		"extension_unavailable": "無法連線至擴充功能。"
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak 無法完成記憶讀寫，請重試操作。",
-		"quota": "YouTubeTweak 記憶儲存失敗：同步儲存容量或寫入次數已達限制，請稍後重試；若持續出現，請先匯出設定備份。"
+		"saveFailed": "YouTweak 無法完成記憶讀寫，請重試操作。",
+		"quota": "YouTweak 記憶儲存失敗：同步儲存容量或寫入次數已達限制，請稍後重試；若持續出現，請先匯出設定備份。"
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ 已更新，請重新整理目前頁面以套用更新。",

@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Riproduzione, sottotitoli e layout",
-		"name_edge": "YouTubeTweak: Riproduzione, sottotitoli e layout",
+		"name": "YouTweak – Riproduzione, sottotitoli bilingui e layout per YouTube",
+		"name_short": "YouTweak – YouTube: velocità, CC e layout",
 		"description": "Salva la velocità per canale, attiva i sottotitoli bilingui, nascondi gli Shorts e riporta la descrizione sotto il video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Migliora i siti di video con qualità bloccata, pulsanti velocità, commenti e pagine più pulite."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Impossibile connettersi all’estensione."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak non è riuscito a leggere o salvare la memoria. Riprova.",
-		"quota": "Salvataggio della memoria di YouTubeTweak non riuscito: è stato raggiunto il limite dello spazio di archiviazione sincronizzato o di scrittura. Riprova più tardi; se il problema persiste, esporta prima le impostazioni come backup."
+		"saveFailed": "YouTweak non è riuscito a leggere o salvare la memoria. Riprova.",
+		"quota": "Salvataggio della memoria di YouTweak non riuscito: è stato raggiunto il limite dello spazio di archiviazione sincronizzato o di scrittura. Riprova più tardi; se il problema persiste, esporta prima le impostazioni come backup."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ è stato aggiornato. Ricarica questa pagina per applicare l'aggiornamento.",

@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – 再生速度・2言語字幕・レイアウト",
-		"name_edge": "YouTubeTweak: 再生速度・2言語字幕・レイアウト",
+		"name": "YouTweak – YouTube の再生速度調整・2言語字幕・レイアウトのカスタマイズ",
+		"name_short": "YouTweak – YouTube の再生速度・2言語字幕・レイアウト",
 		"description": "チャンネルごとに再生速度を記憶し、2言語の字幕を同時に表示。ショート動画を非表示にしたり、動画の説明欄をプレーヤーの下に戻したりできます。",
 		"name_apple": "YouTweak",
 		"description_apple": "画質ロック、速度ボタン、コメント機能、不要な要素の非表示で動画サイトを快適に。"
@@ -32,8 +32,8 @@
 		"extension_unavailable": "拡張機能に接続できませんでした。"
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak で記憶データの読み書きを完了できませんでした。もう一度お試しください。",
-		"quota": "YouTubeTweak の記憶データを保存できませんでした：同期ストレージ容量または書き込み回数の上限に達しました。しばらくしてから再度お試しください。問題が続く場合は、先に設定をエクスポートしてバックアップしてください。"
+		"saveFailed": "YouTweak で記憶データの読み書きを完了できませんでした。もう一度お試しください。",
+		"quota": "YouTweak の記憶データを保存できませんでした：同期ストレージ容量または書き込み回数の上限に達しました。しばらくしてから再度お試しください。問題が続く場合は、先に設定をエクスポートしてバックアップしてください。"
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ が更新されました。更新を適用するには、このページを再読み込みしてください。",
@@ -977,7 +977,7 @@
 			}
 		},
 		"about": {
-			"title": "YouTube Tweakについて",
+			"title": "YouTweakについて",
 			"link": {
 				"github": "ソースコード",
 				"issue": "不具合報告",

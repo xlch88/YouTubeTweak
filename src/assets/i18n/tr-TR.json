@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Oynatma, altyazılar ve düzen",
-		"name_edge": "YouTubeTweak: Oynatma, altyazılar ve düzen",
+		"name": "YouTweak – YouTube için oynatma denetimleri, çift dilli altyazılar ve düzen",
+		"name_short": "YouTweak – YouTube hızı, altyazılar ve düzen",
 		"description": "Her kanal için hızı kaydedin, çift dilli altyazıları açın, Shorts’u gizleyin ve açıklamayı yeniden videonun altına taşıyın.",
 		"name_apple": "YouTweak",
 		"description_apple": "Video sitelerini kalite kilidi, hız düğmeleri, yorum araçları ve daha temiz sayfalarla geliştir."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Uzantıya bağlanılamadı."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak belleği okuyamadı veya kaydedemedi. Lütfen tekrar deneyin.",
-		"quota": "YouTubeTweak belleği kaydedilemedi: eşitleme depolama kapasitesi veya yazma sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin; sorun devam ederse önce ayarlarınızı yedek olarak dışa aktarın."
+		"saveFailed": "YouTweak belleği okuyamadı veya kaydedemedi. Lütfen tekrar deneyin.",
+		"quota": "YouTweak belleği kaydedilemedi: eşitleme depolama kapasitesi veya yazma sınırına ulaşıldı. Lütfen daha sonra tekrar deneyin; sorun devam ederse önce ayarlarınızı yedek olarak dışa aktarın."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ güncellendi. Güncellemeyi uygulamak için bu sayfayı yeniden yükleyin.",

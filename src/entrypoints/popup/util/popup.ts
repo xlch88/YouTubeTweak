@@ -4,6 +4,7 @@ import logo from "@/assets/img/logo.svg";
 
 export const branding = {
 	...__APP_BRANDING__,
+	website: __APP_BRANDING__.isSafari ? "https://pineapple.youtweak.org" : "https://youtweak.org",
 	logo: __APP_BRANDING__.isSafari ? appleLogo : logo,
 	siteName: __APP_BRANDING__.isSafari ? "WhoTube" : "YouTube",
 };

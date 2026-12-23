@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Pemutaran, subtitel, dan tata letak",
-		"name_edge": "YouTubeTweak: Pemutaran, subtitel, dan tata letak",
+		"name": "YouTweak – Kontrol pemutaran, subtitel dwibahasa, dan tata letak YouTube",
+		"name_short": "YouTweak – YouTube: kecepatan, CC, tata letak",
 		"description": "Simpan kecepatan putar per kanal, aktifkan subtitel dua bahasa, sembunyikan Shorts, dan kembalikan deskripsi ke bawah video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Tingkatkan situs video dengan kunci kualitas, tombol kecepatan, alat komentar, dan halaman lebih bersih."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Tidak dapat terhubung ke ekstensi."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak gagal membaca atau menyimpan memori. Silakan coba lagi.",
-		"quota": "Gagal menyimpan memori YouTubeTweak: kapasitas penyimpanan sinkronisasi atau batas penulisan telah tercapai. Silakan coba lagi nanti; jika masalah berlanjut, ekspor pengaturan sebagai cadangan terlebih dahulu."
+		"saveFailed": "YouTweak gagal membaca atau menyimpan memori. Silakan coba lagi.",
+		"quota": "Gagal menyimpan memori YouTweak: kapasitas penyimpanan sinkronisasi atau batas penulisan telah tercapai. Silakan coba lagi nanti; jika masalah berlanjut, ekspor pengaturan sebagai cadangan terlebih dahulu."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ telah diperbarui. Muat ulang halaman ini untuk menerapkan pembaruan.",

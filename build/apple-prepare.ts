@@ -28,7 +28,7 @@ for (const file of files) {
 
 const commit = process.env.CI_COMMIT ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 if (!/^[a-f0-9]{40,64}$/i.test(commit)) throw Error("Invalid Apple build commit");
-const settings = appleMetadata(commit.slice(0, 7), "https://github.com/xlch88/YouTubeTweak", process.env.CI_BUILD_NUMBER);
+const settings = appleMetadata(commit.slice(0, 7), "https://github.com/xlch88/YouTweak", process.env.CI_BUILD_NUMBER);
 // xcconfig treats a literal double slash as a comment, even in URLs.
 const config = Object.entries(settings)
 	.map(([key, value]) => key + " = " + value.replace("https://", "https:/$()/"))

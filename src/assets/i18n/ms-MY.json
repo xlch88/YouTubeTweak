@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Main balik, sari kata dan reka letak",
-		"name_edge": "YouTubeTweak: Main balik, sari kata dan reka letak",
+		"name": "YouTweak – Kawalan main balik, sari kata dwibahasa dan reka letak YouTube",
+		"name_short": "YouTweak – YouTube: kelajuan, CC, reka letak",
 		"description": "Simpan kelajuan main balik setiap saluran, paparkan sari kata dwibahasa, sorokkan Shorts dan alihkan perihalan ke bawah video.",
 		"name_apple": "YouTweak",
 		"description_apple": "Tingkatkan laman web video dengan kunci kualiti, butang kelajuan, alat komen dan halaman lebih bersih."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Tidak dapat menyambung ke sambungan."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak tidak dapat membaca atau menyimpan memori. Sila cuba lagi.",
-		"quota": "Gagal menyimpan memori YouTubeTweak: had storan penyegerakan atau bilangan penulisan telah dicapai. Sila cuba lagi kemudian; jika masalah berterusan, eksport tetapan sebagai sandaran terlebih dahulu."
+		"saveFailed": "YouTweak tidak dapat membaca atau menyimpan memori. Sila cuba lagi.",
+		"quota": "Gagal menyimpan memori YouTweak: had storan penyegerakan atau bilangan penulisan telah dicapai. Sila cuba lagi kemudian; jika masalah berterusan, eksport tetapan sebagai sandaran terlebih dahulu."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ telah dikemas kini. Muat semula halaman ini untuk menggunakan kemas kini.",

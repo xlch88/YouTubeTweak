@@ -5,7 +5,7 @@ import { readSettings, separateSettings } from "@/util/settingsStorage";
 export const TELEMETRY_URL =
 	typeof __IS_DEV__ !== "undefined" && __IS_DEV__
 		? "https://analytics.local.yttweak.com/v1/telemetry"
-		: "https://analytics.yttweak.com/v1/telemetry";
+		: "https://analytics.youtweak.org/v1/telemetry";
 export const TELEMETRY_STORAGE_KEY = "telemetryState";
 export const TELEMETRY_SYNC_STORAGE_KEY = "telemetrySync";
 export const UI_LOCALE_STORAGE_KEY = "uiLocale";

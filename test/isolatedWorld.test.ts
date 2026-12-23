@@ -14,7 +14,7 @@ test("the isolated bridge sends complete settings, replies asynchronously and ca
 	const origin = "https://www.youtube.com";
 	const globals = {
 		__IS_DEV__: false,
-		__APP_BRANDING__: { compactName: "Test" },
+		__APP_BRANDING__: { displayName: "Test" },
 		location: new URL(origin),
 		window: page,
 		localStorage: { removeItem: (key: string) => removed.push(key) },
@@ -98,7 +98,7 @@ test("metronome immediately reports invalidated extension contexts and DOM injec
 	});
 	const globals = {
 		__IS_DEV__: false,
-		__APP_BRANDING__: { compactName: "Test" },
+		__APP_BRANDING__: { displayName: "Test" },
 		__METRONOME_KEYS__: [],
 		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
 		window: page,

@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Lecture, sous-titres et affichage",
-		"name_edge": "YouTubeTweak: Lecture, sous-titres et affichage",
+		"name": "YouTweak – Lecture, sous-titres bilingues et mise en page pour YouTube",
+		"name_short": "YouTweak – YouTube : vitesse, CC et affichage",
 		"description": "Réglez la vitesse par chaîne, activez les sous-titres bilingues, masquez les Shorts et remettez la description sous la vidéo.",
 		"name_apple": "YouTweak",
 		"description_apple": "Améliore les sites vidéo avec qualité verrouillée, boutons de vitesse, commentaires et pages plus propres."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Impossible de se connecter à l’extension."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak n’a pas pu lire ou enregistrer la mémoire. Veuillez réessayer.",
-		"quota": "Échec de l’enregistrement de la mémoire de YouTubeTweak : la limite de stockage synchronisé ou d’écritures a été atteinte. Veuillez réessayer plus tard ; si le problème persiste, exportez d’abord vos paramètres en tant que sauvegarde."
+		"saveFailed": "YouTweak n’a pas pu lire ou enregistrer la mémoire. Veuillez réessayer.",
+		"quota": "Échec de l’enregistrement de la mémoire de YouTweak : la limite de stockage synchronisé ou d’écritures a été atteinte. Veuillez réessayer plus tard ; si le problème persiste, exportez d’abord vos paramètres en tant que sauvegarde."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ a été mis à jour. Rechargez cette page pour appliquer la mise à jour.",

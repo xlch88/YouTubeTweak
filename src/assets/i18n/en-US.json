@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – Playback, Subtitles & Layout",
-		"name_edge": "YouTubeTweak: Playback, Subtitles & Layout",
+		"name": "YouTweak – Playback, Subtitles & Layout for YouTube",
+		"name_short": "YouTweak – Playback, CC & Layout for YouTube",
 		"description": "Save playback speeds by channel, show bilingual subtitles, hide Shorts, and move video descriptions back below the player.",
 		"name_apple": "YouTweak",
 		"description_apple": "Enhance video websites with quality lock, speed buttons, comment tools, and cleaner pages."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "Could not connect to the extension."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak could not read or save memory. Please try the operation again.",
-		"quota": "YouTubeTweak could not save memory: sync storage or write limits were reached. Try again later; if this persists, export your settings as a backup."
+		"saveFailed": "YouTweak could not read or save memory. Please try the operation again.",
+		"quota": "YouTweak could not save memory: sync storage or write limits were reached. Try again later; if this persists, export your settings as a backup."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$ has been updated. Reload this page to apply the update.",

@@ -1,7 +1,7 @@
 {
 	"manifest": {
-		"name": "YouTube Tweak – 재생 속도, 이중 자막, 레이아웃",
-		"name_edge": "YouTubeTweak: 재생 속도, 이중 자막, 레이아웃",
+		"name": "YouTweak – YouTube 재생 속도 조절, 이중 자막 및 레이아웃 맞춤설정",
+		"name_short": "YouTweak – YouTube 재생 속도, 이중 자막, 레이아웃",
 		"description": "채널별로 재생 속도를 저장하고 두 언어의 자막을 함께 보세요. Shorts를 숨기거나 동영상 설명을 플레이어 아래로 되돌릴 수도 있습니다.",
 		"name_apple": "YouTweak",
 		"description_apple": "화질 고정, 속도 버튼, 댓글 도구, 방해 요소 숨기기로 동영상 웹사이트를 더 편하게."
@@ -32,8 +32,8 @@
 		"extension_unavailable": "확장 프로그램에 연결할 수 없습니다."
 	},
 	"memoryNotice": {
-		"saveFailed": "YouTubeTweak에서 메모리를 읽거나 저장하지 못했습니다. 다시 시도하세요.",
-		"quota": "YouTubeTweak 메모리 저장에 실패했습니다. 동기화 저장 공간 또는 쓰기 횟수 제한에 도달했습니다. 잠시 후 다시 시도하고, 문제가 계속되면 먼저 설정을 내보내 백업하세요."
+		"saveFailed": "YouTweak에서 메모리를 읽거나 저장하지 못했습니다. 다시 시도하세요.",
+		"quota": "YouTweak 메모리 저장에 실패했습니다. 동기화 저장 공간 또는 쓰기 횟수 제한에 도달했습니다. 잠시 후 다시 시도하고, 문제가 계속되면 먼저 설정을 내보내 백업하세요."
 	},
 	"reloadNotice": {
 		"chromeApiOffline": "$APP_NAME$이(가) 업데이트되었습니다. 업데이트를 적용하려면 이 페이지를 새로고침하세요.",

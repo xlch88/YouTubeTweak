@@ -355,7 +355,7 @@ test("telemetry service stores level & clientId only in sync key, never resurrec
 	Object.defineProperty(globalThis, "navigator", { value: fakeNavigator, configurable: true });
 	Object.assign(globalThis, {
 		__IS_DEV__: false,
-		__APP_BRANDING__: { isSafari: false, displayName: "YouTube Tweak", compactName: "YouTubeTweak" },
+		__APP_BRANDING__: { isSafari: false, displayName: "YouTweak" },
 		browser: {
 			runtime: { getManifest: () => ({ version: "3.2.0" }) },
 			i18n: { getUILanguage: () => "en-US" },
@@ -546,7 +546,7 @@ test("telemetry backs off for 12 hours after failed reports across heartbeats an
 	});
 	Object.assign(globalThis, {
 		__IS_DEV__: false,
-		__APP_BRANDING__: { isSafari: false, displayName: "YouTube Tweak", compactName: "YouTubeTweak" },
+		__APP_BRANDING__: { isSafari: false, displayName: "YouTweak" },
 		browser: {
 			runtime: { getManifest: () => ({ version: "3.2.0" }) },
 			i18n: { getUILanguage: () => "en-US" },
