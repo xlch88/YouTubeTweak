@@ -224,7 +224,7 @@ Chrome can load the unpacked extension without a signing key. If the key is miss
 
 ### Contributors and star history
 
-Thank you to everyone who reports bugs, tests fixes, contributes code, and [translates YouTube Tweak](TRANSLATORS.md).
+Thank you to everyone who reports bugs, tests fixes, contributes code, and [translates YouTube Tweak](docs/TRANSLATORS.md).
 
 <a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="YouTube Tweak contributors" /></a>
 

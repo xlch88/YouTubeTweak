@@ -222,7 +222,7 @@ Chrome 本地加载无需签名。运行 `npm run build` 时，如果找不到�
 
 ### 贡献者与 Star 历史
 
-感谢每位参与开发、反馈问题和[改进翻译](../../TRANSLATORS.md)的朋友。
+感谢每位参与开发、反馈问题和[改进翻译](../TRANSLATORS.md)的朋友。
 
 <a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="查看 YouTube Tweak 的代码贡献者" /></a>
 

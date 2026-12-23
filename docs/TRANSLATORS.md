@@ -35,8 +35,10 @@ Thanks to the following contributors for helping translate this project into mul
 
 ## Other languages
 
-All translations not listed above are authored by GPT5.1-Codex-Max.
+We use AI to translate the project into languages not listed above.
+
+These translations may contain errors or ambiguous wording. We’d be grateful for your help reviewing them and suggesting clearer, more natural phrasing.
 
 ---
 
-To contribute translations, please refer to the [`/src/assets/i18n`](./src/assets/i18n) folder and submit a pull request.
+To contribute, edit the relevant language file in [`src/assets/i18n`](../src/assets/i18n) and submit a pull request.

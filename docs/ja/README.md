@@ -253,7 +253,7 @@ Chrome にフォルダーから直接読み込む場合、署名用の秘密鍵�
 
 ### コントリビューターとスター数の推移
 
-コードの提供、不具合の報告、動作確認、[翻訳](../../TRANSLATORS.md)にご協力くださった皆さん、ありがとうございます。
+コードの提供、不具合の報告、動作確認、[翻訳](../TRANSLATORS.md)にご協力くださった皆さん、ありがとうございます。
 
 <a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="YouTube Tweak のコントリビューター一覧" /></a>
 
