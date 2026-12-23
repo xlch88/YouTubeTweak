@@ -67,7 +67,7 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 		assert.ok(button.hidden);
 		assert.equal(requests.length, 2);
 		for (const request of requests) {
-			assert.equal(String(request.url), "https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/tags/v" + version + "/changelog.json");
+			assert.equal(String(request.url), "https://raw.githubusercontent.com/xlch88/YouTweak/refs/tags/v" + version + "/changelog.json");
 			assert.equal(request.options.credentials, "omit");
 		}
 	});

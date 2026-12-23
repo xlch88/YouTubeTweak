@@ -20,7 +20,7 @@ type Release = {
 };
 
 async function fetchReleases(version: string): Promise<Release[]> {
-	const response = await fetch(`https://raw.githubusercontent.com/xlch88/YouTubeTweak/refs/tags/v${version}/changelog.json`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
+	const response = await fetch(`https://raw.githubusercontent.com/xlch88/YouTweak/refs/tags/v${version}/changelog.json`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout?.(15000) });
 	if (!response.ok) throw new Error(String(response.status));
 	const data = await response.json();
 	if (!Array.isArray(data.releases)) throw new Error("Invalid releases");

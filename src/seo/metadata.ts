@@ -4,28 +4,28 @@ export const sections = ["home", "functions", "privacy", "changelog"] as const;
 export type Section = typeof sections[number];
 type Language = keyof typeof content;
 export const languages = Object.keys(content) as Language[];
-const base = new URL(process.env.YTT_SITE_URL || (isSafari ? "https://pineapple.yttweak.com/" : "https://yttweak.com/"));
+const base = new URL(process.env.YTT_SITE_URL || (isSafari ? "https://pineapple.youtweak.org/" : "https://youtweak.org/"));
 if (base.protocol !== "https:" || base.search || base.hash || base.username || base.password) throw new Error("Invalid YTT_SITE_URL");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
 export const siteUrl = base.href;
 
 const copy = {
 	en: {
-		title: isSafari ? "YouTweak – Video controls and bilingual subtitles for Safari" : "YouTube Tweak – Free, open-source YouTube enhancer",
+		title: isSafari ? "YouTweak – Video controls and bilingual subtitles for Safari" : "YouTweak – Free, open-source YouTube enhancer",
 		home: isSafari ? "Customize video playback in Safari with YouTweak. Set a preferred quality, remember playback speeds per channel and read bilingual subtitles." : content.en.intro,
 		functions: `Learn how to set up ${appName}, save playback speeds per channel, translate subtitles and filter your feed.`,
 		privacy: "Read how the YouTweak app and Safari extension handle settings, translation requests and other data on iOS, iPadOS and macOS.",
 		changelog: `Browse ${appName} releases, new features, fixes and changes by version.`,
 	},
 	"zh-CN": {
-		title: isSafari ? "YouTweak - Safari 视频播放增强与双语字幕扩展" : "YouTube Tweak - 免费开源的 YouTube 增强插件",
-		home: isSafari ? "使用 YouTweak 自定义 Safari 中的视频播放体验，锁定画质、按频道记忆播放速度、开启双语字幕并过滤内容。" : "YouTube Tweak 是一款免费开源的 YouTube 增强插件，支持锁定画质、按频道记忆倍速、双语字幕、评论翻译和隐藏 Shorts。",
+		title: isSafari ? "YouTweak - Safari 视频播放增强与双语字幕扩展" : "YouTweak - 免费开源的 YouTube 增强插件",
+		home: isSafari ? "使用 YouTweak 自定义 Safari 中的视频播放体验，锁定画质、按频道记忆播放速度、开启双语字幕并过滤内容。" : "YouTweak 是一款免费开源的 YouTube 增强插件，支持锁定画质、按频道记忆倍速、双语字幕、评论翻译和隐藏 Shorts。",
 		functions: `查看 ${appName} 功能说明，了解如何设置默认画质、按频道保存倍速、翻译字幕和过滤首页内容。`,
 		privacy: "了解 YouTweak 应用及 Safari 扩展在 iOS、iPadOS 和 macOS 上如何处理设置、翻译请求及其他数据。",
 		changelog: `按版本查看 ${appName} 的新功能、体验改进和问题修复。`,
 	},
 	ja: {
-		title: isSafari ? "YouTweak - Safari 向けの動画再生コントロールと二言語字幕" : "YouTube Tweak - 無料で使えるオープンソースの YouTube 拡張機能",
+		title: isSafari ? "YouTweak - Safari 向けの動画再生コントロールと二言語字幕" : "YouTweak - 無料で使えるオープンソースの YouTube 拡張機能",
 		home: isSafari ? "YouTweak で Safari の動画再生をカスタマイズ。画質の固定、チャンネルごとの再生速度の保存、二言語字幕の表示ができます。" : content.ja.intro,
 		functions: `${appName} の設定方法を紹介します。画質の固定、チャンネルごとの再生速度の保存、字幕翻訳、フィルターの使い方を確認できます。`,
 		privacy: "iOS、iPadOS、macOS で YouTweak アプリと Safari 拡張機能が設定や翻訳リクエストなどのデータをどのように扱うかを説明します。",

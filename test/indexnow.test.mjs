@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { notify, pageHashes } from "../scripts/indexnow.mjs";
 
-const host = process.env.YTT_BRAND === "safari" ? "pineapple.yttweak.com" : "yttweak.com";
+const host = process.env.YTT_BRAND === "safari" ? "pineapple.youtweak.org" : "youtweak.org";
 const root = "https://" + host + "/";
 const pages = pageHashes(host, "3.1.0");
 

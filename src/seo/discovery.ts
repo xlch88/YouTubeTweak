@@ -8,7 +8,7 @@ export function discoveryFiles(docs: Record<string, string>, version: string) {
 	</url>`));
 	const summary = `# ${appName}
 
-> ${isSafari ? "YouTweak is the Safari edition of YouTube Tweak for macOS, iPadOS and iOS." : "YouTube Tweak is a free, open-source browser extension for the YouTube website. Its Safari edition is called YouTweak."}
+> ${isSafari ? "YouTweak is a Safari extension for macOS, iPadOS and iOS." : "YouTweak is a free, open-source browser extension for the YouTube website."}
 
 Release: v${version}. License: GPL-3.0-only. The extension does not modify the native YouTube app.
 

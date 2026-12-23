@@ -1,7 +1,7 @@
 export const isSafari = process.env.YTT_BRAND === "safari";
-export const appName = isSafari ? "YouTweak" : "YouTube Tweak";
+export const appName = "YouTweak";
 
-export const repo = "https://github.com/xlch88/YouTubeTweak";
+export const repo = "https://github.com/xlch88/YouTweak";
 export const productLogo = isSafari ? "assets/img/logo_apple.svg" : "assets/img/logo.svg";
 export const stores = {
 	Chrome: "https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi",
@@ -88,7 +88,7 @@ export const content = {
 			["所有功能都免费吗？", `是的。${appName} 按 GPL-3.0-only 协议开源，没有订阅或付费解锁。每项功能都可以单独开关。`],
 			[
 				"可以在手机上的 YouTube App 里使用吗？",
-				"扩展作用于浏览器里的 YouTube 网页，无法修改原生 YouTube App。Safari 版在 App Store 中名为 YouTweak。",
+				"扩展作用于浏览器里的 YouTube 网页，无法修改原生 YouTube App。",
 			],
 			[
 				"为什么选择了 4K，画质还是会降低？",
@@ -205,7 +205,7 @@ export const content = {
 			],
 			[
 				"Does it work inside the YouTube app?",
-				"It runs on the YouTube website in your browser. It can’t change the native YouTube app. The Safari extension is called YouTweak on the App Store.",
+				"It runs on the YouTube website in your browser. It can’t change the native YouTube app.",
 			],
 			[
 				"Why does the quality drop when I choose 4K?",
@@ -310,7 +310,7 @@ export const content = {
 			],
 			[
 				"YouTube アプリでも使えますか？",
-				"ブラウザーで開いた YouTube ウェブサイトで動作します。公式 YouTube アプリには適用されません。Safari 版は App Store で YouTweak として配信されています。",
+				"ブラウザーで開いた YouTube ウェブサイトで動作します。公式 YouTube アプリには適用されません。",
 			],
 			[
 				"4K を選んでも画質が下がるのはなぜですか？",

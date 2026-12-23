@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const safari = process.env.YTT_BRAND === "safari";
-const base = (process.env.YTT_SITE_URL || (safari ? "https://pineapple.yttweak.com" : "https://yttweak.com")).replace(/\/?$/, "/");
+const base = (process.env.YTT_SITE_URL || (safari ? "https://pineapple.youtweak.org" : "https://youtweak.org")).replace(/\/?$/, "/");
 const urls = { en: "", "zh-CN": "zh.html", ja: "ja.html", "x-default": "" };
 const sitemap = readFileSync("dist/sitemap.xml", "utf8");
 
@@ -34,7 +34,7 @@ for (const section of ["", "functions/", "privacy/", "changelog/"]) {
 			const types = Object.fromEntries(graph.map((item) => [item["@type"], item]));
 			assert.equal(types.WebSite.url, base);
 			if (section === "") {
-				assert.equal(types.SoftwareApplication.name, safari ? "YouTweak" : "YouTube Tweak");
+				assert.equal(types.SoftwareApplication.name, "YouTweak");
 				const titles = [...html.matchAll(/<article [^>]+>\s*<h3>.*?<\/svg>([^<]+)<\/h3>/g)].map((match) => match[1]);
 				assert.equal(titles.length, 12);
 				assert.deepEqual(types.SoftwareApplication.featureList, titles);

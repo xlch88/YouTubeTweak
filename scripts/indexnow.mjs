@@ -4,8 +4,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 // Public proof of ownership, served at https://<host>/<key>.txt.
 const keys = {
-	"yttweak.com": "2f8acff383674bca9c04103e13a0c907",
-	"pineapple.yttweak.com": "df05759083894e1d949a8f08dde92a1c",
+	"youtweak.org": "2f8acff383674bca9c04103e13a0c907",
+	"pineapple.youtweak.org": "df05759083894e1d949a8f08dde92a1c",
 };
 
 export function pageHashes(host, release) {
