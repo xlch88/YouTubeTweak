@@ -58,7 +58,7 @@ export default defineConfig({
 			commit: { id: commit || "main", url: "https://github.com/xlch88/YouTweak/commit/" + (commit || "main") },
 		}),
 		"import.meta.env.DEMO_BROWSER": JSON.stringify(browser),
-		"import.meta.env.DEMO_NAME": JSON.stringify(getBranding({ browser, command: "build", mode: "production", manifestVersion: 3 }).displayName),
+		"import.meta.env.DEMO_NAME": JSON.stringify(getBranding({ browser, command: "build" }).displayName),
 		__IS_DEV__: false,
 	},
 	build: {

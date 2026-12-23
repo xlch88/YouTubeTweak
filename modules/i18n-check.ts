@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import { defineWxtModule } from "wxt/modules";
 
 interface LangContent {
 	[key: string]: string | number | string[] | LangContent;
@@ -115,7 +114,7 @@ function reorderByBase(target: LangContent, base: LangContent) {
 	return target;
 }
 
-function fillMissingTranslations(dir = i18nDir) {
+export function fillMissingTranslations(dir = i18nDir) {
 	const filenames = fs.readdirSync(dir).filter((f) => f.endsWith(".json"));
 	const allKeysSet: Set<string> = new Set();
 	const fileData: Record<string, LangContent> = {};
@@ -154,7 +153,8 @@ function fillMissingTranslations(dir = i18nDir) {
 
 		const fullPath = path.join(dir, filename);
 		const finalContent = filename !== baseLang ? reorderByBase(content, baseContent) : content;
-		fs.writeFileSync(fullPath, JSON.stringify(finalContent, null, "\t") + "\n", "utf8");
+		const formatted = JSON.stringify(finalContent, null, "\t") + "\n";
+		if (fs.readFileSync(fullPath, "utf8") !== formatted) fs.writeFileSync(fullPath, formatted);
 	}
 
 	if (Object.values(result).length > 0) {
@@ -165,11 +165,3 @@ function fillMissingTranslations(dir = i18nDir) {
 		}
 	}
 }
-
-export default defineWxtModule({
-	setup(wxt) {
-		wxt.hooks.hook("build:before", () => {
-			fillMissingTranslations();
-		});
-	},
-});
