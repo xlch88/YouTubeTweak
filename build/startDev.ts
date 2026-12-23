@@ -23,7 +23,7 @@ if (!/^\d+$/.test(port) || +port < 1 || +port > 65535) throw Error("Invalid Chro
 if (!/^Profile \d+$/.test(profile)) throw Error('Expected --profile "Profile 3"');
 
 async function openChrome() {
-	if (running()?.port === +port) throw Error(`Chrome --port ${port} conflicts with WXT`);
+	if ((await running())?.port === +port) throw Error(`Chrome --port ${port} conflicts with Vite`);
 	const chromePath =
 		process.env.CHROME_PATH ||
 		[process.env.ProgramFiles, process.env.LOCALAPPDATA, process.env["ProgramFiles(x86)"]]
@@ -68,11 +68,14 @@ async function openChrome() {
 	console.log(`[Chrome] ${profile} :${port} — enable .output/chrome-mv3-dev in chrome://extensions on first use`);
 }
 
-function running() {
+async function running() {
 	try {
-		const server = JSON.parse(readFileSync(".wxt/chrome-dev.json", "utf8"));
+		const server = JSON.parse(readFileSync(".output/chrome-dev.json", "utf8"));
 		process.kill(server.pid, 0);
-		return server;
+		if (server.origin !== "http://localhost:" + server.port) return;
+		const status = await fetch(server.origin + "/__youtweak_ready", { signal: AbortSignal.timeout(1500) });
+		await status.body?.cancel();
+		if (status.ok && status.headers.get("X-YouTweak-Pid") === String(server.pid)) return server;
 	} catch {
 		return undefined;
 	}
@@ -111,13 +114,13 @@ process.on("SIGINT", quit);
 process.on("SIGTERM", quit);
 process.on("SIGHUP", quit);
 if (process.stdin.isTTY) {
-	createInterface({ input: process.stdin }).on("line", (line) => {
+	createInterface({ input: process.stdin }).on("line", async (line) => {
 		if (quitting) return;
 		switch (line.trim().toLowerCase()) {
 			case "h":
 				console.log(`
   h + Enter  Show help
-  r + Enter  Restart WXT
+  r + Enter  Restart Vite
   b + Enter  Reopen Chrome
   q + Enter  Quit
   c + Enter  Clear the console
@@ -130,12 +133,12 @@ if (process.stdin.isTTY) {
 					restart = true;
 					child.kill();
 				} else {
-					console.warn("[WXT] Restart WXT in the terminal that started it.");
+					console.warn("[Vite] Restart Vite in the terminal that started it.");
 				}
 				break;
 			case "b":
-				if (running()) void launchBrowser();
-				else console.warn("[Chrome] Wait for WXT to finish building.");
+				if (await running()) void launchBrowser();
+				else console.warn("[Chrome] Wait for Vite to finish building.");
 				break;
 			case "q":
 				quit();
@@ -153,17 +156,17 @@ function ready() {
 }
 
 while (!quitting) {
-	const server = running();
+	const server = await running();
 	if (server) {
-		console.log(`[WXT] Reusing ${server.origin}. Logs remain in the terminal that started WXT.`);
+		console.log(`[Vite] Reusing ${server.origin}. Logs remain in the terminal that started Vite.`);
 		ready();
 		do {
 			await sleep(3000);
-		} while (running());
+		} while (await running());
 	} else {
-		child = fork(resolve("node_modules/wxt/bin/wxt.mjs"), [], {
-			execArgv: [],
-			env: { ...process.env, YTT_WXT_CHILD: "1" },
+		child = fork(resolve("build/dev.ts"), ["chrome"], {
+			execArgv: ["--import", "tsx"],
+			env: { ...process.env, YTT_DEV_CHILD: "1" },
 			stdio: ["ignore", "inherit", "inherit", "ipc"],
 		});
 		child.once("message", (message) => {
@@ -177,7 +180,7 @@ while (!quitting) {
 		}
 	}
 	if (quitting) break;
-	console.warn("[WXT] Server exited. Retrying in 3s...");
+	console.warn("[Vite] Server exited. Retrying in 3s...");
 	await new Promise<void>((done) => {
 		const timer = setTimeout(done, 3000);
 		retry = () => {
