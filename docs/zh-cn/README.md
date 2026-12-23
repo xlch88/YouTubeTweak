@@ -204,7 +204,9 @@ npm i
 npm run dev
 ```
 
-在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上也可以用 `npm run dev:chrome` 启动独立的 Chrome 配置，调试端口为 `9336`。开发 Firefox 版时，运行 `npm run dev:firefox`，在 `about:debugging` 加载 `.output/firefox-mv2-dev/manifest.json`。开发时保持终端开启，保存后会自动更新。
+在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上也可以用 `npm run dev:chrome` 启动独立的 Chrome 配置，调试端口为 `9336`。开发时保持终端开启，保存后会自动更新。
+
+开发 Firefox 版时，把上面的 `npm run dev` 换成 `npm run dev:firefox`。它会用独立配置启动 Firefox，临时加载扩展，并在 `ws://127.0.0.1:9337/session` 开启 WebDriver BiDi 调试。需要手动加载时，运行 `npm run dev:firefox -- --no-open`，然后在 `about:debugging` 选择 `.output/firefox-mv2-dev/manifest.json`。
 
 <details>
 <summary><strong>构建并加载本地扩展</strong>　Chrome、Edge、Firefox 和 Safari</summary>

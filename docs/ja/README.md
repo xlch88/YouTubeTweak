@@ -235,7 +235,9 @@ npm i
 npm run dev
 ```
 
-Chrome では `.output/chrome-mv3-dev` をパッケージ化されていない拡張機能として読み込みます。Windows では `npm run dev:chrome` で専用の Chrome プロファイルをデバッグポート `9336` で起動できます。Firefox では `npm run dev:firefox` を実行し、`about:debugging` から `.output/firefox-mv2-dev/manifest.json` を読み込みます。ターミナルを開いたままにしておくと、保存時に変更が反映されます。
+Chrome では `.output/chrome-mv3-dev` をパッケージ化されていない拡張機能として読み込みます。Windows では `npm run dev:chrome` で専用の Chrome プロファイルをデバッグポート `9336` で起動できます。ターミナルを開いたままにしておくと、保存時に変更が反映されます。
+
+Firefox で開発する場合は、上の `npm run dev` の代わりに `npm run dev:firefox` を実行します。専用プロファイルで Firefox が起動し、拡張機能が一時的に読み込まれます。WebDriver BiDi の接続先は `ws://127.0.0.1:9337/session` です。手動で読み込む場合は `npm run dev:firefox -- --no-open` を実行し、`about:debugging` で `.output/firefox-mv2-dev/manifest.json` を選択します。
 
 <details>
 <summary><strong>自分でビルドしてブラウザーに読み込む</strong>　Chrome・Edge・Firefox・Safari</summary>
