@@ -61,5 +61,5 @@ test("AI index links to all six published Markdown documents", () => {
 			if (file === "index.md") assert.ok(full.includes(doc.trim().split("\n").at(-1)));
 		}
 	}
-	assert.ok(full.includes("yttweak@dark495.me"));
+	assert.ok(full.includes("privacy@youtweak.org"));
 });

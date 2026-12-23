@@ -20,7 +20,7 @@ for (const [file, lang, locale] of [["zh.html", "zh-CN", "zh-CN"], ["index.html"
 				assert.ok(html.includes("<table>"));
 				assert.ok(ids.includes("player-speed-button") && ids.includes("player-speed-button-save"));
 			} else {
-				assert.ok(html.includes('<a href="mailto:yttweak@dark495.me">yttweak@dark495.me</a>'));
+				assert.ok(html.includes('<a href="mailto:privacy@youtweak.org">privacy@youtweak.org</a>'));
 			}
 		}
 	});

@@ -27,15 +27,15 @@ export function readMarkdown(lang: keyof typeof content, section: "functions" | 
 	const file = section === "privacy" ? folder + "help/apple-privacy.md" : (lang === "en" ? "" : folder) + "FUNCTIONS.md";
 	// Keep the published guide and data practices intact while the last
 	// pre-rename release is live, including its original telemetry host.
-	const markdown = readSource(file)
+	return readSource(file)
 		.replaceAll("https://yttweak.com", "https://youtweak.org")
 		.replaceAll("xlch88/YouTubeTweak", "xlch88/YouTweak")
 		.replace("YouTube Tweak / YouTweak", "YouTweak")
 		.replace(" and is called YouTweak in Safari", "")
 		.replace("，在 Safari 中名为 YouTweak", "")
 		.replace("Safari では YouTweak と表示されます。", "")
-		.replaceAll("YouTube Tweak", "YouTweak");
-	return (section === "privacy" ? markdown.replaceAll("i@dark495.me", "yttweak@dark495.me") : markdown).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n")
+		.replaceAll("YouTube Tweak", "YouTweak")
+		.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n")
 		.replace(/^\[.+\]\(.+(?:FUNCTIONS|apple-privacy)\.md\)\s*\|.*$/gm, "")
 		.replace(/\]\(\/docs\//g, "](" + repo + "/blob/main/docs/");
 }
