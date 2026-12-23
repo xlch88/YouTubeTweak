@@ -111,6 +111,8 @@ const release:
 	| { tag_name: string; prerelease: boolean; draft: boolean; assets: { name: string; digest: string; size: number; state: string }[] }
 	| undefined = process.env.STORE_RELEASE_JSON ? JSON.parse(fs.readFileSync(process.env.STORE_RELEASE_JSON, "utf8")) : undefined;
 
+const packageName = release?.assets.some((asset) => asset.name === "youtube-tweak-" + args.version + "-chrome.crx") ? "youtube-tweak" : pkg.name;
+
 function requireFile(filePath: string): Buffer {
 	if (!fs.existsSync(filePath)) {
 		throw new Error(`Artifact not found: ${filePath}`);
@@ -158,7 +160,7 @@ function buildStoreNotes(version: string, customNotes: string) {
 		"1. Environment: Node.js 24 LTS and npm",
 		"2. Install dependencies: npm ci",
 		"3. Build Firefox extension: npm run build:firefox",
-		"4. Output package: .output/youtube-tweak-<version>-firefox.zip",
+		"4. Output package: .output/youtweak-<version>-firefox.zip",
 		...(customNotes ? ["", `Additional notes: ${customNotes}`] : []),
 	].join("\n");
 
@@ -183,7 +185,7 @@ async function readResponseBody(res: Response): Promise<{ text: string; json: Re
 }
 
 async function publishChrome(opts: { config: StoresConfigFile; version: string; dryRun: boolean; draft: boolean }) {
-	const crxPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-chrome.crx`);
+	const crxPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${packageName}-${opts.version}-chrome.crx`);
 	const crxBuf = requireFile(crxPath);
 	console.log(`[chrome] Package: ${crxPath} (${crxBuf.length} bytes)`);
 
@@ -284,7 +286,7 @@ async function publishEdge(opts: { config: StoresConfigFile; version: string; dr
 		throw new Error("Missing Edge credentials (productId / clientId / apiKey or EDGE_* env vars)");
 	}
 
-	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-edge.zip`);
+	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${packageName}-${opts.version}-edge.zip`);
 	const zipBuf = requireFile(zipPath);
 	console.log(`[edge] Package: ${zipPath} (${zipBuf.length} bytes)`);
 
@@ -417,8 +419,8 @@ async function publishFirefox(opts: {
 	const amo = amoClient(opts.config.firefox);
 	const { extensionId, request } = amo;
 
-	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-firefox.zip`);
-	const sourcesZipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${pkg.name}-${opts.version}-sources.zip`);
+	const zipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${packageName}-${opts.version}-firefox.zip`);
+	const sourcesZipPath = path.join(process.env.STORE_ARTIFACT_DIR || ".output", `${packageName}-${opts.version}-sources.zip`);
 	const zipBuf = requireFile(zipPath);
 	const sourcesZipBuf = requireFile(sourcesZipPath);
 

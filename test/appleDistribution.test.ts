@@ -20,7 +20,7 @@ test("Notary REST uses Apple's flat request and does not retry POST on timeout",
 	);
 	const post = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
 		assert.equal(url, "https://appstoreconnect.apple.com/notary/v2/submissions");
-		assert.deepEqual(JSON.parse(String(init.body)), { submissionName: "youtube-tweak-3.3.0-macos.dmg", sha256: digest });
+		assert.deepEqual(JSON.parse(String(init.body)), { submissionName: "youtweak-3.3.0-macos.dmg", sha256: digest });
 		throw new TypeError("timeout");
 	});
 	const writes: string[] = [];

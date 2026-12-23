@@ -67,7 +67,7 @@ export async function notarize({ api, file, digest, tag, previous, pending, reco
 			throw Error("Unconfirmed notary upload. Check Apple before explicitly retrying: " + receipt);
 	}
 	await record("pending", "creating " + digest);
-	const { data } = await api(path, "POST", { submissionName: "youtube-tweak-" + tag.slice(1) + "-macos.dmg", sha256: digest });
+	const { data } = await api(path, "POST", { submissionName: "youtweak-" + tag.slice(1) + "-macos.dmg", sha256: digest });
 	if (!/^[a-f0-9-]{36}$/i.test(data.id)) throw Error("Missing notary submission ID");
 	const description = data.id + " " + digest;
 	await record("pending", description);

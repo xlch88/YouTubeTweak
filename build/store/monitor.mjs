@@ -143,8 +143,8 @@ export async function packageStatus(assets, receipt, apple) {
 export function releaseMessage(release, states, replacedBy) {
 	const { version, date, changes } = release;
 	const sections = [
-		"## 🎉 YouTube Tweak v" + version,
-		date + "　·　[GitHub Release](https://github.com/xlch88/YouTubeTweak/releases/tag/v" + version + ")",
+		"## 🎉 YouTweak v" + version,
+		date + "　·　[GitHub Release](https://github.com/xlch88/YouTweak/releases/tag/v" + version + ")",
 	];
 	for (const [locale, title, headings] of [
 		["en", "English · Release notes", { added: "✨ Added", updated: "Improved", fixed: "🛠️ Fixed" }],
@@ -162,7 +162,7 @@ export function releaseMessage(release, states, replacedBy) {
 	if (replacedBy && platforms.every((p) => states[p].state === "SUPERSEDED")) {
 		sections.push(
 			"---",
-			`This release has been superseded by [${replacedBy}](https://github.com/xlch88/YouTubeTweak/releases/tag/${replacedBy}).`,
+			`This release has been superseded by [${replacedBy}](https://github.com/xlch88/YouTweak/releases/tag/${replacedBy}).`,
 		);
 		return sections.join("\n\n");
 	}
@@ -198,7 +198,7 @@ export function releaseMessage(release, states, replacedBy) {
 		return "| [" + name + "](" + links[p] + ") | " + status + (elapsed ? " · " + elapsed : "") + " |";
 	});
 	const { ipa, dmg } = release.packages ?? {};
-	const download = "https://github.com/xlch88/YouTubeTweak/releases/download/v" + version + "/";
+	const download = "https://github.com/xlch88/YouTweak/releases/download/v" + version + "/";
 	if (ipa) rows.push("| [iOS (unsigned)](" + download + ipa + ") | Sign before installing |");
 	if (dmg) {
 		const name = "[macOS (DMG)](" + download + dmg.name + ")";
@@ -363,7 +363,7 @@ async function main() {
 			!env.GH_TOKEN)
 	)
 		throw Error("Check main workflow and notification secrets");
-	const repo = "https://api.github.com/repos/xlch88/YouTubeTweak";
+	const repo = "https://api.github.com/repos/xlch88/YouTweak";
 	const headers = env.GH_TOKEN ? { Authorization: "Bearer " + env.GH_TOKEN } : {};
 	const release = await (await request(repo + "/releases/latest", { headers })).json();
 	const tag = release.tag_name;
@@ -379,8 +379,12 @@ async function main() {
 	const previousKey = "store-previous/" + tag;
 	const channel = records.get("store-channel/" + tag);
 	function packagesFor(r) {
-		const prefix = "youtube-tweak-" + r.tag_name.slice(1) + "-";
-		return r.assets.filter((a) => a.state === "uploaded" && [prefix + "ios-unsigned.ipa", prefix + "macos.dmg"].includes(a.name));
+		const version = r.tag_name.slice(1);
+		const names = ["youtweak-", "youtube-tweak-"].flatMap((prefix) => [
+			prefix + version + "-ios-unsigned.ipa",
+			prefix + version + "-macos.dmg",
+		]);
+		return r.assets.filter((a) => a.state === "uploaded" && names.includes(a.name));
 	}
 	const assets = packagesFor(release);
 	const assetKey = assets.length
@@ -457,9 +461,7 @@ async function main() {
 		},
 		async (platform, result, elapsed) => {
 			const text =
-				"✅ " +
-				(platform.endsWith("OS") ? "YouTweak" : "YouTube Tweak") +
-				" " +
+				"✅ YouTweak " +
 				tag +
 				" · " +
 				platform +

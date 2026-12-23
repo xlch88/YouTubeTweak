@@ -69,7 +69,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	if (process.argv[2] === "--gate") {
 		const sha = process.argv[3];
 		if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("Expected full candidate SHA");
-		const api = (path) => JSON.parse(execFileSync("gh", ["api", "repos/xlch88/YouTubeTweak/" + path], { encoding: "utf8" }));
+		const api = (path) => JSON.parse(execFileSync("gh", ["api", "repos/xlch88/YouTweak/" + path], { encoding: "utf8" }));
 		const baseline = api("releases/latest").tag_name;
 		const runs = api(
 			"actions/workflows/release-preflight.yml/runs?event=workflow_dispatch&branch=main&head_sha=" + sha + "&per_page=100",

@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   pages:
-    if: github.repository == 'xlch88/YouTubeTweak' && github.ref == 'refs/heads/main'
-    uses: xlch88/YouTubeTweak/.github/workflows/pages.yml@website
+    if: github.repository == 'xlch88/YouTweak' && github.ref == 'refs/heads/main'
+    uses: xlch88/YouTweak/.github/workflows/pages.yml@website
     with:
       tag: ${{ inputs.tag }}

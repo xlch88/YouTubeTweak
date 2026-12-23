@@ -1,11 +1,11 @@
 **Install & update · 安装与更新 · インストールと更新**
 
-| Browser              | Extension Link                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Firefox              | [YouTube Tweak for Firefox](https://addons.mozilla.org/firefox/addon/youtube-tweak/)                                   |
-| Chrome (Chromium)    | [YouTube Tweak for Chrome](https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi)                  |
-| Microsoft Edge       | [YouTube Tweak for Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg) |
-| Safari (iOS / macOS) | [YouTweak on the App Store](https://apps.apple.com/app/id6788401713)                                                   |
+| Browser              | Extension Link                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------|
+| Firefox              | [YouTweak for Firefox](https://addons.mozilla.org/firefox/addon/youtube-tweak/)                                       |
+| Chrome (Chromium)    | [YouTweak for Chrome](https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi)                      |
+| Microsoft Edge       | [YouTweak for Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg)     |
+| Safari (iOS / macOS) | [YouTweak on the App Store](https://apps.apple.com/app/id6788401713)                                                  |
 
 **[Release status · 发布状态 · 公開状況 ↗ Telegram @YTTweak](https://t.me/YTTweak)**
 

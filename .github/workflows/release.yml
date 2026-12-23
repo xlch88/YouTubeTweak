@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
     release:
-        if: github.repository == 'xlch88/YouTubeTweak' && github.event.created && !github.event.deleted && github.ref_name != 'v3.0.0'
+        if: github.repository == 'xlch88/YouTweak' && github.event.created && !github.event.deleted && github.ref_name != 'v3.0.0'
         runs-on: ubuntu-latest
         timeout-minutes: 30
         environment: crx-signing
@@ -31,7 +31,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  base=".output/youtube-tweak-${GITHUB_REF_NAME#v}"
+                  base=".output/youtweak-${GITHUB_REF_NAME#v}"
                   gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file .output/release.md \
                     "$base-chrome.crx" "$base-edge.zip" "$base-firefox.zip" "$base-sources.zip"
 

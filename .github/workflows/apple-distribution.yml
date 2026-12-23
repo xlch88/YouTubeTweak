@@ -21,7 +21,7 @@ permissions:
 
 jobs:
     downloads:
-        if: github.repository == 'xlch88/YouTubeTweak' && startsWith(github.ref, 'refs/tags/v') && vars.APPLE_DISTRIBUTION_ENABLED == 'true'
+        if: github.repository == 'xlch88/YouTweak' && startsWith(github.ref, 'refs/tags/v') && vars.APPLE_DISTRIBUTION_ENABLED == 'true'
         strategy:
             fail-fast: false
             matrix:

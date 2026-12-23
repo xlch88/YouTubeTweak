@@ -14,7 +14,7 @@ if ($version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') { throw 'In
 $tag = "v$version"
 git fetch origin main --tags
 git status -sb
-$previous = gh api repos/xlch88/YouTubeTweak/releases/latest --jq .tag_name
+$previous = gh api repos/xlch88/YouTweak/releases/latest --jq .tag_name
 if ($previous -notmatch '^v\d+\.\d+\.\d+$' -or [version]$version -le [version]$previous.Substring(1)) { throw 'Expected a newer release' }
 if ((git tag --list $tag) -or (git ls-remote --tags origin "refs/tags/$tag")) { throw 'Tag already exists' }
 $base = git rev-parse "$previous^{commit}"
@@ -118,7 +118,7 @@ gh run list --workflow release.yml --event push --commit $sha
 推送新标签后，先由 [GitHub Actions](../../.github/workflows/release.yml) 完成打包、签名和正式发布。只有 GitHub Release 成功发布且四个基础附件齐全后才启动官网部署和 Xcode Cloud 构建。推送 main 或 website 不部署官网。官网读取最新正式版标签下的文档、演示和更新日志，手动刷新也必须使用已发布版本。按标签和 SHA 找到本次运行，若暂未出现先查询触发状态，不要重复推送。
 
 1. GitHub 在 Node 24 下按锁文件安装依赖，执行测试和类型检查，生成 Chrome、Edge、Firefox 扩展和 Firefox 源码包。源码归档完成后才将签名密钥临时写入运行器的临时目录，签名步骤结束即清理。
-2. 校验包内版本、ZIP 校验和、敏感文件、PEM 私钥、CRX3 签名、本地签名公钥指纹和商店扩展 ID，通过后才发布正式 Latest Release。附件名为 youtube-tweak-X.Y.Z-chrome.crx、youtube-tweak-X.Y.Z-edge.zip、youtube-tweak-X.Y.Z-firefox.zip、youtube-tweak-X.Y.Z-sources.zip。
+2. 校验包内版本、ZIP 校验和、敏感文件、PEM 私钥、CRX3 签名、本地签名公钥指纹和商店扩展 ID，通过后才发布正式 Latest Release。附件名为 youtweak-X.Y.Z-chrome.crx、youtweak-X.Y.Z-edge.zip、youtweak-X.Y.Z-firefox.zip、youtweak-X.Y.Z-sources.zip。
 3. 工作流直接调用 [浏览器送审](../../.github/workflows/publish-stores.yml) 和 [Apple 送审](apple.md)。浏览器三家独立下载本次附件，核对 GitHub SHA-256 和大小。Chrome 查询线上及待审版本，Firefox 查询开发者可见版本。Edge 按同一提交和标签的成功任务去重，无法覆盖手动送审或接口已接受但任务超时的情形。
    Firefox 正式送审时，包验证通过后先同步 [AMO 各语言名称和摘要](webstore_update.md#firefox-amo)，再用 `package.json` 的 `license` 创建新版本。名称和摘要会立即生效，即使随后创建版本失败也会保留。只读检查和草稿上传均跳过线上文案写入。长描述和截图仍单独更新。
 4. Apple 工作流按标签和提交 SHA 查找已有的 Xcode Cloud 构建，缺少时请求创建，再等待构建成功，检查双端构建有效及出口合规状态。若仍有旧版在排队或审核，仅按 [Apple 替换条件](apple.md#自动送审日志与恢复) 自动撤旧，重新排队。随后关联构建、填写更新说明、提交审核。审核通过后自动发布。
@@ -204,7 +204,7 @@ npx --no-install tsx --test test/storeMonitor.test.ts
 
 正式切换时按顺序操作。
 
-1. 在 [GitHub](https://github.com/settings/personal-access-tokens/new) 创建仅选中 xlch88/YouTubeTweak 的 fine-grained PAT，授予 Actions 读写权限。这个权限覆盖仓库的所有工作流。设置到期提醒，续期时重新执行 secret put。不要使用本机 gh 登录令牌。
+1. 在 [GitHub](https://github.com/settings/personal-access-tokens/new) 创建仅选中 xlch88/YouTweak 的 fine-grained PAT，授予 Actions 读写权限。这个权限覆盖仓库的所有工作流。设置到期提醒，续期时重新执行 secret put。不要使用本机 gh 登录令牌。
 2. 本地执行 `wrangler login` 在浏览器授权 Cloudflare，无需另建 Cloudflare API Token。确认账号和 Worker 名称后，在 Wrangler 的交互提示中输入 GitHub 令牌。若首次创建 Worker 时提示创建占位脚本，确认名称后再继续。
 
 ```sh

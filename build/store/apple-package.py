@@ -113,7 +113,7 @@ def package(directory, version, build, platform, sha):
     if platform == "macOS":
         with zipfile.ZipFile(directory / "mac.zip") as archive:
             data = extract_dmg(archive, version, build, sha)
-        with (directory / ("youtube-tweak-" + version + "-macos.dmg")).open("xb") as output:
+        with (directory / ("youtweak-" + version + "-macos.dmg")).open("xb") as output:
             output.write(data)
         return
     if platform != "iOS":
@@ -122,7 +122,7 @@ def package(directory, version, build, platform, sha):
         ipa, = [i for i in export.infolist() if i.filename.endswith("/YouTweak.ipa")]
         with zipfile.ZipFile(io.BytesIO(export.read(ipa))) as archive:
             ios, ios_exec = bundle_files(archive, "Payload/" + APP, version, build, False)
-    output = directory / ("youtube-tweak-" + version + "-ios-unsigned.ipa")
+    output = directory / ("youtweak-" + version + "-ios-unsigned.ipa")
     with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as archive:
         for name, data in ios.items():
             entry = zipfile.ZipInfo("Payload/" + APP + name)

@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
     check:
-        if: github.repository == 'xlch88/YouTubeTweak' && github.ref == 'refs/heads/main' && vars.STORE_MONITOR_ENABLED == 'true'
+        if: github.repository == 'xlch88/YouTweak' && github.ref == 'refs/heads/main' && vars.STORE_MONITOR_ENABLED == 'true'
         environment: store-monitor
         runs-on: ubuntu-latest
         timeout-minutes: 6

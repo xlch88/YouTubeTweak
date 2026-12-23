@@ -29,7 +29,7 @@ permissions:
 
 jobs:
     select:
-        if: github.repository == 'xlch88/YouTubeTweak' && (startsWith(github.ref, 'refs/tags/v') || (inputs.dry_run && startsWith(github.ref, 'refs/heads/ci/rehearsal-'))) && !github.event.release.prerelease
+        if: github.repository == 'xlch88/YouTweak' && (startsWith(github.ref, 'refs/tags/v') || (inputs.dry_run && startsWith(github.ref, 'refs/heads/ci/rehearsal-'))) && !github.event.release.prerelease
         runs-on: ubuntu-latest
         outputs:
             stores: ${{ steps.select.outputs.stores }}
@@ -77,7 +77,10 @@ jobs:
                   if [[ "$GITHUB_REF_TYPE" == branch ]]; then tag=$(node -p "'v'+require('./package.json').version"); fi
                   gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > .output/release.json
                   jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false' .output/release.json
-                  base="youtube-tweak-${tag#v}"
+                  base="youtweak-${tag#v}"
+                  if jq -e --arg file "youtube-tweak-${tag#v}-chrome.crx" 'any(.assets[]; .name == $file)' .output/release.json >/dev/null; then
+                      base="youtube-tweak-${tag#v}"
+                  fi
                   case "$STORE" in
                     chrome) files=(-p "$base-chrome.crx");;
                     edge) files=(-p "$base-edge.zip");;

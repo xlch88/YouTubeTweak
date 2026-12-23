@@ -39,7 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const sha = git("rev-parse", "HEAD");
 	if (
 		env.GITHUB_ACTIONS !== "true" ||
-		env.GITHUB_REPOSITORY !== "xlch88/YouTubeTweak" ||
+		env.GITHUB_REPOSITORY !== "xlch88/YouTweak" ||
 		env.GITHUB_REF !== "refs/tags/" + tag ||
 		!/^v\d+\.\d+\.\d+$/.test(tag) ||
 		git("rev-list", "-n", "1", tag) !== sha ||
@@ -62,7 +62,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	const build = await downloadExport(api, tag, sha, directory, platform, env.RECOVERY_RUN);
 	console.log(tag, sha, "Xcode Cloud #" + build, platform);
 	execFileSync("python3", ["-B", "build/store/apple-package.py", directory, version, String(build), platform, sha], { stdio: "inherit" });
-	const name = "youtube-tweak-" + version + (platform === "macOS" ? "-macos.dmg" : "-ios-unsigned.ipa");
+	const name = "youtweak-" + version + (platform === "macOS" ? "-macos.dmg" : "-ios-unsigned.ipa");
 	const file = join(directory, name);
 	const digest = createHash("sha256").update(readFileSync(file)).digest("hex");
 	console.log(name, digest);

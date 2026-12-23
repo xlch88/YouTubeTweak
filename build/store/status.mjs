@@ -1,4 +1,4 @@
-const repo = "https://github.com/xlch88/YouTubeTweak";
+const repo = "https://github.com/xlch88/YouTweak";
 const labels = {
 	PUBLISHED: "✅ Live",
 	public: "✅ Live",
@@ -67,7 +67,7 @@ export function statusFiles(release, states, packages, records, readme, detail, 
 	const history = readme.split("## Release history\n")[1] ?? "";
 	const index = previous === tag ? history : `\n- [${tag}](${path}) · ${utc(release.published_at).slice(0, 10)}\n` + history.trimStart();
 	const root = [
-		"# YouTube Tweak · Release status",
+		"# YouTweak · Release status",
 		"",
 		`## Latest · [${tag}](${path})`,
 		"",
@@ -88,7 +88,7 @@ export function statusFiles(release, states, packages, records, readme, detail, 
 	return {
 		"README.md": root,
 		[path]: [
-			`# YouTube Tweak ${tag}`,
+			`# YouTweak ${tag}`,
 			"",
 			"[Latest status](../README.md) · Tracking stops when a newer version is released.",
 			"",
@@ -102,7 +102,7 @@ export function statusFiles(release, states, packages, records, readme, detail, 
 export async function publishStatus(release, states, packages, records, headers) {
 	const branch = "heads/release-status";
 	async function api(path, body, optional = false, method = body ? "POST" : "GET") {
-		const response = await fetch("https://api.github.com/repos/xlch88/YouTubeTweak/" + path, {
+		const response = await fetch("https://api.github.com/repos/xlch88/YouTweak/" + path, {
 			headers,
 			method,
 			body: JSON.stringify(body),

@@ -61,10 +61,10 @@ export function auditPermissions(directory, output, version, baseline) {
 		throw Error("Expected the published stable release " + baseline);
 	const report = {};
 	for (const [browser, [folder, suffix]] of Object.entries(targets)) {
-		const name = "youtube-tweak-" + baseline.slice(1) + "-" + suffix;
-		const assets = release.assets.filter((asset) => asset.name === name);
+		const name = baseline.slice(1) + "-" + suffix;
+		const assets = release.assets.filter((asset) => asset.name === "youtweak-" + name || asset.name === "youtube-tweak-" + name);
 		if (assets.length !== 1) throw Error("Missing or duplicate baseline asset: " + name);
-		const before = verifyArtifact(readFileSync(join(directory, name)), suffix.split(/[.-]/)[0], baseline.slice(1), assets[0]);
+		const before = verifyArtifact(readFileSync(join(directory, assets[0].name)), suffix.split(/[.-]/)[0], baseline.slice(1), assets[0]);
 		const after = JSON.parse(readFileSync(join(output, folder, "manifest.json"), "utf8"));
 		if (after.version !== version) throw Error("Unexpected candidate version for " + browser);
 		report[browser] = manifestDiff(before, after);

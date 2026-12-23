@@ -84,7 +84,7 @@ test("Cloudflare only dispatches the main store monitor and reports rejected req
 	const env = { GITHUB_DISPATCH_TOKEN: "test-only" };
 	assert.equal(worker.fetch, undefined);
 	const dispatch = t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
-		assert.equal(url, "https://api.github.com/repos/xlch88/YouTubeTweak/actions/workflows/store-monitor.yml/dispatches");
+		assert.equal(url, "https://api.github.com/repos/xlch88/YouTweak/actions/workflows/store-monitor.yml/dispatches");
 		assert.equal(options.method, "POST");
 		assert.equal(options.redirect, "manual");
 		assert.equal(new Headers(options.headers).get("Authorization"), "Bearer test-only");

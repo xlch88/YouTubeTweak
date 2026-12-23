@@ -387,7 +387,7 @@ async function main() {
 		apply &&
 		(env.GITHUB_ACTIONS !== "true" ||
 			env.GITHUB_REF !== "refs/tags/" + tag ||
-			env.GITHUB_REPOSITORY !== "xlch88/YouTubeTweak" ||
+			env.GITHUB_REPOSITORY !== "xlch88/YouTweak" ||
 			!/^[a-f0-9]{40}$/.test(sha))
 	)
 		throw Error("Expected release tag workflow");

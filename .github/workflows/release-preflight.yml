@@ -35,7 +35,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   set -euo pipefail
-                  test "$GITHUB_REPOSITORY" = xlch88/YouTubeTweak
+                  test "$GITHUB_REPOSITORY" = xlch88/YouTweak
                   test "$GITHUB_REF" = refs/heads/main
                   [[ "$BASELINE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
                   git merge-base --is-ancestor "refs/tags/$BASELINE" HEAD
@@ -48,7 +48,10 @@ jobs:
                   dir="$RUNNER_TEMP/baseline"
                   mkdir "$dir"
                   gh release view "$BASELINE" --json assets,tagName,isDraft,isPrerelease > "$dir/release.json"
-                  base="youtube-tweak-${BASELINE#v}"
+                  base="youtweak-${BASELINE#v}"
+                  if jq -e --arg file "youtube-tweak-${BASELINE#v}-chrome.crx" 'any(.assets[]; .name == $file)' "$dir/release.json" >/dev/null; then
+                      base="youtube-tweak-${BASELINE#v}"
+                  fi
                   gh release download "$BASELINE" -D "$dir" -p "$base-chrome.crx" -p "$base-edge.zip" -p "$base-firefox.zip" -p "$base-ios-unsigned.ipa"
             - uses: ./.github/actions/package
               with:
