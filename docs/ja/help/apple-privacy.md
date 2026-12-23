@@ -77,4 +77,4 @@
 
 ## お問い合わせ
 
-本プライバシーポリシーやデータ削除に関するご質問は、[yttweak@dark495.me](mailto:yttweak@dark495.me) または [YouTweak GitHub リポジトリ](https://github.com/xlch88/YouTweak) までご連絡ください。
+本プライバシーポリシーやデータ削除に関するご質問は、[privacy@youtweak.org](mailto:privacy@youtweak.org) または [YouTweak GitHub リポジトリ](https://github.com/xlch88/YouTweak) までご連絡ください。

@@ -77,4 +77,4 @@
 
 ## 联系方式
 
-如果您对本隐私政策有任何疑问或删除请求，请发送电子邮件至 [yttweak@dark495.me](mailto:yttweak@dark495.me)，或通过 [YouTweak GitHub 仓库](https://github.com/xlch88/YouTweak) 联系开发者。
+如果您对本隐私政策有任何疑问或删除请求，请发送电子邮件至 [privacy@youtweak.org](mailto:privacy@youtweak.org)，或通过 [YouTweak GitHub 仓库](https://github.com/xlch88/YouTweak) 联系开发者。

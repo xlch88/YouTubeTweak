@@ -77,4 +77,4 @@ If the Extension's data practices change, the developer will update this policy 
 
 ## Contact
 
-If you have questions about this Privacy Policy or data deletion requests, email [yttweak@dark495.me](mailto:yttweak@dark495.me) or reach out via the [YouTweak GitHub repository](https://github.com/xlch88/YouTweak).
+If you have questions about this Privacy Policy or data deletion requests, email [privacy@youtweak.org](mailto:privacy@youtweak.org) or reach out via the [YouTweak GitHub repository](https://github.com/xlch88/YouTweak).
