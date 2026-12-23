@@ -8,6 +8,7 @@ import vueDevTools from "vite-plugin-vue-devtools";
 import { bundle, getBuildInfo, scripts, viteConfig, type Script } from "./bundle";
 import { writeAssets } from "./extension";
 import { extensionTarget, devScripts } from "./manifest";
+import { openFirefox } from "./startFirefox";
 import { fillMissingTranslations } from "../modules/i18n-check";
 
 config({ quiet: true });
@@ -180,10 +181,9 @@ console.log(`[Vite] ${origin} → ${outDir}`);
 if (browser === "chrome") writeFileSync(".output/chrome-dev.json", JSON.stringify({ pid: process.pid, port, origin }));
 if (managed) process.send?.("ready");
 else {
-	// Keep the optional Mozilla launcher for developers who already have it installed.
-	// The dedicated Chrome profile is managed separately by startDev.ts.
+	// Retain the optional web-ext launcher for Chromium and named Firefox profiles.
 	let launcher: string | undefined;
-	if (browser !== "safari") {
+	if (browser === "chrome" || (browser === "firefox" && process.env.FIREFOX_PROFILE)) {
 		try {
 			launcher = import.meta.resolve("web-ext");
 		} catch (error) {
@@ -191,7 +191,23 @@ else {
 		}
 	}
 	let runner: { exit(): Promise<void> } | undefined;
+	let opening = false;
 	async function open() {
+		const startUrl = "https://www.youtube.com/watch?v=zczjerfFrSI";
+		if (browser === "firefox" && !launcher) {
+			if (opening) return;
+			opening = true;
+			try {
+				reloadTabs = true;
+				runner = (await openFirefox(outDir, startUrl)) ?? runner;
+			} catch (error) {
+				console.warn("[Firefox]", error instanceof Error ? error.message : error);
+				console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);
+			} finally {
+				opening = false;
+			}
+			return;
+		}
 		if (!launcher) return console.log("Load", outDir, "as a temporary or unpacked extension.");
 		const { default: webExt } = await import(launcher);
 		await runner?.exit();
@@ -199,7 +215,7 @@ else {
 			{
 				target: browser === "firefox" ? "firefox-desktop" : "chromium",
 				sourceDir: resolve(outDir),
-				startUrl: ["https://www.youtube.com/watch?v=zczjerfFrSI"],
+				startUrl: [startUrl],
 				firefoxProfile: process.env.FIREFOX_PROFILE,
 				chromiumProfile: process.env.CHROME_PROFILE,
 				keepProfileChanges: true,
@@ -209,13 +225,19 @@ else {
 			{ shouldExitProgram: false },
 		);
 	}
-	await open();
+	if (!process.argv.includes("--no-open")) await open();
+	async function quit() {
+		await runner?.exit();
+		process.exit();
+	}
+	if (browser === "firefox" && !launcher) {
+		process.once("SIGINT", quit);
+		process.once("SIGTERM", quit);
+		if (process.stdin.isTTY) console.log("  o + Enter  Open Firefox    r + Enter  Reload extension    q + Enter  Quit");
+	}
 	if (process.stdin.isTTY)
 		createInterface({ input: process.stdin }).on("line", async (line) => {
-			if (line === "q") {
-				await runner?.exit();
-				process.exit();
-			}
+			if (line === "q") await quit();
 			if (line === "o") await open();
 			if (line === "c") console.clear();
 			if (line === "r") {
