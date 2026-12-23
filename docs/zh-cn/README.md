@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://yttweak.com/zh.html"><img src="images/banner.svg" width="100%" alt="YouTube Tweak（别名 YouTweak）" /></a>
+  <a href="https://youtweak.org/zh.html"><img src="images/banner.svg" width="100%" alt="YouTweak" /></a>
 </h1>
 
 <p align="center">
@@ -12,18 +12,18 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="../en/images/install-chrome.svg" width="23%" alt="从 Chrome 应用商店安装 YouTube Tweak" /></a>
-  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="../en/images/install-edge.svg" width="23%" alt="从 Microsoft Edge 加载项商店安装 YouTube Tweak" /></a>
-  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="从 Firefox 附加组件商店安装 YouTube Tweak" /></a>
+  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="../en/images/install-chrome.svg" width="23%" alt="从 Chrome 应用商店安装 YouTweak" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="../en/images/install-edge.svg" width="23%" alt="从 Microsoft Edge 加载项商店安装 YouTweak" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="从 Firefox 附加组件商店安装 YouTweak" /></a>
   <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="从 App Store 安装 YouTweak，适用于 Mac 和 iPad 上的 Safari" /></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://yttweak.com/zh.html#demo">在线试玩</a></strong> ·
+  <strong><a href="https://youtweak.org/zh.html#demo">在线试玩</a></strong> ·
   <a href="FUNCTIONS.md">功能手册</a> ·
   <a href="CHANGELOG.md">更新</a> ·
   <a href="help/apple-privacy.md">隐私</a> ·
-  <a href="https://github.com/xlch88/YouTubeTweak/issues">反馈</a>
+  <a href="https://github.com/xlch88/YouTweak/issues">反馈</a>
 </p>
 
 点击上方浏览器图标安装扩展，刷新 YouTube 页面，再从工具栏打开设置。**试玩时的调整只在演示页生效。**
@@ -31,7 +31,7 @@
 <details>
 <summary><strong>Safari 安装</strong>　Mac 和 iPad 版 YouTweak</summary>
 
-为符合 [App Store 的审核要求](https://developer.apple.com/cn/app-store/review/guidelines/#copycats)，我特意将 YouTube Tweak 的 Safari 版命名为 **YouTweak**，并换用场记板图标，避免使用 YouTube 的名称、标志或容易与之混淆的设计。
+Safari 版使用场记板图标，方便你在 App Store 中识别。
 
 **YouTweak 仅在中国大陆以外地区的 App Store 上架。**
 
@@ -41,11 +41,11 @@
 
 ## 功能一览
 
-**想把视频简介从右侧移回播放器下方？** 打开「其他 → [回退](https://yttweak.com/demo/?lang=zh-CN&tab=other&panel=other.rollback.title)」，开启「恢复旧版视频描述」。想在一屏内看到更多推荐视频，可以把右侧推荐列表换回小图。旧版标题字体和经典侧边栏也能恢复，四项开关互相独立。
+**想把视频简介从右侧移回播放器下方？** 打开「其他 → [回退](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.rollback.title)」，开启「恢复旧版视频描述」。想在一屏内看到更多推荐视频，可以把右侧推荐列表换回小图。旧版标题字体和经典侧边栏也能恢复，四项开关互相独立。
 
 看外语课程时，可以在「播放器」里开启双语字幕，在「翻译」里让评论译文逐行显示在原文下方。如果字幕支持翻译，还可以从「洞察」导出带时间轴的双语字幕，方便课后整理笔记。
 
-想先试试？打开[调速控件](https://yttweak.com/demo/?lang=zh-CN&tab=player&panel=player.playbackSpeed.tips.controls)，开启「显示倍速按钮/倍速滑块」，再点「添加」选 1.25×，预览中的 1× 和 1.5× 之间就会多出一个按钮。也可以打开[每行数量](https://yttweak.com/demo/?lang=zh-CN&tab=other&panel=other.index.title)，开启「锁定首页推荐视频每行数量」，把滑块从 4 拖到 6，看看缩略图的大小和排列有什么变化。
+想先试试？打开[调速控件](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.playbackSpeed.tips.controls)，开启「显示倍速按钮/倍速滑块」，再点「添加」选 1.25×，预览中的 1× 和 1.5× 之间就会多出一个按钮。也可以打开[每行数量](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.index.title)，开启「锁定首页推荐视频每行数量」，把滑块从 4 拖到 6，看看缩略图的大小和排列有什么变化。
 
 展开下方分类查看设置步骤。点击截图会打开对应的演示面板，图中的选项需要自己设置。标有 **Demo** 的界面使用示例数据。
 
@@ -54,13 +54,13 @@
 
 在「其他 → [回退](FUNCTIONS.md#other-rollback)」里，按需开启「恢复旧版视频描述」「恢复旧版推荐列表（小图）」「恢复旧版标题字体」和「恢复旧版侧边栏」。下图保留了新版标题字体，其余三项都已开启。
 
-[![回退预览中，简介位于播放器下方，推荐列表使用小图，侧边栏恢复旧版，标题字体保持不变](images/rollback.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=other&panel=other.rollback.title)
+[![回退预览中，简介位于播放器下方，推荐列表使用小图，侧边栏恢复旧版，标题字体保持不变](images/rollback.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.rollback.title)
 
 开关旁的日期对应 YouTube 的改版时间。实际效果还取决于窗口大小和当前账号的页面布局。
 
 在「其他 → 每行数量」开启「锁定首页推荐视频每行数量」，拖动滑块预览缩略图大小。[每行可选 1 到 15 个视频](FUNCTIONS.md#other-home-video-per-row)，下图设为每行 6 个。窗口较窄时，一行可能放不下指定数量的视频。
 
-[![扩展内置的首页布局预览，滑块设为每行 6 个视频](images/home.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=other&panel=other.index.title)
+[![扩展内置的首页布局预览，滑块设为每行 6 个视频](images/home.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.index.title)
 
 </details>
 
@@ -73,7 +73,7 @@
 2. 在「播放器 → 播放选项」确认「记住播放器速度」和「[为每个频道分别记住播放速度](FUNCTIONS.md#player-speed-button-save)」都已开启。
 3. 分别打开两个频道的视频，用扩展的倍速按钮选好速度。以后再看同一频道的视频，只要能识别频道，扩展就会恢复上次的速度。
 
-[![调速控件的效果预览、常用倍速、音乐视频原速选项和倍速滑块](images/player.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=player&panel=player.playbackSpeed.tips.controls)
+[![调速控件的效果预览、常用倍速、音乐视频原速选项和倍速滑块](images/player.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.playbackSpeed.tips.controls)
 
 即使隐藏扩展的倍速按钮，用 YouTube 原生菜单或快捷键调速也会更新记录。被 YouTube 归类为音乐的视频会优先以 1× 开始，播放后仍能手动调速。
 
@@ -97,13 +97,13 @@
 <details>
 <summary><strong>双语字幕与翻译</strong>　分别调整两行字幕的样式，翻译标题、简介和评论</summary>
 
-**想同时看中英文字幕？** 在「播放器 → [字幕翻译](https://yttweak.com/demo/?lang=zh-CN&tab=player&panel=player.subtitles.priority.title)」的简单模式下开启字幕翻译，选择「双语翻译」，目标语言设为中文，再打开视频的英文字幕。
+**想同时看中英文字幕？** 在「播放器 → [字幕翻译](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.subtitles.priority.title)」的简单模式下开启字幕翻译，选择「双语翻译」，目标语言设为中文，再打开视频的英文字幕。
 
 如果视频已有中文字幕，可以开启「优先使用视频自带的字幕」，缺少时再自动翻译。视频至少要有一条可用字幕，YouTube 自动生成的字幕也能用。
 
 开启双语翻译后，在「播放器 → [字幕样式](FUNCTIONS.md#player-subtitle-style)」打开「字幕美化」。想让两行字幕大小不同，请切到「副字幕」，关闭「跟随主字幕样式」，再单独设置字号。带有特殊排版的字幕会保留原有样式。
 
-[![字幕样式面板内置的双语预览、主副字幕切换和样式预设](images/translation.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=player&panel=player.subtitles.style.title)
+[![字幕样式面板内置的双语预览、主副字幕切换和样式预设](images/translation.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.subtitles.style.title)
 
 - 在[高级模式](FUNCTIONS.md#player-subtitle-mode)下，可以给**主、副字幕分别设置语言优先级**，选用原文或自动翻译。启用播放器里的字幕面板按钮后，还能切换来源、交换上下位置。
 - 扩展可以[按频道记住字幕开关](FUNCTIONS.md#player-subtitle-save-status)，也可以[按视频记住手动选择的字幕语言](FUNCTIONS.md#player-subtitle-save-language)。为一节课手动选过的字幕语言，不会改变其他视频的语言偏好。
@@ -127,7 +127,7 @@
 
 打开「播放器 → 播放选项」，向下滚动到 [YouTube Music](FUNCTIONS.md#player-music-controls)。这一组开关默认关闭。开启「显示倍速控件」后，就能在 [YouTube Music](https://music.youtube.com/) 的播放栏里调速。
 
-[![播放选项中的 YouTube Music 分组，包含倍速、音调、音量和增益记忆](images/music.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=player&panel=player.playbackOptions&target=music-playback)
+[![播放选项中的 YouTube Music 分组，包含倍速、音调、音量和增益记忆](images/music.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=player&panel=player.playbackOptions&target=music-playback)
 
 - **练歌**时，想放慢速度又保持原调，可以在设置里显示音调按钮，让播放栏里的[音调跟随倍速](FUNCTIONS.md#player-speed-pitch)保持关闭。打开跟随后，音调会随速度升降。
 - **听歌**时，开启「在音量控件上滚动调节音量」即可用滚轮微调。倍速、音量和增益倍率可以分别记住，这些数值保存在当前浏览器的 YouTube Music 网站数据中。
@@ -143,7 +143,7 @@
 
 **同一个视频的 4K 和 1080p，除了分辨率还有什么差别？** 打开普通视频或桌面版 Shorts，在扩展的「洞察」中查看「视频画质」。下图的示例视频中，2160p 使用 VP9 编码、每秒 60 帧，1080p 使用 H.264 编码、每秒 30 帧。
 
-[![官网示例视频的画质列表，列出分辨率、编码、帧率、HDR 和码率](images/insights.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=insights&panel=videoFormats)
+[![官网示例视频的画质列表，列出分辨率、编码、帧率、HDR 和码率](images/insights.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=insights&panel=videoFormats)
 
 - 查看[视频编码、帧率、HDR 和码率](FUNCTIONS.md#insights-video-formats)，对照[音频格式](FUNCTIONS.md#insights-audio-formats)、采样率、声道和[不同语言的音轨](FUNCTIONS.md#insights-audio-tracks)。
 - 查看[播放限制](FUNCTIONS.md#insights-restrictions)和[地区可用性](FUNCTIONS.md#insights-regions)，分批对比不同语言下的[封面、标题与简介](FUNCTIONS.md#insights-language-versions)。这些信息不会改变视频的访问权限。
@@ -151,7 +151,7 @@
 
 **想把字幕导入剪辑软件？** 在「洞察 → [字幕](FUNCTIONS.md#insights-subtitles-export)」中，点击所需字幕右侧的下载图标。选择翻译方式和 SRT 或 VTT 格式，点击「下载」保留时间轴。「复制文本」只复制纯文本，不含时间戳。
 
-[![从官网示例视频打开的导出字幕窗口，当前选择仅原文和 SRT](images/export.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=insights&panel=subtitles)
+[![从官网示例视频打开的导出字幕窗口，当前选择仅原文和 SRT](images/export.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=insights&panel=subtitles)
 
 | 你要拿字幕做什么                 | 推荐格式                            |
 | -------------------------------- | ----------------------------------- |
@@ -169,7 +169,7 @@
 
 在「其他 → [小组件](FUNCTIONS.md#other-widgets)」中，点击「音频可视化」可以挑选频谱样式、配色和显示方向，也能限制为只在音乐视频中启用。另一个实验性小组件是跟随播放打拍的节拍器。
 
-[![音频可视化设置，包含频谱样式、配色、频谱方向和最大高度](images/spectrum.webp)](https://yttweak.com/demo/?lang=zh-CN&tab=other&panel=other.widgets.title&target=other.widgets.club)
+[![音频可视化设置，包含频谱样式、配色、频谱方向和最大高度](images/spectrum.webp)](https://youtweak.org/demo/?lang=zh-CN&tab=other&panel=other.widgets.title&target=other.widgets.club)
 
 - **长时间播放**时，扩展可以帮你处理 YouTube 弹出的[「视频已暂停，继续播放？」提示](FUNCTIONS.md#player-other-nonstop)。
 - 在「其他 → [外观](FUNCTIONS.md#other-appearance)」里，可以更改 Logo 旁的地区标识，或仅将 Logo 换成 Premium 样式。还可以为 YouTube 和 YouTube Music 分别开关[自定义 CSS](FUNCTIONS.md#other-custom-css-inject)。
@@ -183,17 +183,17 @@
 - **设置与记忆**保存在浏览器提供的本地或同步存储中。单个视频的字幕语言记忆只保存在本地。
 - 使用**在线翻译**时，浏览器会将待译的标题、简介、评论、字幕或歌词等文本直接发给 Google 翻译。部分文本要先发给翻译服务识别语言，才能判断是否跳过。如果不希望发送某类文本，请关闭对应的翻译功能。
 - **使用情况统计默认关闭**。主动开启后，可以只分享随机统计 ID、扩展版本、浏览器、系统和界面语言等基础信息，也可以额外分享经过筛选的功能配置。统计不包含观看记录、视频 ID、账号、播放记忆、过滤词或自定义 CSS 原文。
-- 在提供统计选项的版本中，打开「通用 → 使用情况统计」可**预览发送内容或随时退出**。隐私浏览时不发送统计。统计请求只发往 `analytics.yttweak.com`，单独屏蔽该域名不会影响扩展功能。
+- 在提供统计选项的版本中，打开「通用 → 使用情况统计」可**预览发送内容或随时退出**。隐私浏览时不发送统计。统计请求只发往 `analytics.youtweak.org`，单独屏蔽该域名不会影响扩展功能。
 
 [查看完整隐私政策、权限用途与网络请求说明](help/apple-privacy.md)
 
 ## 反馈与参与
 
-YouTube 会分批调整页面，同一功能在不同账号或浏览器上可能表现不同。遇到问题时，可以先[搜索已有 Issue](https://github.com/xlch88/YouTubeTweak/issues)，再[报告问题或提出建议](https://github.com/xlch88/YouTubeTweak/issues/new/choose)。请附上浏览器和扩展版本、相关设置和复现步骤，截图中请遮住个人信息。
+YouTube 会分批调整页面，同一功能在不同账号或浏览器上可能表现不同。遇到问题时，可以先[搜索已有 Issue](https://github.com/xlch88/YouTweak/issues)，再[报告问题或提出建议](https://github.com/xlch88/YouTweak/issues/new/choose)。请附上浏览器和扩展版本、相关设置和复现步骤，截图中请遮住个人信息。
 
 - 在 [Telegram 讨论组](https://t.me/YouTubeTweak) 交流用法，或通过[发布频道](https://t.me/YTTweak)关注各商店更新进度。
-- 在 [GitHub Releases](https://github.com/xlch88/YouTubeTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](CHANGELOG.md)。
-- 可以从[界面语言文件](../../src/assets/i18n)开始改进翻译，也欢迎向[项目仓库](https://github.com/xlch88/YouTubeTweak)提交代码、文档或使用建议。
+- 在 [GitHub Releases](https://github.com/xlch88/YouTweak/releases/latest) 查看最新发布和安装包说明。历次改动见[中文更新日志](CHANGELOG.md)。
+- 可以从[界面语言文件](../../src/assets/i18n)开始改进翻译，也欢迎向[项目仓库](https://github.com/xlch88/YouTweak)提交代码、文档或使用建议。
 
 ### 本地开发
 
@@ -224,18 +224,18 @@ Chrome 本地加载无需签名。运行 `npm run build` 时，如果找不到�
 
 感谢每位参与开发、反馈问题和[改进翻译](../TRANSLATORS.md)的朋友。
 
-<a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="查看 YouTube Tweak 的代码贡献者" /></a>
+<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="查看 YouTweak 的代码贡献者" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTubeTweak&amp;Date">
+<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date" alt="YouTube Tweak 的 GitHub Star 历史" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="YouTweak 的 GitHub Star 历史" />
   </picture>
 </a>
 
 ---
 
 <p align="center">
-  <a href="https://yttweak.com/zh.html">官方网站</a> · <a href="../../LICENSE">GPL-3.0-only</a> · <a href="../THIRD_PARTY_NOTICES">第三方声明</a><br />
-  YouTube Tweak 是独立开源项目，与 YouTube 或 Google 无隶属关系。
+  <a href="https://youtweak.org/zh.html">官方网站</a> · <a href="../../LICENSE">GPL-3.0-only</a> · <a href="../THIRD_PARTY_NOTICES">第三方声明</a><br />
+  YouTweak 是独立开源项目，与 YouTube 或 Google 无隶属关系。
 </p>

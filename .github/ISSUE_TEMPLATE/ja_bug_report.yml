@@ -1,5 +1,5 @@
 name: 🚨 バグ報告
-description: YouTube Tweak を使っていて困ったことを教えてください。
+description: YouTweak を使っていて困ったことを教えてください。
 title: "[バグ] "
 labels: ["bug"]
 body:
@@ -15,7 +15,7 @@ body:
       attributes:
           label: 🖥️ お使いの OS とブラウザは何ですか？
           description: 書き方は自由です。バージョンもわかれば教えてください。
-          placeholder: Windows 11 で Chrome を使っています。YouTube Tweak は 3.2.0 です。
+          placeholder: Windows 11 で Chrome を使っています。YouTweak は 3.2.0 です。
       validations:
           required: true
 
@@ -88,7 +88,7 @@ body:
           options:
               - label: 🧩 ほかの拡張機能と一緒に使ったときだけ問題が起きます。
                 required: false
-              - label: 🧪 YouTube Tweak だけを有効にしても問題が起きました。
+              - label: 🧪 YouTweak だけを有効にしても問題が起きました。
                 required: false
               - label: 🛠️ 自分で修正してプルリクエストを送ってみたいです。
                 required: false

@@ -4,7 +4,7 @@
 
 [中文](/docs/zh-cn/FUNCTIONS.md) | [English](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
 
-YouTube Tweak works on the desktop YouTube site and is called YouTweak in Safari. Click the extension icon in the browser toolbar to open settings. Hover over an option with help and click the question mark to read its guide. The defaults below are the values used after resetting settings.
+YouTweak works on the desktop YouTube site. Click the extension icon in the browser toolbar to open settings. Hover over an option with help and click the question mark to read its guide. The defaults below are the values used after resetting settings.
 
 <a name="settings"></a>
 

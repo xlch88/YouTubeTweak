@@ -4,7 +4,7 @@
 
 All release version update records are listed in this file.
 
-If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTubeTweak/issues) to submit them.
+If you have questions, bug reports, or feature suggestions, please go to the [GitHub Issues page](https://github.com/xlch88/YouTweak/issues) to submit them.
 
 ## [3.2.1] - 2026-12-23
 

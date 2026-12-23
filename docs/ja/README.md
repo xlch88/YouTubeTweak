@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://yttweak.com/ja.html"><img src="images/banner.svg" width="100%" alt="YouTube Tweak（Safari 版は YouTweak）" /></a>
+  <a href="https://youtweak.org/ja.html"><img src="images/banner.svg" width="100%" alt="YouTweak" /></a>
 </h1>
 
 <p align="center">
@@ -12,18 +12,18 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi?hl=ja"><img src="../en/images/install-chrome.svg" width="23%" alt="Chrome ウェブストアから YouTube Tweak を追加" /></a>
-  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg?hl=ja-JP"><img src="../en/images/install-edge.svg" width="23%" alt="Microsoft Edge アドオンから YouTube Tweak を追加" /></a>
-  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="Firefox に YouTube Tweak を追加" /></a>
+  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi?hl=ja"><img src="../en/images/install-chrome.svg" width="23%" alt="Chrome ウェブストアから YouTweak を追加" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg?hl=ja-JP"><img src="../en/images/install-edge.svg" width="23%" alt="Microsoft Edge アドオンから YouTweak を追加" /></a>
+  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-tweak/"><img src="../en/images/install-firefox.svg" width="23%" alt="Firefox に YouTweak を追加" /></a>
   <a href="https://apps.apple.com/jp/app/youtweak/id6788401713"><img src="../en/images/install-safari.svg" width="23%" alt="Mac・iPad の Safari 向けに App Store から YouTweak を入手" /></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://yttweak.com/demo/?lang=ja-JP">デモで試す</a></strong> ·
+  <strong><a href="https://youtweak.org/demo/?lang=ja-JP">デモで試す</a></strong> ·
   <a href="FUNCTIONS.md">機能ガイド</a> ·
   <a href="CHANGELOG.md">更新履歴</a> ·
   <a href="help/apple-privacy.md">プライバシー</a> ·
-  <a href="https://github.com/xlch88/YouTubeTweak/issues">不具合の報告・要望</a>
+  <a href="https://github.com/xlch88/YouTweak/issues">不具合の報告・要望</a>
 </p>
 
 上のアイコンからお使いのブラウザーに拡張機能を追加し、YouTube のタブを再読み込みしてください。設定はツールバーから開けます。日本語に切り替えるには「全般 → 環境設定 → [表示言語](FUNCTIONS.md#general-language-switch)」を選びます。
@@ -31,9 +31,9 @@
 インストール前に、サンプルデータを使って設定を試せます。**デモでの変更は、実際の YouTube やインストール済みの拡張機能には反映されません。**
 
 <details>
-<summary><strong>Mac・iPad の Safari で使う</strong>　App Store での名称は「YouTweak」です</summary>
+<summary><strong>Mac・iPad の Safari で使う</strong></summary>
 
-[App Store の審査ガイドライン](https://developer.apple.com/jp/app-store/review/guidelines/#copycats)に沿って、アプリ名やアイコンに YouTube の名称やロゴ、それらと紛らわしい表現を使わないよう、Safari 版には **YouTweak** という名前とカチンコのアイコンを採用しました。
+App Store ではカチンコのアイコンが Safari 版の目印です。
 
 **YouTweak は中国本土以外の App Store で配信しています。**
 
@@ -47,11 +47,11 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 ## どんなときに便利？
 
-**概要欄はやっぱり動画の下がいい。** 右側に移動した概要欄をプレーヤーの下に戻せます。おすすめのサムネイルだけ小さくしたいときも、[ロールバック](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.rollback.title)で項目ごとに切り替えられます。
+**概要欄はやっぱり動画の下がいい。** 右側に移動した概要欄をプレーヤーの下に戻せます。おすすめのサムネイルだけ小さくしたいときも、[ロールバック](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.rollback.title)で項目ごとに切り替えられます。
 
-**長時間の配信をアーカイブで見たい。** 雑談は 1.5 倍速で聴いて、歌が始まったらボタンひとつで等速に戻せます。コメント欄までスクロールするときは動画を小窓に移せます。気に入った場面を友だちに送るなら、[再生位置付きの URL をコピーするキー](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.shortcuts.title)を決めておくと便利です。
+**長時間の配信をアーカイブで見たい。** 雑談は 1.5 倍速で聴いて、歌が始まったらボタンひとつで等速に戻せます。コメント欄までスクロールするときは動画を小窓に移せます。気に入った場面を友だちに送るなら、[再生位置付きの URL をコピーするキー](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.shortcuts.title)を決めておくと便利です。
 
-**ゲームをクリアするまで、ネタバレは避けたい。** 「ラスボス」「エンディング」などの言葉を[フィルターに登録](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.filters.name)すると、その言葉を含むタイトルの動画やコメントを隠せます。クリアしたら、登録したルールを一時停止するだけです。
+**ゲームをクリアするまで、ネタバレは避けたい。** 「ラスボス」「エンディング」などの言葉を[フィルターに登録](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.filters.name)すると、その言葉を含むタイトルの動画やコメントを隠せます。クリアしたら、登録したルールを一時停止するだけです。
 
 気になる項目を開くと、設定手順と画面例が表示されます。画像をクリックすると、日本語のデモで該当する設定画面が開きます。画面例を参考に、スイッチや数値を変えてみてください。
 
@@ -64,13 +64,13 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 - 「以前のおすすめ一覧に戻す（小さいサムネイル）」をオンにすると、右側の一覧により多くの動画が収まります。
 - タイトルのフォントとサイドバーも、それぞれ以前のデザインに戻せます。下の例では、タイトルのフォントだけは今のままです。
 
-[![概要欄を動画の下に戻し、おすすめを小さいサムネイルに変更。以前のサイドバーも有効にしたプレビュー](images/rollback.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.rollback.title)
+[![概要欄を動画の下に戻し、おすすめを小さいサムネイルに変更。以前のサイドバーも有効にしたプレビュー](images/rollback.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.rollback.title)
 
 [各スイッチ](FUNCTIONS.md#other-rollback)の横の日付は、対象となる YouTube のデザイン変更時期です。実際の表示はウィンドウの大きさや、アカウントに適用されているレイアウトによって変わります。
 
 ホームのサムネイルが大きすぎるときは、「その他 → 1 行の動画数」で「ホームのおすすめ動画の1行あたりの数を固定する」をオンにします。スライダーを動かして、いつも使う画面で見やすい大きさを探してみてください。
 
-[![ホームのプレビューで、おすすめ動画を 1 行に 6 本ずつ並べた例](images/home.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.index.title)
+[![ホームのプレビューで、おすすめ動画を 1 行に 6 本ずつ並べた例](images/home.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.index.title)
 
 [1 行に 1～15 本](FUNCTIONS.md#other-home-video-per-row)の範囲で指定できます。ウィンドウの幅が狭いと、指定した本数が収まらないことがあります。
 
@@ -85,7 +85,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 2. 「プレイヤー → 再生オプション」で「再生速度を記憶する」と「チャンネルごとに再生速度を記憶する」が両方オンになっていることを確認します。
 3. 動画を開き、拡張機能のボタンやスライダーで速度を変えます。次回からは、同じチャンネルだと判別できれば[前回の速度](FUNCTIONS.md#player-speed-button-save)で再生が始まります。
 
-[![速度調整のプレビュー。4 つの速度ボタンとスライダーを有効にし、音楽動画は等速で開始する設定](images/player.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=player&panel=player.playbackSpeed.tips.controls)
+[![速度調整のプレビュー。4 つの速度ボタンとスライダーを有効にし、音楽動画は等速で開始する設定](images/player.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=player&panel=player.playbackSpeed.tips.controls)
 
 「[音楽動画を1×で開始](FUNCTIONS.md#player-speed-button-music)」をオンにすると、YouTube が音楽に分類した動画は、記憶した速度にかかわらず等速で始まります。配信の途中で歌が始まったら、速度ボタンで等速に戻せます。
 
@@ -95,7 +95,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 **「この場面から見て」と伝えたいとき**　「その他 → [ショートカット](FUNCTIONS.md#other-shortcuts-custom)」でカスタムキーボードショートカットを有効にし、「ショートカットを追加」を選びます。使いたいキーを押し、実行アクションに「現在時刻付き動画 URL をコピー」を選んで「追加」を押します。
 
-[![動画の再生位置を含む URL のコピーを U キーに割り当てる設定例](images/shortcut.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.shortcuts.title)
+[![動画の再生位置を含む URL のコピーを U キーに割り当てる設定例](images/shortcut.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.shortcuts.title)
 
 ここでは例として **U** キーを割り当てています。長押ししている間だけの倍速再生、コマ送り、指定秒数のスキップ、コメント欄とページ上部の往復も割り当てられます。キーの重複は登録画面に表示されます。検索欄やコメント欄に文字を入力している間は、単独のキーに割り当てた操作は無効になります。
 
@@ -110,7 +110,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 2. 続いて「コメント · キーワード」を選び、同じ語句を追加します。
 3. 下のように 4 件のルールが並びます。攻略動画を探すときだけ、動画のルールをオフにしてコメントのルールを残すこともできます。
 
-[![ラスボスとエンディングを、動画のタイトルとコメントの両方で非表示にする 4 件のルール](images/filters.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.filters.name)
+[![ラスボスとエンディングを、動画のタイトルとコメントの両方で非表示にする 4 件のルール](images/filters.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.filters.name)
 
 照合するのは翻訳前の原文です。英字の大文字と小文字は区別しません。フィルターで変わるのは自分の画面だけで、コメントが削除されたり、相手のアカウントがブロックされたりすることはありません。
 
@@ -126,13 +126,13 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 **英語のインタビューで、訳を読みながら実際の言い回しも確かめたいとき**
 
-1. 「プレイヤー → [字幕翻訳](https://yttweak.com/demo/?lang=ja-JP&tab=player&panel=player.subtitles.priority.title)」の「シンプルモード」で字幕翻訳をオンにします。
+1. 「プレイヤー → [字幕翻訳](https://youtweak.org/demo/?lang=ja-JP&tab=player&panel=player.subtitles.priority.title)」の「シンプルモード」で字幕翻訳をオンにします。
 2. 「翻訳方式」で「二言語翻訳」を選び、「翻訳先の言語」を日本語にします。「動画に用意された字幕を優先」をオンにすると、動画に日本語字幕がある場合はそちらを使います。
 3. YouTube のプレーヤーで英語の字幕をオンにします。元になる字幕が 1 つ以上必要です。自動生成字幕でも使えます。
 
 二言語翻訳を有効にしてから「プレイヤー → [字幕スタイル](FUNCTIONS.md#player-subtitle-style)」で字幕の装飾をオンにします。「副字幕」で「主字幕と同じスタイル」をオフにすると、英語と日本語の文字サイズや色を別々に調整できます。特殊な配置の字幕は元の表示を保ちます。
 
-[![日本語と英語を同時に表示したプレビューと、主字幕・副字幕のフォントや縁取りを選ぶ画面](images/translation.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=player&panel=player.subtitles.style.title)
+[![日本語と英語を同時に表示したプレビューと、主字幕・副字幕のフォントや縁取りを選ぶ画面](images/translation.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=player&panel=player.subtitles.style.title)
 
 - [詳細モード](FUNCTIONS.md#player-subtitle-mode)では、主字幕と副字幕でそれぞれ言語の優先順位を決められます。プレーヤーの字幕パネルを有効にすれば、再生中に字幕の切り替えや上下の入れ替えができます。
 - [字幕のオン・オフはチャンネルごと](FUNCTIONS.md#player-subtitle-save-status)に、[手動で選んだ字幕言語は動画ごと](FUNCTIONS.md#player-subtitle-save-language)に記憶できます。
@@ -142,7 +142,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 「インサイト → [字幕](FUNCTIONS.md#insights-subtitles-export)」で字幕の横にあるダウンロードアイコンを押します。「テキストをコピー」を押すと、時刻を含まない文章だけをメモに貼り付けられます。再生時刻も残したいときは、SRT か VTT を選んで「ダウンロード」を押します。
 
-[![英語字幕の書き出し画面。「原文のみ」と SRT を選択した状態で、コピーとダウンロードが選べる](images/export.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=insights&panel=subtitles)
+[![英語字幕の書き出し画面。「原文のみ」と SRT を選択した状態で、コピーとダウンロードが選べる](images/export.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=insights&panel=subtitles)
 
 | 用途                                                 | 形式                  |
 | ---------------------------------------------------- | --------------------- |
@@ -172,7 +172,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 「インサイト → [動画画質](FUNCTIONS.md#insights-video-formats)」では、解像度と一緒にフレームレート、コーデック、HDR、ビットレートも確認できます。下のサンプルでは、2160p は VP9 で毎秒 60 フレーム、1080p は H.264 で毎秒 30 フレームです。
 
-[![サンプル動画の 2160p、1080p、720p を比較。再生中の 2160p の行を展開した状態](images/insights.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=insights&panel=videoFormats)
+[![サンプル動画の 2160p、1080p、720p を比較。再生中の 2160p の行を展開した状態](images/insights.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=insights&panel=videoFormats)
 
 - 海外の動画に日本語の吹き替えがあるかは[音声トラック](FUNCTIONS.md#insights-audio-tracks)で確認できます。[音声形式](FUNCTIONS.md#insights-audio-formats)ではサンプリング周波数やチャンネル数も分かります。
 - [言語別のサムネイル・タイトル・説明文](FUNCTIONS.md#insights-language-versions)を見比べたり、[地域別の利用可否](FUNCTIONS.md#insights-regions)や[再生制限](FUNCTIONS.md#insights-restrictions)を確認したりできます。視聴制限の解除はできません。
@@ -185,7 +185,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 「プレイヤー → 再生オプション」を下にスクロールすると [YouTube Music](FUNCTIONS.md#player-music-controls) の設定があります。初期設定ではすべてオフです。「再生速度を表示」をオンにすると、[YouTube Music](https://music.youtube.com/) の再生バーに速度調整のボタンが表示されます。
 
-[![YouTube Music の再生速度とホイールによる音量調整を有効にし、再生速度と音量を記憶する設定](images/music.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=player&panel=player.playbackOptions&target=music-playback)
+[![YouTube Music の再生速度とホイールによる音量調整を有効にし、再生速度と音量を記憶する設定](images/music.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=player&panel=player.playbackOptions&target=music-playback)
 
 - **速いフレーズを耳コピする**　設定で[音程の切り替えボタン](FUNCTIONS.md#player-speed-pitch)を表示し、再生バーの「再生速度に合わせて音程を変える」をオフにしたまま速度を落とすと、元のキーで練習できます。
 - **次も同じ音量で聴く**　「ホイールで音量を調整」をオンにすると、音量ボタンの上でホイールを回して微調整できます。再生速度、音量、増幅率は個別に記憶でき、このブラウザーの YouTube Music のサイトデータに保存されます。
@@ -198,7 +198,7 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 
 「その他 → [ウィジェット](FUNCTIONS.md#other-widgets)」の「オーディオビジュアライザー」では、音に合わせて動くスペクトラムの形や色、向きを選べます。音楽動画だけで表示する設定や、再生速度に合わせて拍を刻む実験的なメトロノームもあります。
 
-[![オーディオビジュアライザーの設定。スペクトラムの形、配色、向き、最大の高さを選べる](images/spectrum.webp)](https://yttweak.com/demo/?lang=ja-JP&tab=other&panel=other.widgets.title&target=other.widgets.club)
+[![オーディオビジュアライザーの設定。スペクトラムの形、配色、向き、最大の高さを選べる](images/spectrum.webp)](https://youtweak.org/demo/?lang=ja-JP&tab=other&panel=other.widgets.title&target=other.widgets.club)
 
 - **作業用 BGM**　[「動画が一時停止しました。視聴を続けますか？」という確認](FUNCTIONS.md#player-other-nonstop)に拡張機能が自動で応答するように設定できます。
 - **外観**　[ロゴ横の地域表記](FUNCTIONS.md#other-appearance-logo-country-code)を変えたり、YouTube と YouTube Music で[カスタム CSS](FUNCTIONS.md#other-custom-css-inject)の有効・無効を別々に切り替えたりできます。
@@ -212,17 +212,17 @@ Safari 版のアップデートは、ほかのブラウザー版より遅れる�
 - **設定の保存先**　設定や再生速度などの記憶データは、ブラウザーのローカルストレージまたは同期ストレージに保存されます。動画ごとに選んだ字幕言語は、そのブラウザー内だけに保存されます。
 - **オンライン翻訳**　翻訳を有効にすると、対象のタイトル、説明文、コメント、字幕、歌詞などがブラウザーから Google 翻訳に直接送信されます。翻訳をスキップする言語かどうかを判定するために、先に原文を送る場合もあります。送信したくない項目は翻訳をオフにしてください。
 - **利用状況の統計は初期設定でオフです。** この項目がある場合は「全般 → 利用状況の統計」で送信内容を確認し、いつでも停止できます。共有する場合は、ランダムな識別子、拡張機能のバージョン、ブラウザー、OS、表示言語などの基本情報だけにするか、一部の機能設定も含めるかを選べます。
-- 統計に視聴履歴、動画 ID、アカウント情報、再生速度や字幕の記憶データ、フィルターの語句、カスタム CSS の本文は含まれません。プライベートブラウジング中は統計を送信しません。統計の送信先 `analytics.yttweak.com` をブロックしても、ほかの機能は利用できます。
+- 統計に視聴履歴、動画 ID、アカウント情報、再生速度や字幕の記憶データ、フィルターの語句、カスタム CSS の本文は含まれません。プライベートブラウジング中は統計を送信しません。統計の送信先 `analytics.youtweak.org` をブロックしても、ほかの機能は利用できます。
 
 [プライバシーポリシーで権限の用途や通信先を確認する](help/apple-privacy.md)
 
 ## 不具合の報告・ご要望
 
-YouTube は画面の変更を段階的に公開するため、同じ動画でもアカウントによって表示が異なることがあります。[既存の Issue を検索](https://github.com/xlch88/YouTubeTweak/issues)し、同じ報告が見つからなければ[新しい Issue を作成](https://github.com/xlch88/YouTubeTweak/issues/new/choose)してください。
+YouTube は画面の変更を段階的に公開するため、同じ動画でもアカウントによって表示が異なることがあります。[既存の Issue を検索](https://github.com/xlch88/YouTweak/issues)し、同じ報告が見つからなければ[新しい Issue を作成](https://github.com/xlch88/YouTweak/issues/new/choose)してください。
 
 「ホームでは動くが検索結果では動かない」「通常の動画では使えるがショートでは使えない」など、どの画面で何が起きるかに加えて、ブラウザーと拡張機能のバージョン、該当する設定、再現手順をお知らせください。スクリーンショットを添える際は、アカウント名などの個人情報を隠してください。
 
-- **更新情報**　[日本語の更新履歴](CHANGELOG.md)と [GitHub Releases](https://github.com/xlch88/YouTubeTweak/releases/latest) で変更点や配布ファイルを確認できます。ストアによって公開時期が異なります。
+- **更新情報**　[日本語の更新履歴](CHANGELOG.md)と [GitHub Releases](https://github.com/xlch88/YouTweak/releases/latest) で変更点や配布ファイルを確認できます。ストアによって公開時期が異なります。
 - **コミュニティ**　使い方の相談は [Telegram グループ](https://t.me/YouTubeTweak)へ。リリースのお知らせは[告知チャンネル](https://t.me/YTTweak)で配信しています。
 - **日本語の改善**　分かりにくい表現を見つけたら、設定画面のどこにあるかを添えてお知らせください。[日本語の言語ファイル](../../src/assets/i18n/ja-JP.json)への修正も歓迎します。
 
@@ -255,18 +255,18 @@ Chrome にフォルダーから直接読み込む場合、署名用の秘密鍵�
 
 コードの提供、不具合の報告、動作確認、[翻訳](../TRANSLATORS.md)にご協力くださった皆さん、ありがとうございます。
 
-<a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="YouTube Tweak のコントリビューター一覧" /></a>
+<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="YouTweak のコントリビューター一覧" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTubeTweak&amp;Date">
+<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date" alt="GitHub での YouTube Tweak のスター数の推移" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="GitHub での YouTweak のスター数の推移" />
   </picture>
 </a>
 
 ---
 
 <p align="center">
-  <a href="https://yttweak.com/ja.html">公式サイト</a> · <a href="../../LICENSE">GPL-3.0-only</a> · <a href="../THIRD_PARTY_NOTICES">サードパーティに関する表記</a><br />
-  YouTube Tweak は独立したオープンソースプロジェクトです。YouTube や Google との提携関係はありません。
+  <a href="https://youtweak.org/ja.html">公式サイト</a> · <a href="../../LICENSE">GPL-3.0-only</a> · <a href="../THIRD_PARTY_NOTICES">サードパーティに関する表記</a><br />
+  YouTweak は独立したオープンソースプロジェクトです。YouTube や Google との提携関係はありません。
 </p>

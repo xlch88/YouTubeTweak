@@ -1,10 +1,10 @@
-# YouTube Tweak / YouTweak 隐私政策
+# YouTweak 隐私政策
 
 **生效日期：2026 年 12 月 15 日**
 
 [English](../../en/help/apple-privacy.md) | [简体中文](../../zh-cn/help/apple-privacy.md) | [日本語](../../ja/help/apple-privacy.md)
 
-本隐私政策适用于所有平台上的 **YouTube Tweak** 浏览器扩展（包括 Chrome / Chromium、Firefox、Microsoft Edge）以及 iOS、iPadOS 和 macOS 平台上的 **YouTweak** 应用及其随附的 Safari 扩展（以下统称“本扩展”）。
+本隐私政策适用于所有平台上的 **YouTweak** 浏览器扩展（包括 Chrome / Chromium、Firefox、Microsoft Edge）以及 iOS、iPadOS 和 macOS 平台上的 **YouTweak** 应用及其随附的 Safari 扩展（以下统称“本扩展”）。
 
 ## 隐私摘要
 
@@ -12,7 +12,7 @@
 
 - **默认关闭。** 只有您主动同意后，扩展才会发送使用情况统计。如果浏览器启用了扩展设置同步，您的选择和随机统计 ID 可能同步到其他设备。
 - **由您选择。** 在“通用 → 使用情况统计”中，您可以关闭统计、仅分享基础信息，或同时分享过滤后的功能配置。选择前可以预览各档数据。扩展不会从无痕或隐私窗口发送统计。
-- **独立域名隔离：** 使用情况统计使用独立域名 `analytics.yttweak.com`，更新日志使用独立域名 `raw.githubusercontent.com`。即使您在 DNS 或拦截器中屏蔽 `analytics.yttweak.com`，也不会影响扩展的任何功能。
+- **独立域名隔离：** 使用情况统计使用独立域名 `analytics.youtweak.org`，更新日志使用独立域名 `raw.githubusercontent.com`。即使您在 DNS 或拦截器中屏蔽 `analytics.youtweak.org`，也不会影响扩展的任何功能。
 
 ## 我们不收集的数据
 
@@ -27,7 +27,7 @@
 
 ## 可选使用情况统计（仅在您主动开启后启用）
 
-点击安装引导页上的邀请只会打开“通用 → 使用情况统计”。只有您在该页面**主动开启**统计后，扩展才会通过 HTTPS 向 `https://analytics.yttweak.com/v1/telemetry` 发送以下使用统计数据。
+点击安装引导页上的邀请只会打开“通用 → 使用情况统计”。只有您在该页面**主动开启**统计后，扩展才会通过 HTTPS 向 `https://analytics.youtweak.org/v1/telemetry` 发送以下使用统计数据。
 
 - **暂不参与（默认）：** 不发送任何使用统计数据。
 - **分享基础信息：**
@@ -42,7 +42,7 @@
 
 ## 网络连接、常规请求元数据与第三方服务
 
-- **使用情况统计服务的请求元数据（仅在主动开启后）：** 当您主动开启使用情况统计并向 `https://analytics.yttweak.com/v1/telemetry` 发送请求时，网关会像常规 HTTPS 服务一样接收标准连接元数据（IP 地址与 User-Agent），仅用于防滥用限流与粗略国家/地区分布汇总，不永久保存原始 IP，也不会与任何个人身份或账户关联。
+- **使用情况统计服务的请求元数据（仅在主动开启后）：** 当您主动开启使用情况统计并向 `https://analytics.youtweak.org/v1/telemetry` 发送请求时，网关会像常规 HTTPS 服务一样接收标准连接元数据（IP 地址与 User-Agent），仅用于防滥用限流与粗略国家/地区分布汇总，不永久保存原始 IP，也不会与任何个人身份或账户关联。
 - **YouTube。** 显示评论者的频道名称、查询视频详情等功能可能会将频道 ID 或视频 ID 直接发送给 YouTube。
 - **Google 翻译。** 使用在线翻译时，浏览器会把相关文本直接发送给 Google 翻译，可能包括标题、简介、摘要、评论、字幕或歌词。即使扩展最终跳过翻译，识别语言时也可能已经发送了文本。开发者不会收到这些文本。
 - **GitHub：** 扩展从 `raw.githubusercontent.com` 获取公开的更新日志，请求不携带凭据、统计标识符、扩展设置或 YouTube 页面数据。当您点击源代码、问题反馈、文档或更新日志原文链接时，浏览器会打开 GitHub 页面。
@@ -64,7 +64,7 @@
 ## 数据保留、删除与您的控制权
 
 - **停止分享或删除 ID。** 选择“谢谢，我暂时不参与”即可停止发送统计，所有功能仍可使用，已有统计 ID 会保留。选择“删除 ID 并关闭统计”还会清除浏览器同步存储中的统计 ID。这两项操作都不会向服务器发送删除历史报告的请求。
-- **DNS 级屏蔽：** 您可以直接在广告拦截器或 DNS 中屏蔽 `analytics.yttweak.com`。
+- **DNS 级屏蔽：** 您可以直接在广告拦截器或 DNS 中屏蔽 `analytics.youtweak.org`。
 - **数据保留：** 服务端汇总统计数据仅按运行与产品分析所需期限保留，不保存可识别到真实自然人的账户档案。如有任何隐私疑问或删除咨询，可通过下方联系方式联系开发者。
 
 ## 儿童隐私
@@ -73,8 +73,8 @@
 
 ## 本政策的变更
 
-如果本扩展的数据处理方式发生变化，开发者会在新做法生效前更新本政策与各应用商店的隐私信息，并在适用法律或商店规则要求时重新征得用户同意。最新版本将公布在 [https://yttweak.com/privacy](https://yttweak.com/privacy) 与仓库文档页面，并标明生效日期。
+如果本扩展的数据处理方式发生变化，开发者会在新做法生效前更新本政策与各应用商店的隐私信息，并在适用法律或商店规则要求时重新征得用户同意。最新版本将公布在 [https://youtweak.org/privacy](https://youtweak.org/privacy) 与仓库文档页面，并标明生效日期。
 
 ## 联系方式
 
-如果您对本隐私政策有任何疑问或删除请求，请发送电子邮件至 [yttweak@dark495.me](mailto:yttweak@dark495.me)，或通过 [YouTube Tweak GitHub 仓库](https://github.com/xlch88/YouTubeTweak) 联系开发者。
+如果您对本隐私政策有任何疑问或删除请求，请发送电子邮件至 [yttweak@dark495.me](mailto:yttweak@dark495.me)，或通过 [YouTweak GitHub 仓库](https://github.com/xlch88/YouTweak) 联系开发者。

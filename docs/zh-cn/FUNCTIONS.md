@@ -4,7 +4,7 @@
 
 [中文](/docs/zh-cn/FUNCTIONS.md) | [English](/FUNCTIONS.md) | [日本語](/docs/ja/FUNCTIONS.md)
 
-YouTube Tweak 用于桌面版 YouTube，在 Safari 中名为 YouTweak。点击浏览器工具栏里的扩展图标打开设置。将鼠标移到带帮助的选项上，点击问号即可查看对应说明。下文的默认值以重置设置后的状态为准。
+YouTweak 用于桌面版 YouTube。点击浏览器工具栏里的扩展图标打开设置。将鼠标移到带帮助的选项上，点击问号即可查看对应说明。下文的默认值以重置设置后的状态为准。
 
 <a name="settings"></a>
 

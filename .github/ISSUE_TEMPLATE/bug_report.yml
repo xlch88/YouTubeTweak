@@ -1,5 +1,5 @@
 name: 🚨 Bug report
-description: Tell us about a problem you ran into while using YouTube Tweak.
+description: Tell us about a problem you ran into while using YouTweak.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -15,7 +15,7 @@ body:
       attributes:
           label: 🖥️ Which operating system and browser are you using?
           description: A short answer in your own words is fine. Include version numbers if you know them.
-          placeholder: I’m using Chrome on Windows 11 with YouTube Tweak 3.2.0.
+          placeholder: I’m using Chrome on Windows 11 with YouTweak 3.2.0.
       validations:
           required: true
 
@@ -88,7 +88,7 @@ body:
           options:
               - label: 🧩 I only see this problem when another extension is enabled.
                 required: false
-              - label: 🧪 I tried using YouTube Tweak on its own and the problem still happened.
+              - label: 🧪 I tried using YouTweak on its own and the problem still happened.
                 required: false
               - label: 🛠️ I’d like to try fixing this and submit a pull request.
                 required: false

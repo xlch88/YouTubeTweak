@@ -1,12 +1,12 @@
 name: ✨ 機能リクエスト
-description: YouTube Tweak の新機能や改善を提案します。
+description: YouTweak の新機能や改善を提案します。
 title: "[機能リクエスト] "
 labels: ["enhancement"]
 body:
     - type: markdown
       attributes:
           value: |
-              💡 YouTube Tweak にどんな機能があると便利ですか？普段の使い方を例に教えてください。
+              💡 YouTweak にどんな機能があると便利ですか？普段の使い方を例に教えてください。
 
     - type: input
       id: related-page

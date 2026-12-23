@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://yttweak.com/"><img src="docs/en/images/banner.svg" width="100%" alt="YouTube Tweak (YouTweak on Safari)" /></a>
+  <a href="https://youtweak.org/"><img src="docs/en/images/banner.svg" width="100%" alt="YouTweak" /></a>
 </h1>
 
 <p align="center">
@@ -12,28 +12,28 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="docs/en/images/install-chrome.svg" width="23%" alt="Get YouTube Tweak from the Chrome Web Store" /></a>
-  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="docs/en/images/install-edge.svg" width="23%" alt="Get YouTube Tweak from Microsoft Edge Add-ons" /></a>
-  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="docs/en/images/install-firefox.svg" width="23%" alt="Get YouTube Tweak from Firefox Add-ons" /></a>
+  <a href="https://chromewebstore.google.com/detail/malfbchbmmlhkjjbepjodfkmnbngckoi"><img src="docs/en/images/install-chrome.svg" width="23%" alt="Get YouTweak from the Chrome Web Store" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/eebgfpfoggpnfolkknkdkbjkbejdoedg"><img src="docs/en/images/install-edge.svg" width="23%" alt="Get YouTweak from Microsoft Edge Add-ons" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-tweak/"><img src="docs/en/images/install-firefox.svg" width="23%" alt="Get YouTweak from Firefox Add-ons" /></a>
   <a href="https://apps.apple.com/us/app/youtweak/id6788401713"><img src="docs/en/images/install-safari.svg" width="23%" alt="Get YouTweak for Safari on Mac and iPad from the App Store" /></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://yttweak.com/demo/?lang=en-US">Try the interactive demo</a></strong> ·
+  <strong><a href="https://youtweak.org/demo/?lang=en-US">Try the interactive demo</a></strong> ·
   <a href="FUNCTIONS.md">Feature guide</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/en/help/apple-privacy.md">Privacy</a> ·
-  <a href="https://github.com/xlch88/YouTubeTweak/issues">Feedback</a>
+  <a href="https://github.com/xlch88/YouTweak/issues">Feedback</a>
 </p>
 
-Choose your browser above, install the extension, and reload any open YouTube tabs. Open YouTube Tweak from your browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
+Choose your browser above, install the extension, and reload any open YouTube tabs. Open YouTweak from your browser toolbar. To change the [interface language](FUNCTIONS.md#general-language-switch), go to **General → Preferences**.
 
 The interactive demo uses sample data. **Changes only apply inside the demo.**
 
 <details>
-<summary><strong>Safari on Mac and iPad</strong> · Why the app is called YouTweak and how to enable it</summary>
+<summary><strong>Safari on Mac and iPad</strong> · Installation and setup</summary>
 
-The Safari edition uses the name **YouTweak** and a clapperboard icon. We chose both to comply with [App Store review guidelines](https://developer.apple.com/app-store/review/guidelines/#copycats) and avoid using YouTube’s name or a lookalike icon in the listing.
+Look for the clapperboard icon on the App Store to find the Safari edition.
 
 **YouTweak is only available in App Store regions outside mainland China.**
 
@@ -47,11 +47,11 @@ App Store updates may arrive later than updates for other browsers.
 
 ## What can you change?
 
-**Miss the old watch page?** Move the description back below the player and shrink the thumbnails in the recommendations column. [Try Rollback](https://yttweak.com/demo/?lang=en-US&tab=other&panel=other.rollback.title) to see each change independently. You can keep the new title font and still bring back the classic sidebar.
+**Miss the old watch page?** Move the description back below the player and shrink the thumbnails in the recommendations column. [Try Rollback](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.rollback.title) to see each change independently. You can keep the new title font and still bring back the classic sidebar.
 
-**Catching up on a series?** [Hide videos and comments](https://yttweak.com/demo/?lang=en-US&tab=other&panel=other.filters.name) that mention the show until you’ve seen the finale. You can also hide Shorts on Home and in search while keeping the Shorts shortcut in the sidebar.
+**Catching up on a series?** [Hide videos and comments](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.filters.name) that mention the show until you’ve seen the finale. You can also hide Shorts on Home and in search while keeping the Shorts shortcut in the sidebar.
 
-**Switching between lectures, podcasts, and music?** Watch one channel at 1.5×, another at 2×, and start music videos at normal speed. To try it, open [Speed controls](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls), turn on **Show speed buttons/speed slider**, and choose **Add → 1.25×**.
+**Switching between lectures, podcasts, and music?** Watch one channel at 1.5×, another at 2×, and start music videos at normal speed. To try it, open [Speed controls](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls), turn on **Show speed buttons/speed slider**, and choose **Add → 1.25×**.
 
 Open a section for instructions. Each screenshot links to the corresponding demo panel, where you can try the settings shown.
 
@@ -60,13 +60,13 @@ Open a section for instructions. Each screenshot links to the corresponding demo
 
 Open **Other → Rollback**. If the description has moved to the side, turn on **Restore the old video description**. For a denser list beside the player, turn on **Restore compact recommendations (small thumbnails)**.
 
-[![Rollback preview with the description below the player, compact recommendations and the classic sidebar enabled](docs/en/images/rollback.webp)](https://yttweak.com/demo/?lang=en-US&tab=other&panel=other.rollback.title)
+[![Rollback preview with the description below the player, compact recommendations and the classic sidebar enabled](docs/en/images/rollback.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.rollback.title)
 
 The [four layout switches](FUNCTIONS.md#other-rollback) work independently. The dates next to the switches identify the YouTube redesigns they address. The result can vary with your window size and the layout YouTube serves to your account.
 
 On **Home**, open **Other → Videos per row**, turn on **Lock number of videos per row**, and drag the slider. Try six on a wide screen or three for larger thumbnails. You can [choose from 1 to 15](FUNCTIONS.md#other-home-video-per-row), subject to the available width.
 
-[![Home page preview showing six video thumbnails per row and the slider set to 6](docs/en/images/home.webp)](https://yttweak.com/demo/?lang=en-US&tab=other&panel=other.index.title)
+[![Home page preview showing six video thumbnails per row and the slider set to 6](docs/en/images/home.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.index.title)
 
 You can also [save a video to several playlists](FUNCTIONS.md#other-multi-save) in one visit to the Save dialog.
 
@@ -91,7 +91,7 @@ Open **Other → [Content filters](FUNCTIONS.md#other-filter-rules)** and select
 2. In **Player → Playback**, check that **Remember playback speed** and **Remember playback speed per channel** are both on.
 3. Open a video and use the extension’s buttons or slider to set the speed. The next time it recognizes that channel, the extension [restores your choice](FUNCTIONS.md#player-speed-button-save).
 
-[![Speed controls with four presets, the music video override and the speed slider enabled](docs/en/images/player.webp)](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls)
+[![Speed controls with four presets, the music video override and the speed slider enabled](docs/en/images/player.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.playbackSpeed.tips.controls)
 
 YouTube’s speed menu and keyboard shortcuts also update your saved speed, even when the extension’s speed buttons are hidden.
 
@@ -113,13 +113,13 @@ Under **Other → [Shortcuts](FUNCTIONS.md#other-shortcuts-custom)**, assign key
 
 **Learning Spanish from cooking videos?** Keep the Spanish captions on screen and add an English line for unfamiliar words.
 
-1. Open **Player → [Subtitle translation](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.subtitles.priority.title)**. In **Simple mode**, enable subtitle translation and choose **Bilingual translation**.
+1. Open **Player → [Subtitle translation](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.subtitles.priority.title)**. In **Simple mode**, enable subtitle translation and choose **Bilingual translation**.
 2. Set **Target language** to English. Turn on **Prefer subtitles provided with the video** to use an existing English track when available.
 3. Turn on Spanish captions in the player. The video needs at least one caption track. Auto-generated captions work too.
 
 With bilingual translation on, open **Player → [Subtitle style](FUNCTIONS.md#player-subtitle-style)** and enable styling. To make the translation easier to distinguish, open **Secondary subtitles**, turn off **Match primary style**, and change the size or color. Captions with custom layouts keep their original styling.
 
-[![Subtitle style preview with two lines of captions, separate primary and secondary tabs, and style presets](docs/en/images/translation.webp)](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.subtitles.style.title)
+[![Subtitle style preview with two lines of captions, separate primary and secondary tabs, and style presets](docs/en/images/translation.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.subtitles.style.title)
 
 - **Watch in several languages.** In [Advanced mode](FUNCTIONS.md#player-subtitle-mode), rank languages separately for each line. Use the optional subtitle panel in the player to switch sources or swap the rows.
 - **Pick up where you left off.** Remember [whether captions are on by channel](FUNCTIONS.md#player-subtitle-save-status) and [which language you picked for a specific video](FUNCTIONS.md#player-subtitle-save-language).
@@ -132,7 +132,7 @@ With bilingual translation on, open **Player → [Subtitle style](FUNCTIONS.md#p
 
 **Need a transcript for your notes?** Open a video, go to **Insights → [Subtitles](FUNCTIONS.md#insights-subtitles-export)**, and click the download icon beside a track. Choose **Copy text** for plain text without timestamps. To keep the timing, select **SRT** or **VTT** and choose **Download**.
 
-[![Export subtitles dialog for an English track, with Original only and SRT selected, plus Copy text and Download buttons](docs/en/images/export.webp)](https://yttweak.com/demo/?lang=en-US&tab=insights&panel=subtitles)
+[![Export subtitles dialog for an English track, with Original only and SRT selected, plus Copy text and Download buttons](docs/en/images/export.webp)](https://youtweak.org/demo/?lang=en-US&tab=insights&panel=subtitles)
 
 | What you need                                                                | Format             |
 | ---------------------------------------------------------------------------- | ------------------ |
@@ -145,7 +145,7 @@ Translation options appear when the track supports translation and there’s a t
 
 **Curious why two quality options look different?** In **Insights → [Video qualities](FUNCTIONS.md#insights-video-formats)**, compare resolution, codec, frame rate, HDR, and bitrate. In the sample below, 2160p uses VP9 at 60 fps and 1080p uses H.264 at 30 fps.
 
-[![Video qualities for the demo clip, comparing 2160p, 1080p and 720p with the playing format expanded](docs/en/images/insights.webp)](https://yttweak.com/demo/?lang=en-US&tab=insights&panel=videoFormats)
+[![Video qualities for the demo clip, comparing 2160p, 1080p and 720p with the playing format expanded](docs/en/images/insights.webp)](https://youtweak.org/demo/?lang=en-US&tab=insights&panel=videoFormats)
 
 - Compare [audio formats](FUNCTIONS.md#insights-audio-formats) and see which [audio tracks](FUNCTIONS.md#insights-audio-tracks) are available in other languages.
 - Check [regional availability](FUNCTIONS.md#insights-regions) and [playback restrictions](FUNCTIONS.md#insights-restrictions). These views leave access restrictions in place.
@@ -158,7 +158,7 @@ Translation options appear when the track supports translation and there’s a t
 
 In **Player → Playback**, scroll down to [YouTube Music](FUNCTIONS.md#player-music-controls). These options are off by default. Turn on **Show playback speed**. The speed control appears in the playback bar on [YouTube Music](https://music.youtube.com/).
 
-[![YouTube Music settings with speed controls, volume adjustment by mouse wheel, and separate speed and volume memory](docs/en/images/music.webp)](https://yttweak.com/demo/?lang=en-US&tab=player&panel=player.playbackOptions&target=music-playback)
+[![YouTube Music settings with speed controls, volume adjustment by mouse wheel, and separate speed and volume memory](docs/en/images/music.webp)](https://youtweak.org/demo/?lang=en-US&tab=player&panel=player.playbackOptions&target=music-playback)
 
 - **Practice a tricky passage.** Enable **Show “Pitch follows playback speed” button** to add the [pitch toggle](FUNCTIONS.md#player-speed-pitch) to the playback bar. Leave the toggle off to slow down a song in its original key.
 - **Keep your listening settings.** Enable **Adjust volume with the mouse wheel** for fine control. You can save speed, volume, and gain independently. These values stay in YouTube Music’s local site storage in this browser.
@@ -171,7 +171,7 @@ In **Player → Playback**, scroll down to [YouTube Music](FUNCTIONS.md#player-m
 
 In **Other → [Widgets](FUNCTIONS.md#other-widgets)**, open **Audio Visualizer** and pick a spectrum style, palette, and direction. You can limit it to music videos. An experimental metronome can also mark the beat as you listen.
 
-[![Audio Visualizer with four spectrum styles, color palettes, direction and maximum height controls](docs/en/images/spectrum.webp)](https://yttweak.com/demo/?lang=en-US&tab=other&panel=other.widgets.title&target=other.widgets.club)
+[![Audio Visualizer with four spectrum styles, color palettes, direction and maximum height controls](docs/en/images/spectrum.webp)](https://youtweak.org/demo/?lang=en-US&tab=other&panel=other.widgets.title&target=other.widgets.club)
 
 - **Long playlists.** Let the extension handle the [“Video paused. Continue watching?” prompt](FUNCTIONS.md#player-other-nonstop).
 - **Appearance.** Change the [region label beside the logo](FUNCTIONS.md#other-appearance-logo-country-code) or enable [custom CSS](FUNCTIONS.md#other-custom-css-inject) separately for YouTube and YouTube Music.
@@ -185,15 +185,15 @@ In **Other → [Widgets](FUNCTIONS.md#other-widgets)**, open **Audio Visualizer*
 - **Settings and playback preferences** use your browser’s local or synced storage. Subtitle language choices for individual videos stay local.
 - **Online translation** sends text from enabled features directly to Google Translate. This can include titles, descriptions, comments, captions, and lyrics. Detecting a language may require sending text before the extension can decide whether to skip it. Turn off translation for any content you want to keep out of those requests.
 - **Usage statistics are off by default.** Where available, **General → Usage Statistics** lets you preview the data, share basic information, optionally include filtered feature settings, or opt out. Basic information includes a random identifier, extension version, browser, operating system, and interface language.
-- Statistics exclude watch history, video IDs, accounts, saved playback preferences, filter keywords, and custom CSS text. The extension sends no statistics during private browsing. You can block `analytics.yttweak.com` without affecting other features.
+- Statistics exclude watch history, video IDs, accounts, saved playback preferences, filter keywords, and custom CSS text. The extension sends no statistics during private browsing. You can block `analytics.youtweak.org` without affecting other features.
 
 [Read the privacy policy, including permission use and network requests](docs/en/help/apple-privacy.md)
 
 ## Feedback and contributions
 
-YouTube rolls out changes gradually, so two people can see different layouts on the same video. [Search existing issues](https://github.com/xlch88/YouTubeTweak/issues) or [report a bug or suggest a feature](https://github.com/xlch88/YouTubeTweak/issues/new/choose). Include your browser and extension versions, the site you’re using, relevant settings, and steps to reproduce the problem. Redact personal details from screenshots.
+YouTube rolls out changes gradually, so two people can see different layouts on the same video. [Search existing issues](https://github.com/xlch88/YouTweak/issues) or [report a bug or suggest a feature](https://github.com/xlch88/YouTweak/issues/new/choose). Include your browser and extension versions, the site you’re using, relevant settings, and steps to reproduce the problem. Redact personal details from screenshots.
 
-- **Releases.** See [what changed](CHANGELOG.md) and [download release packages](https://github.com/xlch88/YouTubeTweak/releases/latest). Store updates can arrive at different times.
+- **Releases.** See [what changed](CHANGELOG.md) and [download release packages](https://github.com/xlch88/YouTweak/releases/latest). Store updates can arrive at different times.
 - **Community.** Ask questions in the [Telegram group](https://t.me/YouTubeTweak) or follow the [announcement channel](https://t.me/YTTweak).
 - **Translations.** If a label sounds unnatural in your language, [find your locale](src/assets/i18n) and suggest a change. A screenshot and the menu path help reviewers see the phrase in context.
 
@@ -224,20 +224,20 @@ Chrome can load the unpacked extension without a signing key. If the key is miss
 
 ### Contributors and star history
 
-Thank you to everyone who reports bugs, tests fixes, contributes code, and [translates YouTube Tweak](docs/TRANSLATORS.md).
+Thank you to everyone who reports bugs, tests fixes, contributes code, and [translates YouTweak](docs/TRANSLATORS.md).
 
-<a href="https://github.com/xlch88/YouTubeTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTubeTweak" alt="YouTube Tweak contributors" /></a>
+<a href="https://github.com/xlch88/YouTweak/graphs/contributors"><img src="https://contrib.rocks/image?repo=xlch88/YouTweak" alt="YouTweak contributors" /></a>
 
-<a href="https://star-history.com/#xlch88/YouTubeTweak&amp;Date">
+<a href="https://star-history.com/#xlch88/YouTweak&amp;Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date&amp;theme=dark" />
-    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTubeTweak&amp;type=Date" alt="GitHub stars for YouTube Tweak over time" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date&amp;theme=dark" />
+    <img width="100%" src="https://api.star-history.com/svg?repos=xlch88/YouTweak&amp;type=Date" alt="GitHub stars for YouTweak over time" />
   </picture>
 </a>
 
 ---
 
 <p align="center">
-  <a href="https://yttweak.com/">Website</a> · <a href="LICENSE">GPL-3.0-only</a> · <a href="docs/THIRD_PARTY_NOTICES">Third-party notices</a><br />
-  YouTube Tweak is an independent open-source project with no affiliation with YouTube or Google.
+  <a href="https://youtweak.org/">Website</a> · <a href="LICENSE">GPL-3.0-only</a> · <a href="docs/THIRD_PARTY_NOTICES">Third-party notices</a><br />
+  YouTweak is an independent open-source project with no affiliation with YouTube or Google.
 </p>

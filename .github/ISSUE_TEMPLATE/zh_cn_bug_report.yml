@@ -1,5 +1,5 @@
 name: 🚨 问题反馈
-description: 告诉我们你在使用 YouTube Tweak 时遇到了什么问题。
+description: 告诉我们你在使用 YouTweak 时遇到了什么问题。
 title: "[问题反馈] "
 labels: ["bug"]
 body:
@@ -88,7 +88,7 @@ body:
           options:
               - label: 🧩 我发现这个问题只在和其他插件一起使用时出现。
                 required: false
-              - label: 🧪 我试过只开 YouTube Tweak，问题还是会出现。
+              - label: 🧪 我试过只开 YouTweak，问题还是会出现。
                 required: false
               - label: 🛠️ 我愿意试着修复这个问题，提交一个 PR。
                 required: false

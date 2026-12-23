@@ -4,7 +4,7 @@
 
 すべての Release バージョンの更新記録をこのファイルに記載します。
 
-質問、BUG 報告、機能提案がある場合は、[GitHub Issues ページ](https://github.com/xlch88/YouTubeTweak/issues) から送信してください。
+質問、BUG 報告、機能提案がある場合は、[GitHub Issues ページ](https://github.com/xlch88/YouTweak/issues) から送信してください。
 
 ## [3.2.1] - 2026-12-23
 

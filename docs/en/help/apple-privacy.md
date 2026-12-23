@@ -1,10 +1,10 @@
-# YouTube Tweak / YouTweak Privacy Policy
+# YouTweak Privacy Policy
 
 **Effective date: December 15, 2026**
 
 [English](../../en/help/apple-privacy.md) | [简体中文](../../zh-cn/help/apple-privacy.md) | [日本語](../../ja/help/apple-privacy.md)
 
-This Privacy Policy applies to the **YouTube Tweak** browser extension across all supported platforms (Chrome / Chromium, Firefox, Microsoft Edge) as well as the **YouTweak** app and its bundled Safari extension on iOS, iPadOS, and macOS (collectively, "the Extension").
+This Privacy Policy applies to the **YouTweak** browser extension across all supported platforms (Chrome / Chromium, Firefox, Microsoft Edge) as well as the **YouTweak** app and its bundled Safari extension on iOS, iPadOS, and macOS (collectively, "the Extension").
 
 ## Privacy Summary
 
@@ -12,7 +12,7 @@ The Extension is free and open-source. It does not require an account, contains 
 
 - **Off by default.** The Extension sends usage statistics only if you opt in. If your browser syncs extension settings, it can carry your choice and random statistics ID over to another device.
 - **Your choice.** In **General → Usage Statistics**, you can keep statistics off, share basic information, or also share filtered feature settings. You can preview each option before deciding. The Extension sends no usage statistics from private windows.
-- **Dedicated domain separation:** Usage statistics use `analytics.yttweak.com` while changelogs use `raw.githubusercontent.com`. Blocking `analytics.yttweak.com` via DNS or a blocker never affects any extension functionality.
+- **Dedicated domain separation:** Usage statistics use `analytics.youtweak.org` while changelogs use `raw.githubusercontent.com`. Blocking `analytics.youtweak.org` via DNS or a blocker never affects any extension functionality.
 
 ## Data We Never Collect
 
@@ -27,7 +27,7 @@ Regardless of which statistics option you choose, the developer **never** collec
 
 ## Optional Usage Statistics (Opt-In Only)
 
-The invitation on the welcome page only opens **General → Usage Statistics**. The Extension sends the following usage statistics to `https://analytics.yttweak.com/v1/telemetry` over HTTPS only after you explicitly opt in there.
+The invitation on the welcome page only opens **General → Usage Statistics**. The Extension sends the following usage statistics to `https://analytics.youtweak.org/v1/telemetry` over HTTPS only after you explicitly opt in there.
 
 - **Not participating (Default):** No usage statistics are sent.
 - **Basic Info:**
@@ -42,7 +42,7 @@ This data is used solely to understand active user counts, browser/platform dist
 
 ## Network Requests, Standard Metadata, and Third-Party Services
 
-- **Usage statistics request metadata (opt-in only):** Only when you explicitly enable usage statistics and send requests to `https://analytics.yttweak.com/v1/telemetry`, the gateway receives standard HTTPS metadata (IP address and User-Agent) strictly for rate limiting and aggregate country/region distribution; raw IP addresses are not permanently stored and are never linked to any personal identity or account.
+- **Usage statistics request metadata (opt-in only):** Only when you explicitly enable usage statistics and send requests to `https://analytics.youtweak.org/v1/telemetry`, the gateway receives standard HTTPS metadata (IP address and User-Agent) strictly for rate limiting and aggregate country/region distribution; raw IP addresses are not permanently stored and are never linked to any personal identity or account.
 - **YouTube.** Features such as showing a commenter’s channel name or looking up video details may send a channel or video ID to YouTube. These requests go directly to YouTube.
 - **Google Translate.** When you use online translation, the browser sends the relevant text directly to Google Translate. This can include titles, descriptions, summaries, comments, captions, or lyrics. Language detection may send text even when the extension ultimately skips the translation. The developer does not receive this text.
 - **GitHub:** The extension downloads the public changelog from `raw.githubusercontent.com` without credentials, a statistics ID, settings, or YouTube data. Links to source code, issues, documentation, and release notes also open GitHub in your browser.
@@ -64,7 +64,7 @@ Core extension features (playback controls, UI customization, content filters, s
 ## Data Retention, Deletion, and Your Choices
 
 - **Stop sharing or delete the ID.** Choose **No thanks, not right now** to stop sending statistics without losing any features. This keeps the current ID, if one exists. **Delete ID and turn off statistics** also clears the ID from browser sync storage. Neither action sends a request to delete previous reports from the server.
-- **DNS blocking:** You may block `analytics.yttweak.com` directly at the DNS or blocker level without affecting extension functionality.
+- **DNS blocking:** You may block `analytics.youtweak.org` directly at the DNS or blocker level without affecting extension functionality.
 - **Retention and deletion requests:** Statistical records are retained only as needed for aggregate product analytics and are not tied to personal accounts. If you have questions or privacy requests, contact the developer below.
 
 ## Children's Privacy
@@ -73,8 +73,8 @@ The Extension is not directed to children and does not knowingly collect persona
 
 ## Changes to This Policy
 
-If the Extension's data practices change, the developer will update this policy and store privacy disclosures before new practices take effect and obtain user consent where required by law or store policies. The latest version is always published at [https://yttweak.com/privacy](https://yttweak.com/privacy) and in this repository with a revised effective date.
+If the Extension's data practices change, the developer will update this policy and store privacy disclosures before new practices take effect and obtain user consent where required by law or store policies. The latest version is always published at [https://youtweak.org/privacy](https://youtweak.org/privacy) and in this repository with a revised effective date.
 
 ## Contact
 
-If you have questions about this Privacy Policy or data deletion requests, email [yttweak@dark495.me](mailto:yttweak@dark495.me) or reach out via the [YouTube Tweak GitHub repository](https://github.com/xlch88/YouTubeTweak).
+If you have questions about this Privacy Policy or data deletion requests, email [yttweak@dark495.me](mailto:yttweak@dark495.me) or reach out via the [YouTweak GitHub repository](https://github.com/xlch88/YouTweak).

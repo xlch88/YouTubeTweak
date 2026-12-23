@@ -1,12 +1,12 @@
 name: ✨ Feature request
-description: Suggest a new feature or improvement for YouTube Tweak.
+description: Suggest a new feature or improvement for YouTweak.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
     - type: markdown
       attributes:
           value: |
-              💡 What would you like YouTube Tweak to do? An example from how you use YouTube would help.
+              💡 What would you like YouTweak to do? An example from how you use YouTube would help.
 
     - type: input
       id: related-page
