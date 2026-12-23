@@ -28,12 +28,22 @@ export function initFeed(feed: HTMLElement) {
 	const tweaks = document.querySelector<HTMLFieldSetElement>(".tweaks fieldset")!;
 	const compare = document.querySelector<HTMLButtonElement>("#compare")!;
 
-	// Comparing the unmodified feed leaves the visitor's choices intact.
+	const views = feed.querySelectorAll<HTMLButtonElement>(".views button");
+	views.forEach((button) => {
+		button.onclick = () => {
+			feed.dataset.view = button.dataset.view;
+			views.forEach((view) => view.setAttribute("aria-pressed", String(view === button)));
+		};
+	});
+
+	// Comparing either page leaves the visitor's choices intact.
 	function previewFeed() {
 		feed.dataset.columns = tweaks.disabled ? "2" : tweaks.querySelector<HTMLButtonElement>('.columns [aria-pressed="true"]')!.textContent!;
-		feed.classList.toggle("translated", !tweaks.disabled && tweaks.querySelector("#titles")!.getAttribute("aria-checked") === "true");
-		feed.querySelector<HTMLElement>(".shorts")!.hidden =
-			!tweaks.disabled && tweaks.querySelector("#shorts")!.getAttribute("aria-checked") === "true";
+		for (const name of ["below", "compact", "classic-font", "titles", "shorts"]) {
+			const enabled = !tweaks.disabled && tweaks.querySelector("#" + name)!.getAttribute("aria-checked") === "true";
+			if (name === "shorts") feed.querySelector<HTMLElement>(".shorts")!.hidden = enabled;
+			else feed.classList.toggle(name === "titles" ? "translated" : name, enabled);
+		}
 	}
 
 	compare.onclick = () => {

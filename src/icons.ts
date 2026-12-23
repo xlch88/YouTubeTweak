@@ -18,6 +18,7 @@ const paths = {
 	hide: '<path d="M3 3l18 18M9.6 5.4q7.1-1.7 12.4 6.6a20 20 0 0 1-3.3 4M6.1 6.7A17 17 0 0 0 2 12q6.1 9.3 15.1 5.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 	compare: '<path d="M12 3v18M8 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/>',
 	shorts: '<path stroke="none" fill="currentColor" d="M18.7 8.9a4.3 4.3 0 0 0-3.8-7.7l-9.7 5A4.25 4.25 0 0 0 6 14.1l-.7.4a4.3 4.3 0 0 0 3.8 7.7l9.7-5A4.25 4.25 0 0 0 18 9.3Z"/><path fill="white" stroke="none" d="m10 8.8 5.5 3.2-5.5 3.2Z"/>',
+	description: '<rect x="3" y="3" width="18" height="10" rx="2"/><path d="M3 17h18M3 21h12"/>',
 	rollback: '<path d="M3 4v6h6M3.5 10A9 9 0 1 1 4 17"/><path d="M12 7v5l3.5 2"/>',
 	volume: '<path d="M3 9h4l5-4v14l-5-4H3zM15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>',
 	music: '<path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/>',

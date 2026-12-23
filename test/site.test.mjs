@@ -54,6 +54,7 @@ for (const [file, lang] of [["zh.html", "zh-CN"], ["index.html", "en"], ["ja.htm
 		assert.doesNotMatch(nav, /#faq/);
 		const cards = [...html.matchAll(/<article [\s\S]*?<\/article>/g)];
 		assert.equal(cards.length, 12);
+		assert.match(html, /class="watch-title"><strong lang="en">Coastal summer<\/strong>/);
 		assert.match(cards[0][0], /<article class="rollback">/);
 		assert.doesNotMatch(html, /<article class="zoom">/);
 		for (const [card] of cards) {
@@ -150,19 +151,31 @@ test("feed comparison preserves column and switch choices", () => {
 	});
 	const columns = ["2", "3", "4"].map((number) => control(number, String(number === "3")));
 	const titles = control("", "true"), shorts = control("", "true"), compare = control("", "false");
+	const switches = { "#titles": titles, "#shorts": shorts, "#below": control("", "true"), "#compact": control("", "true"), "#classic-font": control("", "true") };
+	const views = ["watch", "home"].map((view) => ({ ...control("", String(view === "watch")), dataset: { view } }));
 	const tweaks = {
-		querySelectorAll: (key) => key === ".columns button" ? columns : [titles, shorts],
-		querySelector: (key) => key === "#titles" ? titles : key === "#shorts" ? shorts : columns.find((c) => c.value === "true"),
+		querySelectorAll: (key) => key === ".columns button" ? columns : Object.values(switches),
+		querySelector: (key) => switches[key] ?? columns.find((c) => c.value === "true"),
 	};
 	const list = {};
-	const feed = { dataset: {}, querySelector: () => list, classList: { toggle: (_, on) => feed.translated = on } };
+	const feed = { dataset: {}, querySelectorAll: () => views, querySelector: () => list, classList: { toggle: (name, on) => feed[name] = on } };
 	boot({ "#theme": {}, "#menu": {}, ".feed": feed, "#compare": compare, ".tweaks fieldset": tweaks });
+	switches["#below"].onclick();
+	assert.ok(!feed.below && feed.compact && feed["classic-font"]);
+	switches["#classic-font"].onclick();
+	assert.ok(!feed["classic-font"] && feed.compact);
+	switches["#classic-font"].onclick();
+	views[1].onclick();
+	assert.equal(feed.dataset.view, "home");
 	columns[2].onclick();
 	titles.onclick();
 	compare.onclick();
 	assert.equal(feed.dataset.columns, "2");
-	assert.ok(!list.hidden);
+	assert.ok(!list.hidden && !feed.compact && !feed["classic-font"]);
+	views[0].onclick();
+	assert.equal(feed.dataset.view, "watch");
 	compare.onclick();
+	assert.ok(!feed.below && feed.compact && feed["classic-font"]);
 	assert.equal(feed.dataset.columns, "4");
 	assert.ok(list.hidden && !feed.translated);
 	shorts.onclick();

@@ -54,13 +54,30 @@ function renderHome(lang: keyof typeof content, version: string) {
 					<svg class="rays" viewBox="0 0 62 62" aria-hidden="true">
 						<path d="M7 29 13 6m10 31L44 14M33 51l23-5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
 					</svg>
-					<div class="feed translated" data-columns="3" aria-hidden="true">
+					<div class="feed translated below compact classic-font" data-columns="3" data-view="watch">
 						<div class="toolbar">
 							${icon("menu")}<b>${isSafari ? '<img src="./assets/img/pineapple.svg" alt="">WhoTube' : "<i></i>YouTube"}</b>
-							<div>${icon("search")}</div>
+							<div class="views">
+								<button data-view="watch" aria-pressed="true">${t.rollback}</button>
+								<button data-view="home" aria-pressed="false">${t.home}</button>
+							</div>
 							${icon("bell")}<i class="avatar"></i>
 						</div>
-						<div class="recommendations">
+						<div class="watch" aria-hidden="true">
+							<div class="playing">
+								<div class="cover coast"><i></i><span>4:12 / 12:06</span></div>
+								<div class="watch-title"><strong lang="en">${content.en.titles[0]}</strong><small>${t.stats}</small></div>
+								<div class="channel"><i class="avatar"></i>Coast Studio</div>
+							</div>
+							<div class="description"><b>${t.stats}</b>${t.story}</div>
+							<div class="side-menu">${icon("player")}${icon("menu")}${icon("comments")}</div>
+							<div class="related">
+								${covers.slice(1, 6).map(([key, duration], i) =>
+									`<div><div class="cover ${key}"><span>${duration}</span></div><b>${t.titles[i + 1]}</b></div>`,
+								).join("")}
+							</div>
+						</div>
+						<div class="recommendations" aria-hidden="true">
 							${covers
 								.map(
 									([key, duration], i) => `
@@ -85,6 +102,9 @@ function renderHome(lang: keyof typeof content, version: string) {
 							<button id="compare" aria-pressed="false">${icon("compare")}<span>${t.before}</span><span>${t.after}</span></button>
 						</div>
 						<fieldset aria-label="${t.demo}">
+							<button id="below" role="switch" aria-checked="true">${icon("description")}${t.description}<i class="switch"></i></button>
+							<button id="compact" role="switch" aria-checked="true">${icon("columns")}${t.compact}<i class="switch"></i></button>
+							<button id="classic-font" role="switch" aria-checked="true">${icon("rollback")}${t.font}<i class="switch"></i></button>
 							<div class="columns" role="group" aria-label="${t.perRow}">
 								${icon("columns")}${t.perRow}
 								<div>${[2, 3, 4].map((count) => `<button aria-pressed="${count === 3}">${count}</button>`).join("")}</div>
