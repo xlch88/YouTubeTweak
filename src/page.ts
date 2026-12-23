@@ -121,7 +121,7 @@ function renderHome(lang: keyof typeof content, version: string) {
 								.join("")}
 						</span>
 						<span class="sidebar">
-							${(["sliders", "translate", "columns", "mini", "keyboard", "hide", "zoom"] as const)
+							${(["sliders", "translate", "columns", "mini", "keyboard", "hide", "rollback"] as const)
 								.map((name) => `<span>${icon(name)}<i></i></span>`)
 								.join("")}
 						</span>

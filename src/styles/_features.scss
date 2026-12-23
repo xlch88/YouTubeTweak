@@ -80,13 +80,23 @@
 				color-mix(in srgb, var(--surface) 89%, var(--tint))
 			);
 
+			&.rollback {
+				border-color: color-mix(in srgb, var(--tint) 38%, var(--surface));
+			}
+			&.player {
+				--tint: #ff7d45;
+			}
+			&.music {
+				--tint: #ed475c;
+			}
 			&.translate {
 				--tint: #9060ff;
 			}
 			&.filter {
 				--tint: #309dff;
 			}
-			&.mini {
+			&.mini,
+			&.volume {
 				--tint: #0bb6a2;
 			}
 			&.keyboard {
@@ -95,7 +105,7 @@
 			&.chart {
 				--tint: #6876ff;
 			}
-			&.zoom {
+			&.columns {
 				--tint: #17a6e0;
 			}
 			&.comments {
@@ -174,6 +184,9 @@
 				rotate 0.25s;
 		}
 
+		.classic,
+		.gain,
+		.track,
 		.quality,
 		.filters,
 		.watch-page,
@@ -359,41 +372,134 @@
 			}
 		}
 
-		.landscape {
-			position: relative;
-			width: min(78%, 166px);
-			border: 3px solid var(--surface);
-			border-radius: 13px;
+		.classic {
+			display: grid;
+			grid-template-columns: 59% 1fr;
+			gap: 9px;
+			width: min(94%, 248px);
+			padding: 9px;
 			rotate: -3deg;
-			box-shadow: var(--shadow);
+
+			.cover {
+				border-radius: 4px;
+			}
+
+			.clip {
+				.cover {
+					display: grid;
+					place-items: center;
+					border-radius: 6px;
+					box-shadow: inset 0 -12px 10px -8px #0008;
+
+					&::after {
+						content: "";
+						border-block: 7px solid transparent;
+						border-left: 11px solid white;
+						filter: drop-shadow(0 1px 3px #0006);
+					}
+				}
+
+				strong {
+					display: block;
+					margin-block: 4px;
+					font: 700 11px/1.1 Roboto, Arial, sans-serif;
+				}
+
+				i {
+					display: block;
+					padding: 5px;
+					height: 19px;
+					border-radius: 4px;
+					background: color-mix(in srgb, var(--tint) 13%, var(--surface));
+
+					&::before {
+						content: "";
+						display: block;
+						width: 72%;
+						height: 3px;
+						border-radius: 2px;
+						background: var(--tone);
+						box-shadow: 0 6px color-mix(in srgb, var(--tint) 45%, transparent);
+					}
+				}
+			}
+
+			.suggestions {
+				display: grid;
+				align-content: space-between;
+
+				span {
+					display: grid;
+					grid-template-columns: 42% 1fr;
+					gap: 5px;
+					align-items: center;
+
+					&::after {
+						content: "";
+						height: 10px;
+						background:
+							linear-gradient(var(--quiet) 0 0) top left / 100% 3px no-repeat,
+							linear-gradient(var(--line) 0 0) bottom left / 65% 3px no-repeat;
+					}
+				}
+			}
+		}
+
+		.thumbnails {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 6px;
+			width: min(92%, 234px);
+			rotate: 3deg;
 
 			i {
-				position: absolute;
-				left: 48%;
-				top: -5%;
-				width: 46%;
-				aspect-ratio: 1;
-				border: 5px solid var(--surface);
-				border-radius: 50%;
-				box-shadow:
-					0 3px 10px #102d5240,
-					inset 0 0 0 1px #0001;
-				// Center the larger crop on the cat's head in the original cover.
-				background: url("/assets/img/coast.webp") 75% 29% / 510% auto;
+				border-radius: 6px;
+				box-shadow: var(--shadow);
+			}
+		}
 
-				&::after {
-					content: "";
-					position: absolute;
-					top: 85%;
-					left: 85%;
-					width: 58%;
-					height: 11px;
-					border-radius: 8px;
-					transform-origin: left center;
-					rotate: 45deg;
-					background: var(--tone);
-					box-shadow: var(--shadow);
-				}
+		.gain,
+		.track {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			color: var(--tone);
+			rotate: -3deg;
+
+			strong {
+				font-size: 16px;
+			}
+		}
+
+		.gain {
+			.icon {
+				width: 24px;
+				height: 24px;
+			}
+
+			i {
+				flex: 1;
+				height: 16px;
+				background: repeating-linear-gradient(to right, var(--tint) 0 5px, transparent 5px 8px);
+				mask-image: linear-gradient(to right, #0006, black);
+			}
+		}
+
+		.track {
+			rotate: 3deg;
+
+			i {
+				width: 46px;
+				aspect-ratio: 1;
+				background-size: 548% 308%;
+				border-radius: 50%;
+			}
+
+			span {
+				flex: 1;
+				height: 36px;
+				background: repeating-linear-gradient(to right, var(--tint) 0 3px, transparent 3px 6px);
+				clip-path: polygon(0 45%, 12% 15%, 25% 42%, 40% 0, 57% 34%, 68% 13%, 82% 40%, 93% 24%, 100% 44%, 100% 56%, 93% 76%, 82% 60%, 68% 87%, 57% 66%, 40% 100%, 25% 58%, 12% 85%, 0 55%);
 			}
 		}
 

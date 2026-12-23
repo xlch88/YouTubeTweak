@@ -35,7 +35,9 @@ for (const section of ["", "functions/", "privacy/", "changelog/"]) {
 			assert.equal(types.WebSite.url, base);
 			if (section === "") {
 				assert.equal(types.SoftwareApplication.name, safari ? "YouTweak" : "YouTube Tweak");
-				assert.equal(types.SoftwareApplication.featureList.length, 9);
+				const titles = [...html.matchAll(/<article [^>]+>\s*<h3>.*?<\/svg>([^<]+)<\/h3>/g)].map((match) => match[1]);
+				assert.equal(titles.length, 12);
+				assert.deepEqual(types.SoftwareApplication.featureList, titles);
 				assert.equal(types.FAQPage.mainEntity.length, (html.match(/<details><summary>/g) || []).length);
 			} else {
 				assert.equal(types.BreadcrumbList.itemListElement[1].item, url);

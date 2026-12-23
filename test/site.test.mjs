@@ -34,7 +34,7 @@ test("local resources and links resolve under a Pages project path", () => {
 });
 
 for (const [file, lang] of [["zh.html", "zh-CN"], ["index.html", "en"], ["ja.html", "ja"]]) {
-	test(file + " has matching branding, stores, navigation and nine static cards", () => {
+	test(file + " has matching branding, stores, navigation and twelve static cards", () => {
 		const html = readFileSync("dist/" + file, "utf8");
 		assert.ok(html.includes('<html lang="' + lang + '" data-brand="' + (safari ? "YouTweak" : "YouTube Tweak") + '"'));
 		assert.ok(html.includes("v" + version));
@@ -52,7 +52,9 @@ for (const [file, lang] of [["zh.html", "zh-CN"], ["index.html", "en"], ["ja.htm
 		assert.match(nav, /github\.com/);
 		assert.doesNotMatch(nav, /#faq/);
 		const cards = [...html.matchAll(/<article [\s\S]*?<\/article>/g)];
-		assert.equal(cards.length, 9);
+		assert.equal(cards.length, 12);
+		assert.match(cards[0][0], /<article class="rollback">/);
+		assert.doesNotMatch(html, /<article class="zoom">/);
 		for (const [card] of cards) {
 			assert.match(card, /class="example"/);
 			assert.doesNotMatch(card, /<(?:a |button|input|select|textarea)|tabindex/);
