@@ -75,6 +75,8 @@ export function createChangelogFetcher(fetchImpl = fetch) {
 	let releasesPromise: Promise<ChangelogRelease[]> | undefined;
 
 	async function loadReleases() {
+		if (import.meta.env?.MODE === "demo") return (await import("../../changelog.json")).default.releases;
+
 		const response = await fetchImpl(CHANGELOG_URL, {
 			cache: "no-store",
 			credentials: "omit",
