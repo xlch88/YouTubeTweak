@@ -14,8 +14,8 @@ export const compactNumbers = computed(() => new Intl.NumberFormat(i18n.global.l
 export const relativeTime = computed(() => new Intl.RelativeTimeFormat(i18n.global.locale));
 
 export const locales: Record<string, string> = {
-	"zh-CN": "简体中文 (Simple Chinese)",
-	"zh-TW": "繁体中文 (Traditional Chinese)",
+	"zh-CN": "简体中文 (Simplified Chinese)",
+	"zh-TW": "繁體中文 (Traditional Chinese)",
 	"ja-JP": "日本語 (Japanese)",
 	"es-ES": "Español (Spanish)",
 	"en-US": "English (US)",
@@ -29,7 +29,7 @@ export const locales: Record<string, string> = {
 	"pt-BR": "Português (Portuguese)",
 	"ru-RU": "Русский (Russian)",
 	"uk-UA": "Українська (Ukrainian)",
-	"id-ID": "Indonesia (Indonesian)",
+	"id-ID": "Bahasa Indonesia (Indonesian)",
 	"vi-VN": "Tiếng Việt (Vietnamese)",
 	"it-IT": "Italiano (Italian)",
 	"tr-TR": "Türkçe (Turkish)",
