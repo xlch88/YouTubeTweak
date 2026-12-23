@@ -27,7 +27,7 @@ Regardless of which statistics option you choose, the developer **never** collec
 
 ## Optional Usage Statistics (Opt-In Only)
 
-Only after you explicitly opt in on the install page or in **General → Usage Statistics**, the Extension sends minimal HTTPS usage statistics requests to `https://analytics.yttweak.com/v1/telemetry`:
+The invitation on the welcome page only opens **General → Usage Statistics**. The Extension sends the following usage statistics to `https://analytics.yttweak.com/v1/telemetry` over HTTPS only after you explicitly opt in there.
 
 - **Not participating (Default):** No usage statistics are sent.
 - **Basic Info:**

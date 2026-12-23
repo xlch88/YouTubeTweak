@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Thống kê sử dụng",
-			"noticeDesc": "Đây là dự án miễn phí và mã nguồn mở; tôi muốn biết có khoảng bao nhiêu người đang dùng và tính năng nào được ưa chuộng nhất. Không có dữ liệu thống kê sử dụng nào được gửi trước khi bạn chủ động bật. Chúng tôi không bao giờ thu thập lịch sử xem, ID video, tài khoản, bộ nhớ đã lưu hay từ khóa lọc, và bạn có thể đổi bất cứ lúc nào trong Cài đặt chung.",
 			"intro": "Đây là dự án miễn phí và mã nguồn mở. Thống kê sử dụng giúp tôi biết số người dùng và tính năng nào cần ưu tiên phát triển. Không có dữ liệu thống kê sử dụng nào được gửi trước khi bạn chủ động bật, và chúng tôi không bao giờ thu thập lịch sử xem, ID video, tài khoản YouTube hay bộ nhớ cục bộ.",
 			"dnsHint": "Thống kê dùng tên miền riêng {domain}, bạn có thể chặn bất cứ lúc nào qua DNS hoặc trình chặn quảng cáo mà không ảnh hưởng tính năng nào.",
 			"privacyPolicy": "Chính sách quyền riêng tư",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Tiện ích đã cài đặt thành công!",
-		"line1": "Cảm ơn bạn đã cài đặt tiện ích.",
-		"line2": "Nhấp vào biểu tượng tiện ích trên thanh công cụ của trình duyệt để bắt đầu.",
-		"line3": "Nếu gặp vấn đề, hãy báo cáo trên GitHub."
+		"title": "Đã cài đặt {appName}",
+		"hint": "Bạn có thể mở lại phần cài đặt bằng biểu tượng tiện ích trên thanh công cụ của trình duyệt.",
+		"player": {
+			"title": "Mở bảng cài đặt",
+			"desc": "Chọn tốc độ phát, bật phụ đề song ngữ hoặc tùy chỉnh bố cục trang chủ."
+		},
+		"general": {
+			"title": "Góp phần cải thiện {appName}",
+			"desc": "Bạn có muốn chia sẻ số liệu sử dụng không? Bạn có thể xem trước dữ liệu rồi quyết định."
+		},
+		"feedback": "Nếu gặp vấn đề, hãy báo cáo trên GitHub."
 	},
 	"translate": {
 		"common": {

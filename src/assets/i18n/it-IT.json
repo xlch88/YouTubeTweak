@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Statistiche di utilizzo",
-			"noticeDesc": "È un progetto gratuito e open source e mi piacerebbe capire quante persone lo usano e quali funzioni contano di più. Nessun dato di utilizzo viene inviato finché non lo attivi esplicitamente. Non raccogliamo mai cronologia, ID video, account, memoria salvata o parole filtrate; puoi cambiare scelta in qualsiasi momento in Generali.",
 			"intro": "È un progetto gratuito e open source. Le statistiche di utilizzo aiutano a capire quante persone usano l'estensione e quali funzioni migliorare per prime. Nessun dato di utilizzo viene inviato prima della tua attivazione esplicita, e non raccogliamo mai cronologia, ID video, account YouTube o memoria locale.",
 			"dnsHint": "Le statistiche usano il dominio dedicato {domain}, che puoi bloccare in qualsiasi momento via DNS o ad-blocker senza influire su alcuna funzione.",
 			"privacyPolicy": "Informativa sulla privacy",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Estensione installata con successo!",
-		"line1": "Grazie per aver installato questa estensione.",
-		"line2": "Per iniziare, fai clic sull’icona dell’estensione nella barra degli strumenti del browser.",
-		"line3": "Se riscontri problemi, segnalali su GitHub."
+		"title": "{appName} è installato",
+		"hint": "Puoi riaprire le impostazioni dall’icona dell’estensione nella barra degli strumenti del browser.",
+		"player": {
+			"title": "Apri il pannello delle impostazioni",
+			"desc": "Scegli le velocità di riproduzione, attiva i sottotitoli bilingui o personalizza la pagina iniziale."
+		},
+		"general": {
+			"title": "Contribuisci a migliorare {appName}",
+			"desc": "Vuoi condividere le statistiche di utilizzo? Puoi vedere i dati prima di decidere."
+		},
+		"feedback": "Se riscontri problemi, segnalali su GitHub."
 	},
 	"translate": {
 		"common": {

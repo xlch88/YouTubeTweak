@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Statistiques d'utilisation",
-			"noticeDesc": "C'est un projet gratuit et open source, et j'aimerais savoir combien de personnes l'utilisent et quelles fonctions comptent le plus. Aucune statistique d'utilisation n'est envoyée tant que vous ne l'activez pas volontairement. Nous ne collectons jamais l'historique, les ID de vidéos, les comptes, la mémoire locale ou les mots filtrés ; modifiable à tout moment dans Général.",
 			"intro": "C'est un projet gratuit et open source. Les statistiques d'utilisation aident à estimer le nombre d'utilisateurs et les fonctions prioritaires. Aucune statistique d'utilisation n'est envoyée avant votre activation volontaire, et nous ne collectons jamais l'historique, les ID de vidéos, les comptes YouTube ni la mémoire locale.",
 			"dnsHint": "Les statistiques utilisent le domaine dédié {domain}, que vous pouvez bloquer à tout moment par DNS ou bloqueur sans gêner aucune fonction.",
 			"privacyPolicy": "Politique de confidentialité",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Extension installée avec succès !",
-		"line1": "Merci d'avoir installé cette extension.",
-		"line2": "Pour commencer, cliquez sur l’icône de l’extension dans la barre d’outils de votre navigateur.",
-		"line3": "En cas d'un problème, n'hésitez pas à nous le remonter dans GitHub."
+		"title": "{appName} est installé",
+		"hint": "Retrouvez les paramètres à tout moment en cliquant sur l’icône de l’extension dans la barre d’outils.",
+		"player": {
+			"title": "Ouvrir les paramètres",
+			"desc": "Réglez la vitesse de lecture, activez les sous-titres bilingues ou personnalisez la page d’accueil."
+		},
+		"general": {
+			"title": "Aidez-nous à améliorer {appName}",
+			"desc": "Souhaitez-vous partager vos statistiques d’utilisation ? Consultez les données avant de décider."
+		},
+		"feedback": "En cas d'un problème, n'hésitez pas à nous le remonter dans GitHub."
 	},
 	"translate": {
 		"common": {

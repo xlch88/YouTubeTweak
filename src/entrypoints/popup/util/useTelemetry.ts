@@ -15,7 +15,6 @@ import { branding } from "./popup";
 
 export const telemetryLevels = [0, 1, 2] as const;
 
-// The install page and settings card share the same consent and permission flow.
 export function useTelemetry(anchor: Ref<HTMLElement | null>) {
 	const toast = inject(toastKey);
 	const { t } = useI18n();

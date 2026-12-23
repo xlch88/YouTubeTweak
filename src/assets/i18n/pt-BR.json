@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Estatísticas de uso",
-			"noticeDesc": "Este é um projeto gratuito e de código aberto; gostaria de saber quantas pessoas o usam e quais recursos importam mais. Nenhum dado de uso é enviado antes de você ativar voluntariamente. Nunca coletamos histórico, IDs de vídeo, contas, memória ou filtros, e você pode alterar isso a qualquer momento em Geral.",
 			"intro": "Este é um projeto gratuito e de código aberto. As estatísticas de uso ajudam a entender quantas pessoas usam a extensão e quais recursos priorizar. Nenhum dado de uso é enviado antes de você ativar voluntariamente, e nunca coletamos histórico, IDs de vídeo, contas do YouTube ou memória local.",
 			"dnsHint": "As estatísticas usam o domínio dedicado {domain}; você também pode bloqueá-lo via DNS ou bloqueador a qualquer momento sem afetar nenhum recurso.",
 			"privacyPolicy": "Política de Privacidade",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "Extensão instalada com sucesso!",
-		"line1": "Obrigado por instalar esta extensão.",
-		"line2": "Para começar, clique no ícone da extensão na barra de ferramentas do navegador.",
-		"line3": "Se encontrar algum problema, sinta-se à vontade para relatar no GitHub."
+		"title": "{appName} foi instalado",
+		"hint": "Para reabrir as configurações, clique no ícone da extensão na barra de ferramentas do navegador.",
+		"player": {
+			"title": "Abrir painel de configurações",
+			"desc": "Escolha as velocidades de reprodução, ative legendas bilíngues ou personalize a página inicial."
+		},
+		"general": {
+			"title": "Ajude a melhorar o {appName}",
+			"desc": "Quer compartilhar estatísticas de uso? Confira os dados antes de decidir."
+		},
+		"feedback": "Se encontrar algum problema, sinta-se à vontade para relatar no GitHub."
 	},
 	"translate": {
 		"common": {

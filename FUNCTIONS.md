@@ -1729,7 +1729,7 @@ If the panel fails to load, keep the affected YouTube tab active. Open General â
 
 Default: `Open automatically after first installation` | Version: `v1.0.0 (2025-05-19)`
 
-After the extension is installed for the first time, a welcome page opens, indicating that the extension has been installed successfully and guiding the user to click the browser's extension icon to start using it. The page adjusts the position and style of the arrow and extension icon hint for Safari, Chrome, Firefox, Edge, or other browsers.
+The welcome page opens after installation. **Open settings panel** takes you to the player's playback options. **Help improve** opens **General â†’ Usage Statistics**, where you can preview the data before deciding whether to share it. Opening the invitation leaves your choice unchanged. You can always reopen settings from the extension icon in the browser toolbar.
 
 Suitable use cases:
 

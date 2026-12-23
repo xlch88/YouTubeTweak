@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Kullanım İstatistikleri",
-			"noticeDesc": "Bu ücretsiz ve açık kaynaklı bir proje; kaç kişinin kullandığını ve hangi özelliklerin daha önemli olduğunu bilmek istiyorum. Siz açıkça etkinleştirmeden hiçbir kullanım istatistiği gönderilmez. İzleme geçmişi, video kimliği, hesap, kayıtlı bellek veya filtre kelimeleri asla toplanmaz; Genel ayarlarından istediğiniz zaman değiştirebilirsiniz.",
 			"intro": "Bu ücretsiz ve açık kaynaklı bir projedir. Kullanım istatistikleri, kaç kişinin eklentiyi kullandığını ve hangi özelliklere öncelik verilmesi gerektiğini anlamama yardımcı olur. Siz açıkça etkinleştirmeden hiçbir kullanım istatistiği gönderilmez; izleme geçmişi, video kimliği, YouTube hesabı veya yerel bellek asla toplanmaz.",
 			"dnsHint": "İstatistikler ayrı {domain} alan adını kullanır; istediğiniz zaman DNS veya reklam engelleyiciyle hiçbir özelliği etkilemeden engelleyebilirsiniz.",
 			"privacyPolicy": "Gizlilik Politikası",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Uzantı başarıyla yüklendi!",
-		"line1": "Bu uzantıyı yüklediğiniz için teşekkürler.",
-		"line2": "Başlamak için tarayıcınızın araç çubuğundaki uzantı simgesine tıklayın.",
-		"line3": "Sorun yaşarsanız GitHub'da bildirmekten çekinmeyin."
+		"title": "{appName} yüklendi",
+		"hint": "Tarayıcı araç çubuğundaki uzantı simgesinden ayarları istediğiniz zaman açabilirsiniz.",
+		"player": {
+			"title": "Ayarlar panelini aç",
+			"desc": "Oynatma hızlarını seçin, çift dilli altyazıları açın veya ana sayfayı özelleştirin."
+		},
+		"general": {
+			"title": "{appName} geliştirmelerine katkıda bulunun",
+			"desc": "Kullanım istatistiklerini paylaşmak ister misiniz? Karar vermeden önce verileri inceleyebilirsiniz."
+		},
+		"feedback": "Sorun yaşarsanız GitHub'da bildirmekten çekinmeyin."
 	},
 	"translate": {
 		"common": {

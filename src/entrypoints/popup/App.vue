@@ -65,7 +65,7 @@
 
 		<transition name="slide-fade" mode="out-in">
 			<InsightsLayout v-if="tab === 'insights'" :key="sourceRevision" />
-			<GeneralLayout v-else-if="tab === 'general'" />
+			<GeneralLayout v-else-if="tab === 'general'" :key="'general.' + sourceRevision" />
 			<PanelLayout v-else :key="tab + sourceRevision" :tab="tab" :panels="panels[tab]" />
 		</transition>
 	</template>
@@ -258,7 +258,7 @@ if (!demo && params.has("sourceWindow") && canOpenSettingsWindow() && browser.wi
 				if (panel) params.set("panel", panel);
 			}
 			history.replaceState(null, "", location.pathname + "?" + params);
-			sourceRevision.value++;
+			if (tab.value !== "general") sourceRevision.value++;
 		});
 	}
 	browser.runtime.onMessage.addListener(onSource);

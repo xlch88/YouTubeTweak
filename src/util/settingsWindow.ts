@@ -140,7 +140,7 @@ export function initSettingsWindows(firefox = import.meta.env.FIREFOX) {
 		if (
 			sourceWindow == null ||
 			sender.frameId !== 0 ||
-			!/^https:\/\/(www|music)\.youtube\.com\//.test(sender.url ?? "") ||
+			(sender.url !== page + "?action=installed" && !/^https:\/\/(www|music)\.youtube\.com\//.test(sender.url ?? "")) ||
 			(target != null && (typeof target !== "string" || !/^[\w.-]+$/.test(target))) ||
 			typeof tab !== "string" ||
 			!/^[a-z]+$/.test(tab) ||

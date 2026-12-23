@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Nutzungsstatistiken",
-			"noticeDesc": "Dies ist ein kostenloses Open-Source-Projekt. Ich möchte grob verstehen, wie viele Personen es nutzen und welche Funktionen am wichtigsten sind. Vor Ihrer ausdrücklichen Aktivierung werden keinerlei Nutzungsstatistiken gesendet. Wir erfassen niemals Wiedergabeverlauf, Video-IDs, Konten, Speicherdaten oder Filterbegriffe; Sie können dies jederzeit in den allgemeinen Einstellungen ändern.",
 			"intro": "Dies ist ein kostenloses Open-Source-Projekt. Nutzungsstatistiken helfen zu erkennen, wie viele Personen die Erweiterung nutzen und welche Funktionen Vorrang haben. Vor Ihrer ausdrücklichen Aktivierung werden keinerlei Nutzungsstatistiken gesendet; Wiedergabeverlauf, Video-IDs, YouTube-Konten oder lokale Speicherdaten werden nie erfasst.",
 			"dnsHint": "Statistiken nutzen die eigene Domain {domain} und können jederzeit per DNS oder Werbeblocker gesperrt werden, ohne Funktionen zu beeinträchtigen.",
 			"privacyPolicy": "Datenschutzerklärung",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Erweiterung erfolgreich installiert!",
-		"line1": "Danke, dass du diese Erweiterung installiert hast.",
-		"line2": "Klicke zum Starten auf das Erweiterungssymbol in der Symbolleiste deines Browsers.",
-		"line3": "Falls du Probleme hast, melde sie gern auf GitHub."
+		"title": "{appName} ist installiert",
+		"hint": "Über das Erweiterungssymbol in der Browserleiste kannst du die Einstellungen jederzeit öffnen.",
+		"player": {
+			"title": "Einstellungen öffnen",
+			"desc": "Wähle dein Wiedergabetempo, aktiviere zweisprachige Untertitel oder passe die Startseite an."
+		},
+		"general": {
+			"title": "Hilf mit, {appName} zu verbessern",
+			"desc": "Möchtest du Nutzungsstatistiken teilen? Sieh dir die Daten an, bevor du entscheidest."
+		},
+		"feedback": "Falls du Probleme hast, melde sie gern auf GitHub."
 	},
 	"translate": {
 		"common": {

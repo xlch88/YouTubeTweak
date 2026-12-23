@@ -1,49 +1,34 @@
 <template>
 	<section id="page-installed" :class="`${installedHint}-user-agent`">
 		<div class="installed">
-			<img :src="branding.logo" alt="logo" />
-			<p class="title">{{ branding.displayName }}</p>
-			<p class="version">
-				v{{ APP_INFO.version }}<br /><span dir="ltr">Built at {{ APP_INFO.build }}</span>
-			</p>
+			<img :src="branding.logo" alt="" />
+			<h1>{{ $t("installed.title", { appName: branding.displayName }) }}</h1>
+			<p>{{ $t("installed.hint") }}</p>
 
-			<h1>{{ $t("installed.title") }}</h1>
-			<p>{{ $t("installed.line1") }}</p>
-			<p>{{ $t("installed.line2") }}</p>
-			<p>{{ $t("installed.line3") }}</p>
-
-			<div ref="setupContainer" class="telemetry-setup">
-				<h2>{{ $t("general.telemetry.title") }}</h2>
-				<p class="telemetry-desc">{{ $t("general.telemetry.noticeDesc") }}</p>
-				<div v-if="isIncognito" class="telemetry-status warning" role="status">
-					{{ $t("general.telemetry.incognitoNotice") }}
-				</div>
-				<div v-if="loadFailed" class="telemetry-status warning" role="alert">
-					{{ $t("general.telemetry.loadFailed") }}
-					<button type="button" @click="refreshState">{{ $t("other.experiments.retry") }}</button>
-				</div>
-				<div v-else-if="snapshot?.firefoxPermission === 'denied' && currentLevel" class="telemetry-status warning" role="alert">
-					{{ $t("general.telemetry.firefoxDeniedDesc") }}
-					<button type="button" :disabled="saving || isIncognito" @click="selectLevel(currentLevel)">
-						{{ $t("general.telemetry.firefoxGrant") }}
-					</button>
-				</div>
-				<TelemetryOptions
-					v-model:preview-level="previewLevel"
-					:selected="snapshot?.state.decided ? currentLevel : undefined"
-					:snapshot="snapshot"
-					:disabled="saving || isIncognito || !snapshot"
-					:load-failed="loadFailed"
-					@select="selectLevel"
-				/>
-
-				<a class="telemetry-privacy" :href="PRIVACY_POLICY_URL" target="_blank" rel="noopener noreferrer">
-					{{ $t("general.telemetry.privacyPolicy") }} ↗
-				</a>
+			<div class="installed-actions">
+				<button
+					v-for="item in actions"
+					:key="item.panel"
+					type="button"
+					:disabled="opening"
+					@click="openSettings(item.tab, item.panel)"
+				>
+					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon" /></svg>
+					<span>
+						<strong>{{ $t(`installed.${item.tab}.title`, { appName: branding.displayName }) }}</strong>
+						<small>{{ $t(`installed.${item.tab}.desc`) }}</small>
+					</span>
+					<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+				</button>
 			</div>
+
+			<a href="https://github.com/xlch88/YouTubeTweak/issues" target="_blank" rel="noopener noreferrer">
+				{{ $t("installed.feedback") }}
+			</a>
+			<p class="version" dir="ltr" :title="APP_INFO.build">v{{ APP_INFO.version }}</p>
 		</div>
 
-		<div id="arrow">
+		<div id="arrow" aria-hidden="true">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				shape-rendering="geometricPrecision"
@@ -132,9 +117,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { branding } from "../util/popup";
-import TelemetryOptions from "./TelemetryOptions.vue";
-import { useTelemetry } from "../util/useTelemetry";
-import { PRIVACY_POLICY_URL, markChangelogVersionRead } from "@/util/versionNotice";
+import { markChangelogVersionRead } from "@/util/versionNotice";
 
 const APP_INFO = window.__APP_INFO__;
 const installedHint = (() => {
@@ -149,8 +132,30 @@ const installedHint = (() => {
 	return "default";
 })();
 
-const setupContainer = ref<HTMLElement | null>(null);
-const { previewLevel, snapshot, currentLevel, isIncognito, loadFailed, saving, refreshState, selectLevel } = useTelemetry(setupContainer);
+const actions = [
+	{
+		tab: "player",
+		panel: "player.playbackOptions",
+		icon: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+	},
+	{
+		tab: "general",
+		panel: "telemetry",
+		icon: "M4 20h16M6 15v-4m6 4V4m6 11V8",
+	},
+];
+const opening = ref(false);
+async function openSettings(tab: string, panel: string) {
+	if (opening.value) return;
+	opening.value = true;
+	try {
+		const opened = await browser.runtime.sendMessage({ type: "openSettings", tab, panel }).catch(() => false);
+		// Some browsers support neither programmatic toolbar popups nor standalone windows.
+		if (!opened) location.assign("popup.html?" + new URLSearchParams({ tab, panel }));
+	} finally {
+		opening.value = false;
+	}
+}
 
 markChangelogVersionRead().catch(() => {});
 </script>
@@ -158,93 +163,141 @@ markChangelogVersionRead().catch(() => {});
 <style lang="scss">
 .installed {
 	text-align: center;
+	text-wrap: balance;
 	display: flex;
 	width: 100%;
 	min-height: 100dvh;
 	padding: 36px 16px 48px;
 	box-sizing: border-box;
 	flex-direction: column;
-	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: center;
+	color: var(--settings-muted);
+	font-size: 14px;
+	line-height: 1.55;
 
 	img {
-		width: 132px;
-		height: 132px;
+		width: 116px;
+		height: 116px;
+	}
+
+	h1 {
+		margin: 12px 0 8px;
+		font-size: clamp(23px, 4vw, 30px);
+		line-height: 1.3;
+		color: var(--settings-text);
 	}
 
 	p {
-		margin: 8px 0;
-		text-align: center;
-
-		&.title {
-			font-size: 20px;
-			font-weight: bolder;
-			margin-top: 10px;
-		}
+		margin: 0;
+		max-width: 540px;
 
 		&.version {
-			font-size: 15px;
-			margin-bottom: 28px;
-
-			span {
-				color: rgba(#000, 0.5);
-			}
+			margin-top: 6px;
+			font-size: 12px;
 		}
 	}
 
-	.telemetry-setup {
-		position: relative;
-		width: min(520px, 100%);
-		margin-top: 24px;
-		padding: 18px 20px;
+	a {
+		color: inherit;
+		text-decoration: none;
+		font-size: 13px;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	.installed-actions {
+		width: min(560px, 100%);
+		margin: 30px 0 24px;
 		border-radius: 16px;
 		background: var(--settings-surface);
 		box-shadow: 0 8px 28px var(--settings-shadow-soft);
-		text-align: start;
-		box-sizing: border-box;
+		overflow: hidden;
 
-		h2 {
-			margin: 0 0 6px;
-			font-size: 16px;
-			font-weight: 700;
-		}
-
-		.telemetry-desc {
-			margin: 0 0 14px;
-			text-align: start;
-			font-size: 12.5px;
-			line-height: 1.6;
-			color: var(--settings-muted);
-		}
-
-		.telemetry-status {
-			margin: 12px 0 0;
-			padding: 10px 12px;
-			border-radius: 10px;
-			background: linear-gradient(135deg, var(--settings-accent-soft), #fff0f6);
-			text-align: start;
-			font-size: 12.5px;
-			font-weight: 550;
-			line-height: 1.55;
+		button {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			width: 100%;
+			padding: 22px;
+			border: 0;
+			background: transparent;
 			color: var(--settings-text);
+			font: inherit;
+			text-align: start;
+			cursor: pointer;
 
-			&.warning {
-				background: var(--settings-warning-soft);
-				color: var(--settings-warning);
+			span {
+				overflow-wrap: anywhere;
 			}
-		}
 
-		.telemetry-privacy {
-			display: inline-block;
-			margin-top: 12px;
-			font-size: 12px;
-			font-weight: 600;
-			color: var(--settings-accent-ink);
-			text-decoration: none;
+			strong {
+				display: block;
+				font-size: 17px;
+			}
+
+			small {
+				display: block;
+				margin-top: 4px;
+				font-size: 14px;
+				color: var(--settings-muted);
+			}
+
+			@media (max-width: 480px) {
+				padding: 16px;
+				gap: 10px;
+			}
+
+			& + button {
+				border-top: 1px solid var(--settings-divider);
+
+				.icon {
+					background: var(--settings-info-soft);
+					color: var(--settings-info);
+				}
+			}
 
 			&:hover {
-				text-decoration: underline;
+				background: var(--settings-hover);
+			}
+
+			&:active {
+				background: var(--settings-accent-soft);
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--settings-accent);
+				outline-offset: -3px;
+			}
+
+			svg {
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.icon {
+				width: 42px;
+				height: 42px;
+				padding: 9px;
+				border-radius: 12px;
+				background: var(--settings-accent-soft);
+				color: var(--settings-language-button);
+			}
+
+			.chevron {
+				width: 20px;
+				margin-inline-start: auto;
+				color: var(--settings-muted);
+
+				[dir="rtl"] & {
+					transform: scaleX(-1);
+				}
 			}
 		}
 	}
@@ -252,17 +305,21 @@ markChangelogVersionRead().catch(() => {});
 
 #page-installed {
 	#arrow {
-		position: fixed;
+		position: absolute;
+		pointer-events: none;
 		left: 15vw;
 		top: 20px;
-		width: 250px;
+		width: min(22vw, 28vh, 250px);
+
+		@media (max-width: 800px) {
+			display: none;
+		}
 
 		.browser-extension-icon-hint {
 			position: absolute;
-			left: 0px;
-			top: 60px;
-			width: 100px;
-			height: 100px;
+			left: 0;
+			top: 29%;
+			width: 40%;
 		}
 	}
 	&.safari-user-agent {
@@ -280,7 +337,7 @@ markChangelogVersionRead().catch(() => {});
 				transform: scaleX(-1);
 			}
 			svg:nth-child(2) {
-				left: 150px;
+				left: 60%;
 			}
 		}
 	}

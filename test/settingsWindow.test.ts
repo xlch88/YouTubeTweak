@@ -141,24 +141,31 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 		);
 	const route = { type: "openSettings", tab: "player", panel: "player.subtitles.priority.title" };
 	const widget = { type: "openSettings", tab: "other", panel: "other.widgets.title", target: "other.widgets.club" };
-	const fromPlayer = (request = route) =>
-		new Promise<boolean>((resolve) =>
-			listeners.some((message) =>
-				message(request, { url: "https://www.youtube.com/watch?v=test", frameId: 0, tab: { windowId: 1 } }, resolve),
-			),
-		);
+	const installed = page + "?action=installed";
+	const telemetry = { type: "openSettings", tab: "general", panel: "telemetry" };
+	const fromTab = (request = route, url = "https://www.youtube.com/watch?v=test", frameId = 0) =>
+		new Promise<boolean>((resolve) => {
+			if (!listeners.some((message) => message(request, { url, frameId, tab: { windowId: 1 } }, resolve))) resolve(false);
+		});
 	let opened = "";
 	Object.assign(api.action, {
 		openPopup: async () => {
 			opened = toolbar.get(1)!;
 		},
 	});
-	assert.equal(await fromPlayer(), true);
+	assert.equal(await fromTab(), true);
 	assert.equal(opened, page + "?tab=player&panel=player.subtitles.priority.title");
 	popupOpen = true;
-	assert.equal(await fromPlayer(widget), true);
+	assert.equal(await fromTab(widget), true);
 	assert.equal(opened, page + "?tab=player&panel=player.subtitles.priority.title");
 	popupOpen = false;
+	assert.equal(await fromTab({ ...route, panel: "player.playbackOptions" }, installed), true);
+	assert.equal(opened, page + "?tab=player&panel=player.playbackOptions");
+	assert.equal(await fromTab(telemetry, installed), true);
+	assert.equal(opened, page + "?tab=general&panel=telemetry");
+	assert.equal(await fromTab(telemetry, installed, 1), false);
+	assert.equal(await fromTab(telemetry, page + "?action=popup"), false);
+	assert.equal(await fromTab(telemetry, "https://example.org/popup.html?action=installed"), false);
 	let attempts = 0;
 	Object.assign(api.action, {
 		openPopup: async () => {
@@ -166,18 +173,20 @@ test("one settings window per browsing mode, with toolbar and changelog restorat
 			opened = toolbar.get(1)!;
 		},
 	});
-	assert.equal(await fromPlayer(widget), true);
+	assert.equal(await fromTab(widget), true);
 	assert.equal(attempts, 2);
 	assert.equal(opened, page + "?tab=other&panel=other.widgets.title&target=other.widgets.club");
 	assert.match(toolbar.get(1)!, /changelog=1/);
 	assert.equal(windows.length, 3);
 	Reflect.deleteProperty(api.action, "openPopup");
-	assert.equal(await fromPlayer(), true);
+	assert.equal(await fromTab(), true);
 	assert.ok(windows[3].tabs?.[0].url.includes("sourceWindow=1&tab=player&panel=player.subtitles.priority.title"));
-	assert.equal(await fromPlayer(), true);
+	assert.equal(await fromTab(), true);
 	assert.deepEqual(activations.pop(), { ...route, type: "settingsSource", id: 4, sourceWindow: 1 });
-	assert.equal(await fromPlayer(widget), true);
+	assert.equal(await fromTab(widget), true);
 	assert.deepEqual(activations.pop(), { ...widget, type: "settingsSource", id: 4, sourceWindow: 1 });
+	assert.equal(await fromTab(telemetry, installed), true);
+	assert.deepEqual(activations.pop(), { ...telemetry, type: "settingsSource", id: 4, sourceWindow: 1 });
 	assert.deepEqual(await Promise.all([open(1), open(1), open(1)]), [true, true, true]);
 	assert.equal(windows.length, 4);
 	assert.equal(toolbar.get(1), "");

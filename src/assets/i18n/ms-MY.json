@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Statistik Penggunaan",
-			"noticeDesc": "Ini ialah projek percuma dan sumber terbuka; saya ingin tahu anggaran bilangan pengguna dan ciri yang paling penting. Tiada data statistik penggunaan dihantar sebelum anda mengaktifkannya sendiri. Kami tidak pernah mengumpul sejarah tontonan, ID video, akaun, memori tersimpan atau kata penapis, dan anda boleh menukarnya bila-bila masa dalam tetapan Umum.",
 			"intro": "Ini ialah projek percuma dan sumber terbuka. Statistik penggunaan membantu saya mengetahui jumlah pengguna dan ciri mana yang perlu diutamakan. Tiada data statistik penggunaan dihantar sebelum anda mengaktifkannya sendiri, dan kami tidak pernah mengumpul sejarah tontonan, ID video, akaun YouTube atau memori tempatan.",
 			"dnsHint": "Statistik menggunakan domain khusus {domain}; anda juga boleh menyekatnya melalui DNS atau penyekat iklan pada bila-bila masa tanpa menjejaskan mana-mana ciri.",
 			"privacyPolicy": "Dasar Privasi",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Sambungan dipasang dengan jayanya!",
-		"line1": "Terima kasih kerana memasang sambungan ini.",
-		"line2": "Klik ikon sambungan pada bar alat pelayar anda untuk mula menggunakannya.",
-		"line3": "Jika ada masalah, sila laporkan di GitHub."
+		"title": "{appName} telah dipasang",
+		"hint": "Buka semula tetapan pada bila-bila masa melalui ikon sambungan pada bar alat pelayar.",
+		"player": {
+			"title": "Buka panel tetapan",
+			"desc": "Pilih kelajuan main balik, hidupkan sari kata dwibahasa atau sesuaikan reka letak halaman utama."
+		},
+		"general": {
+			"title": "Bantu tambah baik {appName}",
+			"desc": "Ingin berkongsi statistik penggunaan? Lihat data yang akan dihantar sebelum membuat keputusan."
+		},
+		"feedback": "Jika ada masalah, sila laporkan di GitHub."
 	},
 	"translate": {
 		"common": {

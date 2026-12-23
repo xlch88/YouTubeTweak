@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Statistik Penggunaan",
-			"noticeDesc": "Ini proyek gratis dan sumber terbuka; saya ingin tahu kira-kira berapa banyak penggunanya dan fitur apa yang paling penting. Tidak ada data statistik penggunaan yang dikirim sebelum Anda mengaktifkannya sendiri. Kami tidak pernah mengumpulkan riwayat tontonan, ID video, akun, memori tersimpan, atau kata filter, dan Anda bisa mengubahnya kapan saja di pengaturan Umum.",
 			"intro": "Ini proyek gratis dan sumber terbuka. Statistik penggunaan membantu mengetahui jumlah pengguna dan fitur mana yang perlu diprioritaskan. Tidak ada data statistik penggunaan yang dikirim sebelum Anda mengaktifkannya sendiri, dan kami tidak pernah mengumpulkan riwayat tontonan, ID video, akun YouTube, atau memori lokal.",
 			"dnsHint": "Statistik memakai domain terpisah {domain}, sehingga Anda bisa memblokirnya kapan saja lewat DNS atau pemblokir iklan tanpa mengganggu fitur apa pun.",
 			"privacyPolicy": "Kebijakan Privasi",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Ekstensi berhasil dipasang!",
-		"line1": "Terima kasih telah memasang ekstensi ini.",
-		"line2": "Klik ikon ekstensi di bilah alat browser untuk mulai menggunakannya.",
-		"line3": "Jika mengalami masalah, silakan laporkan di GitHub."
+		"title": "{appName} sudah terpasang",
+		"hint": "Buka kembali pengaturan kapan saja lewat ikon ekstensi di bilah alat browser.",
+		"player": {
+			"title": "Buka panel pengaturan",
+			"desc": "Pilih kecepatan pemutaran, aktifkan subtitel dwibahasa, atau sesuaikan tata letak beranda."
+		},
+		"general": {
+			"title": "Bantu tingkatkan {appName}",
+			"desc": "Ingin berbagi statistik penggunaan? Lihat dulu data yang akan dikirim sebelum memutuskan."
+		},
+		"feedback": "Jika mengalami masalah, silakan laporkan di GitHub."
 	},
 	"translate": {
 		"common": {

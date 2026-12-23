@@ -1034,7 +1034,6 @@
 		},
 		"telemetry": {
 			"title": "Usage Statistics",
-			"noticeDesc": "This is a free, open-source project and I'd love to know roughly how many people use it and which features matter most. No usage statistics are sent until you explicitly opt in. We never collect watch history, video IDs, accounts, memory, or filter keywords, and you can change this anytime in General settings.",
 			"intro": "This is a free, open-source project. Usage statistics help me see how many people use it and which features deserve priority. No usage statistics are sent until you explicitly opt in, and we never collect watch history, video IDs, YouTube accounts, or saved memory.",
 			"dnsHint": "Statistics use the dedicated domain {domain}, so you can also block it via DNS or an ad blocker at any time without affecting any feature.",
 			"privacyPolicy": "Privacy Policy",
@@ -1078,10 +1077,17 @@
 		}
 	},
 	"installed": {
-		"title": "✅ Extension successfully installed!",
-		"line1": "Thank you for installing this extension.",
-		"line2": "Click the extension icon in your browser’s toolbar to get started.",
-		"line3": "If you encounter any problems, feel free to report them on GitHub."
+		"title": "{appName} is installed",
+		"hint": "You can always reopen settings from the extension icon in your browser toolbar.",
+		"player": {
+			"title": "Open settings panel",
+			"desc": "Choose playback speeds, turn on bilingual subtitles, or customize your home feed."
+		},
+		"general": {
+			"title": "Help improve {appName}",
+			"desc": "Usage statistics help me see which features people use most. Preview the data before deciding whether to share."
+		},
+		"feedback": "If you encounter any problems, feel free to report them on GitHub."
 	},
 	"translate": {
 		"common": {
