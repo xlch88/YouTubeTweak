@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_HOST: ${{ inputs.safari && 'pineapple.yttweak.com' || 'yttweak.com' }}
+  SITE_HOST: ${{ inputs.safari && 'pineapple.youtweak.org' || 'youtweak.org' }}
 
 jobs:
   build:
@@ -35,15 +35,16 @@ jobs:
           EXPECTED_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          repo=xlch88/YouTubeTweak
+          repo=xlch88/YouTweak
           metadata=$(gh api "repos/$repo/releases/latest")
           release=$(jq -er 'select(.draft == false and .prerelease == false and .published_at != null) | .tag_name' <<< "$metadata")
           [[ "$release" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ -z "$EXPECTED_TAG" || "$EXPECTED_TAG" == "$release" ]]
           jq -e --arg tag "$release" '
-            ((["chrome.crx","edge.zip","firefox.zip","sources.zip"] |
-              map("youtube-tweak-" + ($tag | ltrimstr("v")) + "-" + .)) -
-              [.assets[] | select(.state == "uploaded" and .size > 0) | .name] == [])' <<< "$metadata"
+            ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
+              any("youtweak-", "youtube-tweak-"; . as $prefix |
+                (["chrome.crx","edge.zip","firefox.zip","sources.zip"] |
+                  map($prefix + ($tag | ltrimstr("v")) + "-" + .)) - $files == []))' <<< "$metadata"
           main=$(gh api "repos/$repo/commits/refs/tags/$release" --jq .sha)
           website=$(gh api "repos/$repo/commits/website" --jq .sha)
           echo "main=$main" >> "$GITHUB_OUTPUT"
@@ -59,16 +60,25 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         if: steps.source.outputs.publish
         with:
-          repository: xlch88/YouTubeTweak
+          repository: xlch88/YouTweak
           ref: ${{ steps.source.outputs.main }}
           path: extension
           persist-credentials: false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         if: steps.source.outputs.publish
         with:
-          repository: xlch88/YouTubeTweak
+          repository: xlch88/YouTweak
           ref: ${{ steps.source.outputs.website }}
           path: site
+          persist-credentials: false
+      # v3.2.1 predates the new domains. Pin its standalone preview without
+      # pulling unreleased docs or moving subsequent releases off their tags.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.source.outputs.publish && env.YTT_RELEASE == '3.2.1'
+        with:
+          repository: xlch88/YouTweak
+          ref: 8be74c65895ef16f5fa8cafab7234833db4b996a
+          path: preview
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         if: steps.source.outputs.publish
@@ -87,7 +97,7 @@ jobs:
           npm_config_registry: https://registry.npmjs.org
           npm_config_replace_registry_host: always
         run: |
-          cd extension
+          if [[ "$YTT_RELEASE" == 3.2.1 ]]; then cd preview; else cd extension; fi
           npm ci --include=dev --no-audit --no-fund
           npm run build:demo
           cp -R .output/demo ../site/public/demo
@@ -128,7 +138,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          repository: xlch88/YouTubeTweak
+          repository: xlch88/YouTweak
           ref: ${{ needs.build.outputs.website }}
           sparse-checkout: scripts
           persist-credentials: false

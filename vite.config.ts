@@ -15,7 +15,7 @@ export default defineConfig({
 		lib: {
 			entry: "src/main.ts",
 			formats: ["iife"],
-			name: "YouTubeTweak",
+			name: "YouTweak",
 			fileName: () => "assets/script/main.js",
 			cssFileName: "assets/style/style",
 		},
@@ -34,7 +34,7 @@ export default defineConfig({
 					});
 					this.emitFile({ type: "asset", fileName: "assets/img/logo_apple.svg", source: readSource("src/assets/img/logo_apple.svg") });
 				}
-				// Only the entry HTML varies. The same lazy chunks support both brands.
+				// The demo selects its platform artwork from the root element.
 				const demo = readFileSync("public/demo/index.html", "utf8");
 				if (!demo.includes('data-browser="')) throw new Error("Refresh public/demo with the latest build:demo output");
 				this.emitFile({

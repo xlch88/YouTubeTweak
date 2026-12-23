@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
@@ -18,7 +19,8 @@ test("local resources and links resolve under a Pages project path", () => {
 	assert.ok(existsSync("dist/assets/img/coast.webp"));
 	for (const section of ["", "functions/", "privacy/", "changelog/", "demo/"]) {
 		for (const file of section === "demo/" ? ["index.html"] : ["index.html", "zh.html", "ja.html"]) {
-			const html = readFileSync("dist/" + section + file, "utf8");
+			// Inline demo code contains Vue templates with their own links and IDs.
+			const html = readFileSync("dist/" + section + file, "utf8").replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
 			const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
 			assert.equal(new Set(ids).size, ids.length);
 			for (const [, href] of html.matchAll(/ (?:href|src)="([^"]+)"/g)) {
@@ -31,13 +33,18 @@ test("local resources and links resolve under a Pages project path", () => {
 		}
 	}
 	const demo = readFileSync("dist/demo/index.html", "utf8");
+	const inline = demo.match(/<script type="module">([\s\S]+?)<\/script>/);
+	if (inline) {
+		const hash = createHash("sha256").update(inline[1]).digest("base64");
+		assert.ok(demo.includes("script-src 'sha256-" + hash + "'"));
+	}
 	assert.ok(demo.includes('data-browser="' + (safari ? "safari" : "chrome") + '"'));
 });
 
 for (const [file, lang] of [["zh.html", "zh-CN"], ["index.html", "en"], ["ja.html", "ja"]]) {
 	test(file + " has matching branding, stores, navigation and twelve static cards", () => {
 		const html = readFileSync("dist/" + file, "utf8");
-		assert.ok(html.includes('<html lang="' + lang + '" data-brand="' + (safari ? "YouTweak" : "YouTube Tweak") + '"'));
+		assert.ok(html.includes('<html lang="' + lang + '" data-brand="YouTweak"'));
 		assert.ok(html.includes("v" + version));
 		assert.ok(!html.includes("undefined"));
 		assert.equal(html.includes("WhoTube"), safari);
