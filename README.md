@@ -2,11 +2,11 @@
 
 ## Latest · [v3.2.1](releases/v3.2.1.md)
 
-**3/5 stores live** · Released 2026-12-22 22:12 UTC · [GitHub Release](https://github.com/xlch88/YouTubeTweak/releases/tag/v3.2.1)
+**4/5 stores live** · Released 2026-12-22 22:12 UTC · [GitHub Release](https://github.com/xlch88/YouTubeTweak/releases/tag/v3.2.1)
 
 | Store | Status | Submitted (UTC) | Approved or live by (UTC) | Elapsed to confirmation |
 | --- | --- | --- | --- | --- |
-| Chrome | Pending | 2026-12-22 22:13 | — | — |
+| Chrome | ✅ Live | 2026-12-22 22:13 | ≤ 2026-12-23 11:58 | 13h 44m |
 | Edge | ✅ Live | 2026-12-22 22:13 | ≤ 2026-12-23 00:28 | 2h 14m |
 | Firefox | ✅ Live | 2026-12-22 22:13 | 2026-12-22 22:16 | 3m |
 | iOS | ✅ Live | 2026-12-22 22:25 | ≤ 2026-12-23 06:48 | 8h 22m |
