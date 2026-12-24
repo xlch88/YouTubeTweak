@@ -25,8 +25,6 @@ const host = https ? process.env.LOCAL_DEV_DOMAIN || "192.168.233.245.local-dev.
 const cert = process.env.LOCAL_DEV_CERT_BASE || "build/local-dev.yttweak.com";
 if (https && (!existsSync(cert + ".pem") || !existsSync(cert + ".key")))
 	throw Error("Run npm run cert:local-dev before npm run dev:safari.");
-const port = Number(process.env.YTT_DEV_PORT || 3000);
-const origin = `${https ? "https" : "http"}://${host}:${port}`;
 const info = getBuildInfo();
 const entries = Object.keys(scripts) as Script[];
 const popup = "src/entrypoints/popup/index.html";
@@ -34,6 +32,7 @@ const dependencies = new Map<Script, Set<string>>();
 fillMissingTranslations();
 const server = await createServer({
 	...viteConfig(target, info),
+	cacheDir: `node_modules/.vite/${browser}`,
 	appType: "custom",
 	plugins: [
 		vue(),
@@ -49,9 +48,7 @@ const server = await createServer({
 	],
 	optimizeDeps: { entries: [popup] },
 	server: {
-		port,
-		origin,
-		strictPort: true,
+		port: Number(process.env.YTT_DEV_PORT || 3000),
 		host: https ? "0.0.0.0" : host,
 		...(https && {
 			https: { key: readFileSync(cert + ".key"), cert: readFileSync(cert + ".pem") },
@@ -72,6 +69,7 @@ const server = await createServer({
 	},
 });
 
+let origin: string;
 let ready = false;
 let reloadTabs = true;
 server.middlewares.use("/__youtweak_ready", (_req, res) => {
@@ -167,10 +165,15 @@ server.watcher.on("all", (event, path) => {
 
 try {
 	await server.listen();
+	// Vite advances to the next free port when another browser is already running.
+	const { port } = server.config.server;
+	origin = `${https ? "https" : "http"}://${host}:${port}`;
+	server.config.server.origin = origin;
 	mkdirSync(outDir, { recursive: true });
 	await Promise.all([writeAssets(target, info, origin), writePopup(), rebuild(entries)]);
 	building = false;
 	await flush();
+	if (browser === "chrome") writeFileSync(".output/chrome-dev.json", JSON.stringify({ pid: process.pid, port, origin }));
 	ready = true;
 } catch (error) {
 	await server.close();
@@ -178,8 +181,7 @@ try {
 }
 
 console.log(`[Vite] ${origin} → ${outDir}`);
-if (browser === "chrome") writeFileSync(".output/chrome-dev.json", JSON.stringify({ pid: process.pid, port, origin }));
-if (managed) process.send?.("ready");
+if (managed) process.send?.(server.config.server.port);
 else {
 	// Retain the optional web-ext launcher for Chromium and named Firefox profiles.
 	let launcher: string | undefined;

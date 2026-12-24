@@ -150,7 +150,10 @@ if (process.stdin.isTTY) {
 	});
 }
 
-function ready() {
+let vitePort = process.env.YTT_DEV_PORT;
+function ready(listeningPort: number) {
+	// The running extension reconnects to this port on a Vite restart.
+	vitePort = String(listeningPort);
 	if (process.stdin.isTTY) console.log("\n  ➜  Press h + Enter to show help\n");
 	if (!closeBrowser) void launchBrowser();
 }
@@ -159,18 +162,18 @@ while (!quitting) {
 	const server = await running();
 	if (server) {
 		console.log(`[Vite] Reusing ${server.origin}. Logs remain in the terminal that started Vite.`);
-		ready();
+		ready(server.port);
 		do {
 			await sleep(3000);
 		} while (await running());
 	} else {
 		child = fork(resolve("build/dev.ts"), ["chrome"], {
 			execArgv: ["--import", "tsx"],
-			env: { ...process.env, YTT_DEV_CHILD: "1" },
+			env: { ...process.env, YTT_DEV_CHILD: "1", YTT_DEV_PORT: vitePort },
 			stdio: ["ignore", "inherit", "inherit", "ipc"],
 		});
-		child.once("message", (message) => {
-			if (message === "ready" && !restart) ready();
+		child.once("message", (listeningPort) => {
+			if (typeof listeningPort === "number" && !restart) ready(listeningPort);
 		});
 		await once(child, "exit");
 		child = undefined;
