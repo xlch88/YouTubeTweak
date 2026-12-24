@@ -208,7 +208,9 @@ npm run dev
 
 For Chrome, load `.output/chrome-mv3-dev` as an unpacked extension. On Windows, `npm run dev:chrome` also opens the dedicated Chrome profile with debugging on port `9336`. Keep the terminal open while you edit.
 
-For Firefox, run `npm run dev:firefox` in place of `npm run dev`. This opens a dedicated Firefox profile, temporarily installs the extension and makes WebDriver BiDi available at `ws://127.0.0.1:9337/session`. To load it manually, run `npm run dev:firefox -- --no-open` and select `.output/firefox-mv2-dev/manifest.json` in `about:debugging`.
+For Firefox, run `npm run dev:firefox`. This opens a dedicated Firefox profile, temporarily installs the extension and starts the Firefox DevTools Remote Debugging Protocol (RDP) server on loopback TCP `127.0.0.1:9337`. To load it manually, run `npm run dev:firefox -- --no-open` and select `.output/firefox-mv2-dev/manifest.json` in `about:debugging`.
+
+To debug both browsers at once, run the Chrome and Firefox commands in separate terminals. Each Vite server takes the first available port starting at `3000` (or `YTT_DEV_PORT`).
 
 <details>
 <summary><strong>Build and load a local copy</strong> · Chrome, Edge, Firefox, and Safari</summary>
