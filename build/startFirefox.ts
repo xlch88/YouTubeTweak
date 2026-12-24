@@ -1,8 +1,8 @@
-import { execFileSync, spawn } from "node:child_process";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync } from "node:fs";
-import { createConnection } from "node:net";
-import { relative, resolve } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { createConnection, type Socket } from "node:net";
+import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 function firefoxPath() {
@@ -30,24 +30,59 @@ function firefoxPath() {
 }
 
 const profile = resolve(".profile/firefox-bidi");
+const prefs = `user_pref("devtools.chrome.enabled", true);
+user_pref("devtools.debugger.remote-enabled", true);
+user_pref("devtools.debugger.force-local", true);
+user_pref("devtools.debugger.prompt-connection", false);
+user_pref("youtweak.dev.profile", ${JSON.stringify(profile)});
+`;
 
 export async function openFirefox(outDir: string, startUrl: string) {
 	const port = Number(process.env.FIREFOX_DEBUG_PORT || 9337);
 	if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid FIREFOX_DEBUG_PORT");
-	let launched = false;
+	let firefox: ChildProcess | undefined;
 	const timeout = AbortSignal.timeout(15000);
+	async function exit() {
+		if (!firefox?.pid) return;
+		if (process.platform === "win32") {
+			// The Windows launcher can exit after handing the profile to a child process.
+			execFileSync(
+				"powershell.exe",
+				[
+					"-NoProfile",
+					"-NonInteractive",
+					"-Command",
+					`
+					$browser = Get-CimInstance Win32_Process -Filter "Name='firefox.exe' AND (ProcessId=${firefox.pid} OR ParentProcessId=${firefox.pid})" |
+						Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:YTT_FIREFOX_PROFILE) -and $_.CommandLine.Contains('--start-debugger-server ${port} ') }
+					if (@($browser).Count -eq 1) {
+						$process = Get-Process -Id $browser.ProcessId
+						if (!$process.CloseMainWindow() -or !$process.WaitForExit(8000)) { Write-Warning 'Firefox did not close' }
+					}
+				`,
+				],
+				{ windowsHide: true, env: { ...process.env, YTT_FIREFOX_PROFILE: profile } },
+			);
+		} else if (firefox.exitCode === null && !firefox.signalCode) {
+			const closed = once(firefox, "exit", { signal: AbortSignal.timeout(10000) });
+			firefox.kill("SIGTERM");
+			await closed;
+		}
+	}
 	for (;;) {
-		const probe = createConnection({ host: "127.0.0.1", port });
+		const socket = createConnection({ host: "127.0.0.1", port });
 		try {
-			await once(probe, "connect", { signal: timeout });
-			break;
+			await once(socket, "connect", { signal: timeout });
 		} catch (error) {
+			socket.destroy();
 			if ((error as NodeJS.ErrnoException).code !== "ECONNREFUSED") throw error;
-			if (!launched) {
+			if (!firefox) {
 				mkdirSync(profile, { recursive: true });
-				const firefox = spawn(
+				const file = resolve(profile, "user.js");
+				if (!existsSync(file) || !readFileSync(file, "utf8").includes(prefs)) appendFileSync(file, "\n" + prefs);
+				firefox = spawn(
 					firefoxPath(),
-					["-no-remote", "-profile", profile, "--remote-debugging-port", String(port), "about:blank"],
+					["-no-remote", "-profile", profile, "--start-debugger-server", String(port), "about:blank"],
 					{
 						detached: true,
 						stdio: "ignore",
@@ -55,69 +90,69 @@ export async function openFirefox(outDir: string, startUrl: string) {
 				);
 				await once(firefox, "spawn");
 				firefox.unref();
-				launched = true;
 			}
 			await sleep(150, undefined, { signal: timeout });
+			continue;
+		}
+		try {
+			socket.setTimeout(2500, () =>
+				socket.destroy(Error(`No Firefox RDP response on port ${port}. Close any old BiDi instance first.`)),
+			);
+			const packets = readPackets(socket);
+			async function receive(actor: string) {
+				for (;;) {
+					const { value, done } = await packets.next();
+					if (done) throw Error("Firefox RDP disconnected");
+					if (value.from !== actor || (value.type && !value.error)) continue;
+					if (value.error) throw Error(value.message || value.error);
+					return value;
+				}
+			}
+			async function call(to: string, type: string, params = {}) {
+				const data = JSON.stringify({ to, type, ...params });
+				socket.write(Buffer.byteLength(data) + ":" + data);
+				return receive(to);
+			}
+			await receive("root");
+			const { preferenceActor, addonsActor } = await call("root", "getRoot");
+			if (
+				!preferenceActor ||
+				!addonsActor ||
+				(await call(preferenceActor, "getCharPref", { value: "youtweak.dev.profile" })).value !== profile
+			)
+				throw Error(`Port ${port} belongs to a different Firefox profile`);
+			socket.setTimeout(15000);
+			await call(addonsActor, "installTemporaryAddon", { addonPath: resolve(outDir) });
+			const { tabs } = await call("root", "listTabs");
+			const blank = tabs.find((tab: { url: string }) => tab.url === "about:blank");
+			if (blank && !tabs.some((tab: { url: string }) => tab.url.startsWith("https://www.youtube.com/")))
+				await call(blank.actor, "navigateTo", { url: startUrl, waitForLoad: false });
+			console.log(`[Firefox] Loaded ${outDir} via Firefox RDP on 127.0.0.1:${port}`);
+			if (firefox) return { exit };
+			return;
 		} finally {
-			probe.destroy();
+			socket.destroy();
 		}
 	}
-
-	const pid = await firefoxSession(port, async (send) => {
-		await send("webExtension.install", { extensionData: { type: "path", path: resolve(outDir) } });
-		const { contexts } = await send<{ contexts: { context: string; url: string }[] }>("browsingContext.getTree", { maxDepth: 0 });
-		if (contexts.some((tab) => tab.url.startsWith("https://www.youtube.com/"))) return;
-		const blank = launched && contexts.find((tab) => tab.url === "about:blank");
-		const { context } = blank || (await send<{ context: string }>("browsingContext.create", { type: "tab" }));
-		await send("browsingContext.navigate", { context, url: startUrl, wait: "none" });
-		await send("browsingContext.activate", { context });
-	});
-	console.log(`[Firefox] Loaded ${outDir} via WebDriver BiDi on ws://127.0.0.1:${port}/session`);
-	if (!launched) return;
-	return {
-		async exit() {
-			await firefoxSession(port, async (send, currentPid) => {
-				if (currentPid === pid) await send("browser.close");
-			}).catch((error) => console.warn("[Firefox]", error.message));
-		},
-	};
 }
 
-type Send = <T = void>(method: string, params?: object) => Promise<T>;
-
-async function firefoxSession(port: number, run: (send: Send, pid: number) => Promise<void>): Promise<number> {
-	const socket = new WebSocket(`ws://127.0.0.1:${port}/session`);
-	const disconnected = new AbortController();
-	socket.onclose = socket.onerror = () => disconnected.abort(Error(`Firefox disconnected on port ${port}`));
-	let id = 0;
-	let closing = false;
-	async function send(method: string, params = {}) {
-		const signal = AbortSignal.any([disconnected.signal, AbortSignal.timeout(10000)]);
-		socket.send(JSON.stringify({ id: ++id, method, params }));
+// RDP prefixes each JSON packet with its UTF-8 byte count. TCP reads can split or combine packets.
+async function* readPackets(socket: Socket) {
+	let buffer = Buffer.alloc(0);
+	for await (const chunk of socket) {
+		buffer = Buffer.concat([buffer, chunk]);
 		for (;;) {
-			const [event] = await once(socket, "message", { signal });
-			const response = JSON.parse(event.data);
-			if (response.id !== id) continue;
-			if (response.type === "error") throw Error(`${method}: ${response.message}`);
-			if (method === "browser.close") closing = true;
-			return response.result;
+			const colon = buffer.indexOf(":");
+			if (colon < 0) {
+				if (buffer.length > 9) throw Error("Invalid Firefox RDP header");
+				break;
+			}
+			const length = Number(buffer.toString("ascii", 0, colon));
+			if (!Number.isSafeInteger(length) || length < 1 || length > 16 * 1024 * 1024) throw Error("Invalid Firefox RDP packet length");
+			const end = colon + 1 + length;
+			if (buffer.length < end) break;
+			yield JSON.parse(buffer.toString("utf8", colon + 1, end));
+			buffer = buffer.subarray(end);
 		}
-	}
-	try {
-		await once(socket, "open", { signal: AbortSignal.any([disconnected.signal, AbortSignal.timeout(5000)]) });
-		const { capabilities } = await send("session.new", { capabilities: { alwaysMatch: { browserName: "firefox" } } });
-		try {
-			if (!capabilities["moz:profile"] || relative(profile, capabilities["moz:profile"]))
-				throw Error(`Port ${port} belongs to a different Firefox profile`);
-			const pid = capabilities["moz:processID"];
-			if (!Number.isInteger(pid) || pid <= 0) throw Error("Missing Firefox process ID");
-			await run(send, pid);
-			return pid;
-		} finally {
-			// Release Firefox's single BiDi session so a debugger can attach immediately.
-			if (!closing && socket.readyState === WebSocket.OPEN) await send("session.end");
-		}
-	} finally {
-		socket.close();
 	}
 }
