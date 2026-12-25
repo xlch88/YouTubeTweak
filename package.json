@@ -15,7 +15,7 @@
 		"build:edge": "npm run compile && tsx build/extension.ts edge",
 		"build:firefox": "npm run compile && tsx build/extension.ts firefox",
 		"build:safari": "npm run compile && tsx build/extension.ts safari",
-		"build:all": "npm i && npm run compile && tsx build/extension.ts chrome edge firefox && tsx build/chrome-crx3.ts",
+		"build:all": "npm run compile && tsx build/extension.ts chrome edge firefox && tsx build/chrome-crx3.ts",
 		"pushstore": "tsx build/publish-stores.ts",
 		"store:images": "node build/store/generate.mjs",
 		"store:update": "node build/store/update.mjs",
