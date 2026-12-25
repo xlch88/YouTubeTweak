@@ -1,4 +1,3 @@
-import { config } from "dotenv";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { TabRefresh, type DevServerInfo } from "./devProtocol";
@@ -10,7 +9,7 @@ import { writeAssets } from "./extension";
 import { extensionTarget, devScripts } from "./manifest";
 import { fillMissingTranslations } from "../modules/i18n-check";
 
-config({ quiet: true });
+if (existsSync(".env")) process.loadEnvFile();
 process.env.NODE_ENV = "development";
 const browser = process.argv[2];
 if (browser !== "chrome" && browser !== "firefox" && browser !== "safari") throw Error("Expected chrome, firefox or safari");

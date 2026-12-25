@@ -1,9 +1,8 @@
 import { createZip } from "@aklinker1/zero-zip";
-import { statSync, readdirSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, copyFileSync } from "node:fs";
+import { existsSync, statSync, readdirSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, copyFileSync } from "node:fs";
 import { relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
-import { config } from "dotenv";
 import pkg from "../package.json";
 import { fillMissingTranslations } from "../modules/i18n-check";
 import { writeLocales } from "../modules/i18n-locales";
@@ -90,7 +89,7 @@ async function buildExtension(browser: string) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	config({ quiet: true });
+	if (existsSync(".env")) process.loadEnvFile();
 	fillMissingTranslations();
 	const browsers = process.argv.slice(2);
 	for (const browser of browsers.length ? browsers : ["chrome"]) await buildExtension(browser);

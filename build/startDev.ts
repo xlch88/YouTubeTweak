@@ -1,7 +1,7 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
-import { watchFile } from "node:fs";
+import { existsSync, watchFile } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { devOptions } from "./devOptions";
@@ -10,12 +10,11 @@ import type { DevServerInfo } from "./devProtocol";
 import { openChrome } from "./startChrome";
 import { openFirefox } from "./startFirefox";
 import { extensionTarget } from "./manifest";
-import { config } from "dotenv";
 
 const VIDEO_URL = "https://www.youtube.com/watch?v=zczjerfFrSI";
 
 process.chdir(resolve(import.meta.dirname, ".."));
-config({ quiet: true });
+if (existsSync(".env")) process.loadEnvFile();
 const options = devOptions(process.argv.slice(2));
 const { browser, managed, port, profile } = options;
 const { outDir } = extensionTarget(browser, true);
