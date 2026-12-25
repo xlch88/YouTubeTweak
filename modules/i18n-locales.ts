@@ -27,19 +27,11 @@ export function writeLocales(outDir: string, browser: Target, isSafari: boolean)
 		const extDescription = isSafari
 			? manifest.description_apple || manifest.description || english.manifest.description_apple
 			: manifest.description || english.manifest.description;
-		const messagesContent = JSON.stringify(
-			{
-				manifest_name: {
-					message: extName,
-				},
-				manifest_description: {
-					message: extDescription,
-				},
-				...extensionMessages(localeData, fallback),
-			},
-			null,
-			2,
-		);
+		const messagesContent = JSON.stringify({
+			manifest_name: { message: extName },
+			manifest_description: { message: extDescription },
+			...extensionMessages(localeData, fallback),
+		});
 
 		if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 		fs.writeFileSync(messagesJsonFile, messagesContent);

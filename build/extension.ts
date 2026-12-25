@@ -21,7 +21,7 @@ export async function writeAssets(target: ExtensionTarget, info: ReturnType<type
 			const image = branding.isSafari
 				? sharp("src/assets/img/logo_apple.svg").resize(size, size, { fit: "contain" })
 				: sharp("src/assets/img/logo.svg").resize(size);
-			return image.png().toFile(`${outDir}/icons/${size}.png`);
+			return image.png({ compressionLevel: 9, adaptiveFiltering: !branding.isSafari }).toFile(`${outDir}/icons/${size}.png`);
 		}),
 	);
 	const manifest = createManifest(target, origin);
