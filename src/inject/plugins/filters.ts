@@ -3,7 +3,6 @@ import { i18n } from "../i18n";
 import { compileFilters, normalizeFilters } from "../../util/filters";
 import config from "../config";
 import type { Plugin } from "../types";
-import "./filters.scss";
 
 const comments = "ytd-comment-view-model, ytd-comment-renderer";
 const music = location.hostname === "music.youtube.com";

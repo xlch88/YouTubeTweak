@@ -1,5 +1,4 @@
 import type { Plugin } from "../types";
-import "./other-multiSave.scss";
 
 type Dropdown = HTMLElement & { close: (...args: unknown[]) => void };
 type Row = HTMLElement & {
