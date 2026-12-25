@@ -1,7 +1,41 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
+import { crc32, inflateRawSync } from "node:zlib";
 import { createManifest, devScripts, extensionTarget } from "../build/manifest";
+import { createZip } from "../build/zip";
+
+test("ZIP entries are deterministic and readable through the central directory", (t) => {
+	mkdirSync(".output", { recursive: true });
+	const root = mkdtempSync(".output/zip-test-");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const files = { "empty.txt": "", "图标.txt": "abc".repeat(500) };
+	for (const [name, text] of Object.entries(files)) writeFileSync(root + "/" + name, text);
+	const zip = createZip(root, Object.keys(files));
+	assert.deepEqual(zip, createZip(root, Object.keys(files).reverse()));
+	const end = zip.length - 22;
+	assert.equal(zip.readUInt32LE(end), 0x06054b50);
+	assert.equal(zip.readUInt16LE(end + 10), 2);
+	let pos = zip.readUInt32LE(end + 16);
+	assert.equal(pos + zip.readUInt32LE(end + 12), end);
+	for (const [name, text] of Object.entries(files)) {
+		assert.equal(zip.readUInt32LE(pos), 0x02014b50);
+		const local = zip.readUInt32LE(pos + 42);
+		assert.equal(zip.readUInt32LE(local), 0x04034b50);
+		assert.deepEqual(zip.subarray(local + 4, local + 30), zip.subarray(pos + 6, pos + 32));
+		const length = zip.readUInt16LE(pos + 28);
+		assert.equal(zip.toString("utf8", pos + 46, pos + 46 + length), name);
+		assert.equal(zip.readUInt16LE(pos + 8), name === "empty.txt" ? 0 : 0x0800);
+		assert.equal(zip.readUInt16LE(pos + 10), text ? 8 : 0);
+		const start = local + 30 + length;
+		const data = zip.subarray(start, start + zip.readUInt32LE(pos + 20));
+		assert.equal((text ? inflateRawSync(data) : data).toString(), text);
+		assert.equal(zip.readUInt32LE(pos + 16), crc32(text));
+		pos += 46 + length;
+	}
+	assert.equal(pos, end);
+});
 
 for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 	test(browser + " release keeps its identity, host scope and startup scripts", () => {

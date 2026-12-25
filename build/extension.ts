@@ -1,8 +1,8 @@
-import { createZip } from "@aklinker1/zero-zip";
 import { existsSync, statSync, readdirSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, copyFileSync } from "node:fs";
 import { relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
+import { createZip } from "./zip";
 import pkg from "../package.json";
 import { fillMissingTranslations } from "../modules/i18n-check";
 import { writeLocales } from "../modules/i18n-locales";
@@ -28,10 +28,8 @@ export async function writeAssets(target: ExtensionTarget, info: ReturnType<type
 	return manifest;
 }
 
-async function archive(root: string, name: string, files: string[]) {
-	const zip = createZip({ level: 9 });
-	for (const file of files.sort()) zip.addFile(file, readFileSync(root + "/" + file));
-	writeFileSync(`.output/${pkg.name}-${pkg.version}-${name}.zip`, await zip.toBuffer());
+function archive(root: string, name: string, files: string[]) {
+	writeFileSync(`.output/${pkg.name}-${pkg.version}-${name}.zip`, createZip(root, files));
 }
 
 function filesIn(dir: string) {
@@ -63,10 +61,10 @@ async function buildExtension(browser: string) {
 	]) {
 		if (!statSync(outDir + "/" + file).size) throw Error("Missing extension resource: " + file);
 	}
-	if (browser !== "chrome") await archive(outDir, browser, filesIn(outDir));
+	if (browser !== "chrome") archive(outDir, browser, filesIn(outDir));
 	if (browser === "firefox") {
 		// Only include build inputs. Never archive profiles, signing material or local certificates.
-		await archive(".", "sources", [
+		archive(".", "sources", [
 			"package.json",
 			"package-lock.json",
 			"tsconfig.json",
@@ -74,6 +72,7 @@ async function buildExtension(browser: string) {
 			"docs/THIRD_PARTY_NOTICES",
 			"changelog.json",
 			"build/extension.ts",
+			"build/zip.ts",
 			"build/manifest.ts",
 			"build/bundle.ts",
 			"build/branding.ts",

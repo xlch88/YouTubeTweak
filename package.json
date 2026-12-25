@@ -36,7 +36,6 @@
 		"apple:clean": "rm -rf apple-app/Build apple-app/DerivedData apple-app/DerivedData-iOS"
 	},
 	"devDependencies": {
-		"@aklinker1/zero-zip": "^1.0.1",
 		"@types/chrome": "^0.3.9",
 		"@types/node": "^26.6.11",
 		"@vitejs/plugin-vue": "^6.1.0",
