@@ -4,6 +4,32 @@ import { test } from "node:test";
 import { extensionMessages, injectMessages } from "../build/injectMessages";
 import en from "../src/assets/i18n/en-US.json";
 import { resolveLocale } from "../src/entrypoints/popup/util/i18n";
+import { packLocale, popupMessages, unpackLocale } from "../src/util/popupLocale";
+
+test("production popup translations round-trip in every locale without extension-only messages", () => {
+	const template = popupMessages(en);
+	const directory = new URL("../src/assets/i18n/", import.meta.url);
+	for (const file of readdirSync(directory).filter((name) => name.endsWith(".json"))) {
+		const locale = JSON.parse(readFileSync(new URL(file, directory), "utf8"));
+		const { manifest, inject, reloadNotice, ...expected } = locale;
+		const packed = packLocale(template, locale);
+		assert.deepEqual(unpackLocale(template, JSON.parse(JSON.stringify(packed))), expected, file);
+	}
+});
+
+test("popup messages keep their positions across reordered keys, missing translations and arrays", () => {
+	const template = { first: "OK", group: { title: "Title" }, tips: ["A", "B", "C"], last: "Last" };
+	const packed = packLocale(template, { last: "Fin", tips: ["Un", "__NEED_TRANSLATE__: B", "Trois"], first: "OK" });
+	assert.deepEqual(packed, [0, null, "Un", null, "Trois", "Fin"]);
+	const messages = unpackLocale(template, packed);
+	assert.equal(messages.first, "OK");
+	assert.ok(!Object.hasOwn(messages.group, "title"));
+	assert.ok(!Object.hasOwn(messages.tips, 1));
+	assert.equal(messages.tips[2], "Trois");
+	assert.equal(messages.last, "Fin");
+	assert.throws(() => unpackLocale(template, packed.slice(1)), /translation count/);
+	assert.throws(() => unpackLocale(template, [...packed, 0]), /translation count/);
+});
 
 test("injected messages use valid extension keys and complete translations in every locale", () => {
 	const keys = Object.keys(injectMessages(en)).sort();

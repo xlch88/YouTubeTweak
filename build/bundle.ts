@@ -5,6 +5,7 @@ import vue from "@vitejs/plugin-vue";
 import { build, type InlineConfig } from "vite";
 import pkg from "../package.json";
 import { coreMessages, metronomeMessages } from "./injectMessages";
+import { packLocale, popupMessages } from "../src/util/popupLocale";
 import type { ExtensionTarget } from "./manifest";
 
 const githubRepositoryUrl = "https://github.com/xlch88/YouTweak";
@@ -91,6 +92,7 @@ export async function bundle(config: InlineConfig, name: Script | "popup") {
 	const path = name === "isolatedWorld" || name === "mainWorld" ? "content-scripts/" + name : name;
 	const dependencies = new Set<string>();
 	const development = config.mode === "development";
+	const english = popup && !development && popupMessages(JSON.parse(readFileSync("src/assets/i18n/en-US.json", "utf8")));
 	const input = popup
 		? { popup: resolve("src/entrypoints/popup/index.html") }
 		: development && (name === "background" || name === "isolatedWorld")
@@ -101,6 +103,14 @@ export async function bundle(config: InlineConfig, name: Script | "popup") {
 		root: popup ? resolve("src/entrypoints/popup") : process.cwd(),
 		plugins: [
 			popup && vue(),
+			english && {
+				name: "pack-popup-locales",
+				enforce: "pre",
+				transform(source, id) {
+					if (!/\/assets\/i18n\/[^/]+\.json$/.test(id)) return;
+					return JSON.stringify(id.endsWith("/en-US.json") ? english : packLocale(english, JSON.parse(source)));
+				},
+			},
 			development && {
 				name: "script-dependencies",
 				buildEnd() {
