@@ -23,12 +23,17 @@
 	},
 	"files.exclude": {
 		"**/.DS_Store": true,
+		"**/.profile": true,
 		"apple-app/Build": true,
 		"apple-app/DerivedData": true,
 		"apple-app/DerivedData-iOS": true,
 		"apple-app/YouTweakExtension/dist": true
 	},
+	"files.watcherExclude": {
+		"**/.profile/**": true
+	},
 	"search.exclude": {
+		"**/.profile": true,
 		"apple-app/Build": true,
 		"apple-app/DerivedData": true,
 		"apple-app/DerivedData-iOS": true,

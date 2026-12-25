@@ -43,9 +43,7 @@ runs:
               env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 node -e "require('node:assert/strict').equal(navigator.language, 'en-US')"
               env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npm test
               npm run compile
-              npx --no-install wxt build
-              npx --no-install wxt zip -b edge
-              npx --no-install wxt zip -b firefox
+              npx --no-install tsx build/extension.ts chrome edge firefox
         - name: Test Chinese locale and build Safari
           if: inputs.preflight == 'true'
           shell: bash
@@ -53,7 +51,7 @@ runs:
               env LANG=zh_CN.UTF-8 LC_ALL=zh_CN.UTF-8 node -e "require('node:assert/strict').equal(navigator.language, 'zh-CN')"
               env LANG=zh_CN.UTF-8 LC_ALL=zh_CN.UTF-8 npm test
               python3 -B test/apple_package_test.py
-              npx --no-install wxt zip -b safari
+              npx --no-install tsx build/extension.ts safari
         - name: Sign Chrome archive and validate all packages
           if: inputs.preflight != 'true'
           env:

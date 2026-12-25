@@ -40,7 +40,7 @@ for (const target of targets) {
 	const root = ".output/" + build + "/";
 	const popup = await readFile(root + "popup.html", "utf8").catch((error) => {
 		if (error.code === "ENOENT")
-			throw Error("Missing " + root + "popup.html. Run npx --no-install wxt build -b " + build.split("-")[0]);
+			throw Error("Missing " + root + "popup.html. Run npx --no-install tsx build/extension.ts " + build.split("-")[0]);
 		throw error;
 	});
 	builds.set(build, { root, popup });

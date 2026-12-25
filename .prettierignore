@@ -3,6 +3,7 @@ node_modules
 /dist
 /public/assets/vendor
 .chrome-profile
+.profile
 
 # local env files
 .env.local

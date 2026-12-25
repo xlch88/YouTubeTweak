@@ -1,4 +1,3 @@
-import { defineUnlistedScript } from "wxt/utils/define-unlisted-script";
 import { mount } from "../inject/plugins/other-metronome/index";
 import styles from "../inject/plugins/other-metronome.scss?inline";
 
@@ -9,9 +8,8 @@ export type StartMetronome = (
 	close: () => void,
 ) => ReturnType<typeof mount>;
 
-export default defineUnlistedScript(() => {
-	const script = document.currentScript as HTMLScriptElement | null;
-	if (!script?.isConnected || !script.dataset.request) return;
+const script = document.currentScript as HTMLScriptElement | null;
+if (script?.isConnected && script.dataset.request) {
 	const messages = { ...__METRONOME_MESSAGES__, ...JSON.parse(script.dataset.messages!) };
 	const start: StartMetronome = (chain, player, signal, close) => {
 		const style = document.createElement("style");
@@ -21,4 +19,4 @@ export default defineUnlistedScript(() => {
 		return mount(chain, player, signal, close, messages);
 	};
 	document.dispatchEvent(new CustomEvent("yttweak-metronome-" + script.dataset.request, { detail: start }));
-});
+}

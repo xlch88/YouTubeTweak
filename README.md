@@ -206,7 +206,13 @@ npm i
 npm run dev
 ```
 
-After the initial install, use `npm run dev` for Chrome or `npm run dev:firefox` for Firefox. The extension rebuilds as you edit.
+For Chrome, load `.output/chrome-mv3-dev` as an unpacked extension. On Windows, `npm run dev:chrome` opens a dedicated Chrome profile on debug port `9336` and loads YouTweak if missing. If Chrome lacks the required DevTools commands, use **Load unpacked** in `chrome://extensions`. Keep the terminal open while you edit.
+
+For Firefox, run `npm run dev:firefox`. This opens a dedicated Firefox profile, temporarily installs the extension and starts the Firefox DevTools Remote Debugging Protocol (RDP) server on loopback TCP `127.0.0.1:9337`. To load it manually, run `npm run dev:firefox -- --no-open` and select `.output/firefox-mv2-dev/manifest.json` in `about:debugging`.
+
+Run the Chrome and Firefox commands in separate terminals to debug both browsers at once. Vite takes the first free port starting at `3000` or `YTT_DEV_PORT`. Changes to build configuration restart Vite and keep the browser open.
+
+Pass `--host` and `--port` to `dev`, `dev:firefox` or `dev:safari` to set the Vite bind address and starting port, for example `npm run dev:firefox -- --host localhost --port 3100`. For `dev:chrome`, `--port` selects the Chrome debugging port. Use `YTT_DEV_PORT` to set the Vite port for that command.
 
 <details>
 <summary><strong>Build and load a local copy</strong> · Chrome, Edge, Firefox, and Safari</summary>

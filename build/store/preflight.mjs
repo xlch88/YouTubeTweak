@@ -20,7 +20,7 @@ function checkMetadata() {
 		const data = JSON.parse(readFileSync(dir + file, "utf8"));
 		if (JSON.stringify(data).includes("NEED_TRANSLATE")) throw Error(file + " contains NEED_TRANSLATE");
 		checkLocale(source, data, file);
-		// WXT requires English to cover keys introduced in any locale, including keys absent from zh-CN.
+		// The fallback locale needs to cover keys introduced in any locale, including keys absent from zh-CN.
 		checkLocale(data, english, "en-US.json (from " + file + ")");
 	}
 	console.log(files.length, "locales checked");

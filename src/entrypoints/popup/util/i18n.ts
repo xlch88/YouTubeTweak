@@ -1,6 +1,7 @@
 ﻿import { computed } from "vue";
 import { createI18n } from "vue-i18n";
 import en from "@/assets/i18n/en-US.json";
+import { unpackLocale } from "@/util/popupLocale";
 import { UI_LOCALE_STORAGE_KEY, isExtensionIncognito } from "@/util/telemetry";
 
 const i18n = createI18n<[typeof en], string>({
@@ -79,8 +80,9 @@ export async function setLocale(requested: string) {
 	let locale = Object.hasOwn(locales, requested) ? requested : "en-US";
 	if (!i18n.global.availableLocales.includes(locale)) {
 		try {
-			const messages = (await import(`@/assets/i18n/${locale}.json`)).default;
-			cleanNeedTranslate(messages);
+			let messages = (await import(`@/assets/i18n/${locale}.json`)).default;
+			if (Array.isArray(messages)) messages = unpackLocale(en, messages);
+			else cleanNeedTranslate(messages);
 			i18n.global.setLocaleMessage(locale, messages);
 		} catch (error) {
 			console.warn(`[i18n] Failed to load locale ${locale}, falling back to en-US.`, error);

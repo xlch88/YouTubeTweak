@@ -24,7 +24,7 @@
 1. 从项目配置文件中读取版本号，例如：
     - `package.json`
     - `manifest.json`
-    - `wxt.config.*`
+    - `build/{bundle,extension,manifest,dev}.ts`
     - 其他明显包含项目版本号的配置文件
 2. 如果无法可靠确定版本号，必须要求用户补充，不要编造。
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setImmediate } from "node:timers/promises";
-import background from "../src/entrypoints/background";
+import { initBackground } from "../src/background";
 import {
 	TELEMETRY_CONFIG_DEBOUNCE_MS,
 	TELEMETRY_HEARTBEAT_INTERVAL_MS,
@@ -223,7 +223,7 @@ test("a shared background reports only confirmed normal settings edits, never pr
 		changed(Object.fromEntries(Object.entries(patch).map(([key, newValue]) => [key, { newValue }])), "sync");
 		return result;
 	};
-	background.main();
+	initBackground();
 	const edit = async (enabled: boolean, message: object, sender: object) => {
 		const request = { action: "patchSettings", settings: { "player.ui.enableSpeedButtons": enabled } };
 		const result = await new Promise((reply) => receive({ type: "memoryRequest", request, ...message }, sender, reply));

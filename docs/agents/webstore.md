@@ -24,9 +24,9 @@ Mac 和 iPad 的商店描述单独写入 `.output/web-store-info/apple/descripti
 - 检查目标构建的 `popup.html` 和配套资源是否为当前版本。桌面版使用 `.output/chrome-mv3`，Firefox 使用 `.output/firefox-mv2`，两个 Apple 平台都使用 `.output/safari-mv2`。缺失或过期时，在项目根目录按需执行下面的一次性构建。
 
 ```powershell
-npx --no-install wxt build -b chrome
-npx --no-install wxt build -b firefox
-npx --no-install wxt build -b safari
+npx --no-install tsx build/extension.ts chrome
+npx --no-install tsx build/extension.ts firefox
+npx --no-install tsx build/extension.ts safari
 ```
 
 - 截图使用独立预览标签页和示例设置。保持 Chrome 可正常绘制，执行期间不要切换来源视频或关闭预览页。脚本完成后会关闭自己创建的标签页。

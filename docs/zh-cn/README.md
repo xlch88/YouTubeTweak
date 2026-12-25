@@ -204,7 +204,13 @@ npm i
 npm run dev
 ```
 
-首次运行时用 `npm i` 安装依赖。之后运行 `npm run dev` 即可启动 Chrome 开发环境，保存代码后会自动重新构建。开发 Firefox 版时，将第二行换成 `npm run dev:firefox`。
+在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上运行 `npm run dev:chrome` 会打开独立的 Chrome 配置，调试端口为 `9336`，仅在缺少 YouTweak 时自动加载。若当前 Chrome 不支持所需的调试命令，请在 `chrome://extensions` 选择「加载已解压的扩展程序」。开发时保持终端开启。
+
+开发 Firefox 版时，运行 `npm run dev:firefox`。它会用独立配置启动 Firefox，临时加载扩展，并仅在本机 `127.0.0.1:9337` 开启 Firefox 原生 DevTools 远程调试协议（RDP，使用 TCP）。需要手动加载时，运行 `npm run dev:firefox -- --no-open`，然后在 `about:debugging` 选择 `.output/firefox-mv2-dev/manifest.json`。
+
+要同时调试 Chrome 和 Firefox，在两个终端分别运行对应命令即可。Vite 默认从 `3000` 或 `YTT_DEV_PORT` 指定的端口开始，遇到占用会自动顺延。修改构建配置会自动重启 Vite，浏览器保持打开。
+
+`dev`、`dev:firefox` 和 `dev:safari` 支持用 `--host` 和 `--port` 指定 Vite 监听地址和起始端口，例如 `npm run dev:firefox -- --host localhost --port 3100`。`dev:chrome` 的 `--port` 仍指定 Chrome 调试端口，该命令的 Vite 起始端口用 `YTT_DEV_PORT` 设置。
 
 <details>
 <summary><strong>构建并加载本地扩展</strong>　Chrome、Edge、Firefox 和 Safari</summary>

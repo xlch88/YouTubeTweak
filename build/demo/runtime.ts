@@ -7,8 +7,6 @@ import { getBranding } from "../branding";
 export const demoBranding = getBranding({
 	browser: document.documentElement.dataset.browser === "safari" ? "safari" : "chrome",
 	command: "build",
-	mode: "production",
-	manifestVersion: 3,
 });
 
 const state = new Map<string, string>();
