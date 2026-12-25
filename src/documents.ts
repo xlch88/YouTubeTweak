@@ -27,7 +27,8 @@ export function readMarkdown(lang: keyof typeof content, section: "functions" | 
 	const file = section === "privacy" ? folder + "help/apple-privacy.md" : (lang === "en" ? "" : folder) + "FUNCTIONS.md";
 	// Keep the published guide and data practices intact while the last
 	// pre-rename release is live, including its original telemetry host.
-	return readSource(file)
+	const markdown = readSource(file);
+	return (section === "privacy" ? markdown.replaceAll("yttweak@dark495.me", "privacy@youtweak.org") : markdown)
 		.replaceAll("https://yttweak.com", "https://youtweak.org")
 		.replaceAll("xlch88/YouTubeTweak", "xlch88/YouTweak")
 		.replace("YouTube Tweak / YouTweak", "YouTweak")
