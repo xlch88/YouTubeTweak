@@ -7,6 +7,78 @@
 	},
 	"releases": [
 		{
+			"version": "3.2.2",
+			"date": "2026-12-26",
+			"changes": {
+				"zh-CN": {
+					"updated": [
+						{
+							"scope": "扩展名称",
+							"text": "Chrome、Edge 和 Firefox 版统一更名为 YouTweak，官网迁至 youtweak.org。"
+						},
+						{
+							"scope": "倍速记忆",
+							"text": "开启后，用 YouTube 自带菜单或快捷键调整的倍速也会保存，普通视频和 Shorts 都适用。即使隐藏扩展的倍速按钮，记忆仍然生效。长按临时加速不会覆盖已保存的倍速。"
+						},
+						{
+							"scope": "浏览器权限",
+							"text": "优化了一个历史遗留问题，扩展将申请更小的权限（移除了 `tabs` 的权限）。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "播放器按钮",
+							"text": "修复了控制栏中其他控件宽度变化时，倍速按钮组和功能按钮组动画播放故障的问题。"
+						}
+					]
+				},
+				"en": {
+					"updated": [
+						{
+							"scope": "Extension name",
+							"text": "The Chrome, Edge and Firefox extensions now share the name YouTweak. The website has moved to youtweak.org."
+						},
+						{
+							"scope": "Playback speed memory",
+							"text": "With speed memory enabled, YouTweak now saves speeds you choose using YouTube’s menu or keyboard shortcuts. This works on regular videos and Shorts, even if you hide YouTweak’s speed buttons. Holding down to speed up temporarily won’t overwrite your saved speed."
+						},
+						{
+							"scope": "Browser permissions",
+							"text": "YouTweak now requests fewer permissions. It no longer requires the `tabs` permission used in earlier versions."
+						}
+					],
+					"fixed": [
+						{
+							"scope": "Player buttons",
+							"text": "Fixed an issue that disrupted animations for the speed and function buttons when nearby controls changed width."
+						}
+					]
+				},
+				"ja": {
+					"updated": [
+						{
+							"scope": "拡張機能名",
+							"text": "Chrome 版、Edge 版、Firefox 版の名称を YouTweak に統一しました。公式サイトは youtweak.org に移転しました。"
+						},
+						{
+							"scope": "再生速度の記憶",
+							"text": "通常の動画でもショート動画でも、YouTube 標準のメニューやショートカットで選んだ再生速度を記憶できるようになりました。倍速ボタンを非表示にしていても、再生速度の記憶が有効であれば保存されます。長押しで一時的に加速しても、保存した速度は変わりません。"
+						},
+						{
+							"scope": "ブラウザーの権限",
+							"text": "これまで要求していた `tabs` 権限を削除し、拡張機能に必要な権限を減らしました。"
+						}
+					],
+					"fixed": [
+						{
+							"scope": "プレーヤーのボタン",
+							"text": "操作バー上のほかのボタンなどの幅が変わると、倍速ボタンや機能ボタンのアニメーションが正常に動作しなくなる問題を修正しました。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"version": "3.2.1",
 			"date": "2026-12-23",
 			"changes": {
