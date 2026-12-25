@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import pkg from "../package.json";
 import { getBranding, type Target } from "./branding";
 
-export const iconSizes = [16, 32, 48, 64, 128, 256, 512, 1024];
-
 export function extensionTarget(browser: Target, dev = false) {
 	const mv3 = browser === "chrome" || browser === "edge";
 	const branding = getBranding({ browser, command: dev ? "serve" : "build" });
-	return { browser, branding, dev, mv3, outDir: `.output/${browser}-mv${mv3 ? 3 : 2}${dev ? "-dev" : ""}` };
+	const iconSizes = [16, 32, 48, 64, 128];
+	if (branding.isSafari) iconSizes.push(256, 512, 1024);
+	return { browser, branding, dev, mv3, iconSizes, outDir: `.output/${browser}-mv${mv3 ? 3 : 2}${dev ? "-dev" : ""}` };
 }
 
 export type ExtensionTarget = ReturnType<typeof extensionTarget>;
@@ -35,7 +35,7 @@ export const devScripts: chrome.scripting.RegisteredContentScript[] = contentScr
 	world: script.world,
 }));
 
-export function createManifest({ browser, branding, mv3 }: ExtensionTarget, origin?: string) {
+export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionTarget, origin?: string) {
 	const hosts = [...injection.matches];
 	if (origin) hosts.push(new URL(origin).origin.replace(/:\d+$/, "") + "/*");
 	const popup = { default_popup: "popup.html", ...(branding.isSafari && { default_title: branding.displayName }) };

@@ -11,6 +11,10 @@ for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 		assert.equal(manifest.manifest_version, chromium ? 3 : 2);
 		assert.equal(target.outDir, ".output/" + browser + (chromium ? "-mv3" : "-mv2"));
 		assert.equal(target.branding.isSafari, browser === "safari");
+		assert.deepEqual(
+			Object.keys(manifest.icons).map(Number),
+			browser === "safari" ? [16, 32, 48, 64, 128, 256, 512, 1024] : [16, 32, 48, 64, 128],
+		);
 		assert.equal(manifest.browser_specific_settings.gecko.id, "youtubetweak@dark495.me");
 		if (browser === "edge") assert.equal(manifest.key, undefined);
 		else {

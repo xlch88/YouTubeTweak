@@ -8,7 +8,7 @@ import pkg from "../package.json";
 import { fillMissingTranslations } from "../modules/i18n-check";
 import { writeLocales } from "../modules/i18n-locales";
 import { bundle, getBuildInfo, scripts, viteConfig, type Script } from "./bundle";
-import { createManifest, extensionTarget, iconSizes, type ExtensionTarget } from "./manifest";
+import { createManifest, extensionTarget, type ExtensionTarget } from "./manifest";
 
 export async function writeAssets(target: ExtensionTarget, info: ReturnType<typeof getBuildInfo>, origin?: string) {
 	const { outDir, branding, browser } = target;
@@ -17,7 +17,7 @@ export async function writeAssets(target: ExtensionTarget, info: ReturnType<type
 	writeFileSync(outDir + "/LICENSE", `Source code: ${info.commit.url}\n\n${readFileSync("LICENSE", "utf8")}`);
 	copyFileSync("docs/THIRD_PARTY_NOTICES", outDir + "/THIRD_PARTY_NOTICES");
 	await Promise.all(
-		iconSizes.map((size) => {
+		target.iconSizes.map((size) => {
 			const image = branding.isSafari
 				? sharp("src/assets/img/logo_apple.svg").resize(size, size, { fit: "contain" })
 				: sharp("src/assets/img/logo.svg").resize(size);
