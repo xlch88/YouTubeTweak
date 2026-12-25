@@ -87,6 +87,21 @@ export const scripts = {
 };
 export type Script = keyof typeof scripts;
 
+const popupGroups = [
+	// Keep startup dependencies out of lazy pages, and shared controls out of sibling categories.
+	{ name: "startup", tags: ["$initial" as const], priority: 100 },
+	{
+		name: "shared",
+		test: /\/src\/(?:.*\.ts$|entrypoints\/popup\/components\/)/,
+		minShareCount: 2,
+		priority: 80,
+	},
+	...["player", "subtitle", "translate", "other", "general", "insights"].map((name) => ({
+		name,
+		test: new RegExp("/popup/pages/" + name + "/"),
+	})),
+];
+
 export async function bundle(config: InlineConfig, name: Script | "popup") {
 	const popup = name === "popup";
 	const path = name === "isolatedWorld" || name === "mainWorld" ? "content-scripts/" + name : name;
@@ -133,6 +148,7 @@ export async function bundle(config: InlineConfig, name: Script | "popup") {
 								entryFileNames: "chunks/[name]-[hash].js",
 								chunkFileNames: "chunks/[name]-[hash].js",
 								assetFileNames: "assets/[name]-[hash][extname]",
+								codeSplitting: development ? true : { groups: popupGroups },
 							}
 						: {
 								format: "iife",
