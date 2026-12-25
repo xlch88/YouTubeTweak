@@ -65,14 +65,13 @@ export function viteConfig(target: ExtensionTarget, info: ReturnType<typeof getB
 		build: {
 			outDir: resolve(target.outDir),
 			emptyOutDir: false,
-			sourcemap: target.dev ? "inline" : true,
+			sourcemap: target.dev ? "inline" : false,
 			minify: !target.dev,
 			cssMinify: !target.dev,
 			rolldownOptions: {
 				transform: { inject: { browser: [resolve("src/browser.ts"), "browser"] } },
 				output: {
-					// Syntax compression increases the combined archive size of JS and source maps.
-					minify: target.dev ? false : { mangle: true, compress: false },
+					minify: target.dev ? false : { mangle: true, compress: true },
 				},
 			},
 		},
