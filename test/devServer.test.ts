@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { devOptions } from "../build/devOptions";
 import { matchesServer, TabRefresh, type DevServerInfo } from "../build/devProtocol";
-import { ensureChromeExtension } from "../build/startChrome";
+import { ensureChromeExtension, ownsChromeProcess } from "../build/startChrome";
 
 test("Vite flags stay separate from the dedicated Chrome debug port", () => {
 	for (const name of ["chrome", "firefox", "safari"]) {
@@ -52,6 +54,34 @@ test("regular and private workers each get one tab refresh per reload in either 
 
 const outDir = ".output/chrome-mv3-dev";
 const existing = { id: "malfbchbmmlhkjjbepjodfkmnbngckoi", path: resolve(outDir), enabled: true };
+
+test("Chrome ownership rejects a stopped launcher and a different browser on a reused port", async () => {
+	const launcher = { pid: process.pid, spawnfile: process.execPath, exitCode: null, signalCode: null };
+	assert(await ownsChromeProcess(launcher, 9336, process.pid));
+	assert(!(await ownsChromeProcess({ ...launcher, exitCode: 0 }, 9336, process.pid)));
+	assert(!(await ownsChromeProcess(launcher, 9336, process.pid, process.pid + 1)));
+	assert(!(await ownsChromeProcess(launcher, 9336, 0)));
+	assert(!(await ownsChromeProcess(launcher, 9336, process.ppid)));
+});
+
+if (process.platform === "win32") {
+	test("Windows Chrome handoff requires a direct child with the same executable and exact debug port", async (t) => {
+		// The child only keeps stdin open. The port is an argument, never a listener.
+		const child = spawn(process.execPath, ["-e", "process.stdin.resume()", "--", "--remote-debugging-port=9336"], {
+			windowsHide: true,
+			stdio: ["pipe", "ignore", "ignore"],
+		});
+		t.after(() => {
+			child.stdin.end();
+		});
+		await once(child, "spawn");
+		const launcher = { pid: process.pid, spawnfile: process.execPath, exitCode: 0, signalCode: null };
+		assert(await ownsChromeProcess(launcher, 9336, child.pid!));
+		assert(!(await ownsChromeProcess(launcher, 933, child.pid!)));
+		assert(!(await ownsChromeProcess({ ...launcher, spawnfile: "other.exe" }, 9336, child.pid!)));
+		assert(!(await ownsChromeProcess({ ...launcher, exitCode: 1 }, 9336, child.pid!)));
+	});
+}
 
 test("Chrome loads only a missing unpacked extension and leaves an existing one alone", async () => {
 	const extensions: (typeof existing)[] = [];
