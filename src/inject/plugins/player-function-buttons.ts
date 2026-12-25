@@ -308,11 +308,15 @@ export function updateFunctionButtonCollapseAnchor() {
 	});
 }
 
-function applyFunctionButtonCollapseState() {
+function refreshFunctionButtonLayout() {
 	document.body.classList.toggle(
 		"yttweak-player-collapse-function-buttons",
 		shouldCollapsePlayerControls(config.get("player.ui.functionButtons.collapseButtons")),
 	);
+}
+
+function applyFunctionButtonCollapseState() {
+	refreshFunctionButtonLayout();
 	updateFunctionButtonCollapseAnchor();
 }
 
@@ -492,7 +496,7 @@ export default {
 	},
 	"player.ui.functionButtons.collapseButtons": {
 		initPlayer(signal) {
-			watchPlayerControlLayout(signal, applyFunctionButtonCollapseState);
+			watchPlayerControlLayout(signal, refreshFunctionButtonLayout);
 			applyFunctionButtonCollapseState();
 		},
 		videoSrcChange() {

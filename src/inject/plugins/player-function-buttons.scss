@@ -1,9 +1,8 @@
 @use "../../assets/player-icons" as icons;
 
-$button-width: 42px;
-$button-gap: 3px;
-
 .yttweak-player-function-buttons {
+	--yttweak-button-width: 42px;
+	--yttweak-button-gap: 3px;
 	display: none;
 	align-items: center;
 	margin-top: var(--yt-delhi-pill-top-height, 12px);
@@ -14,10 +13,10 @@ $button-gap: 3px;
 	padding: 10px 4px;
 	margin-left: 10px;
 	box-sizing: border-box;
-	gap: $button-gap;
+	gap: var(--yttweak-button-gap);
 
 	span {
-		width: $button-width;
+		width: var(--yttweak-button-width);
 		height: calc(var(--yt-delhi-pill-height, 48px) - 8px);
 		display: none;
 		justify-content: center;
@@ -96,23 +95,21 @@ body {
 		.yttweak-player-function-buttons {
 			&:where(:not(:hover, :focus-within)) {
 				gap: 0;
-				transition: gap 0s 140ms;
 			}
 
 			span {
 				width: 0;
 				min-width: 0;
 				opacity: 0;
-				transform: translateX(-8px) scale(0.72);
+				transform: scale(0.72);
 				pointer-events: none;
 				transition:
-					width 0s 140ms,
+					width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
 					opacity 140ms ease,
 					transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
 				&.yttweak-function-button-collapse-anchor {
-					transition-delay: 0s;
-					width: $button-width;
+					width: var(--yttweak-button-width);
 					opacity: 1;
 					transform: scale(1);
 					pointer-events: auto;
@@ -122,8 +119,7 @@ body {
 			&:hover,
 			&:focus-within {
 				span {
-					transition-delay: 0s;
-					width: $button-width;
+					width: var(--yttweak-button-width);
 					opacity: 1;
 					transform: scale(1);
 					pointer-events: auto;
@@ -152,34 +148,6 @@ body {
 		.yttweak-player-function-buttons {
 			span.yttweak-function-button-screenshot {
 				display: flex;
-			}
-		}
-	}
-
-	.yttweak-player-function-buttons {
-		&.yttweak-measure-function-buttons-collapsed {
-			gap: 0;
-			transition: none;
-
-			span {
-				width: 0;
-				min-width: 0;
-				transition: none;
-
-				&.yttweak-function-button-collapse-anchor {
-					width: $button-width;
-				}
-			}
-		}
-
-		&.yttweak-measure-function-buttons-expanded {
-			gap: $button-gap;
-			transition: none;
-
-			span {
-				width: $button-width;
-				min-width: 0;
-				transition: none;
 			}
 		}
 	}

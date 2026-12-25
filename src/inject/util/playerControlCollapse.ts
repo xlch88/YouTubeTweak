@@ -57,6 +57,31 @@ function getOuterWidth(element: Element | null) {
 	);
 }
 
+// Measuring by expanding live buttons starts their delayed collapse on every resize,
+// including every frame of another extension's animation in the right controls.
+function getStripWidth(strip: Element | null, mode: PlayerButtonCollapseMode) {
+	if (!strip) return 0;
+	const style = getComputedStyle(strip);
+	if (style.display === "none") return 0;
+
+	const track = strip.querySelector(".yttweak-speed-button-track") ?? strip;
+	let count = 0;
+	for (const button of track.children) {
+		if (getComputedStyle(button).display === "none") continue;
+		count++;
+		if (mode === "always") break;
+	}
+	return (
+		Number.parseFloat(style.marginLeft) +
+		Number.parseFloat(style.marginRight) +
+		Number.parseFloat(style.paddingLeft) +
+		Number.parseFloat(style.paddingRight) +
+		count * Number.parseFloat(style.getPropertyValue("--yttweak-button-width")) +
+		Math.max(0, count - 1) * Number.parseFloat(style.getPropertyValue("--yttweak-button-gap")) +
+		getOuterWidth(strip.querySelector(".yttweak-pitch-toggle"))
+	);
+}
+
 export function shouldCollapsePlayerControls(mode: PlayerButtonCollapseMode) {
 	if (mode === "always") return true;
 	if (mode === "never") return false;
@@ -68,35 +93,18 @@ export function shouldCollapsePlayerControls(mode: PlayerButtonCollapseMode) {
 
 	const speedButtons = controls.querySelector(".yttweak-speed-buttons");
 	const functionButtons = leftControls.querySelector(".yttweak-player-function-buttons");
-	const speedMeasureClass =
-		config.get("player.ui.collapseSpeedButtons") === "always"
-			? "yttweak-measure-speed-buttons-collapsed"
-			: "yttweak-measure-speed-buttons-expanded";
-	const functionMeasureClass =
-		config.get("player.ui.functionButtons.collapseButtons") === "always"
-			? "yttweak-measure-function-buttons-collapsed"
-			: "yttweak-measure-function-buttons-expanded";
-
-	speedButtons?.classList.add(speedMeasureClass);
-	functionButtons?.classList.add(functionMeasureClass);
-	try {
-		const leftControlsWidth = Array.from(leftControls.children).reduce(
-			(width, element) =>
-				width + (element.matches(".ytp-volume-area") ? Math.max(getOuterWidth(element), 120) : getOuterWidth(element)),
-			0,
-		);
-		const requiredWidth =
-			leftControlsWidth +
-			getOuterWidth(speedButtons) +
-			(config.get("other.playerNetworkSpeed.mode") === "off"
-				? 0
-				: config.get("other.playerNetworkSpeed.trackPageTraffic")
-					? 170
-					: 105) +
-			getOuterWidth(rightControls);
-		return requiredWidth >= controls.getBoundingClientRect().width;
-	} finally {
-		speedButtons?.classList.remove(speedMeasureClass);
-		functionButtons?.classList.remove(functionMeasureClass);
-	}
+	const leftControlsWidth = Array.from(leftControls.children).reduce(
+		(width, element) =>
+			width +
+			(element === functionButtons
+				? getStripWidth(element, config.get("player.ui.functionButtons.collapseButtons"))
+				: Math.max(getOuterWidth(element), element.matches(".ytp-volume-area") ? 120 : 0)),
+		0,
+	);
+	const requiredWidth =
+		leftControlsWidth +
+		getStripWidth(speedButtons, config.get("player.ui.collapseSpeedButtons")) +
+		(config.get("other.playerNetworkSpeed.mode") === "off" ? 0 : config.get("other.playerNetworkSpeed.trackPageTraffic") ? 170 : 105) +
+		getOuterWidth(rightControls);
+	return requiredWidth >= controls.getBoundingClientRect().width;
 }

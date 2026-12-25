@@ -153,6 +153,16 @@ function showSpeedSlider(keepVisible = false, hideButtons = true) {
 	}, SLIDER_DISPLAY_MS);
 }
 
+function applySpeedButtonCollapseState(configChanged = false) {
+	const collapsed =
+		config.get("player.ui.enableSpeedButtons") && shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"));
+	if (collapsed !== document.body.hasAttribute("yttweak-collapse-speed-buttons")) {
+		if (collapsed) document.body.setAttribute("yttweak-collapse-speed-buttons", "");
+		else document.body.removeAttribute("yttweak-collapse-speed-buttons");
+	} else if (!configChanged) return;
+	updateSpeedButtonState(lastPlaybackSpeed);
+}
+
 function applySpeedButtonConfigState() {
 	if (speedButtonDiv) {
 		const pitchButton = speedButtonDiv.querySelector(".yttweak-pitch-toggle");
@@ -172,14 +182,8 @@ function applySpeedButtonConfigState() {
 		hideSpeedSlider();
 	}
 
-	if (config.get("player.ui.enableSpeedButtons") && shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"))) {
-		document.body.setAttribute("yttweak-collapse-speed-buttons", "");
-	} else {
-		document.body.removeAttribute("yttweak-collapse-speed-buttons");
-	}
-
+	applySpeedButtonCollapseState(true);
 	updateSliderPosition(lastPlaybackSpeed);
-	updateSpeedButtonState(lastPlaybackSpeed);
 }
 
 function flushPlaybackSpeed() {
@@ -528,7 +532,7 @@ export default {
 			}
 
 			mountSpeedButtonStrip();
-			watchPlayerControlLayout(signal, applySpeedButtonConfigState);
+			watchPlayerControlLayout(signal, applySpeedButtonCollapseState);
 			applySpeedButtonConfigState();
 		},
 		videoSrcChange() {

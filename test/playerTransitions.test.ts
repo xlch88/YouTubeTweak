@@ -161,6 +161,55 @@ test("collapse follows late native controls at a fixed player width and stops on
 	assert.equal(video.frames.size, 0);
 });
 
+test("resizing adjacent controls measures both strips without expanding them or restarting transitions", async (t) => {
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const { shouldCollapsePlayerControls } = await import("../src/inject/util/playerControlCollapse");
+	const previous = config.config;
+	config.config = { ...previous, "player.ui.collapseSpeedButtons": "auto", "player.ui.functionButtons.collapseButtons": "auto" };
+	t.after(() => {
+		config.config = previous;
+		videoPlayer.controls = null;
+	});
+	const controls = new Control();
+	const left = Object.assign(new Control(), { className: "ytp-left-controls" });
+	const right = Object.assign(new Control(), { className: "ytp-right-controls" });
+	const speed = Object.assign(new Control(), { className: "yttweak-speed-buttons" });
+	const track = Object.assign(new Control(), { className: "yttweak-speed-button-track" });
+	const functions = Object.assign(new Control(), { className: "yttweak-player-function-buttons" });
+	const pitch = Object.assign(new Control(), { className: "yttweak-pitch-toggle" });
+	pitch.getBoundingClientRect = () => ({ ...controls.getBoundingClientRect(), width: 40 });
+	for (const strip of [speed, functions]) {
+		Object.assign(strip, {
+			marginLeft: "10px",
+			marginRight: "0px",
+			paddingLeft: "4px",
+			paddingRight: "4px",
+			getPropertyValue: (key: string) =>
+				key === "--yttweak-button-width" ? (strip === speed ? "48px" : "42px") : strip === speed ? "4px" : "3px",
+			classList: {
+				add: () => assert.fail("live strip changed during measurement"),
+				remove: () => assert.fail("live strip changed during measurement"),
+			},
+		});
+	}
+	track.append(new Control(), new Control(), Object.assign(new Control(), { display: "none" }));
+	functions.append(new Control(), new Control());
+	speed.append(track, pitch);
+	left.append(functions);
+	controls.append(left, speed, right);
+	Object.assign(videoPlayer, { controls });
+	// 500px bar minus 158px for speeds and pitch, and 105px for function buttons.
+	for (const width of [200, 236, 237, 248, 236]) {
+		right.getBoundingClientRect = () => ({ ...controls.getBoundingClientRect(), width });
+		assert.equal(shouldCollapsePlayerControls("auto"), width >= 237);
+	}
+	config.config["player.ui.collapseSpeedButtons"] = "always";
+	right.getBoundingClientRect = () => ({ ...controls.getBoundingClientRect(), width: 248 });
+	assert.equal(shouldCollapsePlayerControls("auto"), false);
+});
+
 test("watch startup restores before buffering, survives a player move and never overwrites a manual choice", async (t) => {
 	const id = "AAAAAAAAAAA";
 	let embedded = false;

@@ -1,6 +1,8 @@
 @use "../../assets/player-icons" as icons;
 
 div.yttweak-speed-buttons {
+	--yttweak-button-width: 48px;
+	--yttweak-button-gap: 4px;
 	display: none;
 	position: relative;
 	--yttweak-speed-slider-progress: 0%;
@@ -10,7 +12,7 @@ div.yttweak-speed-buttons {
 		align-items: center;
 		position: relative;
 		height: 100%;
-		gap: 4px;
+		gap: var(--yttweak-button-gap);
 		cursor: pointer;
 
 		body[yttweak-enable-speed-slider] & {
@@ -35,7 +37,7 @@ div.yttweak-speed-buttons {
 	}
 
 	span.yttweak-speed-button {
-		width: 48px;
+		width: var(--yttweak-button-width);
 		display: none;
 		justify-content: center;
 		align-items: center;
@@ -190,23 +192,22 @@ div.yttweak-speed-buttons {
 	body[yttweak-collapse-speed-buttons] & {
 		.yttweak-speed-button-track {
 			gap: 0;
-			transition: gap 0s 140ms;
+			transition: gap 180ms ease;
 		}
 
 		span.yttweak-speed-button {
 			width: 0;
 			min-width: 0;
 			opacity: 0;
-			transform: translateX(8px) scale(0.72);
+			transform: scale(0.72);
 			pointer-events: none;
 			transition:
-				width 0s 140ms,
+				width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
 				opacity 140ms ease,
 				transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
 			&.yttweak-speed-button-active {
-				transition-delay: 0s;
-				width: 48px;
+				width: var(--yttweak-button-width);
 				opacity: 1;
 				transform: scale(1);
 				pointer-events: auto;
@@ -216,48 +217,15 @@ div.yttweak-speed-buttons {
 		&:hover,
 		&.yttweak-speed-slider-active {
 			.yttweak-speed-button-track {
-				gap: 4px;
-				transition: none;
+				gap: var(--yttweak-button-gap);
 			}
 
 			span.yttweak-speed-button {
-				transition-delay: 0s;
-				width: 48px;
+				width: var(--yttweak-button-width);
 				opacity: 1;
 				transform: scale(1);
 				pointer-events: auto;
 			}
-		}
-	}
-
-	// Measurement must override the current collapse and hover rules.
-	body[yttweak-enable-speed-button] &.yttweak-measure-speed-buttons-collapsed {
-		.yttweak-speed-button-track {
-			gap: 0;
-			transition: none;
-		}
-
-		span.yttweak-speed-button {
-			width: 0;
-			min-width: 0;
-			transition: none;
-
-			&.yttweak-speed-button-active {
-				width: 48px;
-			}
-		}
-	}
-
-	body[yttweak-enable-speed-button] &.yttweak-measure-speed-buttons-expanded {
-		.yttweak-speed-button-track {
-			gap: 4px;
-			transition: none;
-		}
-
-		span.yttweak-speed-button {
-			width: 48px;
-			min-width: 0;
-			transition: none;
 		}
 	}
 }
