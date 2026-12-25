@@ -1,11 +1,12 @@
-import { type ChildProcess, fork, spawn } from "node:child_process";
+import { type ChildProcess, fork } from "node:child_process";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { config } from "dotenv";
+import { openChrome } from "./startChrome";
 
 const VIDEO_URL = "https://www.youtube.com/watch?v=zczjerfFrSI";
 
@@ -21,52 +22,6 @@ const {
 });
 if (!/^\d+$/.test(port) || +port < 1 || +port > 65535) throw Error("Invalid Chrome --port");
 if (!/^Profile \d+$/.test(profile)) throw Error('Expected --profile "Profile 3"');
-
-async function openChrome() {
-	if ((await running())?.port === +port) throw Error(`Chrome --port ${port} conflicts with Vite`);
-	const chromePath =
-		process.env.CHROME_PATH ||
-		[process.env.ProgramFiles, process.env.LOCALAPPDATA, process.env["ProgramFiles(x86)"]]
-			.flatMap((root) => (root ? [resolve(root, "Google/Chrome/Application/chrome.exe")] : []))
-			.find((path) => existsSync(path));
-	if (!chromePath || !existsSync(chromePath)) throw Error("Chrome not found. Set CHROME_PATH in .env.");
-	const userData = resolve(process.env.CHROME_USER_DATA_DIR || process.env.CHROME_PROFILE || ".profile/chrome");
-
-	// Keep port-only CDP and load the unpacked extension manually in this profile.
-	// With --remote-debugging-pipe and --enable-unsafe-extension-debugging, YouTube returned
-	// empty HTTP 200 responses for /api/timedtext. Removing both restored subtitles.
-	const chrome = spawn(
-		chromePath,
-		[`--user-data-dir=${userData}`, `--profile-directory=${profile}`, `--remote-debugging-port=${port}`, VIDEO_URL],
-		{ detached: true, stdio: "ignore" },
-	);
-	closeBrowser = async () => {
-		if (chrome.exitCode !== null || chrome.signalCode || !chrome.pid) return;
-		const signal = AbortSignal.timeout(5000);
-		const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal });
-		const { webSocketDebuggerUrl } = await response.json();
-		const socket = new WebSocket(webSocketDebuggerUrl);
-		try {
-			await once(socket, "open", { signal });
-			// A pre-existing Chrome may own the port. Only close our own process.
-			socket.send(JSON.stringify({ id: 1, method: "SystemInfo.getProcessInfo" }));
-			for (;;) {
-				const [event] = await once(socket, "message", { signal });
-				const message = JSON.parse(event.data);
-				if (message.id !== 1) continue;
-				if (!message.result?.processInfo?.some((p: { type: string; id: number }) => p.type === "browser" && p.id === chrome.pid))
-					throw Error(`Chrome on port ${port} does not belong to this launcher`);
-				break;
-			}
-			socket.send(JSON.stringify({ id: 2, method: "Browser.close" }));
-			await once(chrome, "exit", { signal });
-		} finally {
-			socket.close();
-		}
-	};
-	await once(chrome, "spawn");
-	console.log(`[Chrome] ${profile} :${port} — enable .output/chrome-mv3-dev in chrome://extensions on first use`);
-}
 
 async function running() {
 	try {
@@ -93,7 +48,8 @@ async function launchBrowser() {
 	opening = true;
 	try {
 		await closeBrowser?.();
-		if (!quitting) await openChrome();
+		if ((await running())?.port === +port) throw Error(`Chrome --port ${port} conflicts with Vite`);
+		if (!quitting) closeBrowser = await openChrome(+port, profile, ".output/chrome-mv3-dev", VIDEO_URL);
 	} catch (error) {
 		if (!quitting) console.error("[Chrome]", error);
 	} finally {
