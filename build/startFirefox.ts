@@ -37,7 +37,7 @@ user_pref("devtools.debugger.prompt-connection", false);
 user_pref("youtweak.dev.profile", ${JSON.stringify(profile)});
 `;
 
-export async function openFirefox(outDir: string, startUrl: string) {
+export async function openFirefox(outDir: string, startUrl: string, onLaunch: (runner: { exit(): Promise<void> }) => void) {
 	const port = Number(process.env.FIREFOX_DEBUG_PORT || 9337);
 	if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error("Invalid FIREFOX_DEBUG_PORT");
 	let firefox: ChildProcess | undefined;
@@ -88,6 +88,8 @@ export async function openFirefox(outDir: string, startUrl: string) {
 						stdio: "ignore",
 					},
 				);
+				// Keep ownership even when the subsequent RDP handshake or installation fails.
+				onLaunch({ exit });
 				await once(firefox, "spawn");
 				firefox.unref();
 			}
@@ -128,7 +130,6 @@ export async function openFirefox(outDir: string, startUrl: string) {
 			if (blank && !tabs.some((tab: { url: string }) => tab.url.startsWith("https://www.youtube.com/")))
 				await call(blank.actor, "navigateTo", { url: startUrl, waitForLoad: false });
 			console.log(`[Firefox] Loaded ${outDir} via Firefox RDP on 127.0.0.1:${port}`);
-			if (firefox) return { exit };
 			return;
 		} finally {
 			socket.destroy();

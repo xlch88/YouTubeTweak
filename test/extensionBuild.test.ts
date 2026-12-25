@@ -69,6 +69,7 @@ test("development uses one registration per world, with no tabs permission", () 
 	}
 	for (const browser of ["firefox", "safari"] as const) {
 		const mv2 = createManifest(extensionTarget(browser, true), origin);
+		assert.equal(mv2.background.persistent, browser === "firefox");
 		assert.equal(mv2.content_scripts?.length, 2);
 		assert.equal(mv2.content_scripts?.[1].css, undefined);
 		assert.ok(!mv2.permissions.includes("scripting"));

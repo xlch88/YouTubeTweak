@@ -201,7 +201,9 @@ else {
 			opening = true;
 			try {
 				reloadTabs = true;
-				runner = (await openFirefox(outDir, startUrl)) ?? runner;
+				await openFirefox(outDir, startUrl, (owned) => {
+					runner = owned;
+				});
 			} catch (error) {
 				console.warn("[Firefox]", error instanceof Error ? error.message : error);
 				console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);

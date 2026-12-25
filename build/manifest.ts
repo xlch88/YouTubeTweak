@@ -76,7 +76,8 @@ export function createManifest({ browser, branding, mv3 }: ExtensionTarget, orig
 					browser_action: popup,
 					permissions: ["storage", ...hosts],
 					web_accessible_resources: ["metronome.js"],
-					background: { persistent: false, scripts: ["background.js"] },
+					// Firefox suspends idle MV2 event pages even with a development WebSocket open.
+					background: { persistent: browser === "firefox" && !!origin, scripts: ["background.js"] },
 				}),
 		content_scripts:
 			origin && mv3
