@@ -1,27 +1,31 @@
 import { config } from "dotenv";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { createInterface } from "node:readline";
+import { TabRefresh, type DevServerInfo } from "./devProtocol";
 import { createServer, normalizePath } from "vite";
 import vue from "@vitejs/plugin-vue";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { bundle, getBuildInfo, scripts, viteConfig, type Script } from "./bundle";
 import { writeAssets } from "./extension";
 import { extensionTarget, devScripts } from "./manifest";
-import { openFirefox } from "./startFirefox";
 import { fillMissingTranslations } from "../modules/i18n-check";
 
 config({ quiet: true });
 process.env.NODE_ENV = "development";
 const browser = process.argv[2];
 if (browser !== "chrome" && browser !== "firefox" && browser !== "safari") throw Error("Expected chrome, firefox or safari");
-const managed = process.env.YTT_DEV_CHILD === "1";
-if (managed) process.once("disconnect", () => process.exit());
+process.once("disconnect", () => process.exit());
 
 const target = extensionTarget(browser, true);
 const { outDir, mv3 } = target;
 const https = browser === "safari" || process.env.LOCAL_DEV_HTTPS === "1";
-const host = https ? process.env.LOCAL_DEV_DOMAIN || "192.168.233.245.local-dev.yttweak.com" : "localhost";
+const bind = process.env.YTT_DEV_HOST || (https ? "0.0.0.0" : "localhost");
+// Wildcard addresses bind the listener but the extension needs a reachable URL.
+let host = bind;
+if (https) host = process.env.LOCAL_DEV_DOMAIN || "192.168.233.245.local-dev.yttweak.com";
+else if (bind === "0.0.0.0") host = "127.0.0.1";
+else if (bind === "::") host = "[::1]";
+else if (bind.includes(":")) host = `[${bind}]`;
 const cert = process.env.LOCAL_DEV_CERT_BASE || "build/local-dev.yttweak.com";
 if (https && (!existsSync(cert + ".pem") || !existsSync(cert + ".key")))
 	throw Error("Run npm run cert:local-dev before npm run dev:safari.");
@@ -49,11 +53,11 @@ const server = await createServer({
 	optimizeDeps: { entries: [popup] },
 	server: {
 		port: Number(process.env.YTT_DEV_PORT || 3000),
-		host: https ? "0.0.0.0" : host,
+		host: bind,
+		allowedHosts: [host],
 		...(https && {
 			https: { key: readFileSync(cert + ".key"), cert: readFileSync(cert + ".pem") },
 			hmr: { protocol: "wss", host },
-			allowedHosts: [host],
 		}),
 		cors: { origin: [/^safari-web-extension:\/\//, /^chrome-extension:\/\//, /^moz-extension:\/\//] },
 		fs: {
@@ -71,17 +75,22 @@ const server = await createServer({
 
 let origin: string;
 let ready = false;
-let reloadTabs = true;
+let status: DevServerInfo;
+const refresh = new TabRefresh();
 server.middlewares.use("/__youtweak_ready", (_req, res) => {
 	res.statusCode = ready ? 200 : 503;
+	res.setHeader("Cache-Control", "no-store");
+	res.setHeader("Content-Type", "application/json");
 	res.setHeader("X-YouTweak-Pid", process.pid);
-	res.end(info.build);
+	res.end(ready ? JSON.stringify(status) : "{}");
 });
-server.ws.on("youtweak:ready", (_data, client) => {
-	if (reloadTabs) {
-		reloadTabs = false;
-		client.send("youtweak:change", { kind: "tabs" });
-	}
+server.ws.on("youtweak:ready", (data, client) => {
+	if (refresh.claim(data?.incognito === true)) client.send("youtweak:change", { kind: "tabs" });
+});
+process.on("message", (message) => {
+	if (message !== "reload" && message !== "opening") return;
+	refresh.reset();
+	if (message === "reload") server.ws.send("youtweak:change", { kind: "extension" });
 });
 
 async function writePopup() {
@@ -97,7 +106,7 @@ async function rebuild(names: Script[]) {
 	options.define = {
 		...options.define,
 		__DEV_SOCKET__: JSON.stringify(`${origin.replace(/^http/, "ws")}/?token=${server.config.webSocketToken}`),
-		__DEV_BUILD__: JSON.stringify(info.build),
+		__DEV_SERVER__: JSON.stringify(status),
 		__DEV_SCRIPTS__: JSON.stringify(devScripts),
 	};
 	await Promise.all(
@@ -131,7 +140,7 @@ async function update(files: string[]) {
 	await rebuild(affected);
 	const styles = files.every((file) => file.endsWith(".scss") && !file.endsWith("other-metronome.scss"));
 	const kind = styles ? "styles" : !mv3 || affected.includes("background") ? "extension" : "content";
-	if (kind === "extension") reloadTabs = true;
+	if (kind === "extension") refresh.reset();
 	server.ws.send("youtweak:change", { kind, css: styles ? readFileSync(outDir + "/content-scripts/mainWorld.css", "utf8") : undefined });
 	console.log("[Vite]", files.join(", "), "→", affected.join(", "), kind);
 }
@@ -167,13 +176,20 @@ try {
 	await server.listen();
 	// Vite advances to the next free port when another browser is already running.
 	const { port } = server.config.server;
-	origin = `${https ? "https" : "http"}://${host}:${port}`;
+	origin = new URL(`${https ? "https" : "http"}://${host}:${port}`).origin;
+	status = { project: "youtweak", browser, build: info.build, origin, port, pid: process.pid };
 	server.config.server.origin = origin;
 	mkdirSync(outDir, { recursive: true });
 	await Promise.all([writeAssets(target, info, origin), writePopup(), rebuild(entries)]);
 	building = false;
 	await flush();
-	if (browser === "chrome") writeFileSync(".output/chrome-dev.json", JSON.stringify({ pid: process.pid, port, origin }));
+	// Publish the address last, once reloading the unpacked extension is safe.
+	writeFileSync(outDir + "/dev-server.json", JSON.stringify(status));
+	if (browser === "chrome") {
+		const address = server.httpServer?.address();
+		if (!address || typeof address === "string") throw Error("Missing Vite listener");
+		writeFileSync(".output/chrome-dev.json", JSON.stringify({ ...status, address: address.address }));
+	}
 	ready = true;
 } catch (error) {
 	await server.close();
@@ -181,72 +197,4 @@ try {
 }
 
 console.log(`[Vite] ${origin} → ${outDir}`);
-if (managed) process.send?.(server.config.server.port);
-else {
-	// Retain the optional web-ext launcher for Chromium and named Firefox profiles.
-	let launcher: string | undefined;
-	if (browser === "chrome" || (browser === "firefox" && process.env.FIREFOX_PROFILE)) {
-		try {
-			launcher = import.meta.resolve("web-ext");
-		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code !== "ERR_MODULE_NOT_FOUND") throw error;
-		}
-	}
-	let runner: { exit(): Promise<void> } | undefined;
-	let opening = false;
-	async function open() {
-		const startUrl = "https://www.youtube.com/watch?v=zczjerfFrSI";
-		if (browser === "firefox" && !launcher) {
-			if (opening) return;
-			opening = true;
-			try {
-				reloadTabs = true;
-				await openFirefox(outDir, startUrl, (owned) => {
-					runner = owned;
-				});
-			} catch (error) {
-				console.warn("[Firefox]", error instanceof Error ? error.message : error);
-				console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);
-			} finally {
-				opening = false;
-			}
-			return;
-		}
-		if (!launcher) return console.log("Load", outDir, "as a temporary or unpacked extension.");
-		const { default: webExt } = await import(launcher);
-		await runner?.exit();
-		runner = await webExt.cmd.run(
-			{
-				target: browser === "firefox" ? "firefox-desktop" : "chromium",
-				sourceDir: resolve(outDir),
-				startUrl: [startUrl],
-				firefoxProfile: process.env.FIREFOX_PROFILE,
-				chromiumProfile: process.env.CHROME_PROFILE,
-				keepProfileChanges: true,
-				noReload: true,
-				noInput: true,
-			},
-			{ shouldExitProgram: false },
-		);
-	}
-	if (!process.argv.includes("--no-open")) await open();
-	async function quit() {
-		await runner?.exit();
-		process.exit();
-	}
-	if (browser === "firefox" && !launcher) {
-		process.once("SIGINT", quit);
-		process.once("SIGTERM", quit);
-		if (process.stdin.isTTY) console.log("  o + Enter  Open Firefox    r + Enter  Reload extension    q + Enter  Quit");
-	}
-	if (process.stdin.isTTY)
-		createInterface({ input: process.stdin }).on("line", async (line) => {
-			if (line === "q") await quit();
-			if (line === "o") await open();
-			if (line === "c") console.clear();
-			if (line === "r") {
-				reloadTabs = true;
-				server.ws.send("youtweak:change", { kind: "extension" });
-			}
-		});
-}
+process.send?.(status);

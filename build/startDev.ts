@@ -1,142 +1,198 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
+import { watchFile } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { parseArgs } from "node:util";
-import { config } from "dotenv";
+import { devOptions } from "./devOptions";
+import { runningChrome } from "./devStatus";
+import type { DevServerInfo } from "./devProtocol";
 import { openChrome } from "./startChrome";
+import { openFirefox } from "./startFirefox";
+import { extensionTarget } from "./manifest";
+import { config } from "dotenv";
 
 const VIDEO_URL = "https://www.youtube.com/watch?v=zczjerfFrSI";
 
 process.chdir(resolve(import.meta.dirname, ".."));
 config({ quiet: true });
-const {
-	values: { port, profile },
-} = parseArgs({
-	options: {
-		port: { type: "string", default: "9336" },
-		profile: { type: "string", default: process.env.CHROME_PROFILE_DIRECTORY || "Profile 3" },
-	},
-});
-if (!/^\d+$/.test(port) || +port < 1 || +port > 65535) throw Error("Invalid Chrome --port");
-if (!/^Profile \d+$/.test(profile)) throw Error('Expected --profile "Profile 3"');
-
-async function running() {
-	try {
-		const server = JSON.parse(readFileSync(".output/chrome-dev.json", "utf8"));
-		process.kill(server.pid, 0);
-		if (server.origin !== "http://localhost:" + server.port) return;
-		const status = await fetch(server.origin + "/__youtweak_ready", { signal: AbortSignal.timeout(1500) });
-		await status.body?.cancel();
-		if (status.ok && status.headers.get("X-YouTweak-Pid") === String(server.pid)) return server;
-	} catch {
-		return undefined;
-	}
-}
+const options = devOptions(process.argv.slice(2));
+const { browser, managed, port, profile } = options;
+const { outDir } = extensionTarget(browser, true);
 
 let child: ChildProcess | undefined;
 let retry: (() => void) | undefined;
 let restart = false;
-let opening = false;
 let quitting = false;
 let closeBrowser: (() => Promise<void>) | undefined;
+let runner: { exit(): Promise<void> } | undefined;
+let opening: Promise<void> | undefined;
+let launched = false;
+let listening = false;
+let vitePort = options.vitePort;
 
-async function launchBrowser() {
-	if (opening || quitting) return;
-	opening = true;
+// Retain the optional web-ext launcher for Chromium and named Firefox profiles.
+let launcher: string | undefined;
+if (!managed && (browser === "chrome" || (browser === "firefox" && process.env.FIREFOX_PROFILE))) {
 	try {
-		await closeBrowser?.();
-		if ((await running())?.port === +port) throw Error(`Chrome --port ${port} conflicts with Vite`);
-		if (!quitting) closeBrowser = await openChrome(+port, profile, ".output/chrome-mv3-dev", VIDEO_URL);
+		launcher = import.meta.resolve("web-ext");
 	} catch (error) {
-		if (!quitting) console.error("[Chrome]", error);
-	} finally {
-		opening = false;
+		if ((error as NodeJS.ErrnoException).code !== "ERR_MODULE_NOT_FOUND") throw error;
 	}
+}
+
+async function open() {
+	if (child?.connected) child.send("opening");
+	if (managed) {
+		await closeBrowser?.();
+		if ((await runningChrome())?.port === port) throw Error(`Chrome --port ${port} conflicts with Vite`);
+		if (!quitting) closeBrowser = await openChrome(port, profile, outDir, VIDEO_URL);
+		return;
+	}
+	if (browser === "firefox" && !launcher) {
+		await openFirefox(outDir, VIDEO_URL, (owned) => {
+			runner = owned;
+		});
+		return;
+	}
+	if (!launcher) return console.log("Load", outDir, "as a temporary or unpacked extension.");
+	const { default: webExt } = await import(launcher);
+	await runner?.exit();
+	runner = await webExt.cmd.run(
+		{
+			target: browser === "firefox" ? "firefox-desktop" : "chromium",
+			sourceDir: resolve(outDir),
+			startUrl: [VIDEO_URL],
+			firefoxProfile: process.env.FIREFOX_PROFILE,
+			chromiumProfile: process.env.CHROME_PROFILE,
+			keepProfileChanges: true,
+			noReload: true,
+			noInput: true,
+		},
+		{ shouldExitProgram: false },
+	);
+}
+
+function launchBrowser() {
+	if (opening || quitting) return;
+	if (!listening) return console.warn("[Vite] Wait for the build to finish.");
+	opening = open()
+		.catch((error) => {
+			console.warn(`[${browser}]`, error instanceof Error ? error.message : error);
+			if (browser === "firefox") console.log(`Set FIREFOX_PATH or load ${outDir}/manifest.json in about:debugging.`);
+		})
+		.finally(() => {
+			opening = undefined;
+		});
 }
 
 async function quit() {
 	if (quitting) return;
 	quitting = true;
-	if (closeBrowser) console.log("[Chrome] Closing the development browser…");
-	await closeBrowser?.().catch((error) => console.warn("[Chrome]", error));
-	child?.kill();
-	process.exit();
+	try {
+		await opening;
+		await closeBrowser?.();
+		await runner?.exit();
+	} catch (error) {
+		console.warn(`[${browser}]`, error);
+	} finally {
+		child?.kill();
+		process.exit();
+	}
+}
+
+function restartVite() {
+	if (quitting) return;
+	if (retry) retry();
+	else if (child) {
+		restart = true;
+		listening = false;
+		child.kill();
+	} else if (managed) console.warn("[Vite] Restart Vite in the terminal that started it.");
 }
 
 process.on("SIGINT", quit);
 process.on("SIGTERM", quit);
 process.on("SIGHUP", quit);
+const help = managed
+	? "  h  Help    r  Restart Vite    b  Reopen Chrome    q  Quit    c  Clear"
+	: "  o  Open browser    r  Reload extension    q  Quit    c  Clear";
 if (process.stdin.isTTY) {
 	createInterface({ input: process.stdin }).on("line", async (line) => {
 		if (quitting) return;
-		switch (line.trim().toLowerCase()) {
-			case "h":
-				console.log(`
-  h + Enter  Show help
-  r + Enter  Restart Vite
-  b + Enter  Reopen Chrome
-  q + Enter  Quit
-  c + Enter  Clear the console
-`);
-				break;
-			case "r":
-				if (retry) {
-					retry();
-				} else if (child) {
-					restart = true;
-					child.kill();
-				} else {
-					console.warn("[Vite] Restart Vite in the terminal that started it.");
-				}
-				break;
-			case "b":
-				if (await running()) void launchBrowser();
-				else console.warn("[Chrome] Wait for Vite to finish building.");
-				break;
-			case "q":
-				quit();
-				break;
-			case "c":
-				console.clear();
-				break;
+		const command = line.trim().toLowerCase();
+		if (command === "q") return quit();
+		if (command === "h") console.log(help);
+		if (command === "c") console.clear();
+		if (command === "r") {
+			if (managed) restartVite();
+			else if (child?.connected) child.send("reload");
+		}
+		if (command === (managed ? "b" : "o")) {
+			if (managed && !(await runningChrome())) return console.warn("[Vite] Wait for the build to finish.");
+			launchBrowser();
 		}
 	});
 }
 
-let vitePort = process.env.YTT_DEV_PORT;
-function ready(listeningPort: number) {
-	// The running extension reconnects to this port on a Vite restart.
-	vitePort = String(listeningPort);
-	if (process.stdin.isTTY) console.log("\n  ➜  Press h + Enter to show help\n");
-	if (!closeBrowser) void launchBrowser();
+// Reload build modules in a fresh Node process without closing the browser or losing ownership.
+let reloadTimer: ReturnType<typeof setTimeout>;
+for (const file of [
+	"build/dev.ts",
+	"build/devProtocol.ts",
+	"build/bundle.ts",
+	"build/branding.ts",
+	"build/manifest.ts",
+	"build/extension.ts",
+	"build/injectMessages.ts",
+	"modules/i18n-check.ts",
+	"modules/i18n-locales.ts",
+	"package.json",
+]) {
+	watchFile(file, { interval: 350, persistent: false }, () => {
+		if (!child && !retry) return;
+		clearTimeout(reloadTimer);
+		reloadTimer = setTimeout(() => {
+			console.log("[Vite]", file, "changed, restarting…");
+			restartVite();
+		}, 150);
+	});
+}
+
+function ready(server: DevServerInfo) {
+	listening = true;
+	vitePort = String(server.port);
+	if (launched) return;
+	launched = true;
+	if (process.stdin.isTTY) console.log(help);
+	if (!options.noOpen) launchBrowser();
 }
 
 while (!quitting) {
-	const server = await running();
+	const server = managed && (await runningChrome());
 	if (server) {
 		console.log(`[Vite] Reusing ${server.origin}. Logs remain in the terminal that started Vite.`);
-		ready(server.port);
+		ready(server);
 		do {
 			await sleep(3000);
-		} while (await running());
+		} while (await runningChrome());
 	} else {
-		child = fork(resolve("build/dev.ts"), ["chrome"], {
+		child = fork(resolve("build/dev.ts"), [browser], {
 			execArgv: ["--import", "tsx"],
-			env: { ...process.env, YTT_DEV_CHILD: "1", YTT_DEV_PORT: vitePort },
+			env: { ...process.env, YTT_DEV_PORT: vitePort, YTT_DEV_HOST: options.host },
 			stdio: ["ignore", "inherit", "inherit", "ipc"],
 		});
-		child.once("message", (listeningPort) => {
-			if (typeof listeningPort === "number" && !restart) ready(listeningPort);
+		child.once("message", (message: DevServerInfo) => {
+			if (message.project === "youtweak" && message.browser === browser && !restart) ready(message);
 		});
-		await once(child, "exit");
+		const [code] = await once(child, "exit");
 		child = undefined;
+		listening = false;
 		if (restart) {
 			restart = false;
 			continue;
 		}
+		if (!managed && !launched) process.exit(code || 1);
 	}
 	if (quitting) break;
 	console.warn("[Vite] Server exited. Retrying in 3s...");

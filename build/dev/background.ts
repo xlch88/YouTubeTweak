@@ -1,6 +1,7 @@
 import "@/entrypoints/background";
+import { matchesServer, type DevServerInfo } from "../devProtocol";
 
-declare const __DEV_BUILD__: string;
+declare const __DEV_SERVER__: DevServerInfo;
 declare const __DEV_SOCKET__: string;
 declare const __DEV_SCRIPTS__: chrome.scripting.RegisteredContentScript[];
 
@@ -40,7 +41,13 @@ function connect() {
 	socket.onmessage = ({ data }) => {
 		const message = JSON.parse(data);
 		if (message.type === "connected") {
-			socket.send(JSON.stringify({ type: "custom", event: "youtweak:ready" }));
+			socket.send(
+				JSON.stringify({
+					type: "custom",
+					event: "youtweak:ready",
+					data: { incognito: browser.extension?.inIncognitoContext === true },
+				}),
+			);
 			return;
 		}
 		if (message.type !== "custom" || message.event !== "youtweak:change") return;
@@ -53,15 +60,20 @@ function connect() {
 			.catch(console.error);
 	};
 	socket.onclose = async () => {
-		// A restarted server has a new Vite token. Wait until its background bundle is on disk.
-		const status = new URL(__DEV_SOCKET__);
-		status.protocol = status.protocol === "wss:" ? "https:" : "http:";
+		// The previous port may belong to another browser after a restart.
 		for (;;) {
 			await new Promise((resolve) => setTimeout(resolve, 1000));
 			try {
-				const res = await fetch(status.origin + "/__youtweak_ready", { cache: "no-store" });
-				if (!res.ok) continue;
-				if ((await res.text()) !== __DEV_BUILD__) browser.runtime.reload();
+				const local = await fetch(browser.runtime.getURL("dev-server.json"), { cache: "no-store" });
+				const target: DevServerInfo = await local.json();
+				if (target.project !== "youtweak" || target.browser !== __DEV_SERVER__.browser) continue;
+				const res = await fetch(target.origin + "/__youtweak_ready", {
+					cache: "no-store",
+					redirect: "error",
+					signal: AbortSignal.timeout?.(3000),
+				});
+				if (!res.ok || !matchesServer(await res.json(), target)) continue;
+				if (!matchesServer(target, __DEV_SERVER__)) browser.runtime.reload();
 				else connect();
 				return;
 			} catch {}

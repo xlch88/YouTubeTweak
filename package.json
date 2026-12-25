@@ -5,10 +5,10 @@
 	"version": "3.2.1",
 	"type": "module",
 	"scripts": {
-		"dev": "tsx build/dev.ts chrome",
+		"dev": "node --import tsx build/startDev.ts chrome",
 		"dev:chrome": "node --import tsx build/startDev.ts",
-		"dev:firefox": "tsx build/dev.ts firefox",
-		"dev:safari": "tsx build/dev.ts safari",
+		"dev:firefox": "node --import tsx build/startDev.ts firefox",
+		"dev:safari": "node --import tsx build/startDev.ts safari",
 		"cert:local-dev": "bash build/local-dev-cert.sh",
 		"build": "npm run compile && tsx build/extension.ts chrome && tsx build/chrome-crx3.ts",
 		"build:demo": "vite build --mode demo --config build/demo/vite.config.ts",
