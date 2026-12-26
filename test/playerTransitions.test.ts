@@ -104,8 +104,30 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 test("touch controls use pointerup with or without a compatibility click and preserve slider and mouse input", async (t) => {
 	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { watchPlayerControlTaps } = await import("../src/inject/util/playerControlCollapse");
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const player = new Control();
+	const previousPlayer = videoPlayer.player;
+	videoPlayer.player = player as unknown as typeof videoPlayer.player;
+	Object.assign(globalThis, { MouseEvent: Event });
+	t.after(() => {
+		videoPlayer.player = previousPlayer;
+		Reflect.deleteProperty(globalThis, "MouseEvent");
+	});
+	let moves = 0;
+	player.addEventListener("mousemove", () => moves++);
+	const timers = new Map<number, () => void>();
+	Object.assign(window, {
+		setInterval(callback: () => void, delay: number) {
+			assert.equal(delay, 600);
+			assert.equal(timers.size, 0);
+			timers.set(1, callback);
+			return 1;
+		},
+		clearInterval: (id: number) => timers.delete(id),
+	});
 	const binding = new AbortController();
-	const strip = new Control();
+	const strip = Object.assign(new Control(), { isConnected: true });
+	strip.matches = (selector) => selector.includes("body") || selector === "." + strip.className;
 	const icon = Object.assign(new Control(), { display: "flex", pointerEvents: "auto" });
 	const other = Object.assign(new Control(), { display: "flex", pointerEvents: "none" });
 	const classes = new Set<string>();
@@ -150,10 +172,14 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert(classes.has("yttweak-tap-open"));
 	assert.equal(dispatch("click", icon, "mouse"), true);
 	assert(classes.has("yttweak-tap-open"));
+	assert.equal(moves, 1);
+	for (let i = 0; i < 30; i++) timers.get(1)!();
+	assert.equal(moves, 31);
 	assert.equal(actions, 0);
 	assert.equal(dispatch("pointerdown"), false);
 	dispatch("pointerup");
 	assert.equal(actions, 1);
+	assert.equal(timers.size, 0);
 	assert.equal(dispatch("click", new Control(), "mouse"), true);
 	assert.equal(dispatch("click", icon, "mouse"), true);
 	assert.equal(dispatch("click", icon, "mouse", 0), false);
@@ -173,10 +199,12 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	dispatch("pointerdown");
 	dispatch("pointerup");
 	dispatch("pointerdown", new Control());
+	assert.equal(timers.size, 0);
 	assert.equal(classes.size, 0);
 	dispatch("pointerdown");
 	dispatch("pointerup");
 	dispatch("pointermove", icon, "mouse");
+	assert.equal(timers.size, 0);
 	assert.equal(classes.size, 0);
 	assert.equal(dispatch("pointerdown", icon, "mouse"), false);
 	assert.equal(dispatch("click", icon, "mouse"), false);
@@ -190,7 +218,18 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert.equal(dispatch("click"), true);
 	assert.equal(actions, 2);
 	assert.equal(classes.size, 0);
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	strip.isConnected = false;
+	timers.get(1)!();
+	assert.equal(timers.size, 0);
+	assert.equal(classes.size, 0);
+	strip.isConnected = true;
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert.equal(timers.size, 1);
 	binding.abort();
+	assert.equal(timers.size, 0);
 	assert.equal(getEventListeners(document, "pointerdown").length, 0);
 	assert.equal(getEventListeners(document, "pointerup").length, 0);
 });

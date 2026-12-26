@@ -1,18 +1,33 @@
 import config from "../config";
 import { videoPlayer } from "../shared/player";
+import { touchPlayer } from "./helper";
 
 import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 
 export function watchPlayerControlTaps(signal: AbortSignal) {
 	let open: HTMLElement | null = null;
+	let keepVisible: number | undefined;
+	const collapsible =
+		"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons";
 	let pending: { strip: HTMLElement; pointerId: number } | null = null;
 	let handled: { strip: HTMLElement; time: number; x: number; y: number } | null = null;
 	const options = { capture: true, signal };
 
 	function close() {
+		if (keepVisible !== undefined) window.clearInterval(keepVisible);
+		keepVisible = undefined;
 		open?.classList.remove("yttweak-tap-open");
 		open = null;
 		pending = null;
+	}
+
+	function expand(strip: HTMLElement) {
+		open = strip;
+		strip.classList.add("yttweak-tap-open");
+		touchPlayer();
+		keepVisible = window.setInterval(() => {
+			if (!strip.isConnected || !strip.matches(collapsible) || !touchPlayer()) close();
+		}, 600);
 	}
 
 	// A touchscreen can leave :hover latched. Restore it only for a real mouse or trackpad.
@@ -27,9 +42,7 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		if (!event.isPrimary) return;
 		handled = pending = null;
 		if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
-		const strip = event.target.closest<HTMLElement>(
-			"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons",
-		);
+		const strip = event.target.closest<HTMLElement>(collapsible);
 		if (open && open !== strip) close();
 		if (!strip || event.target.closest(".yttweak-pitch-toggle")) return;
 		pending = { strip, pointerId: event.pointerId };
@@ -44,8 +57,7 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		document.body.classList.add("yttweak-touch-controls");
 		document.addEventListener("pointermove", resumeHover, options);
 		if (!folded) {
-			open = strip;
-			open.classList.add("yttweak-tap-open");
+			expand(strip);
 			return;
 		}
 		// Don't start the speed slider on the opening tap.
@@ -62,8 +74,7 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		handled = { strip, time: event.timeStamp, x: event.clientX, y: event.clientY };
 		if (strip !== open) {
 			event.stopPropagation();
-			open = strip;
-			open.classList.add("yttweak-tap-open");
+			expand(strip);
 			return;
 		}
 		close();
