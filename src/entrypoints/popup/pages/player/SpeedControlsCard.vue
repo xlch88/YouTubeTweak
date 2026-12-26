@@ -1,11 +1,11 @@
 <template>
 	<div class="grouped-settings">
 		<SettingsPreview compact>
-			<PlayerControlsPreview>
+			<PlayerControlsPreview :below="config['player.ui.buttonsBelowPlayer']">
 				<div
 					v-if="config['player.ui.enableSpeedButtons']"
 					class="button-group speed-preview"
-					:class="{ collapsed: config['player.ui.collapseSpeedButtons'] === 'always' }"
+					:class="{ collapsed: !config['player.ui.buttonsBelowPlayer'] && config['player.ui.collapseSpeedButtons'] === 'always' }"
 				>
 					<button
 						v-for="speed in selectedSpeeds"

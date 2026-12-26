@@ -1,11 +1,16 @@
 <template>
 	<div class="grouped-settings">
 		<SettingsPreview compact hint="drag">
-			<PlayerControlsPreview>
+			<PlayerControlsPreview :below="config['player.ui.buttonsBelowPlayer']">
 				<template v-for="(items, position) in groups" :key="position" #[position]>
 					<div
 						class="button-group"
-						:class="{ collapsed: position === 'left' && config['player.ui.functionButtons.collapseButtons'] === 'always' }"
+						:class="{
+							collapsed:
+								!config['player.ui.buttonsBelowPlayer'] &&
+								position === 'left' &&
+								config['player.ui.functionButtons.collapseButtons'] === 'always',
+						}"
 					>
 						<button
 							v-for="item in items"

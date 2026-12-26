@@ -61,6 +61,9 @@ main:has(> .grouped-settings > .settings-preview) {
 		&:has(.player-preview) {
 			--preview-size: 64px;
 			--preview-min: var(--preview-size);
+			&:has(.controls.below) {
+				--preview-size: 108px;
+			}
 		}
 	}
 	&:has(.settings-preview.collapsed) {
