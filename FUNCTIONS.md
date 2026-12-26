@@ -1468,7 +1468,7 @@ Default: `Manual start; language selector collapsed; first 10 remaining language
 
 To compare thumbnails, titles, and descriptions across regions, select the interface languages and click the load button. Opening this tab does not automatically start a new batch of queries.
 
-- Languages to check: the single-line entry shows the selected count. Click it to expand the multi-select list. Hold Ctrl/⌘ to select multiple languages or Shift to select a range; Select all and Clear selection are also available. Languages that have been loaded or restored from the cache are removed from the available options.
+- Languages to check: the single-line entry shows the selected count. Open the picker to search by language name or code. Click a language to toggle it or hold Shift to select a range in the filtered list. Select all and Clear selection apply to all available languages. Languages that have been loaded or restored from the cache are removed from the available options.
 - Subsequent batches: choose up to 5, 10, 20, or 50 languages per batch. Changing this number selects that many remaining popular languages again without starting a query automatically.
 - Loading button: processes selected, unloaded languages in list order. The initial loading limit applies when no results have been loaded; after restoring the cache, the "Continue loading" batch size is used. Once every currently selected language loads successfully, the next batch of remaining languages is selected, but requires another click to continue; completing only the current selection does not show "All languages have been loaded".
 - Stop: stops subsequent queries in the current batch; a request already sent finishes first, so "Stopping" may appear briefly after clicking. Retrieved results are retained.
@@ -1483,9 +1483,9 @@ Languages are ordered by estimated internet users, with regional variants last. 
 
 ### View Thumbnails, Titles, and Descriptions
 
-Default: `Show the selected version when results arrive, interface language list collapsed` | Version: `v2.0.0 (2026-09-14)`
+Default: `Show version cards with descriptions and language lists collapsed` | Version: `v2.0.0 (2026-09-14)`
 
-Results with identical thumbnails, titles, and descriptions are combined into one version. Click a version to switch content or click the thumbnail to open the full image in a new tab.
+Results with identical thumbnails, titles, and descriptions are combined into one version. Cards show the thumbnail, language and title. The number of cards per row adapts to the available width. Click a card to expand its full title and description below the row. Click it again to collapse it, or select another card to switch versions. Use the thumbnail link in the expanded view to open the full image in a new tab.
 
 Expand the interface language list to see which languages returned this version and which other versions share its thumbnail or text. Interface languages only indicate the language used for each query. Automatic detection of the text language can also be inaccurate.
 

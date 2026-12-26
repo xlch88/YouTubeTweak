@@ -1,56 +1,32 @@
 <template>
 	<div class="language-versions">
 		<div class="tools">
-			<div
-				ref="languageSelection"
-				class="language-selection"
-				@keydown.esc.stop.prevent="
-					languagePickerOpen = false;
-					languagePickerButton?.focus();
-				"
+			<LanguagePicker
+				:key="videoId"
+				v-model:checked="selectedLanguages"
+				:label="$t('insights.label.languageVersions.selectLanguages')"
+				:items="languageOptions"
+				:disabled="busy || complete"
 			>
-				<button
-					ref="languagePickerButton"
-					class="language-picker-toggle"
-					type="button"
-					:disabled="busy || complete"
-					:aria-expanded="languagePickerOpen"
-					:aria-controls="`${descriptionId}-languages`"
-					@click="languagePickerOpen = !languagePickerOpen"
-				>
-					<span>{{ $t("insights.label.languageVersions.selectLanguages") }}</span>
-					<span class="selected-count">{{ pendingLanguages.length }}</span>
-					<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-						<path d="m2.5 4 3.5 3.5L9.5 4" />
-					</svg>
-				</button>
-				<div v-if="languagePickerOpen" :id="`${descriptionId}-languages`" class="language-picker-options">
-					<div class="language-list" role="group" :aria-label="$t('insights.label.languageVersions.selectLanguages')">
-						<label v-for="(language, index) in remainingLanguages" :key="language">
-							<input
-								type="checkbox"
-								:value="language"
-								:checked="selectedLanguages.includes(language)"
-								:disabled="busy"
-								:tabindex="index === focusedIndex ? 0 : -1"
-								@keydown.down.prevent="moveLanguageFocus($event, index + 1)"
-								@keydown.up.prevent="moveLanguageFocus($event, index - 1)"
-								@click="toggleLanguage($event, index)"
-							/>
-							{{ languageNames.get(language) || language }}
-						</label>
-					</div>
+				<span>{{ $t("insights.label.languageVersions.selectLanguages") }}</span>
+				<strong>{{ pendingLanguages.length }}</strong>
+				<template #footer>
 					<p class="language-hint">{{ $t("insights.label.languageVersions.selectionHint") }}</p>
-					<div class="selection-actions">
-						<button class="btn" :disabled="busy || complete" @click="selectedLanguages = [...remainingLanguages]">
-							{{ $t("insights.label.languageVersions.selectAll") }}
-						</button>
-						<button class="btn" :disabled="busy || !selectedLanguages.length" @click="selectedLanguages = []">
-							{{ $t("insights.label.languageVersions.clearSelection") }}
-						</button>
-					</div>
-				</div>
-			</div>
+				</template>
+				<template #actions>
+					<button type="button" class="action" :disabled="!selectedLanguages.length" @click="selectedLanguages = []">
+						{{ $t("insights.label.languageVersions.clearSelection") }}
+					</button>
+					<button
+						type="button"
+						class="action primary"
+						:disabled="selectedLanguages.length === remainingLanguages.length"
+						@click="selectedLanguages = [...remainingLanguages]"
+					>
+						{{ $t("insights.label.languageVersions.selectAll") }}
+					</button>
+				</template>
+			</LanguagePicker>
 			<div class="language-controls">
 				<button
 					class="btn"
@@ -97,28 +73,47 @@
 			{{ $t(`insights.label.languageVersions.${errorKey}`, { language: languageNames.get(currentLanguage) || currentLanguage }) }}
 		</p>
 
-		<div v-if="current" class="results">
-			<div class="languages">
+		<div v-if="versions.length" class="results">
+			<template v-for="(version, index) in versions" :key="version.key">
 				<button
-					v-for="(version, index) in versions"
-					:key="version.key"
 					type="button"
-					:aria-pressed="current.key === version.key"
-					:title="
-						$t('insights.label.languageVersions.detection') +
-						'\n' +
-						version.languages.map((code) => languageNames.get(code) || code).join(' · ')
-					"
-					@click="selected = version.language"
+					class="version-card"
+					:aria-expanded="current === version"
+					:aria-controls="current === version ? descriptionId : undefined"
+					@click="toggleVersion(version.language, $event)"
 				>
-					<span>{{ detected.get(version.key) ? names.of(detected.get(version.key)!) : "#" + (index + 1) }}</span>
-					<small>{{ version.languages.length > 1 ? "×" + version.languages.length : detected.get(version.key) }}</small>
+					<span class="summary">
+						<img v-if="version.thumbnail" :src="version.thumbnail" alt="" loading="lazy" />
+						<span
+							class="language"
+							:title="
+								version.languages.length === 1
+									? languageNames.get(version.language) || version.language
+									: $t('insights.label.languageVersions.detection') +
+										'\n' +
+										version.languages.map((code) => languageNames.get(code) || code).join(' · ')
+							"
+						>
+							<template v-if="version.languages.length === 1">
+								<span>{{ languageNames.get(version.language) || version.language }}</span>
+								<small dir="ltr">{{ version.language }}</small>
+							</template>
+							<template v-else>
+								<span>{{ detected.get(version.key) ? names.of(detected.get(version.key)!) : "#" + (index + 1) }}</span>
+								<small>×{{ version.languages.length }}</small>
+							</template>
+						</span>
+						<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+					</span>
+					<span class="version-title" dir="auto">{{ version.title }}</span>
 				</button>
-			</div>
-			<article :key="current.language">
-				<div class="heading">
-					<div>
+				<article v-if="current === version" :id="descriptionId">
+					<div class="heading">
 						<h3 dir="auto">{{ current.title }}</h3>
+						<a v-if="current.thumbnail" :href="current.thumbnail" target="_blank" rel="noopener noreferrer">
+							{{ $t("insights.label.languageVersions.thumbnails") }}
+							<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h12v-4M10 10l7-7m-6 0h6v6" /></svg>
+						</a>
 						<button
 							type="button"
 							:aria-expanded="showLanguages"
@@ -135,23 +130,22 @@
 							<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
 						</button>
 					</div>
-					<a v-if="current.thumbnail" :href="current.thumbnail" target="_blank" rel="noopener noreferrer"
-						><img :src="current.thumbnail" :alt="$t('insights.label.languageVersions.thumbnails')"
-					/></a>
-				</div>
-				<Transition name="disclosure"
-					><div class="matches" v-show="showLanguages" :id="descriptionId + '-matches'">
-						<div>
-							<span v-for="code in current.languages" :key="code" :title="code">{{ languageNames.get(code) || code }}</span>
-						</div>
-						<div v-for="group in related" :key="group.label">
-							<b>{{ $t("insights.label.languageVersions." + group.label) }}</b>
-							<span v-for="code in group.languages" :key="code" :title="code">{{ languageNames.get(code) || code }}</span>
-						</div>
-					</div></Transition
-				>
-				<p dir="auto">{{ current.description || $t("insights.label.languageVersions.noDescription") }}</p>
-			</article>
+					<Transition name="disclosure"
+						><div class="matches" v-show="showLanguages" :id="descriptionId + '-matches'">
+							<div>
+								<span v-for="code in current.languages" :key="code" :title="code">{{
+									languageNames.get(code) || code
+								}}</span>
+							</div>
+							<div v-for="group in related" :key="group.label">
+								<b>{{ $t("insights.label.languageVersions." + group.label) }}</b>
+								<span v-for="code in group.languages" :key="code" :title="code">{{ languageNames.get(code) || code }}</span>
+							</div>
+						</div></Transition
+					>
+					<p dir="auto">{{ current.description || $t("insights.label.languageVersions.noDescription") }}</p>
+				</article>
+			</template>
 		</div>
 		<div v-else class="introduction">
 			<svg viewBox="0 0 48 48" aria-hidden="true">
@@ -164,8 +158,10 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import LanguagePicker from "../LanguagePicker.vue";
+import { languages } from "../../util/languages";
 import { INSIGHTS_LANGUAGES } from "../../util/insightsLanguages";
 import { cacheLanguageVersion, readLanguageVersionsCache, type LanguageVersion } from "../../util/insightsLanguageCache";
 
@@ -175,9 +171,6 @@ const { locale } = useI18n();
 const descriptionId = useId();
 const selected = ref("");
 const showLanguages = ref(false);
-const languageSelection = ref<HTMLElement | null>(null);
-const languagePickerButton = ref<HTMLButtonElement | null>(null);
-const languagePickerOpen = ref(false);
 const batchSize = ref(10);
 const selectedLanguages = ref<string[]>([]);
 const results = ref<LanguageVersion[]>([]);
@@ -192,47 +185,11 @@ const complete = computed(() => results.value.length === INSIGHTS_LANGUAGES.leng
 const loadedLanguages = computed(() => new Set(results.value.map((result) => result.language)));
 const remainingLanguages = computed(() => INSIGHTS_LANGUAGES.filter((language) => !loadedLanguages.value.has(language)));
 const pendingLanguages = computed(() => remainingLanguages.value.filter((language) => selectedLanguages.value.includes(language)));
-const focusedIndex = ref(0);
-let rangeAnchor = -1;
-
-watch(languagePickerOpen, (open, _, onCleanup) => {
-	if (!open) return;
-	focusedIndex.value = 0;
-	rangeAnchor = -1;
-	// Safari can blur a checkbox without focusing the next tapped label or button.
-	function closeOutside(event: Event) {
-		if (!languageSelection.value?.contains(event.target as Node)) languagePickerOpen.value = false;
-	}
-	document.addEventListener("pointerdown", closeOutside, true);
-	document.addEventListener("focusin", closeOutside, true);
-	onCleanup(() => {
-		document.removeEventListener("pointerdown", closeOutside, true);
-		document.removeEventListener("focusin", closeOutside, true);
-	});
-});
-
-function moveLanguageFocus(event: KeyboardEvent, index: number) {
-	const input = (event.currentTarget as HTMLElement).closest(".language-list")?.querySelectorAll("input")[index];
-	if (!input) return;
-	focusedIndex.value = index;
-	input.focus();
-}
-
-function toggleLanguage(event: MouseEvent, index: number) {
-	focusedIndex.value = index;
-	const checked = (event.currentTarget as HTMLInputElement).checked;
-	if (!event.shiftKey || rangeAnchor < 0) rangeAnchor = index;
-	const selected = new Set(selectedLanguages.value);
-	for (let i = Math.min(rangeAnchor, index); i <= Math.max(rangeAnchor, index); i++) {
-		const language = remainingLanguages.value[i];
-		if (checked) selected.add(language);
-		else selected.delete(language);
-	}
-	selectedLanguages.value = [...selected];
-}
-
 const names = computed(() => new Intl.DisplayNames([locale.value, "en"], { type: "language" }));
 const languageNames = computed(() => new Map<string, string>(INSIGHTS_LANGUAGES.map((code) => [code, names.value.of(code) || code])));
+const languageOptions = computed(() =>
+	remainingLanguages.value.map((code) => ({ code, name: languageNames.value.get(code) || code, native: languages[code] })),
+);
 const versions = computed(() => {
 	const thumbnailHashes = new Map(
 		results.value.filter((result) => result.thumbnailHash).map((result) => [result.thumbnail, result.thumbnailHash]),
@@ -255,7 +212,7 @@ watch(
 	(groups) => {
 		if (!browser.i18n.detectLanguage) return;
 		for (const group of groups) {
-			if (detected.value.has(group.key)) continue;
+			if (group.languages.length === 1 || detected.value.has(group.key)) continue;
 			detected.value.set(group.key, "");
 			const text = group.title + "\n" + group.description.slice(0, 1000);
 			browser.i18n
@@ -269,7 +226,15 @@ watch(
 	},
 	{ immediate: true },
 );
-const current = computed(() => versions.value.find((v) => v.languages.includes(selected.value)) ?? versions.value[0]);
+const current = computed(() => versions.value.find((v) => v.languages.includes(selected.value)));
+async function toggleVersion(language: string, event: MouseEvent) {
+	const card = event.currentTarget as HTMLButtonElement;
+	selected.value = selected.value === language ? "" : language;
+	showLanguages.value = false;
+	await nextTick();
+	card.scrollIntoView({ block: selected.value ? "start" : "nearest" });
+}
+
 const related = computed(() => {
 	const active = current.value;
 	if (!active) return [];
@@ -300,7 +265,6 @@ async function loadBatch() {
 	const tabId = props.tabId;
 	const videoId = props.videoId;
 	const batch = pendingLanguages.value.slice(0, started.value ? batchSize.value : 10);
-	languagePickerOpen.value = false;
 	started.value = true;
 	busy.value = true;
 	stopRequested.value = false;
@@ -366,7 +330,6 @@ watch(
 	() => [props.videoId, props.tabId],
 	() => {
 		stopRequested.value = true;
-		languagePickerOpen.value = false;
 		results.value = readLanguageVersionsCache(props.videoId);
 		selected.value = "";
 		selectedLanguages.value = remainingLanguages.value.slice(0, 10);
@@ -397,8 +360,7 @@ onBeforeUnmount(() => {
 	.tools,
 	.language-controls,
 	.language-controls label,
-	.language-status,
-	.selection-actions {
+	.language-status {
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -410,7 +372,7 @@ onBeforeUnmount(() => {
 		justify-content: space-between;
 	}
 	.btn,
-	.language-picker-toggle {
+	.tools > :deep(.language-picker) {
 		padding: 6px 10px;
 		min-height: 30px;
 		border: none;
@@ -438,64 +400,11 @@ onBeforeUnmount(() => {
 			font: inherit;
 		}
 	}
-	.language-selection {
-		position: relative;
-		.language-picker-toggle {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			svg {
-				width: 12px;
-				height: 12px;
-			}
-			.selected-count {
-				font-weight: bold;
-			}
-		}
-		.language-picker-options {
-			position: absolute;
-			inset-inline-start: 0;
-			top: calc(100% + 4px);
-			z-index: 2;
-			width: 320px;
-			background: var(--settings-surface);
-			padding: 10px;
-			border-radius: 10px;
-			border: 1px solid var(--settings-border);
-			box-shadow: 0 5px 22px var(--settings-shadow);
-			.language-list {
-				max-height: 168px;
-				overflow-y: auto;
-				overscroll-behavior: contain;
-				label {
-					display: flex;
-					align-items: center;
-					gap: 10px;
-					min-height: 34px;
-					padding: 4px 8px;
-					border-radius: 6px;
-					cursor: pointer;
-					user-select: none;
-					@media (pointer: coarse) {
-						min-height: 42px;
-					}
-					&:has(input:checked) {
-						background: var(--settings-accent-soft);
-						color: var(--settings-accent-ink);
-					}
-					@media (hover: hover) {
-						&:hover {
-							background: var(--settings-accent-hover);
-						}
-					}
-				}
-			}
-			p {
-				line-height: 1.5;
-				margin: 6px 0;
-				color: var(--settings-muted);
-			}
-		}
+	.language-hint {
+		margin: 0;
+		line-height: 1.5;
+		color: var(--settings-muted);
+		font-size: 12px;
 	}
 	.language-error,
 	.language-status {
@@ -531,86 +440,120 @@ onBeforeUnmount(() => {
 	.results {
 		flex: 1;
 		min-height: 0;
+		overflow: auto;
 		display: grid;
-		grid-template-columns: 184px minmax(0, 1fr);
-		border-top: 1px solid var(--settings-divider);
-		.languages {
-			border-inline-end: 1px solid var(--settings-divider);
-			overflow: auto;
-			padding: 6px;
-			button {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 224px), 1fr));
+		// Fill the remaining cells above the full-width description with the next cards.
+		grid-auto-flow: row dense;
+		align-content: start;
+		gap: 10px;
+		padding: 12px 14px;
+		scroll-padding-block: 12px;
+		background: var(--settings-bg);
+		overflow-wrap: anywhere;
+		svg {
+			width: 16px;
+			height: 16px;
+			flex: none;
+			stroke: currentColor;
+			stroke-width: 1.7;
+			fill: none;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.version-card {
+			display: flex;
+			flex-direction: column;
+			gap: 9px;
+			min-width: 0;
+			padding: 11px;
+			text-align: start;
+			background: var(--settings-surface);
+			color: inherit;
+			font: inherit;
+			border: 1px solid var(--settings-divider);
+			border-radius: 12px;
+			cursor: pointer;
+			box-shadow: 0 2px 5px var(--settings-shadow-soft);
+			.summary {
 				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 6px;
-				text-align: start;
 				width: 100%;
-				border: none;
-				background: transparent;
-				color: inherit;
-				font: inherit;
-				padding: 10px;
-				border-radius: 7px;
-				cursor: pointer;
-				small {
-					opacity: 0.75;
+				align-items: center;
+				gap: 10px;
+				img {
+					width: 80px;
+					aspect-ratio: 16/9;
+					object-fit: cover;
+					border-radius: 6px;
 				}
-				&:hover {
-					background: var(--settings-subtle);
-				}
-				&[aria-pressed="true"] {
-					color: var(--settings-accent-ink);
-					background: var(--settings-accent-soft);
+				.language {
+					flex: 1;
+					display: grid;
+					gap: 3px;
+					font-size: 14px;
 					font-weight: 600;
+					small {
+						justify-self: start;
+						font-size: 11px;
+						font-weight: 500;
+						color: var(--settings-muted);
+					}
+				}
+				svg {
+					color: var(--settings-muted);
+				}
+			}
+			.version-title {
+				line-height: 1.5;
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+				overflow: hidden;
+			}
+			&:hover,
+			&:focus-visible {
+				border-color: var(--settings-accent);
+			}
+			&[aria-expanded="true"] {
+				border-color: var(--settings-accent);
+				background: var(--settings-accent-soft);
+				.summary svg {
+					color: var(--settings-accent-ink);
+					transform: rotate(180deg);
 				}
 			}
 		}
 		article {
-			padding: 14px 18px;
-			overflow: auto;
-			overflow-wrap: anywhere;
-
+			grid-column: 1 / -1;
+			min-width: 0;
+			padding: 14px 16px;
+			background: var(--settings-surface);
+			border-radius: 12px;
 			.heading {
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				gap: 16px;
-				> div {
-					min-width: 0;
-				}
-				img {
-					display: block;
-					width: 128px;
-					aspect-ratio: 16/9;
-					object-fit: cover;
-					border-radius: 8px;
-				}
+				flex-wrap: wrap;
+				gap: 8px;
 				h3 {
-					margin: 0 0 8px;
-					font-size: 15px;
+					flex: 1 1 200px;
+					margin: 0;
+					font-size: 14px;
 					line-height: 1.45;
 					user-select: text;
 				}
+				a,
 				button {
 					display: inline-flex;
 					align-items: center;
 					gap: 5px;
-					padding: 4px 8px;
+					padding: 6px 8px;
 					border: 0;
 					border-radius: 7px;
 					color: var(--settings-badge);
 					background: var(--settings-badge-bg);
 					font: inherit;
 					cursor: pointer;
-					svg {
-						width: 14px;
-						height: 14px;
-						stroke: currentColor;
-						stroke-width: 1.6;
-						fill: none;
-						stroke-linecap: round;
-						stroke-linejoin: round;
-					}
+					text-decoration: none;
 					&:hover {
 						background: var(--settings-accent-hover);
 					}
