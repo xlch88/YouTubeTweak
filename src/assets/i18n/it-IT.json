@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Specchia video",
 				"enableScreenshotButton": "Istantanea",
 				"collapse": "Comprimi i pulsanti funzione",
-				"inPageFullscreen": "Schermo intero nella pagina"
-			}
+				"inPageFullscreen": "Schermo intero nella pagina",
+				"belowPlayer": "Mostra sempre i pulsanti dell’estensione sotto il lettore"
+			},
+			"position": "Posizione dei pulsanti funzione"
 		},
 		"buttonCollapse": {
 			"option": {

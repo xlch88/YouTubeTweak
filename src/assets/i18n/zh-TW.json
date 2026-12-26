@@ -203,8 +203,10 @@
 				"enableMirrorButton": "鏡像影片",
 				"enableScreenshotButton": "影片截圖",
 				"collapse": "摺疊功能按鈕",
-				"inPageFullscreen": "頁內全螢幕"
-			}
+				"inPageFullscreen": "頁內全螢幕",
+				"belowPlayer": "在播放器下方獨立顯示"
+			},
+			"position": "功能按鈕位置"
 		},
 		"buttonCollapse": {
 			"option": {

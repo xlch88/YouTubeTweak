@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Reflejar vídeo",
 				"enableScreenshotButton": "Captura de pantalla",
 				"collapse": "Contraer botones de función",
-				"inPageFullscreen": "Llenar pestaña"
-			}
+				"inPageFullscreen": "Llenar pestaña",
+				"belowPlayer": "Mostrar siempre los botones de la extensión debajo del reproductor"
+			},
+			"position": "Posición de los botones de función"
 		},
 		"buttonCollapse": {
 			"option": {

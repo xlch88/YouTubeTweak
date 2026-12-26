@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Espelhar vídeo",
 				"enableScreenshotButton": "Captura de tela",
 				"collapse": "Recolher botões de função",
-				"inPageFullscreen": "Tela cheia na página"
-			}
+				"inPageFullscreen": "Tela cheia na página",
+				"belowPlayer": "Sempre mostrar os botões da extensão abaixo do player"
+			},
+			"position": "Posição dos botões de função"
 		},
 		"buttonCollapse": {
 			"option": {

@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Video spiegeln",
 				"enableScreenshotButton": "Screenshot",
 				"collapse": "Funktionsschaltflächen einklappen",
-				"inPageFullscreen": "Vollbild im Tab"
-			}
+				"inPageFullscreen": "Vollbild im Tab",
+				"belowPlayer": "Erweiterungsschaltflächen immer unter dem Player anzeigen"
+			},
+			"position": "Position der Funktionstasten"
 		},
 		"buttonCollapse": {
 			"option": {

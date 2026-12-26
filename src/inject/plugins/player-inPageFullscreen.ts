@@ -90,7 +90,12 @@ export function toggleInPageFullscreen() {
 	return nextState;
 }
 
-function mountInPageFullscreenButton() {
+export function mountInPageFullscreenButton() {
+	const bar = videoPlayer.buttonBar;
+	if (bar && inPageFullscreenButton) {
+		if (inPageFullscreenButton.parentElement !== bar) bar.append(inPageFullscreenButton);
+		return;
+	}
 	const fullscreenButton = videoPlayer.player?.querySelector<HTMLButtonElement>(".ytp-right-controls .ytp-fullscreen-button");
 	const fullscreenIcon = fullscreenButton?.querySelector<SVGElement>("svg");
 	if (!fullscreenButton || !fullscreenIcon) return;
@@ -115,7 +120,8 @@ function mountInPageFullscreenButton() {
 		};
 	}
 
-	fullscreenButton.before(inPageFullscreenButton);
+	if (bar) bar.append(inPageFullscreenButton);
+	else fullscreenButton.before(inPageFullscreenButton);
 }
 
 function syncButtonVisibility() {

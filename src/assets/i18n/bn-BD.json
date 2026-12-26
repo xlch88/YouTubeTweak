@@ -203,8 +203,10 @@
 				"enableMirrorButton": "ভিডিও মিরর করুন",
 				"enableScreenshotButton": "স্ক্রিনশট",
 				"collapse": "ফাংশন বোতামগুলো ভাঁজ করুন",
-				"inPageFullscreen": "পৃষ্ঠায় পূর্ণস্ক্রিন"
-			}
+				"inPageFullscreen": "পৃষ্ঠায় পূর্ণস্ক্রিন",
+				"belowPlayer": "প্লেয়ারের নিচে এক্সটেনশনের বোতাম সবসময় দেখান"
+			},
+			"position": "ফাংশন বোতামের অবস্থান"
 		},
 		"buttonCollapse": {
 			"option": {

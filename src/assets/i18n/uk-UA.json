@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Віддзеркалення",
 				"enableScreenshotButton": "Знімок кадру",
 				"collapse": "Згорнути функціональні кнопки",
-				"inPageFullscreen": "На всю вкладку"
-			}
+				"inPageFullscreen": "На всю вкладку",
+				"belowPlayer": "Завжди показувати кнопки розширення під програвачем"
+			},
+			"position": "Розташування функціональних кнопок"
 		},
 		"buttonCollapse": {
 			"option": {

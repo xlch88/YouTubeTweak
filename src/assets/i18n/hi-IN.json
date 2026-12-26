@@ -203,8 +203,10 @@
 				"enableMirrorButton": "वीडियो मिरर करें",
 				"enableScreenshotButton": "स्क्रीनशॉट",
 				"collapse": "फ़ंक्शन बटन समेटें",
-				"inPageFullscreen": "पेज में फ़ुलस्क्रीन"
-			}
+				"inPageFullscreen": "पेज में फ़ुलस्क्रीन",
+				"belowPlayer": "एक्सटेंशन के बटन हमेशा प्लेयर के नीचे दिखाएँ"
+			},
+			"position": "फ़ंक्शन बटन का स्थान"
 		},
 		"buttonCollapse": {
 			"option": {

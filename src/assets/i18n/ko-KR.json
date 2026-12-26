@@ -203,8 +203,10 @@
 				"enableMirrorButton": "좌우 반전",
 				"enableScreenshotButton": "스크린샷",
 				"collapse": "기능 버튼 접기",
-				"inPageFullscreen": "페이지 내 전체 화면"
-			}
+				"inPageFullscreen": "페이지 내 전체 화면",
+				"belowPlayer": "플레이어 아래에 확장 프로그램 버튼 항상 표시"
+			},
+			"position": "기능 버튼 위치"
 		},
 		"buttonCollapse": {
 			"option": {

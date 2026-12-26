@@ -203,8 +203,10 @@
 				"enableMirrorButton": "左右反転",
 				"enableScreenshotButton": "スクリーンショット",
 				"collapse": "機能ボタンを折りたたむ",
-				"inPageFullscreen": "ページ内全画面"
-			}
+				"inPageFullscreen": "ページ内全画面",
+				"belowPlayer": "拡張機能のボタンをプレーヤーの下に常に表示"
+			},
+			"position": "機能ボタンの位置"
 		},
 		"buttonCollapse": {
 			"option": {

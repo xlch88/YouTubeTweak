@@ -203,8 +203,10 @@
 				"enableMirrorButton": "கண்ணாடிப் பிரதிபலிப்பு",
 				"enableScreenshotButton": "திரைப்பிடிப்பு",
 				"collapse": "செயல்பாட்டு பொத்தான்களைச் சுருக்கு",
-				"inPageFullscreen": "பக்கத்திற்குள் முழுத்திரை"
-			}
+				"inPageFullscreen": "பக்கத்திற்குள் முழுத்திரை",
+				"belowPlayer": "நீட்டிப்பின் பொத்தான்களை பிளேயருக்குக் கீழே எப்போதும் காட்டு"
+			},
+			"position": "செயல்பாட்டு பொத்தான்களின் இடம்"
 		},
 		"buttonCollapse": {
 			"option": {

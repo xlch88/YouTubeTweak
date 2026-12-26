@@ -196,9 +196,11 @@
 			}
 		},
 		"functionButtons": {
+			"position": "功能按钮位置",
 			"extension": "扩展功能",
 			"title": "功能按钮",
 			"checkbox": {
+				"belowPlayer": "在播放器下方独立显示",
 				"enableRotateButton": "旋转视频",
 				"enableMirrorButton": "镜像视频",
 				"enableScreenshotButton": "视频截图",

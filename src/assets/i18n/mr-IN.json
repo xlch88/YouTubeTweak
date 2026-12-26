@@ -203,8 +203,10 @@
 				"enableMirrorButton": "व्हिडिओ मिरर करा",
 				"enableScreenshotButton": "स्क्रीनशॉट",
 				"collapse": "फंक्शन बटणे संकुचित करा",
-				"inPageFullscreen": "पृष्ठात पूर्णस्क्रीन"
-			}
+				"inPageFullscreen": "पृष्ठात पूर्णस्क्रीन",
+				"belowPlayer": "प्लेअरखाली एक्स्टेंशनची बटणे नेहमी दाखवा"
+			},
+			"position": "फंक्शन बटणांचे स्थान"
 		},
 		"buttonCollapse": {
 			"option": {

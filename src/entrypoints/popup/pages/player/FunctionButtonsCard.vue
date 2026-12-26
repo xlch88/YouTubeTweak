@@ -33,6 +33,12 @@
 			</PlayerControlsPreview>
 		</SettingsPreview>
 		<section>
+			<h2>{{ $t("player.functionButtons.position") }}</h2>
+			<div class="card">
+				<SettingSwitch v-model="config['player.ui.buttonsBelowPlayer']" label-key="player.functionButtons.checkbox.belowPlayer" />
+			</div>
+		</section>
+		<section>
 			<h2>{{ $t("player.functionButtons.extension") }}</h2>
 			<div id="player-function-buttons" class="card">
 				<PlayerButtonGrid>
@@ -59,6 +65,7 @@
 					</label>
 				</PlayerButtonGrid>
 				<ButtonCollapseSelect
+					v-if="!config['player.ui.buttonsBelowPlayer']"
 					v-model="config['player.ui.functionButtons.collapseButtons']"
 					:label="$t('player.functionButtons.checkbox.collapse')"
 				/>

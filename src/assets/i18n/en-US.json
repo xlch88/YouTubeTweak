@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Mirror video",
 				"enableScreenshotButton": "Screenshot",
 				"collapse": "Collapse function buttons",
-				"inPageFullscreen": "In-page fullscreen"
-			}
+				"inPageFullscreen": "In-page fullscreen",
+				"belowPlayer": "Always show extension buttons below the player"
+			},
+			"position": "Function button position"
 		},
 		"buttonCollapse": {
 			"option": {

@@ -99,6 +99,7 @@ export type Config = Record<WidgetButton, boolean> & {
 	"player.ui.functionButtons.enableScreenshotButton": boolean;
 	"player.ui.functionButtons.subtitlePanel": boolean;
 	"player.ui.functionButtons.collapseButtons": PlayerButtonCollapseMode;
+	"player.ui.buttonsBelowPlayer": boolean;
 	"player.ui.enableVideoZoom": boolean;
 
 	"comment.nickname": boolean;
@@ -235,6 +236,7 @@ const config: Config = {
 	"player.ui.functionButtons.enableScreenshotButton": false,
 	"player.ui.functionButtons.subtitlePanel": false,
 	"player.ui.functionButtons.collapseButtons": "auto",
+	"player.ui.buttonsBelowPlayer": false,
 	"player.ui.enableVideoZoom": false,
 
 	"comment.nickname": true,

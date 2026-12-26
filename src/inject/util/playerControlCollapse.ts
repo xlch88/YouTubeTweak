@@ -204,6 +204,7 @@ function getStripWidth(strip: Element | null, mode: PlayerButtonCollapseMode) {
 }
 
 export function shouldCollapsePlayerControls(mode: PlayerButtonCollapseMode) {
+	if (videoPlayer.buttonBar) return false;
 	if (mode === "always") return true;
 	if (mode === "never") return false;
 

@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Lật video",
 				"enableScreenshotButton": "Chụp khung hình",
 				"collapse": "Thu gọn các nút chức năng",
-				"inPageFullscreen": "Toàn màn hình trong trang"
-			}
+				"inPageFullscreen": "Toàn màn hình trong trang",
+				"belowPlayer": "Luôn hiển thị các nút tiện ích bên dưới trình phát"
+			},
+			"position": "Vị trí nút chức năng"
 		},
 		"buttonCollapse": {
 			"option": {

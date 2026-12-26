@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Cerminkan video",
 				"enableScreenshotButton": "Tangkapan skrin",
 				"collapse": "Lipat butang fungsi",
-				"inPageFullscreen": "Skrin penuh dalam halaman"
-			}
+				"inPageFullscreen": "Skrin penuh dalam halaman",
+				"belowPlayer": "Sentiasa tunjukkan butang sambungan di bawah pemain"
+			},
+			"position": "Kedudukan butang fungsi"
 		},
 		"buttonCollapse": {
 			"option": {

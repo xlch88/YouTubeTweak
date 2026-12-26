@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Отражение видео",
 				"enableScreenshotButton": "Снимок кадра",
 				"collapse": "Свернуть функциональные кнопки",
-				"inPageFullscreen": "На всю вкладку"
-			}
+				"inPageFullscreen": "На всю вкладку",
+				"belowPlayer": "Всегда показывать кнопки расширения под плеером"
+			},
+			"position": "Расположение функциональных кнопок"
 		},
 		"buttonCollapse": {
 			"option": {

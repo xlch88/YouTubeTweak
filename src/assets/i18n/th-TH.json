@@ -203,8 +203,10 @@
 				"enableMirrorButton": "กลับด้านวิดีโอ",
 				"enableScreenshotButton": "จับภาพหน้าจอ",
 				"collapse": "ยุบปุ่มฟังก์ชัน",
-				"inPageFullscreen": "เต็มหน้าจอภายในหน้า"
-			}
+				"inPageFullscreen": "เต็มหน้าจอภายในหน้า",
+				"belowPlayer": "แสดงปุ่มส่วนขยายใต้โปรแกรมเล่นเสมอ"
+			},
+			"position": "ตำแหน่งปุ่มฟังก์ชัน"
 		},
 		"buttonCollapse": {
 			"option": {

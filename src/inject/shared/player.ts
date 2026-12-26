@@ -20,6 +20,7 @@ export const videoPlayer = {
 				[key: string]: any;
 		  }),
 	controls: null as null | HTMLDivElement,
+	buttonBar: null as null | HTMLDivElement,
 	videoStream: null as null | HTMLVideoElement,
 	playerApi: null as null,
 };

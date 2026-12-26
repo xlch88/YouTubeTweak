@@ -280,7 +280,7 @@ export function captureVideoScreenshot() {
 
 export function createBox() {
 	ensurePlayerTransformStyle();
-	const leftControls = videoPlayer.player?.querySelector(".ytp-left-controls");
+	const leftControls = videoPlayer.buttonBar ?? videoPlayer.player?.querySelector(".ytp-left-controls");
 	if (!leftControls) return;
 	if (!yttBtnBox) {
 		yttBtnBox = document.createElement("div");
@@ -288,7 +288,10 @@ export function createBox() {
 		yttBtnBox.style.display = enableFunctionCount <= 0 ? "none" : "flex";
 	}
 	if (yttBtnBox.parentElement !== leftControls) {
-		leftControls.insertBefore(yttBtnBox, leftControls.querySelector(".ytp-volume-area"));
+		leftControls.insertBefore(
+			yttBtnBox,
+			videoPlayer.buttonBar ? leftControls.firstChild : leftControls.querySelector(".ytp-volume-area"),
+		);
 	}
 }
 
@@ -308,7 +311,7 @@ export function updateFunctionButtonCollapseAnchor() {
 	});
 }
 
-function refreshFunctionButtonLayout() {
+export function refreshFunctionButtonLayout() {
 	document.body.classList.toggle(
 		"yttweak-player-collapse-function-buttons",
 		shouldCollapsePlayerControls(config.get("player.ui.functionButtons.collapseButtons")),

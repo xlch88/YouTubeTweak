@@ -153,7 +153,7 @@ function showSpeedSlider(keepVisible = false, hideButtons = true) {
 	}, SLIDER_DISPLAY_MS);
 }
 
-function applySpeedButtonCollapseState(configChanged = false) {
+export function applySpeedButtonCollapseState(configChanged = false) {
 	const collapsed =
 		config.get("player.ui.enableSpeedButtons") && shouldCollapsePlayerControls(config.get("player.ui.collapseSpeedButtons"));
 	if (collapsed !== document.body.hasAttribute("yttweak-collapse-speed-buttons")) {
@@ -450,14 +450,17 @@ export async function setMemorySpeed(early = false) {
 	return setPlaybackSpeed(Number(speed));
 }
 
-function mountSpeedButtonStrip() {
+export function mountSpeedButtonStrip() {
 	if (!videoPlayer.controls || !speedButtonDiv) {
 		return;
 	}
 
-	const rightControls = videoPlayer.controls.querySelector(".ytp-right-controls");
-	if (speedButtonDiv.parentElement !== videoPlayer.controls) {
-		videoPlayer.controls.insertBefore(speedButtonDiv, rightControls || null);
+	const parent = videoPlayer.buttonBar ?? videoPlayer.controls;
+	if (speedButtonDiv.parentElement !== parent) {
+		parent.insertBefore(
+			speedButtonDiv,
+			parent.querySelector(videoPlayer.buttonBar ? ".yttweak-in-page-fullscreen-button" : ".ytp-right-controls"),
+		);
 	}
 }
 

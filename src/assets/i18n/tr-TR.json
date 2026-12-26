@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Videoyu yansıt",
 				"enableScreenshotButton": "Ekran görüntüsü",
 				"collapse": "Fonksiyon düğmelerini daralt",
-				"inPageFullscreen": "Sayfa içi tam ekran"
-			}
+				"inPageFullscreen": "Sayfa içi tam ekran",
+				"belowPlayer": "Uzantı düğmelerini her zaman oynatıcının altında göster"
+			},
+			"position": "İşlev düğmelerinin konumu"
 		},
 		"buttonCollapse": {
 			"option": {

@@ -203,8 +203,10 @@
 				"enableMirrorButton": "بازتاب ویدیو",
 				"enableScreenshotButton": "عکس از ویدیو",
 				"collapse": "جمع کردن دکمه‌های عملکردی",
-				"inPageFullscreen": "تمام‌صفحه درون صفحه"
-			}
+				"inPageFullscreen": "تمام‌صفحه درون صفحه",
+				"belowPlayer": "دکمه‌های افزونه همیشه زیر پخش‌کننده نمایش داده شوند"
+			},
+			"position": "موقعیت دکمه‌های عملکرد"
 		},
 		"buttonCollapse": {
 			"option": {

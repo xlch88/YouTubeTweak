@@ -203,8 +203,10 @@
 				"enableMirrorButton": "వీడియో మిర్రర్",
 				"enableScreenshotButton": "స్క్రీన్‌షాట్",
 				"collapse": "ఫంక్షన్ బటన్‌లను కుదించు",
-				"inPageFullscreen": "పేజీలో పూర్తి స్క్రీన్"
-			}
+				"inPageFullscreen": "పేజీలో పూర్తి స్క్రీన్",
+				"belowPlayer": "ప్లేయర్ కింద ఎక్స్‌టెన్షన్ బటన్‌లను ఎల్లప్పుడూ చూపించు"
+			},
+			"position": "ఫంక్షన్ బటన్‌ల స్థానం"
 		},
 		"buttonCollapse": {
 			"option": {

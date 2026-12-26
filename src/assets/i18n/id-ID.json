@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Cerminkan video",
 				"enableScreenshotButton": "Tangkapan layar",
 				"collapse": "Ciutkan tombol fungsi",
-				"inPageFullscreen": "Layar penuh dalam halaman"
-			}
+				"inPageFullscreen": "Layar penuh dalam halaman",
+				"belowPlayer": "Selalu tampilkan tombol ekstensi di bawah pemutar"
+			},
+			"position": "Posisi tombol fungsi"
 		},
 		"buttonCollapse": {
 			"option": {

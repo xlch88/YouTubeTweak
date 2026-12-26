@@ -203,8 +203,10 @@
 				"enableMirrorButton": "عكس الفيديو",
 				"enableScreenshotButton": "لقطة شاشة",
 				"collapse": "طي أزرار الوظائف",
-				"inPageFullscreen": "ملء الشاشة داخل الصفحة"
-			}
+				"inPageFullscreen": "ملء الشاشة داخل الصفحة",
+				"belowPlayer": "إظهار أزرار الإضافة دائمًا أسفل المشغّل"
+			},
+			"position": "موضع أزرار الوظائف"
 		},
 		"buttonCollapse": {
 			"option": {

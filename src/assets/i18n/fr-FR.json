@@ -203,8 +203,10 @@
 				"enableMirrorButton": "Effet miroir",
 				"enableScreenshotButton": "Capture d’écran",
 				"collapse": "Replier les boutons de fonction",
-				"inPageFullscreen": "Plein écran dans la page"
-			}
+				"inPageFullscreen": "Plein écran dans la page",
+				"belowPlayer": "Toujours afficher les boutons de l’extension sous le lecteur"
+			},
+			"position": "Position des boutons de fonction"
 		},
 		"buttonCollapse": {
 			"option": {

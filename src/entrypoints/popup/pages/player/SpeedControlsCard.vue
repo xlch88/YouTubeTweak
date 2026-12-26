@@ -57,6 +57,7 @@
 						</select>
 					</div>
 					<ButtonCollapseSelect
+						v-if="!config['player.ui.buttonsBelowPlayer']"
 						v-model="config['player.ui.collapseSpeedButtons']"
 						:label="$t('player.playbackSpeed.checkbox.collapse')"
 					/>

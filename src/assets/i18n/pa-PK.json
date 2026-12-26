@@ -203,8 +203,10 @@
 				"enableMirrorButton": "ویڈیو دا عکس",
 				"enableScreenshotButton": "سکرین شاٹ",
 				"collapse": "فنکشن بٹن سمیٹو",
-				"inPageFullscreen": "صفحے وچ پوری سکرین"
-			}
+				"inPageFullscreen": "صفحے وچ پوری سکرین",
+				"belowPlayer": "ایکسٹینشن دے بٹن ہمیشہ پلیئر دے تھلے وکھاؤ"
+			},
+			"position": "فنکشن بٹناں دی جگہ"
 		},
 		"buttonCollapse": {
 			"option": {

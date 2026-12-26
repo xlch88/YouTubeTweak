@@ -1032,3 +1032,49 @@ test("mini-player applies the return button setting live and floats again after 
 	button("return")!.dispatchEvent(new Event("click"));
 	assert.equal(window.scrollY, 0);
 });
+
+test("the below-player bar reuses buttons and restores the native toolbar in fullscreen and on disable", async (t) => {
+	const primary = new Control();
+	const below = { before: (bar: Control) => primary.append(bar) };
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", (selector) => (selector.endsWith("#below") ? below : null));
+	const { videoPlayer } = await import("../src/inject/shared/player");
+	const { default: config } = await import("../src/inject/config");
+	const { default: plugins } = await import("../src/inject/plugins/player-buttonBar");
+	const { shouldCollapsePlayerControls } = await import("../src/inject/util/playerControlCollapse");
+	const plugin = plugins["player.ui.buttonsBelowPlayer"];
+	const previous = config.config;
+	const left = Object.assign(new Control(), { className: "ytp-left-controls" });
+	const controls = new Control();
+	controls.append(left);
+	Object.assign(videoPlayer, { controls, player: controls });
+	const binding = new AbortController();
+	t.after(() => {
+		binding.abort();
+		config.config = previous;
+		videoPlayer.player = videoPlayer.controls = null;
+		Reflect.deleteProperty(globalThis, "MutationObserver");
+	});
+	Object.assign(globalThis, {
+		MutationObserver: class {
+			observe() {}
+			disconnect() {}
+		},
+	});
+	config.config = { ...previous, "player.ui.buttonsBelowPlayer": true };
+	plugin.initPlayer(binding.signal);
+	const buttons = primary.firstChild.querySelector(".yttweak-player-function-buttons");
+	assert.ok(buttons);
+	assert.equal(shouldCollapsePlayerControls("always"), false);
+	Object.assign(document, { fullscreenElement: controls });
+	document.dispatchEvent(new Event("fullscreenchange"));
+	assert.equal(primary.children.length, 0);
+	assert.equal(left.firstChild, buttons);
+	assert.equal(shouldCollapsePlayerControls("always"), true);
+	Object.assign(document, { fullscreenElement: null });
+	document.dispatchEvent(new Event("fullscreenchange"));
+	assert.equal(primary.firstChild.firstChild, buttons);
+	config.config["player.ui.buttonsBelowPlayer"] = false;
+	plugin.disable();
+	assert.equal(left.firstChild, buttons);
+	assert.equal(primary.children.length, 0);
+});
