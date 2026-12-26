@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "广告屏蔽",
 			"checkbox": {
+				"hideAppBanner": "隐藏 App 下载横幅",
 				"enable": "屏蔽图文广告",
 				"enableMerch": "屏蔽频道主商品推荐",
 				"enableSurvey": "屏蔽视频评分问卷"
 			},
 			"tips": {
+				"hideAppBanner": "已安装 YouTube 时，无法隐藏“打开”横幅。卸载 App 后刷新页面，即可隐藏下载横幅。",
 				"enable": "实验功能，部分广告可能仍会显示。"
 			},
 			"preview": {

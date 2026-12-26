@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "刪除廣告",
 			"checkbox": {
+				"hideAppBanner": "隱藏 App 下載橫幅",
 				"enable": "屏蔽圖文廣告",
 				"enableMerch": "刪除頻道商品推薦",
 				"enableSurvey": "隱藏影片評分問卷"
 			},
 			"tips": {
+				"hideAppBanner": "已安裝 YouTube 時，無法隱藏「打開」橫幅。移除 App 後重新整理頁面，即可隱藏下載橫幅。",
 				"enable": "實驗功能，部分廣告可能仍會顯示。"
 			},
 			"preview": {

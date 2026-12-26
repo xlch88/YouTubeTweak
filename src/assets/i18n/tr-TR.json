@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Reklam Engelleme",
 			"checkbox": {
+				"hideAppBanner": "Uygulama indirme bandını gizle",
 				"enable": "Görsel+metin yerel reklamları engelle",
 				"enableMerch": "Kanal ürünlerini engelle",
 				"enableSurvey": "Video değerlendirme anketlerini gizle"
 			},
 			"tips": {
+				"hideAppBanner": "YouTube yüklüyken “Aç” bandı gizlenemez. İndirme bandını gizlemek için uygulamayı kaldırıp sayfayı yenileyin.",
 				"enable": "Deneysel özellik. Bazı reklamlar görünmeye devam edebilir."
 			},
 			"preview": {

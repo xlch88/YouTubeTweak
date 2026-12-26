@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "광고 차단",
 			"checkbox": {
+				"hideAppBanner": "앱 다운로드 배너 숨기기",
 				"enable": "이미지/텍스트 네이티브 광고 차단",
 				"enableMerch": "채널 상점 노출 차단",
 				"enableSurvey": "동영상 평가 설문 숨기기"
 			},
 			"tips": {
+				"hideAppBanner": "YouTube가 설치되어 있으면 ‘열기’ 배너를 숨길 수 없습니다. 앱을 삭제한 후 새로고침하면 다운로드 배너를 숨길 수 있습니다.",
 				"enable": "실험 기능으로 일부 광고가 표시될 수 있습니다."
 			},
 			"preview": {

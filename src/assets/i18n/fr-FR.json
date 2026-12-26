@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Ad Block",
 			"checkbox": {
+				"hideAppBanner": "Masquer la bannière de téléchargement de l’app",
 				"enable": "Bloquer les publicités natives (image et texte)",
 				"enableMerch": "Bloquer les prospections des auteurs du canal",
 				"enableSurvey": "Masquer les sondages sur les vidéos"
 			},
 			"tips": {
+				"hideAppBanner": "Impossible de masquer la bannière « Ouvrir » si YouTube est installée. Désinstallez l’app et rechargez la page pour masquer la bannière de téléchargement.",
 				"enable": "Fonction expérimentale. Certaines annonces peuvent rester visibles."
 			},
 			"preview": {

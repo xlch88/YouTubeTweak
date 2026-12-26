@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Blocco annunci",
 			"checkbox": {
+				"hideAppBanner": "Nascondi il banner per scaricare l’app",
 				"enable": "Blocca annunci nativi immagine+testo",
 				"enableMerch": "Blocca merchandising del canale",
 				"enableSurvey": "Nascondi i sondaggi sui video"
 			},
 			"tips": {
+				"hideAppBanner": "Con YouTube installata non puoi nascondere il banner “Apri”. Disinstalla l’app e ricarica la pagina per nascondere il banner di download.",
 				"enable": "Funzione sperimentale. Alcuni annunci potrebbero restare visibili."
 			},
 			"preview": {

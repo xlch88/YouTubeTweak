@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Blok Iklan",
 			"checkbox": {
+				"hideAppBanner": "Sembunyikan sepanduk muat turun aplikasi",
 				"enable": "Blok iklan asli imej+teks",
 				"enableMerch": "Blok barangan saluran",
 				"enableSurvey": "Sembunyikan tinjauan penilaian video"
 			},
 			"tips": {
+				"hideAppBanner": "Sepanduk “Buka” tidak boleh disembunyikan jika YouTube dipasang. Nyahpasang aplikasi dan muat semula halaman untuk menyembunyikan sepanduk muat turun.",
 				"enable": "Ciri percubaan. Sesetengah iklan mungkin masih muncul."
 			},
 			"preview": {

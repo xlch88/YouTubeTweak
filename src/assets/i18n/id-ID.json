@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Blokir Iklan",
 			"checkbox": {
+				"hideAppBanner": "Sembunyikan banner unduhan aplikasi",
 				"enable": "Blokir iklan native gambar+teks",
 				"enableMerch": "Blokir merchandise kanal",
 				"enableSurvey": "Sembunyikan survei penilaian video"
 			},
 			"tips": {
+				"hideAppBanner": "Banner “Buka” tidak bisa disembunyikan jika YouTube terpasang. Hapus aplikasi dan muat ulang halaman untuk menyembunyikan banner unduhan.",
 				"enable": "Fitur eksperimental. Beberapa iklan mungkin tetap muncul."
 			},
 			"preview": {

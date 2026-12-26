@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Ad Block",
 			"checkbox": {
+				"hideAppBanner": "Hide the app download banner",
 				"enable": "Block image-and-text native ads",
 				"enableMerch": "Block channel merchandise",
 				"enableSurvey": "Hide video rating surveys"
 			},
 			"tips": {
+				"hideAppBanner": "The “Open” banner can’t be hidden while YouTube is installed. Uninstall the app and reload to hide the download banner.",
 				"enable": "Experimental. Some ads may still appear."
 			},
 			"preview": {

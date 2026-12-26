@@ -89,3 +89,58 @@ test("logo hooks preserve original responses when there is nothing to change", a
 		assert.match(await response.text(), /YOUTUBE_PREMIUM_LOGO/);
 	}
 });
+
+test("iPad download banners are removed during head parsing and observation stops at the body", async (t) => {
+	const page = { top: {} };
+	page.top = page;
+	let enabled = false;
+	let removed = 0;
+	let notify!: () => void;
+	let disconnected = false;
+	const doc = {
+		readyState: "loading",
+		body: false,
+		querySelectorAll(selector: string) {
+			assert.equal(selector, 'meta[name="apple-itunes-app" i]');
+			return [{ remove: () => removed++ }];
+		},
+		addEventListener() {},
+	};
+	const globals = {
+		__APP_BRANDING__: { isSafari: true },
+		window: page,
+		document: doc,
+		localStorage: { getItem: (key: string) => (enabled && key === "YTTweak-plugin-HideAppBanner" ? "1" : null) },
+		MutationObserver: class {
+			constructor(callback: () => void) {
+				notify = callback;
+			}
+			observe() {}
+			disconnect() {
+				disconnected = true;
+			}
+		},
+	};
+	const navigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+	Object.defineProperty(globalThis, "navigator", { configurable: true, value: { userAgent: "Macintosh", maxTouchPoints: 5 } });
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+		if (navigator) Object.defineProperty(globalThis, "navigator", navigator);
+		else Reflect.deleteProperty(globalThis, "navigator");
+	});
+	const { default: init } = await import("../src/inject/plugins_before/app-banner");
+	init();
+	assert.equal(removed, 0);
+	enabled = true;
+	init();
+	assert.equal(removed, 1);
+	assert.equal(disconnected, false);
+	doc.body = true;
+	notify();
+	assert.equal(removed, 2);
+	assert.equal(disconnected, true);
+	enabled = false;
+	init();
+	assert.equal(removed, 2);
+});

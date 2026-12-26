@@ -353,11 +353,13 @@
 		"antiAD": {
 			"title": "Bloqueio de anúncios",
 			"checkbox": {
+				"hideAppBanner": "Ocultar o banner de download do app",
 				"enable": "Bloquear anúncios nativos de imagem e texto",
 				"enableMerch": "Bloquear produtos do canal",
 				"enableSurvey": "Ocultar pesquisas de avaliação de vídeos"
 			},
 			"tips": {
+				"hideAppBanner": "Com o YouTube instalado, não é possível ocultar o banner “Abrir”. Desinstale o app e recarregue a página para ocultar o banner de download.",
 				"enable": "Recurso experimental. Alguns anúncios ainda podem aparecer."
 			},
 			"preview": {

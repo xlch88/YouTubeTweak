@@ -1,8 +1,28 @@
 <template>
 	<div id="other-anti-ad" class="grouped-settings">
 		<SettingsPreview>
+			<div v-if="preview === 'hideAppBanner'" class="safari-preview" aria-hidden="true">
+				<div class="banner" :class="{ hidden: config['other.antiAD.hideAppBanner'] }">
+					<span>×</span>
+					<div class="icon"><PineappleIcon width="25" /></div>
+					<strong>{{ branding.siteName }}<small>App Store</small></strong>
+					<svg
+						width="28"
+						height="28"
+						viewBox="0 0 28 28"
+						fill="none"
+						stroke="#007aff"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M8 20H7a5.5 5.5 0 0 1-1-11 8 8 0 0 1 15-1 6 6 0 0 1 0 12h-1M14 12v12m-4-4 4 4 4-4" />
+					</svg>
+				</div>
+				<HomePreview :count="4" />
+			</div>
 			<HomePreview
-				v-if="preview !== 'enableMerch'"
+				v-else-if="preview !== 'enableMerch'"
 				class="ad-preview"
 				:class="{ survey: preview === 'enableSurvey' }"
 				:count="4"
@@ -83,25 +103,95 @@
 			</div>
 			<p>{{ $t("other.antiAD.tips.enable") }}</p>
 		</section>
+		<section v-if="showAppBannerSetting">
+			<div class="card">
+				<SettingSwitch
+					@pointerdown="preview = 'hideAppBanner'"
+					@mouseenter="preview = 'hideAppBanner'"
+					@focusin="preview = 'hideAppBanner'"
+					@change="onAppBannerChange"
+					v-model="config['other.antiAD.hideAppBanner']"
+					label-key="other.antiAD.checkbox.hideAppBanner"
+					described-by="app-banner-tip"
+				/>
+			</div>
+			<p id="app-banner-tip">{{ $t("other.antiAD.tips.hideAppBanner") }}</p>
+		</section>
 	</div>
 </template>
 <script setup lang="ts">
 import SettingsPreview from "../../components/SettingsPreview.vue";
-import { ref } from "vue";
+import { inject, ref } from "vue";
 import HomePreview from "../../components/HomePreview.vue";
 import PlayerLandscape from "../../components/player/PlayerLandscape.vue";
 import SettingSwitch from "../../components/SettingSwitch.vue";
 import useConfigStore from "../../util/config";
+import PineappleIcon from "../../components/PineappleIcon.vue";
+import { toastKey } from "../../util/feedback";
+import { branding } from "../../util/popup";
+import { detectTelemetryOS } from "@/util/telemetry";
+const showAppBannerSetting = branding.isSafari && detectTelemetryOS() === "ipados";
 const config = useConfigStore();
 const controls = [
 	{ key: "enable", anchor: "other-anti-ad-image" },
 	{ key: "enableMerch", anchor: "other-anti-ad-merch" },
 	{ key: "enableSurvey", anchor: "other-anti-ad-survey" },
 ] as const;
-const preview = ref<(typeof controls)[number]["key"]>("enable");
+const preview = ref<(typeof controls)[number]["key"] | "hideAppBanner">("enable");
+const toast = inject(toastKey)!;
+function onAppBannerChange() {
+	preview.value = "hideAppBanner";
+	toast(browser.i18n.getMessage("reload_notice_on_toggle"));
+}
 </script>
 <style scoped lang="scss">
 #other-anti-ad {
+	.safari-preview {
+		height: 100%;
+		overflow: hidden;
+		background: white;
+		.banner {
+			height: clamp(46px, 30cqh, 62px);
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding-inline: 12px 20px;
+			overflow: hidden;
+			background: #f2f2f7;
+			color: #19191b;
+			span {
+				font-size: 19px;
+				color: #787880;
+			}
+			.icon {
+				display: grid;
+				place-items: center;
+				background: white;
+				width: 38px;
+				height: 38px;
+				border-radius: 9px;
+				box-shadow: 0 1px 3px #0001;
+			}
+			strong {
+				flex: 1;
+				font-size: 14px;
+				small {
+					display: block;
+					font-weight: 400;
+					color: #66666b;
+				}
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				transition:
+					height 0.25s ease,
+					opacity 0.2s;
+			}
+			&.hidden {
+				height: 0;
+				opacity: 0;
+			}
+		}
+	}
 	@container preview (height < 168px) {
 		.ad-preview {
 			:deep(.toolbar) {
