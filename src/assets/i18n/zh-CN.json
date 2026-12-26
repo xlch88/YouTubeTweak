@@ -747,6 +747,8 @@
 				"basic": "基本信息",
 				"features": "功能与限制",
 				"unavailable": "暂时无法读取视频信息，请刷新视频页面后重试。",
+				"disconnected": "无法连接到当前标签页。",
+				"reopen": "在新标签页打开视频",
 				"copy": "点击复制",
 				"copied": "已复制",
 				"failed": "复制失败",

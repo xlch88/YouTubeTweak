@@ -747,6 +747,8 @@
 				"basic": "Videodetails",
 				"features": "Funktionen und Einschränkungen",
 				"unavailable": "Videodetails nicht verfügbar. Lade die Videoseite neu und versuche es erneut.",
+				"disconnected": "Keine Verbindung zu diesem Tab.",
+				"reopen": "Video in neuem Tab öffnen",
 				"copy": "Zum Kopieren klicken",
 				"copied": "Kopiert",
 				"failed": "Kopieren fehlgeschlagen",

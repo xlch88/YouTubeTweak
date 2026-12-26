@@ -747,6 +747,8 @@
 				"basic": "Detalles del vídeo",
 				"features": "Funciones y restricciones",
 				"unavailable": "No se pudieron leer los datos del vídeo. Recarga la página y vuelve a intentarlo.",
+				"disconnected": "No se pudo conectar con esta pestaña.",
+				"reopen": "Abrir el vídeo en una pestaña nueva",
 				"copy": "Haz clic para copiar",
 				"copied": "Copiado",
 				"failed": "Error al copiar",

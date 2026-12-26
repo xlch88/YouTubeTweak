@@ -747,6 +747,8 @@
 				"basic": "Chi tiết video",
 				"features": "Tính năng và giới hạn",
 				"unavailable": "Không đọc được thông tin video. Hãy tải lại trang video và thử lại.",
+				"disconnected": "Không thể kết nối với thẻ này.",
+				"reopen": "Mở video trong thẻ mới",
 				"copy": "Nhấp để sao chép",
 				"copied": "Đã sao chép",
 				"failed": "Sao chép thất bại",

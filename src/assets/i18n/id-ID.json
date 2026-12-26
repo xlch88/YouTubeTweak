@@ -747,6 +747,8 @@
 				"basic": "Detail video",
 				"features": "Fitur dan batasan",
 				"unavailable": "Detail video tidak dapat dibaca. Muat ulang halaman video dan coba lagi.",
+				"disconnected": "Tidak dapat terhubung ke tab ini.",
+				"reopen": "Buka video di tab baru",
 				"copy": "Klik untuk menyalin",
 				"copied": "Disalin",
 				"failed": "Gagal menyalin",

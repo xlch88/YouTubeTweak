@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { getActiveTab, watchVideoId } from "../../util/popup";
+import { branding, getActiveTab, watchVideoId } from "../../util/popup";
 import type { SubtitleRequest } from "@/util/subtitleExport";
 
 type InsightsData = {
@@ -54,6 +54,8 @@ export function useInsightsData() {
 	const insightsData = shallowRef<InsightsData | null>(null);
 	const videoPreview = ref<VideoPreview | null>(null);
 	const loadFailed = ref(false);
+	const disconnected = ref(false);
+	const opening = ref(false);
 	const tabResolved = ref(false);
 	const isWatchPage = ref(false);
 	const verificationState = ref<"idle" | "loading" | "loaded" | "error">("idle");
@@ -79,6 +81,25 @@ export function useInsightsData() {
 		browser.tabs.onUpdated.removeListener(onTabUpdated);
 	});
 
+	async function reopenVideo() {
+		const tabId = activeTabId.value;
+		if (opening.value || disposed || videoChanged.value || tabId === null || video.value || !disconnected.value) return;
+		opening.value = true;
+		try {
+			const { url, windowId } = await browser.tabs.get(tabId);
+			if (disposed || videoChanged.value || video.value || !disconnected.value) return;
+			if (!url || watchVideoId(url) !== activeVideoId.value) {
+				videoChanged.value = true;
+				return;
+			}
+			await browser.tabs.create({ windowId, url, active: true });
+		} catch (error) {
+			opening.value = false;
+			loadFailed.value = true;
+			console.error("Failed to reopen video:", error);
+		}
+	}
+
 	async function requestSubtitles(options: Omit<SubtitleRequest, "videoId">) {
 		if (music.value && activeTabId.value !== null)
 			return browser.tabs.sendMessage(activeTabId.value, {
@@ -87,8 +108,16 @@ export function useInsightsData() {
 			});
 		return requestVideoData("exportSubtitles", { ...options, videoId: activeVideoId.value });
 	}
+	// Only the top frame registers the insights listener. Safari can return an empty reply from a stale tab.
+	let targetMainFrame = false;
 	async function requestVideoData(
-		action: "getInsightsData" | "getInsightsCaptions" | "getInsightsVerificationData" | "getInsightsFormats" | "exportSubtitles",
+		action:
+			| "getInsightsData"
+			| "getInsightsCaptions"
+			| "getInsightsVerificationData"
+			| "getInsightsRegionsData"
+			| "getInsightsFormats"
+			| "exportSubtitles",
 		payload?: SubtitleRequest,
 	) {
 		const tabId = activeTabId.value;
@@ -99,7 +128,9 @@ export function useInsightsData() {
 			videoChanged.value = true;
 			return null;
 		}
-		const data = await browser.tabs.sendMessage(tabId, { action, payload });
+		const data = targetMainFrame
+			? await browser.tabs.sendMessage(tabId, { action, payload }, { frameId: 0 })
+			: await browser.tabs.sendMessage(tabId, { action, payload });
 		const ids = [
 			watchVideoId((await browser.tabs.get(tabId)).url),
 			data?.video?.videoDetails?.videoId,
@@ -137,20 +168,34 @@ export function useInsightsData() {
 			};
 			tabResolved.value = true;
 			// The popup can open before the content script or the current player is ready.
+			let missingReplies = 0;
 			for (const delay of [0, 250, 500, 1000, 1500, 2500, 4000, 6000, 8000]) {
 				if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
 				if (disposed || videoChanged.value) return;
 				try {
 					insightsData.value = await requestVideoData("getInsightsData");
 				} catch (error) {
-					if (!/receiving end does not exist|could not establish connection/i.test(String(error))) throw error;
+					if (!/receiving end does not exist|could not establish connection|message port closed/i.test(String(error)))
+						throw error;
+					insightsData.value = null;
 				}
 				if (disposed || videoChanged.value) return;
+				if (branding.isSafari) {
+					if (insightsData.value) {
+						missingReplies = 0;
+						disconnected.value = false;
+					} else {
+						missingReplies++;
+						targetMainFrame = !targetMainFrame;
+						disconnected.value = missingReplies >= 4;
+					}
+				}
 				if (insightsData.value?.video || insightsData.value?.error === "main-world-timeout") break;
 			}
 			loadFailed.value = !insightsData.value?.video;
 			if (insightsData.value?.error) console.warn("Failed to load immediate insights data:", insightsData.value.error);
 
+			if (disconnected.value) return;
 			verificationState.value = "loading";
 			void requestVideoData("getInsightsVerificationData")
 				.then((data) => {
@@ -169,10 +214,9 @@ export function useInsightsData() {
 					verificationState.value = "error";
 					console.error("Failed to verify insights data without cookies:", e);
 				});
-			void browser.tabs
-				.sendMessage(tab.id, { action: "getInsightsRegionsData" })
+			void requestVideoData("getInsightsRegionsData")
 				.then((data) => {
-					if (!insightsData.value) return;
+					if (disposed || videoChanged.value || !insightsData.value) return;
 					insightsData.value = { ...insightsData.value, regions: data?.regions || [] };
 					if (data?.error) console.warn("Failed to load YouTube regions:", data.error);
 				})
@@ -199,7 +243,7 @@ export function useInsightsData() {
 	});
 
 	function requestFormats() {
-		if (music.value || formatsRequested.value || !activeTabId.value) return;
+		if (music.value || disconnected.value || formatsRequested.value || !activeTabId.value) return;
 		formatsRequested.value = true;
 		formatsLoading.value = true;
 		formatsError.value = null;
@@ -230,6 +274,9 @@ export function useInsightsData() {
 		insightsData,
 		videoPreview,
 		loadFailed,
+		disconnected,
+		opening,
+		reopenVideo,
 		tabResolved,
 		isWatchPage,
 		verificationState,

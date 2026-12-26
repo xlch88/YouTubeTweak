@@ -747,6 +747,8 @@
 				"basic": "Butiran video",
 				"features": "Ciri dan sekatan",
 				"unavailable": "Butiran video tidak dapat dibaca. Muat semula halaman video dan cuba lagi.",
+				"disconnected": "Tidak dapat menyambung ke tab ini.",
+				"reopen": "Buka video dalam tab baharu",
 				"copy": "Klik untuk menyalin",
 				"copied": "Disalin",
 				"failed": "Gagal menyalin",

@@ -747,6 +747,8 @@
 				"basic": "Dettagli video",
 				"features": "Funzioni e restrizioni",
 				"unavailable": "Impossibile leggere i dettagli del video. Ricarica la pagina del video e riprova.",
+				"disconnected": "Impossibile connettersi a questa scheda.",
+				"reopen": "Apri il video in una nuova scheda",
 				"copy": "Fai clic per copiare",
 				"copied": "Copiato",
 				"failed": "Copia non riuscita",

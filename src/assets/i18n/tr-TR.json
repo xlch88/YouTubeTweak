@@ -747,6 +747,8 @@
 				"basic": "Video ayrıntıları",
 				"features": "Özellikler ve kısıtlamalar",
 				"unavailable": "Video ayrıntıları okunamadı. Video sayfasını yenileyip tekrar deneyin.",
+				"disconnected": "Bu sekmeye bağlanılamadı.",
+				"reopen": "Videoyu yeni sekmede aç",
 				"copy": "Kopyalamak için tıklayın",
 				"copied": "Kopyalandı",
 				"failed": "Kopyalanamadı",

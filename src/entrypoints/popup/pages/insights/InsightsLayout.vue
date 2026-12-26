@@ -55,6 +55,10 @@
 			<div v-if="ageGatePending" class="warning" role="status">
 				{{ $t("insights.label.tips.ageGateTitle") }} · {{ $t("insights.label.tips.ageGateDescription") }}
 			</div>
+			<div v-else-if="disconnected && !video" class="warning" role="alert">
+				{{ $t("insights.label.dashboard.disconnected") }}
+				<button type="button" :disabled="opening" @click="reopenVideo">{{ $t("insights.label.dashboard.reopen") }}</button>
+			</div>
 			<div v-else-if="loadFailed && !video" class="warning" role="alert">{{ $t("insights.label.dashboard.unavailable") }}</div>
 			<div class="content" ref="content">
 				<Transition name="slide-fade" mode="out-in" @enter="restoreScroll">
@@ -148,6 +152,9 @@ const {
 	insightsData,
 	videoPreview,
 	loadFailed,
+	disconnected,
+	opening,
+	reopenVideo,
 	tabResolved,
 	isWatchPage,
 	verificationState,
@@ -919,6 +926,13 @@ const flags = computed<InsightFlag[]>(() => {
 		}
 	}
 	.warning {
+		button {
+			margin-inline-start: 6px;
+			color: inherit;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+
 		background: var(--settings-warning-soft);
 		color: var(--settings-warning);
 		padding: 8px 16px;

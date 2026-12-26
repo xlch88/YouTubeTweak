@@ -747,6 +747,8 @@
 				"basic": "Detalhes do vídeo",
 				"features": "Recursos e restrições",
 				"unavailable": "Não foi possível ler os detalhes do vídeo. Recarregue a página do vídeo e tente de novo.",
+				"disconnected": "Não foi possível conectar a esta guia.",
+				"reopen": "Abrir vídeo em uma nova guia",
 				"copy": "Clique para copiar",
 				"copied": "Copiado",
 				"failed": "Falha ao copiar",

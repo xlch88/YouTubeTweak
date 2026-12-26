@@ -747,6 +747,8 @@
 				"basic": "Détails de la vidéo",
 				"features": "Fonctions et restrictions",
 				"unavailable": "Impossible de lire les détails de la vidéo. Rechargez la page de la vidéo et réessayez.",
+				"disconnected": "Connexion à cet onglet impossible.",
+				"reopen": "Ouvrir la vidéo dans un nouvel onglet",
 				"copy": "Cliquer pour copier",
 				"copied": "Copié",
 				"failed": "Échec de la copie",

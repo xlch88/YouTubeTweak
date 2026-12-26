@@ -747,6 +747,8 @@
 				"basic": "Video details",
 				"features": "Features and restrictions",
 				"unavailable": "Unable to read video details. Reload the video page and try again.",
+				"disconnected": "Couldn’t connect to this tab.",
+				"reopen": "Open video in a new tab",
 				"copy": "Click to copy",
 				"copied": "Copied",
 				"failed": "Copy failed",
