@@ -54,11 +54,26 @@ export function readSettings(items: Items, previous?: Partial<Config>): Partial<
 
 // Subscribe before the first read. A change received during get() supersedes that key in its snapshot.
 export function watchSettings(onChange: (settings: Partial<Config>) => void, onError?: (error: unknown) => void) {
-	const items: Items = {};
-	const snapshot = { settings: {} as Partial<Config>, missing: false, memory: undefined as unknown };
+	let items: Items = {};
+	let revision = 0;
+	const snapshot = { refresh, settings: {} as Partial<Config>, missing: false, memory: undefined as unknown };
 	let loaded = false;
 	let retry: ReturnType<typeof setTimeout> | undefined;
 	let failures = 0;
+
+	// Safari may deliver storage changes to the background but skip the isolated world.
+	async function refresh() {
+		if (!loaded) return;
+		const read = ++revision;
+		const latest = await browser.storage.sync.get();
+		if (read !== revision) return;
+		items = Object.fromEntries(Object.entries(latest).filter(([key]) => isSettingsKey(key)));
+		snapshot.missing = items.settings === undefined;
+		const next = readSettings(items, snapshot.settings);
+		if (JSON.stringify(next) === JSON.stringify(snapshot.settings)) return;
+		snapshot.settings = next;
+		onChange(next);
+	}
 
 	async function load() {
 		retry = undefined;
@@ -104,6 +119,7 @@ export function watchSettings(onChange: (settings: Partial<Config>) => void, onE
 			changed = true;
 		}
 		if (!changed) return;
+		revision++;
 		if (!loaded) {
 			if (retry !== undefined) {
 				clearTimeout(retry);

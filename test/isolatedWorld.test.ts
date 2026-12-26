@@ -147,3 +147,59 @@ test("metronome immediately reports invalidated extension contexts and DOM injec
 	assert.deepEqual(JSON.parse(ready.mock.calls[0].arguments[0].detail), { request: "safari", labels: {} });
 	assert.equal(failed.mock.callCount(), 2);
 });
+
+test("Safari updates the isolated snapshot after player saves and popup notifications without storage events", async (t) => {
+	const page = Object.assign(new EventTarget(), { top: {} as object, clearTimeout });
+	page.top = page;
+	const key = "other.widgets.metronome";
+	let enabled = false;
+	let notify!: () => Promise<void>;
+	const disconnect = t.mock.fn();
+	const globals = {
+		__IS_DEV__: false,
+		__APP_BRANDING__: { displayName: "Test", isSafari: true },
+		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
+		window: page,
+		browser: {
+			runtime: {
+				onMessage: { addListener() {} },
+				connect: () => ({
+					onMessage: { addListener: (listener: typeof notify) => (notify = listener) },
+					onDisconnect: { addListener() {} },
+					disconnect,
+				}),
+				sendMessage: async (message: { request: { settings: Record<string, boolean> } }) => {
+					enabled = message.request.settings[key];
+					return { ok: true, value: true };
+				},
+			},
+			i18n: { getMessage: () => "" },
+			storage: {
+				onChanged: { addListener() {} },
+				sync: { get: async () => ({ settings: { [key]: enabled } }) },
+			},
+		},
+	};
+	Object.assign(globalThis, globals);
+	t.after(() => {
+		for (const key of Object.keys(globals)) Reflect.deleteProperty(globalThis, key);
+		wirelessRedstone.handlers = {};
+	});
+	t.mock.method(wirelessRedstone, "init", () => {});
+	const sent = t.mock.method(wirelessRedstone, "send", () => {});
+	const { default: init } = await import("../src/inject/isolatedWorld");
+	init();
+	await notify();
+	await wirelessRedstone.handlers.setConfig({ settings: { [key]: true } }, (ok) => assert.equal(ok, true));
+	await notify();
+	await wirelessRedstone.handlers.getConfig(["settings"], (result) => assert.equal(result.settings[key], true));
+	enabled = false;
+	await notify();
+	await wirelessRedstone.handlers.getConfig(["settings"], (result) => assert.equal(result.settings[key], false));
+	assert.deepEqual(
+		sent.mock.calls.map((call) => call.arguments),
+		[true, false].map((value) => ["configUpdate", { settings: { newValue: { [key]: value } } }]),
+	);
+	page.dispatchEvent(new Event("pagehide"));
+	assert.equal(disconnect.mock.callCount(), 1);
+});

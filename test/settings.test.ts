@@ -491,3 +491,36 @@ test("visualizer accepts single and paired edges and an integer height between 5
 	}
 	assert.throws(() => parseSettings({ "other.widgets.club.direction": "center" }, true));
 });
+
+test("refresh recovers missed widget events, updates the shared snapshot and ignores late reads", async (t) => {
+	const key = "other.widgets.metronome";
+	let change!: (changes: object, area: string) => void;
+	const storage = {
+		onChanged: { addListener: (listener: typeof change) => (change = listener) },
+		sync: { get: async () => ({ settings: { [key]: false } }) },
+	};
+	Object.assign(globalThis, { browser: { storage } });
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "browser");
+	});
+	const seen: unknown[] = [];
+	const snapshot = await watchSettings((next) => seen.push(next[key]));
+	let resolve!: (value: { settings: { [key]: boolean } }) => void;
+	storage.sync.get = () =>
+		new Promise((done) => {
+			resolve = done;
+		});
+	const stale = snapshot.refresh();
+	storage.sync.get = async () => ({ settings: { [key]: true } });
+	await snapshot.refresh();
+	resolve({ settings: { [key]: false } });
+	await stale;
+	await snapshot.refresh();
+	assert.equal(snapshot.settings[key], true);
+	assert.deepEqual(seen, [true]);
+	const pending = snapshot.refresh();
+	change({ settings: { newValue: { [key]: false } } }, "sync");
+	await pending;
+	assert.equal(snapshot.settings[key], false);
+	assert.deepEqual(seen, [true, false]);
+});

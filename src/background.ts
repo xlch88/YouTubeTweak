@@ -1,3 +1,4 @@
+import { isSettingsKey } from "@/util/settingsStorage";
 import { READ_CHANGELOG_VERSION_STORAGE_KEY } from "@/util/versionNotice";
 import { initSettingsWindows } from "@/util/settingsWindow";
 import { createMemoryService, isMemoryStorageKey, PartialImportError, type MemoryReply } from "@/memory";
@@ -25,6 +26,19 @@ export function initBackground() {
 	const telemetry = createTelemetryService({
 		isIncognito: async () => (await splitContext) === true,
 	});
+	// Safari can route both storage events and tabs.sendMessage to a different content world.
+	// Reply on the port opened by the actual isolated script. Never forward storage values.
+	if (typeof __APP_BRANDING__ !== "undefined" && __APP_BRANDING__.isSafari) {
+		browser.runtime.onConnect.addListener((port) => {
+			if (port.name !== "settings") return;
+			const notify = (changes: object, area: string) => {
+				if (area === "sync" && Object.keys(changes).some(isSettingsKey)) port.postMessage("refresh");
+			};
+			browser.storage.onChanged.addListener(notify);
+			port.onDisconnect.addListener(() => browser.storage.onChanged.removeListener(notify));
+			port.postMessage("refresh");
+		});
+	}
 	browser.storage.onChanged.addListener((changes, area) => {
 		if (area === "sync" || Object.keys(changes).some(isMemoryStorageKey)) memory.invalidate(area);
 		if (area === "sync" && TELEMETRY_SYNC_STORAGE_KEY in changes) {

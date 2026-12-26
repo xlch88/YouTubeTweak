@@ -71,6 +71,38 @@ export default function isolatedWorld() {
 		(newValue) => wirelessRedstone.send("configUpdate", { settings: { newValue } }),
 		(error) => logger.error("Failed to load settings, retrying:", error),
 	);
+	async function refreshSettings() {
+		try {
+			await (await config).refresh();
+		} catch (error) {
+			logger.error("Failed to refresh settings:", error);
+		}
+	}
+	if (__APP_BRANDING__.isSafari && browser.runtime.connect) {
+		let port: chrome.runtime.Port | undefined;
+		let retry: number | undefined;
+		function connect() {
+			try {
+				port = browser.runtime.connect({ name: "settings" });
+				port.onMessage.addListener(refreshSettings);
+				port.onDisconnect.addListener(() => {
+					if (port) retry = window.setTimeout(connect, 1000);
+				});
+			} catch (error) {
+				logger.warn("Settings connection unavailable:", error);
+			}
+		}
+		connect();
+		window.addEventListener("pagehide", () => {
+			window.clearTimeout(retry);
+			const previous = port;
+			port = undefined;
+			previous?.disconnect();
+		});
+		window.addEventListener("pageshow", (event) => {
+			if (event.persisted) connect();
+		});
+	}
 	const messages = { ...i18n };
 	for (const key of Object.keys(messages) as (keyof typeof messages)[]) {
 		try {
@@ -202,6 +234,7 @@ export default function isolatedWorld() {
 					request: { action: "patchSettings", settings: data.settings },
 				});
 				if (!isMemoryReply(result) || !result.ok || result.value !== true) throw new Error(result?.error || "Settings save failed");
+				if (__APP_BRANDING__.isSafari) await refreshSettings();
 				reply(true);
 			} catch (error) {
 				logger.error("Failed to set config:", error);
