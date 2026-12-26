@@ -101,7 +101,7 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true, frames });
 }
 
-test("a folded strip consumes only the opening tap and returns to mouse hover", async (t) => {
+test("touch controls use pointerup with or without a compatibility click and preserve slider and mouse input", async (t) => {
 	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { watchPlayerControlTaps } = await import("../src/inject/util/playerControlCollapse");
 	const binding = new AbortController();
@@ -112,38 +112,80 @@ test("a folded strip consumes only the opening tap and returns to mouse hover", 
 	Object.assign(strip.classList, { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) });
 	strip.querySelectorAll = () => [icon, other];
 	strip.append(icon, other);
-	Object.assign(icon, { closest: (selector: string) => (selector.includes("body") ? strip : null) });
+	let actions = 0;
+	Object.assign(icon, {
+		closest: (selector: string) => (selector.includes("body") ? strip : selector === "span" ? icon : null),
+		click: () => {
+			if (!dispatch("click", icon, "", 0)) actions++;
+		},
+	});
 	watchPlayerControlTaps(binding.signal);
-	function dispatch(type: string, target: Control = icon, pointerType = "touch") {
+	function dispatch(type: string, target: Control = icon, pointerType = "touch", detail = 1, pointerId = 1) {
 		let stopped = false;
 		for (const listener of getEventListeners(document, type)) {
-			listener({ target, pointerType, isPrimary: true, stopPropagation: () => (stopped = true) });
+			listener({
+				target,
+				pointerType,
+				pointerId,
+				detail,
+				timeStamp: performance.now(),
+				isPrimary: true,
+				isTrusted: !!pointerType,
+				preventDefault() {},
+				stopPropagation: () => (stopped = true),
+			});
 		}
 		return stopped;
 	}
 	assert.equal(dispatch("pointerdown"), true);
+	dispatch("pointerup", icon, "touch", 1, 2);
+	assert.equal(classes.size, 0);
+	assert.equal(dispatch("pointerup"), true);
+	assert(classes.has("yttweak-tap-open"));
 	assert.equal(dispatch("click", icon, "mouse"), true);
 	assert(classes.has("yttweak-tap-open"));
+	assert.equal(actions, 0);
 	assert.equal(dispatch("pointerdown"), false);
-	assert.equal(dispatch("click"), false);
+	dispatch("pointerup");
+	assert.equal(actions, 1);
+	assert.equal(dispatch("click", icon, "mouse"), true);
+	assert.equal(dispatch("click", icon, "mouse", 0), false);
+	assert.equal(classes.size, 0);
+
+	// Safari may deliver neither compatibility click.
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert.equal(actions, 2);
 	assert.equal(classes.size, 0);
 	dispatch("pointerdown");
 	dispatch("pointercancel");
+	dispatch("pointerup");
 	assert.equal(dispatch("click"), false);
 	dispatch("pointerdown");
-	dispatch("click");
+	dispatch("pointerup");
 	dispatch("pointerdown", new Control());
 	assert.equal(classes.size, 0);
 	dispatch("pointerdown");
-	dispatch("click");
+	dispatch("pointerup");
 	dispatch("pointermove", icon, "mouse");
 	assert.equal(classes.size, 0);
 	assert.equal(dispatch("pointerdown", icon, "mouse"), false);
-	other.display = "none";
+	assert.equal(dispatch("click", icon, "mouse"), false);
+
+	strip.className = "yttweak-speed-buttons";
+	document.body.hasAttribute = (name) => name === "yttweak-enable-speed-slider";
+	dispatch("pointerdown");
+	dispatch("pointerup");
 	assert.equal(dispatch("pointerdown"), false);
-	assert.equal(dispatch("click"), false);
+	assert.equal(dispatch("pointerup"), false);
+	assert.equal(dispatch("click"), true);
+	assert.equal(actions, 2);
+	assert.equal(classes.size, 0);
 	binding.abort();
 	assert.equal(getEventListeners(document, "pointerdown").length, 0);
+	assert.equal(getEventListeners(document, "pointerup").length, 0);
 });
 
 test("collapse follows late native controls at a fixed player width and stops on detach", async (t) => {

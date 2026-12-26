@@ -5,12 +5,14 @@ import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 
 export function watchPlayerControlTaps(signal: AbortSignal) {
 	let open: HTMLElement | null = null;
-	let pending: HTMLElement | null = null;
+	let pending: { strip: HTMLElement; pointerId: number } | null = null;
+	let handled: { strip: HTMLElement; time: number } | null = null;
 	const options = { capture: true, signal };
 
 	function close() {
 		open?.classList.remove("yttweak-tap-open");
-		open = pending = null;
+		open = null;
+		pending = null;
 	}
 
 	// A touchscreen can leave :hover latched. Restore it only for a real mouse or trackpad.
@@ -22,13 +24,16 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 	}
 
 	function onPointerDown(event: PointerEvent) {
-		pending = null;
-		if (event.pointerType !== "touch" || !event.isPrimary || !(event.target instanceof Element)) return;
+		if (!event.isPrimary) return;
+		handled = pending = null;
+		if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
 		const strip = event.target.closest<HTMLElement>(
 			"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons",
 		);
 		if (open && open !== strip) close();
-		if (!strip || strip === open || event.target.closest(".yttweak-pitch-toggle")) return;
+		if (!strip || event.target.closest(".yttweak-pitch-toggle")) return;
+		pending = { strip, pointerId: event.pointerId };
+		if (strip === open) return;
 
 		// A mouse may already have expanded the group before the finger touches it.
 		const folded = Array.from(strip.querySelectorAll("span")).some((button) => {
@@ -42,21 +47,49 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 			open.classList.add("yttweak-tap-open");
 			return;
 		}
-		pending = strip;
-		// The speed slider starts tracking on pointerdown, before the first click.
+		// Don't start the speed slider on the opening tap.
 		event.stopPropagation();
+	}
+
+	function onPointerUp(event: PointerEvent) {
+		if (!pending || pending.pointerId !== event.pointerId) return;
+		const { strip } = pending;
+		pending = null;
+		if (!(event.target instanceof Element) || !strip.contains(event.target)) return close();
+
+		// Safari may omit click entirely or send it as a mouse event after touch.
+		handled = { strip, time: event.timeStamp };
+		if (strip !== open) {
+			event.stopPropagation();
+			open = strip;
+			open.classList.add("yttweak-tap-open");
+			return;
+		}
+		close();
+		// With the slider enabled its own pointerup already handles both taps and drags.
+		if (strip.matches(".yttweak-speed-buttons") && document.body.hasAttribute("yttweak-enable-speed-slider")) return;
+		event.target.closest<HTMLElement>("span")?.click();
 	}
 
 	function onClick(event: MouseEvent) {
-		const strip = pending;
+		// A new pointerdown clears this guard. Keep keyboard and programmatic clicks working.
+		if (
+			handled &&
+			event.isTrusted &&
+			event.detail > 0 &&
+			event.timeStamp - handled.time < 750 &&
+			event.target instanceof Element &&
+			handled.strip.contains(event.target)
+		) {
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
 		close();
-		if (!strip || !(event.target instanceof Element) || !strip.contains(event.target)) return;
-		event.stopPropagation();
-		open = strip;
-		open.classList.add("yttweak-tap-open");
 	}
 
 	document.addEventListener("pointerdown", onPointerDown, options);
+	document.addEventListener("pointerup", onPointerUp, options);
 	document.addEventListener("pointercancel", close, options);
 	document.addEventListener("click", onClick, options);
 	signal.addEventListener("abort", () => resumeHover(), { once: true });
