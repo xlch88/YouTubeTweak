@@ -902,7 +902,7 @@
 				"warning": "YouTube istekleri engelleyebileceğinden bu özelliği çok hızlı veya çok sık kullanmayın.",
 				"orderHint": "Her dilin tahmini internet kullanıcısı sayısına göre sıralanır; bölgesel varyantlar en sondadır. Yerelleştirilmiş içerik yoksa özgün sürüm döndürülebilir.",
 				"selectLanguages": "Kontrol edilecek diller",
-				"selectionHint": "Listeyi açıp birden fazla dil seçmek için tıklayın. Varsayılan olarak en çok kullanılan ilk 10 dil seçilir; yüklenen diller artık listelenmez. Birden fazla seçim için Ctrl/⌘, bir aralık için Shift tuşunu basılı tutun.",
+				"selectionHint": "Varsayılan olarak en çok kullanılan ilk 10 dil seçilir; yüklenen diller artık listelenmez.",
 				"selectAll": "Tümünü seç",
 				"clearSelection": "Seçimi temizle",
 				"start": "İlk {count} dili yükle",

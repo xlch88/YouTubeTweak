@@ -2,10 +2,8 @@
 	<div class="language-versions">
 		<div class="tools">
 			<div
+				ref="languageSelection"
 				class="language-selection"
-				@focusout="
-					!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) && (languagePickerOpen = false)
-				"
 				@keydown.esc.stop.prevent="
 					languagePickerOpen = false;
 					languagePickerButton?.focus();
@@ -27,17 +25,21 @@
 					</svg>
 				</button>
 				<div v-if="languagePickerOpen" :id="`${descriptionId}-languages`" class="language-picker-options">
-					<select
-						v-model="selectedLanguages"
-						multiple
-						:size="Math.min(6, remainingLanguages.length)"
-						:aria-label="$t('insights.label.languageVersions.selectLanguages')"
-						:disabled="busy"
-					>
-						<option v-for="language in remainingLanguages" :key="language" :value="language">
+					<div class="language-list" role="group" :aria-label="$t('insights.label.languageVersions.selectLanguages')">
+						<label v-for="(language, index) in remainingLanguages" :key="language">
+							<input
+								type="checkbox"
+								:value="language"
+								:checked="selectedLanguages.includes(language)"
+								:disabled="busy"
+								:tabindex="index === focusedIndex ? 0 : -1"
+								@keydown.down.prevent="moveLanguageFocus($event, index + 1)"
+								@keydown.up.prevent="moveLanguageFocus($event, index - 1)"
+								@click="toggleLanguage($event, index)"
+							/>
 							{{ languageNames.get(language) || language }}
-						</option>
-					</select>
+						</label>
+					</div>
 					<p class="language-hint">{{ $t("insights.label.languageVersions.selectionHint") }}</p>
 					<div class="selection-actions">
 						<button class="btn" :disabled="busy || complete" @click="selectedLanguages = [...remainingLanguages]">
@@ -173,6 +175,7 @@ const { locale } = useI18n();
 const descriptionId = useId();
 const selected = ref("");
 const showLanguages = ref(false);
+const languageSelection = ref<HTMLElement | null>(null);
 const languagePickerButton = ref<HTMLButtonElement | null>(null);
 const languagePickerOpen = ref(false);
 const batchSize = ref(10);
@@ -189,6 +192,45 @@ const complete = computed(() => results.value.length === INSIGHTS_LANGUAGES.leng
 const loadedLanguages = computed(() => new Set(results.value.map((result) => result.language)));
 const remainingLanguages = computed(() => INSIGHTS_LANGUAGES.filter((language) => !loadedLanguages.value.has(language)));
 const pendingLanguages = computed(() => remainingLanguages.value.filter((language) => selectedLanguages.value.includes(language)));
+const focusedIndex = ref(0);
+let rangeAnchor = -1;
+
+watch(languagePickerOpen, (open, _, onCleanup) => {
+	if (!open) return;
+	focusedIndex.value = 0;
+	rangeAnchor = -1;
+	// Safari can blur a checkbox without focusing the next tapped label or button.
+	function closeOutside(event: Event) {
+		if (!languageSelection.value?.contains(event.target as Node)) languagePickerOpen.value = false;
+	}
+	document.addEventListener("pointerdown", closeOutside, true);
+	document.addEventListener("focusin", closeOutside, true);
+	onCleanup(() => {
+		document.removeEventListener("pointerdown", closeOutside, true);
+		document.removeEventListener("focusin", closeOutside, true);
+	});
+});
+
+function moveLanguageFocus(event: KeyboardEvent, index: number) {
+	const input = (event.currentTarget as HTMLElement).closest(".language-list")?.querySelectorAll("input")[index];
+	if (!input) return;
+	focusedIndex.value = index;
+	input.focus();
+}
+
+function toggleLanguage(event: MouseEvent, index: number) {
+	focusedIndex.value = index;
+	const checked = (event.currentTarget as HTMLInputElement).checked;
+	if (!event.shiftKey || rangeAnchor < 0) rangeAnchor = index;
+	const selected = new Set(selectedLanguages.value);
+	for (let i = Math.min(rangeAnchor, index); i <= Math.max(rangeAnchor, index); i++) {
+		const language = remainingLanguages.value[i];
+		if (checked) selected.add(language);
+		else selected.delete(language);
+	}
+	selectedLanguages.value = [...selected];
+}
+
 const names = computed(() => new Intl.DisplayNames([locale.value, "en"], { type: "language" }));
 const languageNames = computed(() => new Map<string, string>(INSIGHTS_LANGUAGES.map((code) => [code, names.value.of(code) || code])));
 const versions = computed(() => {
@@ -421,14 +463,31 @@ onBeforeUnmount(() => {
 			border-radius: 10px;
 			border: 1px solid var(--settings-border);
 			box-shadow: 0 5px 22px var(--settings-shadow);
-			select {
-				width: 100%;
-				font: inherit;
-				appearance: auto;
-				padding: 2px;
-				height: 136px;
-				option {
-					padding: 3px 6px;
+			.language-list {
+				max-height: 168px;
+				overflow-y: auto;
+				overscroll-behavior: contain;
+				label {
+					display: flex;
+					align-items: center;
+					gap: 10px;
+					min-height: 34px;
+					padding: 4px 8px;
+					border-radius: 6px;
+					cursor: pointer;
+					user-select: none;
+					@media (pointer: coarse) {
+						min-height: 42px;
+					}
+					&:has(input:checked) {
+						background: var(--settings-accent-soft);
+						color: var(--settings-accent-ink);
+					}
+					@media (hover: hover) {
+						&:hover {
+							background: var(--settings-accent-hover);
+						}
+					}
 				}
 			}
 			p {

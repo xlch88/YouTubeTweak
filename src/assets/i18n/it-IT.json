@@ -902,7 +902,7 @@
 				"warning": "Evita di usare questa funzione troppo rapidamente o troppo spesso, poiché YouTube potrebbe bloccare le richieste.",
 				"orderHint": "Ordine per numero stimato di utenti Internet per lingua, con le varianti regionali alla fine; in assenza di contenuti localizzati potrebbe essere restituita la versione originale.",
 				"selectLanguages": "Lingue da verificare",
-				"selectionHint": "Fai clic per espandere e selezionare più lingue. Le 10 più usate sono selezionate per impostazione predefinita; quelle caricate non compaiono più. Tieni premuto Ctrl/⌘ per una selezione multipla o Maiusc per un intervallo.",
+				"selectionHint": "Le 10 più usate sono selezionate per impostazione predefinita; quelle caricate non compaiono più.",
 				"selectAll": "Seleziona tutto",
 				"clearSelection": "Cancella selezione",
 				"start": "Carica le prime {count} lingue",

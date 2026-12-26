@@ -902,7 +902,7 @@
 				"warning": "Elakkan menggunakan ciri ini terlalu cepat atau terlalu kerap kerana YouTube mungkin menyekat permintaan.",
 				"orderHint": "Disusun mengikut anggaran bilangan pengguna internet bagi setiap bahasa, dengan varian serantau di akhir; versi asal mungkin dikembalikan jika kandungan setempat tidak tersedia.",
 				"selectLanguages": "Bahasa untuk disemak",
-				"selectionHint": "Klik untuk mengembangkan dan memilih berbilang bahasa. 10 bahasa teratas dipilih secara lalai; bahasa yang telah dimuatkan tidak lagi disenaraikan. Tahan Ctrl/⌘ untuk berbilang pilihan atau Shift untuk julat.",
+				"selectionHint": "10 bahasa teratas dipilih secara lalai; bahasa yang telah dimuatkan tidak lagi disenaraikan.",
 				"selectAll": "Pilih semua",
 				"clearSelection": "Kosongkan pilihan",
 				"start": "Muatkan {count} bahasa pertama",

@@ -902,7 +902,7 @@
 				"warning": "Không sử dụng tính năng này quá nhanh hoặc quá thường xuyên vì YouTube có thể chặn các yêu cầu.",
 				"orderHint": "Sắp xếp theo số người dùng Internet ước tính của từng ngôn ngữ, các biến thể theo vùng ở cuối; có thể trả về phiên bản gốc nếu không có nội dung bản địa hóa.",
 				"selectLanguages": "Ngôn ngữ cần kiểm tra",
-				"selectionHint": "Nhấp để mở rộng và chọn nhiều ngôn ngữ. Mặc định chọn 10 ngôn ngữ được dùng nhiều nhất; ngôn ngữ đã tải không còn xuất hiện trong danh sách. Giữ Ctrl/⌘ để chọn nhiều mục hoặc Shift để chọn một dải liên tiếp.",
+				"selectionHint": "Mặc định chọn 10 ngôn ngữ được dùng nhiều nhất; ngôn ngữ đã tải không còn xuất hiện trong danh sách.",
 				"selectAll": "Chọn tất cả",
 				"clearSelection": "Bỏ chọn tất cả",
 				"start": "Tải {count} ngôn ngữ đầu tiên",

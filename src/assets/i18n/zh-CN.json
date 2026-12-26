@@ -902,7 +902,7 @@
 				"warning": "请勿过快或频繁使用此功能，以免被 YouTube 拦截。",
 				"orderHint": "按估算互联网使用人数排序，地区变体最后；未提供本地化内容时可能返回原始版本。",
 				"selectLanguages": "要查询的语言",
-				"selectionHint": "点击展开后多选；默认选中热门前 10 种，已加载语言不再列出。按住 Ctrl/⌘ 多选，Shift 连选。",
+				"selectionHint": "点按语言可多选，按住 Shift 可连选。默认选中热门前 10 种，已加载的语言不再列出。",
 				"selectAll": "全选",
 				"clearSelection": "清空选择",
 				"start": "加载前 {count} 种语言",

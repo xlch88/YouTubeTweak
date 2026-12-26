@@ -902,7 +902,7 @@
 				"warning": "Hindari menggunakan fitur ini terlalu cepat atau terlalu sering karena YouTube dapat memblokir permintaan.",
 				"orderHint": "Diurutkan berdasarkan perkiraan jumlah pengguna internet per bahasa, dengan varian regional di akhir; versi asli dapat dikembalikan jika konten yang dilokalkan tidak tersedia.",
 				"selectLanguages": "Bahasa yang akan diperiksa",
-				"selectionHint": "Klik untuk membuka dan memilih beberapa bahasa. 10 bahasa teratas dipilih secara default; bahasa yang sudah dimuat tidak lagi ditampilkan. Tahan Ctrl/⌘ untuk beberapa pilihan atau Shift untuk rentang.",
+				"selectionHint": "10 bahasa teratas dipilih secara default; bahasa yang sudah dimuat tidak lagi ditampilkan.",
 				"selectAll": "Pilih semua",
 				"clearSelection": "Hapus pilihan",
 				"start": "Muat {count} bahasa pertama",
