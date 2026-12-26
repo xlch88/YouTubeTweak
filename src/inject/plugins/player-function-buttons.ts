@@ -10,7 +10,7 @@ import { createLogger } from "../../logger";
 import type { Plugin } from "../types";
 import { activePlayer, videoPlayer } from "../shared/player";
 import { touchPlayer } from "../util/helper";
-import { shouldCollapsePlayerControls, watchPlayerControlLayout } from "../util/playerControlCollapse";
+import { shouldCollapsePlayerControls, watchPlayerControlLayout, watchPlayerControlTaps } from "../util/playerControlCollapse";
 
 const logger = createLogger("player-function-buttons");
 
@@ -496,6 +496,7 @@ export default {
 	},
 	"player.ui.functionButtons.collapseButtons": {
 		initPlayer(signal) {
+			watchPlayerControlTaps(signal);
 			watchPlayerControlLayout(signal, refreshFunctionButtonLayout);
 			applyFunctionButtonCollapseState();
 		},

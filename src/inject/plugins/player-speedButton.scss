@@ -217,7 +217,8 @@ div.yttweak-speed-buttons {
 			}
 		}
 
-		&:hover,
+		&:hover:not(.yttweak-touch-controls *),
+		&.yttweak-tap-open,
 		&.yttweak-speed-slider-active {
 			.yttweak-speed-button-track {
 				gap: var(--yttweak-button-gap);

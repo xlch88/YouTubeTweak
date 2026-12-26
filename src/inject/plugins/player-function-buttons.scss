@@ -93,9 +93,7 @@
 body {
 	&.yttweak-player-collapse-function-buttons {
 		.yttweak-player-function-buttons {
-			&:where(:not(:hover, :focus-within)) {
-				gap: 0;
-			}
+			gap: 0;
 
 			span {
 				width: 0;
@@ -116,8 +114,11 @@ body {
 				}
 			}
 
-			&:hover,
-			&:focus-within {
+			&:hover:not(.yttweak-touch-controls *),
+			&.yttweak-tap-open,
+			&:focus-within:not(.yttweak-touch-controls *),
+			&:has(:focus-visible) {
+				gap: var(--yttweak-button-gap);
 				span {
 					width: var(--yttweak-button-width);
 					opacity: 1;

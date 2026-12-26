@@ -101,6 +101,51 @@ function installPage(t: import("node:test").TestContext, url: string, querySelec
 	return Object.assign(new Control(), { readyState: 4, playbackRate: 1, volume: 0.5, preservesPitch: true, frames });
 }
 
+test("a folded strip consumes only the opening tap and returns to mouse hover", async (t) => {
+	installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
+	const { watchPlayerControlTaps } = await import("../src/inject/util/playerControlCollapse");
+	const binding = new AbortController();
+	const strip = new Control();
+	const icon = Object.assign(new Control(), { display: "flex", pointerEvents: "auto" });
+	const other = Object.assign(new Control(), { display: "flex", pointerEvents: "none" });
+	const classes = new Set<string>();
+	Object.assign(strip.classList, { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) });
+	strip.querySelectorAll = () => [icon, other];
+	strip.append(icon, other);
+	Object.assign(icon, { closest: (selector: string) => (selector.includes("body") ? strip : null) });
+	watchPlayerControlTaps(binding.signal);
+	function dispatch(type: string, target: Control = icon, pointerType = "touch") {
+		let stopped = false;
+		for (const listener of getEventListeners(document, type)) {
+			listener({ target, pointerType, isPrimary: true, stopPropagation: () => (stopped = true) });
+		}
+		return stopped;
+	}
+	assert.equal(dispatch("pointerdown"), true);
+	assert.equal(dispatch("click", icon, "mouse"), true);
+	assert(classes.has("yttweak-tap-open"));
+	assert.equal(dispatch("pointerdown"), false);
+	assert.equal(dispatch("click"), false);
+	assert.equal(classes.size, 0);
+	dispatch("pointerdown");
+	dispatch("pointercancel");
+	assert.equal(dispatch("click"), false);
+	dispatch("pointerdown");
+	dispatch("click");
+	dispatch("pointerdown", new Control());
+	assert.equal(classes.size, 0);
+	dispatch("pointerdown");
+	dispatch("click");
+	dispatch("pointermove", icon, "mouse");
+	assert.equal(classes.size, 0);
+	assert.equal(dispatch("pointerdown", icon, "mouse"), false);
+	other.display = "none";
+	assert.equal(dispatch("pointerdown"), false);
+	assert.equal(dispatch("click"), false);
+	binding.abort();
+	assert.equal(getEventListeners(document, "pointerdown").length, 0);
+});
+
 test("collapse follows late native controls at a fixed player width and stops on detach", async (t) => {
 	const video = installPage(t, "https://www.youtube.com/watch?v=AAAAAAAAAAA", () => null);
 	const { videoPlayer } = await import("../src/inject/shared/player");

@@ -3,6 +3,65 @@ import { videoPlayer } from "../shared/player";
 
 import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 
+export function watchPlayerControlTaps(signal: AbortSignal) {
+	let open: HTMLElement | null = null;
+	let pending: HTMLElement | null = null;
+	const options = { capture: true, signal };
+
+	function close() {
+		open?.classList.remove("yttweak-tap-open");
+		open = pending = null;
+	}
+
+	// A touchscreen can leave :hover latched. Restore it only for a real mouse or trackpad.
+	function resumeHover(event?: PointerEvent) {
+		if (event && event.pointerType !== "mouse") return;
+		close();
+		document.body.classList.remove("yttweak-touch-controls");
+		document.removeEventListener("pointermove", resumeHover, true);
+	}
+
+	function onPointerDown(event: PointerEvent) {
+		pending = null;
+		if (event.pointerType !== "touch" || !event.isPrimary || !(event.target instanceof Element)) return;
+		const strip = event.target.closest<HTMLElement>(
+			"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons",
+		);
+		if (open && open !== strip) close();
+		if (!strip || strip === open || event.target.closest(".yttweak-pitch-toggle")) return;
+
+		// A mouse may already have expanded the group before the finger touches it.
+		const folded = Array.from(strip.querySelectorAll("span")).some((button) => {
+			const style = getComputedStyle(button);
+			return style.display !== "none" && style.pointerEvents === "none";
+		});
+		document.body.classList.add("yttweak-touch-controls");
+		document.addEventListener("pointermove", resumeHover, options);
+		if (!folded) {
+			open = strip;
+			open.classList.add("yttweak-tap-open");
+			return;
+		}
+		pending = strip;
+		// The speed slider starts tracking on pointerdown, before the first click.
+		event.stopPropagation();
+	}
+
+	function onClick(event: MouseEvent) {
+		const strip = pending;
+		close();
+		if (!strip || !(event.target instanceof Element) || !strip.contains(event.target)) return;
+		event.stopPropagation();
+		open = strip;
+		open.classList.add("yttweak-tap-open");
+	}
+
+	document.addEventListener("pointerdown", onPointerDown, options);
+	document.addEventListener("pointercancel", close, options);
+	document.addEventListener("click", onClick, options);
+	signal.addEventListener("abort", () => resumeHover(), { once: true });
+}
+
 export function watchPlayerControlLayout(signal: AbortSignal, refresh: () => void) {
 	const { controls, videoStream } = videoPlayer;
 	if (!controls || !videoStream) return;

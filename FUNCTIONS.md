@@ -507,7 +507,7 @@ Entering in-page fullscreen also switches to theater mode. Pressing Esc, clickin
 
 Default: `Collapse automatically` | Version: `v2.0.0 (2026-09-14)`
 
-To save space on the control bar, you can group rotation, mirroring, screenshots, and volume boost. Automatic mode collapses the group only when space runs out. You can also choose to always or never collapse it. When collapsed, only the first visible button remains. Hover over it to expand the group. In-page fullscreen appears separately. Configure speed buttons under “Speed controls”.
+To save space on the control bar, you can group rotation, mirroring, screenshots, and volume boost. Automatic mode collapses the group only when space runs out. You can also choose to always or never collapse it. When collapsed, only the first visible button remains. Hover to expand the group. On a touchscreen, tap once to expand, then tap a button to use it and collapse the group. Tap elsewhere to dismiss it. In-page fullscreen appears separately. Configure speed buttons under “Speed controls”.
 
 <a name="player-volume-booster"></a>
 
@@ -614,7 +614,7 @@ Configurable options:
 
 - Show speed buttons/speed slider: controls whether the extension's speed entry is shown in the player.
 - Choose a speed from the “＋ Add” menu to add its button. The menu lists only speeds you haven’t added yet. To remove a speed, hover over it in the settings list and click the remove button in the upper right. The preview is read-only.
-- Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically.
+- Collapse speed buttons: choose never, always, or automatically when the player control bar runs out of space. When collapsed, only the active speed button is shown; hovering over it or dragging the slider expands all buttons automatically. On a touchscreen, tap once to expand, then tap a speed to select it and collapse the group. Tap elsewhere to dismiss it.
 - Enable speed slider: after enabling this, you can hold and drag left or right on the speed area to adjust speed continuously.
 - Mouse wheel step: wheel speed adjustment can follow the enabled speed buttons, or use 0.0625, 0.125, 0.25, 0.5, 1, or a custom step.
 
