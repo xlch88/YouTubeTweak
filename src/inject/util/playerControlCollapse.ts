@@ -7,6 +7,7 @@ import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 export function watchPlayerControlTaps(signal: AbortSignal) {
 	let open: HTMLElement | null = null;
 	let keepVisible: number | undefined;
+	let overflow: ResizeObserver | undefined;
 	const collapsible =
 		"body.yttweak-player-collapse-function-buttons .yttweak-player-function-buttons, body[yttweak-collapse-speed-buttons] .yttweak-speed-buttons";
 	let pending: { strip: HTMLElement; pointerId: number } | null = null;
@@ -16,7 +17,9 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 	function close() {
 		if (keepVisible !== undefined) window.clearInterval(keepVisible);
 		keepVisible = undefined;
-		open?.classList.remove("yttweak-tap-open");
+		overflow?.disconnect();
+		overflow = undefined;
+		open?.classList.remove("yttweak-tap-open", "yttweak-tap-overflow");
 		open = null;
 		pending = null;
 	}
@@ -24,6 +27,17 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 	function expand(strip: HTMLElement) {
 		open = strip;
 		strip.classList.add("yttweak-tap-open");
+		const left = strip.parentElement;
+		if (left?.matches(".ytp-left-controls")) {
+			// The native left group clips its children even when the buttons have a higher z-index.
+			overflow = new ResizeObserver(() => {
+				const bounds = left.getBoundingClientRect();
+				const buttons = strip.getBoundingClientRect();
+				strip.classList.toggle("yttweak-tap-overflow", buttons.left < bounds.left || buttons.right > bounds.right);
+			});
+			overflow.observe(left);
+			overflow.observe(strip);
+		}
 		touchPlayer();
 		keepVisible = window.setInterval(() => {
 			if (!strip.isConnected || !strip.matches(collapsible) || !touchPlayer()) close();

@@ -131,7 +131,11 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	const icon = Object.assign(new Control(), { display: "flex", pointerEvents: "auto" });
 	const other = Object.assign(new Control(), { display: "flex", pointerEvents: "none" });
 	const classes = new Set<string>();
-	Object.assign(strip.classList, { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) });
+	Object.assign(strip.classList, {
+		add: (name: string) => classes.add(name),
+		remove: (...names: string[]) => names.forEach((name) => classes.delete(name)),
+		toggle: (name: string, value: boolean) => (value ? classes.add(name) : classes.delete(name)),
+	});
 	strip.querySelectorAll = () => [icon, other];
 	strip.append(icon, other);
 	let actions = 0;
@@ -208,6 +212,42 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert.equal(classes.size, 0);
 	assert.equal(dispatch("pointerdown", icon, "mouse"), false);
 	assert.equal(dispatch("click", icon, "mouse"), false);
+
+	// A narrow native group clips the expanded strip. Widening it must restore the controls immediately.
+	const left = Object.assign(new Control(), { className: "ytp-left-controls" });
+	left.append(strip);
+	let edge = 398;
+	left.getBoundingClientRect = () => ({ left: 28, right: edge, width: edge - 28, height: 48, bottom: 600 });
+	strip.getBoundingClientRect = () => ({ left: 78, right: 398, width: 320, height: 48, bottom: 600 });
+	const observed = new Set<Control>();
+	let resize!: () => void;
+	Object.assign(globalThis, {
+		ResizeObserver: class {
+			constructor(callback: () => void) {
+				resize = callback;
+			}
+			observe(element: Control) {
+				observed.add(element);
+			}
+			disconnect() {
+				observed.clear();
+			}
+		},
+	});
+	t.after(() => {
+		Reflect.deleteProperty(globalThis, "ResizeObserver");
+	});
+	dispatch("pointerdown");
+	dispatch("pointerup");
+	assert(observed.has(strip) && observed.has(left));
+	for (edge of [398, 324, 610, 324]) {
+		resize();
+		assert.equal(classes.has("yttweak-tap-overflow"), edge < 398);
+	}
+	dispatch("pointerdown", new Control());
+	assert.equal(observed.size, 0);
+	assert.equal(classes.size, 0);
+	strip.remove();
 
 	strip.className = "yttweak-speed-buttons";
 	document.body.hasAttribute = (name) => name === "yttweak-enable-speed-slider";

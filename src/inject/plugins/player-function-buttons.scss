@@ -92,6 +92,19 @@
 
 body {
 	&.yttweak-player-collapse-function-buttons {
+		.ytp-left-controls:has(> .yttweak-player-function-buttons.yttweak-tap-overflow) {
+			min-width: 0;
+			overflow: visible;
+
+			// Keep the native layout measurable so making room cannot trigger another collapse.
+			> .yttweak-player-function-buttons ~ *,
+			& ~ .yttweak-speed-buttons,
+			& ~ .yttweak-player-network-speed-controls,
+			& ~ .ytp-right-controls {
+				visibility: hidden;
+			}
+		}
+
 		.yttweak-player-function-buttons {
 			gap: 0;
 
