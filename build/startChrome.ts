@@ -4,23 +4,92 @@ import { existsSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
+import { devScripts } from "./manifest";
 
 const extensionId = "malfbchbmmlhkjjbepjodfkmnbngckoi";
 
-type Send = (method: string, params?: object) => Promise<any>;
+type Send = (method: string, params?: object, sessionId?: string) => Promise<any>;
 
-export async function ensureChromeExtension(send: Send, outDir: string) {
+const startupPage = "about:blank";
+
+export async function ensureChromeExtension(send: Send, outDir: string, startUrl: string, signal: AbortSignal) {
 	const { extensions }: { extensions: { id: string; enabled: boolean; path: string }[] } = await send("Extensions.getExtensions");
 	const existing = extensions.find((extension) => extension.id === extensionId);
 	const path = resolve(outDir);
 	if (existing) {
 		if (!existing.enabled) throw Error("YouTweak is disabled. Enable it in chrome://extensions.");
 		if (!existing.path || relative(path, existing.path)) throw Error("YouTweak is already installed from another location.");
-		return;
+	} else {
+		const { id } = await send("Extensions.loadUnpacked", { path });
+		if (id !== extensionId) throw Error("Unexpected YouTweak extension ID");
+		console.log(`[Chrome] Loaded ${outDir} via CDP`);
 	}
-	const { id } = await send("Extensions.loadUnpacked", { path });
-	if (id !== extensionId) throw Error("Unexpected YouTweak extension ID");
-	console.log(`[Chrome] Loaded ${outDir} via CDP`);
+
+	type Target = { type: string; url: string; targetId: string };
+	const workerUrl = "chrome-extension://" + extensionId + "/background.js";
+	async function attachWorker(previousId?: string) {
+		for (;;) {
+			const { targetInfos }: { targetInfos: Target[] } = await send("Target.getTargets");
+			const worker = targetInfos.find((t) => t.type === "service_worker" && t.url === workerUrl && t.targetId !== previousId);
+			if (worker) {
+				const { sessionId } = await send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
+				return { sessionId, targetId: worker.targetId };
+			}
+			await sleep(100, undefined, { signal });
+		}
+	}
+
+	// Don't trust the profile's cached worker, even when Chrome initially reported the extension missing.
+	const old = await attachWorker();
+	// CDP may expose a worker before Chrome has initialized its extension APIs.
+	for (;;) {
+		const { result, exceptionDetails } = await send(
+			"Runtime.evaluate",
+			{
+				expression: "globalThis.chrome?.runtime?.id && setTimeout(() => chrome.runtime.reload(), 0)",
+			},
+			old.sessionId,
+		);
+		if (exceptionDetails) throw Error("Cannot reload YouTweak");
+		if (result.value) break;
+		await sleep(100, undefined, { signal });
+	}
+	console.log("[Chrome] Reloading YouTweak");
+	const worker = await attachWorker(old.targetId);
+	for (;;) {
+		const { result, exceptionDetails } = await send(
+			"Runtime.evaluate",
+			{
+				expression: "globalThis.chrome?.scripting?.getRegisteredContentScripts() ?? []",
+				awaitPromise: true,
+				returnByValue: true,
+			},
+			worker.sessionId,
+		);
+		if (exceptionDetails) throw Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+		const scripts: chrome.scripting.RegisteredContentScript[] = result.value;
+		if (
+			devScripts.every((expected) =>
+				scripts.some(
+					(s) =>
+						s.id === expected.id &&
+						s.world === expected.world &&
+						s.runAt === expected.runAt &&
+						s.js?.[0] === expected.js?.[0] &&
+						expected.matches?.every((match) => s.matches?.includes(match)),
+				),
+			)
+		)
+			break;
+		await sleep(100, undefined, { signal });
+	}
+	const { targetInfos }: { targetInfos: Target[] } = await send("Target.getTargets");
+	const page = targetInfos.find((t) => t.type === "page" && t.url === startupPage);
+	if (!page) throw Error("Chrome startup tab is missing");
+	const tab = await send("Target.attachToTarget", { targetId: page.targetId, flatten: true });
+	console.log("[Chrome] Both content scripts registered, opening video");
+	const { errorText } = await send("Page.navigate", { url: startUrl }, tab.sessionId);
+	if (errorText) throw Error(errorText);
 }
 
 export async function ownsChromeProcess(
@@ -76,8 +145,8 @@ async function chromeSession(
 	if (endpoint.protocol !== "ws:" || endpoint.host !== `127.0.0.1:${port}`) throw Error("Unexpected Chrome debug endpoint");
 	const socket = new WebSocket(endpoint);
 	let id = 0;
-	async function send(method: string, params = {}) {
-		socket.send(JSON.stringify({ id: ++id, method, params }));
+	async function send(method: string, params = {}, sessionId?: string) {
+		socket.send(JSON.stringify({ id: ++id, method, params, sessionId }));
 		for (;;) {
 			const [event] = await once(socket, "message", { signal });
 			const message = JSON.parse(event.data);
@@ -111,19 +180,21 @@ export async function openChrome(port: number, profile: string, outDir: string, 
 	// Keep fixed-port CDP. Pipe mode interferes with YouTube subtitles in this profile.
 	const chrome = spawn(
 		chromePath,
-		[`--user-data-dir=${userData}`, `--profile-directory=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", startUrl],
+		[`--user-data-dir=${userData}`, `--profile-directory=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", startupPage],
 		{ detached: true, stdio: "ignore" },
 	);
 	await once(chrome, "spawn");
 	console.log(`[Chrome] ${profile} :${port}`);
 	let browserPid: number | undefined;
 	try {
-		await chromeSession(chrome, port, (send, _signal, pid) => {
+		await chromeSession(chrome, port, (send, signal, pid) => {
 			browserPid = pid;
-			return ensureChromeExtension(send, outDir);
+			return ensureChromeExtension(send, outDir, startUrl, signal);
 		});
 	} catch (error) {
-		console.warn("[Chrome]", error instanceof Error ? error.message : error);
+		if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError"))
+			console.warn("[Chrome] Timed out waiting for Chrome or YouTweak. Skipped video navigation.");
+		else console.warn("[Chrome]", error instanceof Error ? error.message : error);
 		console.log(`If needed, load ${outDir} as an unpacked extension in chrome://extensions.`);
 	}
 	return async () => {

@@ -235,7 +235,7 @@ npm i
 npm run dev
 ```
 
-Chrome では `.output/chrome-mv3-dev` をパッケージ化されていない拡張機能として読み込みます。Windows で `npm run dev:chrome` を実行すると、専用プロファイルで Chrome がデバッグポート `9336` を使って起動し、YouTweak が未インストールの場合だけ自動で読み込みます。必要なコマンドに対応していない場合は `chrome://extensions` から手動で読み込んでください。開発中はターミナルを開いたままにします。
+Chrome では `.output/chrome-mv3-dev` をパッケージ化されていない拡張機能として読み込みます。Windows で `npm run dev:chrome` を実行すると、専用プロファイルで Chrome がデバッグポート `9336` を使って起動し、YouTweak が未インストールの場合は自動で読み込みます。起動時に毎回開発版の拡張機能を再読み込みし、両方のコンテンツスクリプトの登録が完了してからテスト動画を開きます。必要なコマンドに対応していない場合は `chrome://extensions` から手動で読み込んでください。開発中はターミナルを開いたままにします。
 
 Firefox で開発する場合は、`npm run dev:firefox` を実行します。専用プロファイルで Firefox が起動し、拡張機能が一時的に読み込まれます。Firefox DevTools のリモートデバッグプロトコル（RDP）はローカルの `127.0.0.1:9337` でのみ TCP 接続を受け付けます。手動で読み込む場合は `npm run dev:firefox -- --no-open` を実行し、`about:debugging` で `.output/firefox-mv2-dev/manifest.json` を選択します。
 

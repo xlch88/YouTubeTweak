@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { devOptions } from "../build/devOptions";
+import { devScripts } from "../build/manifest";
 import { matchesServer, TabRefresh, type DevServerInfo } from "../build/devProtocol";
 import { ensureChromeExtension, ownsChromeProcess } from "../build/startChrome";
 
@@ -83,30 +84,75 @@ if (process.platform === "win32") {
 	});
 }
 
-test("Chrome loads only a missing unpacked extension and leaves an existing one alone", async () => {
-	const extensions: (typeof existing)[] = [];
-	const calls: string[] = [];
-	async function send(method: string, params?: object) {
-		calls.push(method);
-		if (method === "Extensions.getExtensions") return { extensions };
-		assert.deepEqual(params, { path: existing.path });
-		extensions.push(existing);
-		return { id: existing.id };
-	}
-	await ensureChromeExtension(send, outDir);
-	await ensureChromeExtension(send, outDir);
-	assert.deepEqual(calls, ["Extensions.getExtensions", "Extensions.loadUnpacked", "Extensions.getExtensions"]);
-});
+for (const installed of [true, false]) {
+	test(`Chrome waits for a fresh worker and both scripts before navigation (installed=${installed})`, async () => {
+		const url = "https://www.youtube.com/watch?v=zczjerfFrSI";
+		const calls: string[] = [];
+		let polls = 0;
+		let checks = 0;
+		await ensureChromeExtension(
+			async (method, params: any, session) => {
+				switch (method) {
+					case "Extensions.getExtensions":
+						return { extensions: installed ? [existing] : [] };
+					case "Extensions.loadUnpacked":
+						assert.deepEqual(params, { path: existing.path });
+						calls.push("load");
+						return { id: existing.id };
+					case "Target.getTargets":
+						return {
+							targetInfos: [
+								{ type: "page", url: "about:blank", targetId: "tab" },
+								{
+									type: "service_worker",
+									url: `chrome-extension://${existing.id}/background.js`,
+									targetId: ++polls <= 2 ? "old" : "new",
+								},
+							],
+						};
+					case "Target.attachToTarget":
+						return { sessionId: params.targetId };
+					case "Runtime.evaluate":
+						if (params.expression.includes("chrome.runtime.reload()")) {
+							assert.equal(session, "old");
+							calls.push("reload");
+							return { result: { value: 1 } };
+						}
+						assert.equal(session, "new");
+						assert.match(params.expression, /getRegisteredContentScripts/);
+						calls.push("check");
+						return { result: { value: devScripts.slice(0, ++checks) } };
+					case "Page.navigate":
+						assert.equal(session, "tab");
+						assert.equal(params.url, url);
+						calls.push("open");
+						return {};
+					default:
+						assert.fail(method);
+				}
+			},
+			outDir,
+			url,
+			AbortSignal.timeout(3000),
+		);
+		assert.deepEqual(calls, [...(installed ? [] : ["load"]), "reload", "check", "check", "open"]);
+	});
+}
 
 test("Chrome never overwrites a disabled extension or a different checkout, and fails safely without CDP support", async () => {
 	for (const ext of [{ ...existing, enabled: false }, { ...existing, path: resolve("another-checkout") }, null]) {
 		const calls: string[] = [];
 		await assert.rejects(
-			ensureChromeExtension(async (method) => {
-				calls.push(method);
-				if (!ext) throw Error("Method not available");
-				return { extensions: [ext] };
-			}, outDir),
+			ensureChromeExtension(
+				async (method) => {
+					calls.push(method);
+					if (!ext) throw Error("Method not available");
+					return { extensions: [ext] };
+				},
+				outDir,
+				"https://www.youtube.com/",
+				AbortSignal.timeout(1000),
+			),
 		);
 		assert.deepEqual(calls, ["Extensions.getExtensions"]);
 	}

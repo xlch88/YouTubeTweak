@@ -204,7 +204,7 @@ npm i
 npm run dev
 ```
 
-在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上运行 `npm run dev:chrome` 会打开独立的 Chrome 配置，调试端口为 `9336`，仅在缺少 YouTweak 时自动加载。若当前 Chrome 不支持所需的调试命令，请在 `chrome://extensions` 选择「加载已解压的扩展程序」。开发时保持终端开启。
+在 Chrome 中加载已解压的扩展 `.output/chrome-mv3-dev`。Windows 上运行 `npm run dev:chrome` 会打开独立的 Chrome 配置，调试端口为 `9336`，缺少 YouTweak 时会自动加载。每次启动都会重载开发版扩展，等两个内容脚本注册完成后再打开测试视频。若当前 Chrome 不支持所需的调试命令，请在 `chrome://extensions` 选择「加载已解压的扩展程序」。开发时保持终端开启。
 
 开发 Firefox 版时，运行 `npm run dev:firefox`。它会用独立配置启动 Firefox，临时加载扩展，并仅在本机 `127.0.0.1:9337` 开启 Firefox 原生 DevTools 远程调试协议（RDP，使用 TCP）。需要手动加载时，运行 `npm run dev:firefox -- --no-open`，然后在 `about:debugging` 选择 `.output/firefox-mv2-dev/manifest.json`。
 

@@ -206,7 +206,7 @@ npm i
 npm run dev
 ```
 
-For Chrome, load `.output/chrome-mv3-dev` as an unpacked extension. On Windows, `npm run dev:chrome` opens a dedicated Chrome profile on debug port `9336` and loads YouTweak if missing. If Chrome lacks the required DevTools commands, use **Load unpacked** in `chrome://extensions`. Keep the terminal open while you edit.
+For Chrome, load `.output/chrome-mv3-dev` as an unpacked extension. On Windows, `npm run dev:chrome` opens a dedicated Chrome profile on debug port `9336` and loads YouTweak if missing. Each launch reloads the development extension and waits for both content scripts to register before opening the test video. If Chrome lacks the required DevTools commands, use **Load unpacked** in `chrome://extensions`. Keep the terminal open while you edit.
 
 For Firefox, run `npm run dev:firefox`. This opens a dedicated Firefox profile, temporarily installs the extension and starts the Firefox DevTools Remote Debugging Protocol (RDP) server on loopback TCP `127.0.0.1:9337`. To load it manually, run `npm run dev:firefox -- --no-open` and select `.output/firefox-mv2-dev/manifest.json` in `about:debugging`.
 
