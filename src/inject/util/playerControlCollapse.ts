@@ -6,7 +6,7 @@ import type { PlayerButtonCollapseMode } from "@/defaultConfig";
 export function watchPlayerControlTaps(signal: AbortSignal) {
 	let open: HTMLElement | null = null;
 	let pending: { strip: HTMLElement; pointerId: number } | null = null;
-	let handled: { strip: HTMLElement; time: number } | null = null;
+	let handled: { strip: HTMLElement; time: number; x: number; y: number } | null = null;
 	const options = { capture: true, signal };
 
 	function close() {
@@ -38,7 +38,8 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		// A mouse may already have expanded the group before the finger touches it.
 		const folded = Array.from(strip.querySelectorAll("span")).some((button) => {
 			const style = getComputedStyle(button);
-			return style.display !== "none" && style.pointerEvents === "none";
+			// Safari can apply :hover before pointerdown, while the button is still zero-width.
+			return style.display !== "none" && (style.pointerEvents === "none" || button.offsetWidth === 0);
 		});
 		document.body.classList.add("yttweak-touch-controls");
 		document.addEventListener("pointermove", resumeHover, options);
@@ -58,7 +59,7 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		if (!(event.target instanceof Element) || !strip.contains(event.target)) return close();
 
 		// Safari may omit click entirely or send it as a mouse event after touch.
-		handled = { strip, time: event.timeStamp };
+		handled = { strip, time: event.timeStamp, x: event.clientX, y: event.clientY };
 		if (strip !== open) {
 			event.stopPropagation();
 			open = strip;
@@ -68,18 +69,21 @@ export function watchPlayerControlTaps(signal: AbortSignal) {
 		close();
 		// With the slider enabled its own pointerup already handles both taps and drags.
 		if (strip.matches(".yttweak-speed-buttons") && document.body.hasAttribute("yttweak-enable-speed-slider")) return;
-		event.target.closest<HTMLElement>("span")?.click();
+		// YouTube can intercept synthetic clicks before they reach the player's buttons.
+		const button = event.target.closest("span");
+		if (button && strip.contains(button)) button.onclick?.(event);
 	}
 
 	function onClick(event: MouseEvent) {
+		// Safari may retarget the click to the control uncovered by the collapsing strip.
 		// A new pointerdown clears this guard. Keep keyboard and programmatic clicks working.
 		if (
 			handled &&
 			event.isTrusted &&
 			event.detail > 0 &&
 			event.timeStamp - handled.time < 750 &&
-			event.target instanceof Element &&
-			handled.strip.contains(event.target)
+			((event.target instanceof Element && handled.strip.contains(event.target)) ||
+				Math.hypot(event.clientX - handled.x, event.clientY - handled.y) < 12)
 		) {
 			event.preventDefault();
 			event.stopPropagation();

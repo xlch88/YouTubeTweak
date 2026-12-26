@@ -115,8 +115,9 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	let actions = 0;
 	Object.assign(icon, {
 		closest: (selector: string) => (selector.includes("body") ? strip : selector === "span" ? icon : null),
-		click: () => {
-			if (!dispatch("click", icon, "", 0)) actions++;
+		onclick: (event: PointerEvent) => {
+			assert.equal(event.type, "pointerup");
+			actions++;
 		},
 	});
 	watchPlayerControlTaps(binding.signal);
@@ -124,6 +125,9 @@ test("touch controls use pointerup with or without a compatibility click and pre
 		let stopped = false;
 		for (const listener of getEventListeners(document, type)) {
 			listener({
+				type,
+				clientX: 152,
+				clientY: 570,
 				target,
 				pointerType,
 				pointerId,
@@ -137,7 +141,9 @@ test("touch controls use pointerup with or without a compatibility click and pre
 		}
 		return stopped;
 	}
+	Object.assign(other, { pointerEvents: "auto", offsetWidth: 0 });
 	assert.equal(dispatch("pointerdown"), true);
+	other.pointerEvents = "none";
 	dispatch("pointerup", icon, "touch", 1, 2);
 	assert.equal(classes.size, 0);
 	assert.equal(dispatch("pointerup"), true);
@@ -148,6 +154,7 @@ test("touch controls use pointerup with or without a compatibility click and pre
 	assert.equal(dispatch("pointerdown"), false);
 	dispatch("pointerup");
 	assert.equal(actions, 1);
+	assert.equal(dispatch("click", new Control(), "mouse"), true);
 	assert.equal(dispatch("click", icon, "mouse"), true);
 	assert.equal(dispatch("click", icon, "mouse", 0), false);
 	assert.equal(classes.size, 0);
