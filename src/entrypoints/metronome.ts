@@ -8,9 +8,8 @@ export type StartMetronome = (
 	close: () => void,
 ) => ReturnType<typeof mount>;
 
-const script = document.currentScript as HTMLScriptElement | null;
-if (script?.isConnected && script.dataset.request) {
-	const messages = { ...__METRONOME_MESSAGES__, ...JSON.parse(script.dataset.messages!) };
+function register(request: string, labels: Record<string, string>) {
+	const messages = { ...__METRONOME_MESSAGES__, ...labels };
 	const start: StartMetronome = (chain, player, signal, close) => {
 		const style = document.createElement("style");
 		style.textContent = styles;
@@ -18,5 +17,22 @@ if (script?.isConnected && script.dataset.request) {
 		signal.addEventListener("abort", () => style.remove(), { once: true });
 		return mount(chain, player, signal, close, messages);
 	};
-	document.dispatchEvent(new CustomEvent("yttweak-metronome-" + script.dataset.request, { detail: start }));
+	document.dispatchEvent(new CustomEvent("yttweak-metronome-" + request, { detail: start }));
+}
+
+if (__PRELOAD_METRONOME__) {
+	if (window === window.top && location.hostname === "www.youtube.com") {
+		document.addEventListener("yttweak-load-metronome", (event) => {
+			if (!(event instanceof CustomEvent) || typeof event.detail !== "string") return;
+			try {
+				const { request, labels } = JSON.parse(event.detail);
+				if (typeof request === "string") register(request, labels);
+			} catch {
+				// Ignore unrelated page events.
+			}
+		});
+	}
+} else {
+	const script = document.currentScript as HTMLScriptElement | null;
+	if (script?.isConnected && script.dataset.request) register(script.dataset.request, JSON.parse(script.dataset.messages!));
 }

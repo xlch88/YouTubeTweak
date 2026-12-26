@@ -98,7 +98,8 @@ test("metronome immediately reports invalidated extension contexts and DOM injec
 	});
 	const globals = {
 		__IS_DEV__: false,
-		__APP_BRANDING__: { displayName: "Test" },
+		__APP_BRANDING__: { displayName: "Test", isSafari: true },
+		__PRELOAD_METRONOME__: false,
 		__METRONOME_KEYS__: [],
 		location: new URL("https://www.youtube.com/watch?v=AAAAAAAAAAA"),
 		window: page,
@@ -136,4 +137,13 @@ test("metronome immediately reports invalidated extension contexts and DOM injec
 	await wirelessRedstone.handlers.loadMetronome("second", () => {});
 	assert.equal(failed.mock.callCount(), 2);
 	assert.equal(remove.mock.callCount(), 2);
+
+	// Safari must notify the preloaded main-world listener without appending a script.
+	Object.assign(globalThis, { __PRELOAD_METRONOME__: true });
+	const ready = t.mock.fn();
+	doc.addEventListener("yttweak-load-metronome", ready);
+	await wirelessRedstone.handlers.loadMetronome("safari", () => {});
+	assert.equal(ready.mock.callCount(), 1);
+	assert.deepEqual(JSON.parse(ready.mock.calls[0].arguments[0].detail), { request: "safari", labels: {} });
+	assert.equal(failed.mock.callCount(), 2);
 });

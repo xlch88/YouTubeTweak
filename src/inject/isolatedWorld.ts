@@ -125,8 +125,6 @@ export default function isolatedWorld() {
 				const { settings } = await config;
 				if (pending !== script) return;
 				if (!settings["other.widgets.metronome"] || location.pathname !== "/watch") return finish();
-				script.src = browser.runtime.getURL("/metronome.js");
-				script.dataset.request = request;
 				const labels: Record<string, string> = {};
 				for (const key of __METRONOME_KEYS__) {
 					try {
@@ -136,6 +134,12 @@ export default function isolatedWorld() {
 						logger.warn("Using fallback translation for", key, error);
 					}
 				}
+				if (__PRELOAD_METRONOME__) {
+					document.dispatchEvent(new CustomEvent("yttweak-load-metronome", { detail: JSON.stringify({ request, labels }) }));
+					return finish();
+				}
+				script.src = browser.runtime.getURL("/metronome.js");
+				script.dataset.request = request;
 				script.dataset.messages = JSON.stringify(labels);
 				script.onload = () => finish();
 				script.onerror = (event) => finish(event);

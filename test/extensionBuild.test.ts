@@ -74,11 +74,21 @@ for (const browser of ["chrome", "edge", "firefox", "safari"] as const) {
 			assert.equal(manifest.browser_action.default_popup, "popup.html");
 			assert.equal(manifest.browser_action.default_title, browser === "safari" ? "YouTweak" : undefined);
 		}
-		const scripts = manifest.content_scripts!;
+		const scripts = [...manifest.content_scripts!];
+		if (browser === "safari") {
+			const loader = scripts.shift()!;
+			assert.deepEqual(loader.js, ["metronome.js"]);
+			assert.deepEqual(loader.matches, ["https://www.youtube.com/*"]);
+			assert.equal(loader.world, "MAIN");
+			assert.equal(loader.all_frames, false);
+			assert.equal(loader.run_at, "document_start");
+			assert.equal(manifest.web_accessible_resources, undefined);
+		}
 		assert.deepEqual(
 			scripts.map((s) => s.world),
 			["ISOLATED", "MAIN"],
 		);
+		assert.deepEqual(scripts[1].js, ["content-scripts/mainWorld.js"]);
 		assert.deepEqual(scripts[1].css, ["content-scripts/mainWorld.css"]);
 		for (const script of scripts) {
 			assert.deepEqual(script.matches, ["*://*.youtube.com/*"]);
@@ -108,7 +118,7 @@ test("development uses one registration per world, with no tabs permission", () 
 	for (const browser of ["firefox", "safari"] as const) {
 		const mv2 = createManifest(extensionTarget(browser, true), origin);
 		assert.equal(mv2.background.persistent, browser === "firefox");
-		assert.equal(mv2.content_scripts?.length, 2);
+		assert.equal(mv2.content_scripts?.length, browser === "safari" ? 3 : 2);
 		assert.equal(mv2.content_scripts?.[1].css, undefined);
 		assert.ok(!mv2.permissions.includes("scripting"));
 		assert.ok(!mv2.permissions.includes("tabs"));

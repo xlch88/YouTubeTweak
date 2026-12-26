@@ -36,6 +36,21 @@ export const devScripts: chrome.scripting.RegisteredContentScript[] = contentScr
 }));
 
 export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionTarget, origin?: string) {
+	const scripts = contentScripts.map((script) => ({
+		...script,
+		css: !origin && script.world === "MAIN" ? ["content-scripts/mainWorld.css"] : undefined,
+	}));
+	// Safari blocks extension script URLs under YouTube's CSP. Preload only on top-level SPA entry pages.
+	if (browser === "safari") {
+		scripts.unshift({
+			...injection,
+			matches: ["https://www.youtube.com/*"],
+			all_frames: false,
+			world: "MAIN",
+			js: ["metronome.js"],
+			css: undefined,
+		});
+	}
 	const hosts = [...injection.matches];
 	if (origin) hosts.push(new URL(origin).origin.replace(/:\d+$/, "") + "/*");
 	const popup = { default_popup: "popup.html", ...(branding.isSafari && { default_title: branding.displayName }) };
@@ -75,17 +90,11 @@ export function createManifest({ browser, branding, mv3, iconSizes }: ExtensionT
 			: {
 					browser_action: popup,
 					permissions: ["storage", ...hosts],
-					web_accessible_resources: ["metronome.js"],
+					...(browser !== "safari" && { web_accessible_resources: ["metronome.js"] }),
 					// Firefox suspends idle MV2 event pages even with a development WebSocket open.
 					background: { persistent: browser === "firefox" && !!origin, scripts: ["background.js"] },
 				}),
-		content_scripts:
-			origin && mv3
-				? undefined
-				: contentScripts.map((script) => ({
-						...script,
-						css: !origin && script.world === "MAIN" ? ["content-scripts/mainWorld.css"] : undefined,
-					})),
+		content_scripts: origin && mv3 ? undefined : scripts,
 		...(origin && {
 			content_security_policy: mv3 ? { extension_pages: csp } : csp,
 			commands: {

@@ -58,6 +58,8 @@ export function viteConfig(target: ExtensionTarget, info: ReturnType<typeof getB
 			__INJECT_MESSAGES__: JSON.stringify(coreMessages(en)),
 			__METRONOME_MESSAGES__: JSON.stringify(metronome),
 			__METRONOME_KEYS__: JSON.stringify(Object.keys(metronome)),
+			// Chrome can preview Safari branding without Safari's manifest preload.
+			__PRELOAD_METRONOME__: target.browser === "safari",
 			__APP_INFO__: JSON.stringify({ ...info, version: pkg.version }),
 			__APP_BRANDING__: JSON.stringify(target.branding),
 			__IS_DEV__: target.dev,
