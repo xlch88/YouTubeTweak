@@ -81,7 +81,10 @@ div.yttweak-speed-buttons {
 	}
 
 	button.yttweak-pitch-toggle {
-		flex: 0 0 40px;
+		// WebKit sizes the strip from the 21px icon if only flex-basis is set.
+		flex: none;
+		width: 40px;
+		box-sizing: border-box;
 		height: 100%;
 		border: 0;
 		border-radius: 20px;
