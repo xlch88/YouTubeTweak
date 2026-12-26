@@ -427,6 +427,8 @@ With floating playback enabled, click the return button on the mini player to go
 
 Under “Function Buttons”, click an icon to add or remove that button. The preview shows the button layout. You can also click an extension button in the preview to remove it.
 
+Volume booster settings appear only when its button is enabled.
+
 <a name="player-function-buttons-rotate"></a>
 
 ### Rotate Video Button

@@ -64,7 +64,7 @@
 				/>
 			</div>
 		</section>
-		<section>
+		<section v-if="config['player.ui.enableVolumeBooster']">
 			<h2>{{ $t("player.volumeBooster.title") }}</h2>
 			<div id="player-volume-booster" class="card">
 				<SettingSwitch
